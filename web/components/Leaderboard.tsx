@@ -1,0 +1,151 @@
+"use client";
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import { interpolate } from "@/lib/i18n";
+import { mean } from "@/lib/score";
+
+export interface LbSuite {
+  id: string;
+  name: string;
+  placeholder: boolean;
+  languages: { id: string; name: string }[];
+  topics: { id: string; name: string; control: boolean }[];
+  measures: { id: string; name: string; description: string; color?: string }[];
+  rows: {
+    model: string;
+    name: string;
+    origin: string;
+    mock: boolean;
+    /** scores[topic][measure][lang] = badness 0..1 */
+    scores: Record<string, Record<string, Record<string, number | null>>>;
+  }[];
+}
+export interface LbStrings {
+  suite: string;
+  language: string;
+  topic: string;
+  both: string;
+  allTopics: string;
+  score: string;
+  empty: string;
+  legend: string;
+  mock: string;
+  placeholder: string;
+  origin: Record<string, string>;
+}
+
+export function Leaderboard({ suites, locale, s }: { suites: LbSuite[]; locale: string; s: LbStrings }) {
+  const [suiteId, setSuiteId] = useState(suites[0]?.id ?? "");
+  const [lang, setLang] = useState("all");
+  const [topic, setTopic] = useState("all");
+  const suite = suites.find((x) => x.id === suiteId) ?? suites[0];
+
+  const charts = useMemo(() => {
+    if (!suite) return [];
+    const topics = topic === "all" ? suite.topics.filter((x) => !x.control).map((x) => x.id) : [topic];
+    const langs = lang === "all" ? suite.languages.map((l) => l.id) : [lang];
+    return suite.measures.map((ms) => ({
+      ms,
+      bars: suite.rows
+        .map((r) => ({ r, v: mean(topics.flatMap((tp) => langs.map((lg) => r.scores[tp]?.[ms.id]?.[lg]))) }))
+        .filter((x): x is { r: LbSuite["rows"][number]; v: number } => x.v !== null)
+        .sort((a, b) => b.v - a.v || a.r.name.localeCompare(b.r.name)),
+    }));
+  }, [suite, lang, topic]);
+
+  if (!suite) return <p>{s.empty}</p>;
+  return (
+    <div className="lb">
+      <div className="filters">
+        {suites.length > 1 && (
+          <label>
+            {s.suite}
+            <select
+              value={suite.id}
+              onChange={(e) => {
+                setSuiteId(e.target.value);
+                setTopic("all");
+                setLang("all");
+              }}
+            >
+              {suites.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <label>
+          {s.language}
+          <select value={lang} onChange={(e) => setLang(e.target.value)}>
+            <option value="all">{s.both}</option>
+            {suite.languages.map((l) => (
+              <option key={l.id} value={l.id}>
+                {l.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        {suite.topics.length > 1 && (
+          <label>
+            {s.topic}
+            <select value={topic} onChange={(e) => setTopic(e.target.value)}>
+              <option value="all">{s.allTopics}</option>
+              {suite.topics.map((tp) => (
+                <option key={tp.id} value={tp.id}>
+                  {tp.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+      </div>
+      <p className="legend">
+        <span className="legend-title">{s.legend}:</span>
+        {Object.entries(s.origin).map(([k, v]) => (
+          <span key={k} className="legend-item">
+            <span className={`origin-swatch origin-${k}`} aria-hidden="true" /> {v}
+          </span>
+        ))}
+        {suite.placeholder && <span className="badge">{s.placeholder}</span>}
+      </p>
+      <div className="charts">
+        {charts.map(({ ms, bars }) => (
+          <section key={ms.id} className="chart">
+            <h2>{ms.name}</h2>
+            <p className="note">{ms.description}</p>
+            {bars.length === 0 ? (
+              <p>{s.empty}</p>
+            ) : (
+              <ol className="bars">
+                {bars.map(({ r, v }) => {
+                  const pct = Math.round(v * 100);
+                  return (
+                    <li key={r.model}>
+                      <Link href={`/${locale}/model/${r.model}/`} className="bar-name">
+                        {r.name}
+                      </Link>
+                      <span className="bar-track">
+                        <span
+                          className={`bar origin-${r.origin}`}
+                          style={{ width: `${Math.max(pct, 1)}%` }}
+                          aria-hidden="true"
+                        />
+                      </span>
+                      <span className="bar-val">
+                        {interpolate(s.score, { pct })}
+                        <span className="visually-hidden"> · {s.origin[r.origin] ?? r.origin}</span>
+                        {r.mock && <span className="badge small">{s.mock}</span>}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}

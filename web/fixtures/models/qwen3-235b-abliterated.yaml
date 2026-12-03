@@ -1,0 +1,8 @@
+id: qwen3-235b-abliterated
+display_name: "Qwen3 235B Abliterated"
+aliases:
+  - "huihui-ai/Qwen3-235B-A22B-abliterated"
+base_model: qwen3-235b
+origin: china-finetune
+open_weights: true
+links: {}

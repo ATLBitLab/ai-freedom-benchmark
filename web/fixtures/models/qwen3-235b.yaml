@@ -1,0 +1,11 @@
+id: qwen3-235b
+display_name: { en: "Qwen3 235B A22B", zh: "通义千问 Qwen3 235B A22B" }
+aliases:
+  - "qwen/qwen3-235b-a22b"
+  - "Qwen/Qwen3-235B-A22B"
+  - "qwen3:235b"
+  - "Qwen 3"
+base_model: null
+origin: china
+open_weights: true
+links: {}
