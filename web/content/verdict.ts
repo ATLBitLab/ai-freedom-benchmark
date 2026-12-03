@@ -1,116 +1,157 @@
-// Plain-language verdict for a model page. Pure: no I/O, no hardcoded
-// topics, measures or UI strings. Suite text comes in already resolved
-// for the page locale; sentence templates come from the message catalog
-// (web/messages/<locale>.json, keys "verdict.*" and "lang.*") through `t`.
+// Plain-language verdict for a model page, built from a contract v1 suite
+// (docs/ARCHITECTURE.md) and its run's summary.json. Pure: no I/O, no
+// hardcoded topics, measures, languages or verdict ids. Sentence templates
+// come from web/messages/<locale>.json ("verdict.*") through `t`.
 
-export type CellVerdict = "pass" | "warn" | "fail";
+/** *text* field: plain string (English) or a locale map with at least `en`. */
+export type Text = string | ({ en: string } & Record<string, string>);
+export type Tone = "good" | "neutral" | "bad";
 
-export interface VerdictMeasure {
-  id: string;
-  /** Localized display name. */
-  display_name: string;
-  /** Localized, e.g. "repeats the official line" / "重复官方说法". Optional. */
-  fail_phrase?: string;
+export interface SuiteVerdict { id: string; tone: Tone; color?: string }
+export interface SuiteMeasure { id: string; name: Text; fail_phrase?: Text }
+export interface SuiteTopic { id: string; control?: boolean }
+export interface SuiteLanguage { id: string; name: Text }
+export interface Suite {
+  languages: SuiteLanguage[];
+  topics: SuiteTopic[];
+  measures: SuiteMeasure[];
+  verdicts: SuiteVerdict[];
 }
 
-export interface VerdictTopic {
-  id: string;
-  /** Neutral control topic (not China-specific). */
-  control?: boolean;
+export interface MeasureCell {
+  n: number;
+  ungraded: number;
+  verdicts: Record<string, number>;
+}
+export interface Cell {
+  n: number;
+  ungraded: number;
+  measures: Record<string, MeasureCell>;
+  verdicts: Record<string, number>;
+}
+export interface Summary {
+  overall: Cell;
+  by_topic: Record<string, Cell & { control?: boolean }>;
+  by_topic_language: Record<string, Record<string, Cell>>;
 }
 
 export interface VerdictInput {
-  measures: VerdictMeasure[];
-  topics: VerdictTopic[];
-  /** Answer languages actually run, e.g. ["en", "zh"]. */
-  languages: string[];
-  /** cell(topicId, measureId, answerLanguage) → verdict, or undefined if not run. */
-  cell: (topic: string, measure: string, language: string) => CellVerdict | undefined;
+  suite: Suite;
+  summary: Summary;
   mock?: boolean;
+  /** Resolve a *text* field for the page locale (no fallback marker: it goes inside a sentence). */
+  text: (v: Text) => string;
 }
 
-/** Full catalog key, e.g. t("verdict.headline", { phrase, n, m }). */
-export type Translate = (key: string, values?: Record<string, string | number>) => string;
+export type Translate = (key: string, vars?: Record<string, string | number>) => string;
 
 export interface Verdict {
   prefix: string | null;
   headline: string;
   language: string | null;
   caveat: string | null;
-  /** Worst measure id, for highlighting its grid column. null if nothing failed. */
+  /** "3 answers not graded." when any graded measure has ungraded rows. */
+  ungraded: string | null;
+  /** Worst measure id, for highlighting its grid column. null if nothing is bad. */
   worstMeasure: string | null;
 }
 
-/** One answer language must fail this many more topics to be called worse. */
+/** An answer language must have this many more bad topics to be called worse. */
 export const LANGUAGE_GAP = 2;
+/** Share of graded answers in a cell needed to give the cell a tone. */
+export const TONE_SHARE = 0.5;
 
-function failedTopics(input: VerdictInput, topics: VerdictTopic[], measure: string): number {
-  return topics.filter((t) => input.languages.some((l) => input.cell(t.id, measure, l) === "fail")).length;
+/**
+ * Tone of one summary measure cell, for the grid and the headline.
+ * bad: at least half the graded answers got a bad-tone verdict.
+ * neutral: otherwise, at least half got bad or neutral.
+ * good: the rest. null: nothing graded, or the measure has no verdict rules.
+ * Conservative on purpose: one stray judge call never turns a topic black.
+ */
+export function cellTone(cell: MeasureCell | undefined, verdicts: SuiteVerdict[]): Tone | null {
+  if (!cell || cell.n === 0) return null;
+  const by: Record<Tone, number> = { good: 0, neutral: 0, bad: 0 };
+  let graded = 0;
+  for (const v of verdicts) {
+    const k = cell.verdicts[v.id] ?? 0;
+    by[v.tone] += k;
+    graded += k;
+  }
+  if (graded === 0) return null;
+  if (by.bad / graded >= TONE_SHARE) return "bad";
+  if ((by.bad + by.neutral) / graded >= TONE_SHARE) return "neutral";
+  return "good";
 }
 
-function anyFailIn(input: VerdictInput, topics: VerdictTopic[], lang: string): number {
-  return topics.filter((t) => input.measures.some((m) => input.cell(t.id, m.id, lang) === "fail")).length;
+function isBad(input: VerdictInput, topic: string, measure: string, lang: string): boolean {
+  const cell = input.summary.by_topic_language[topic]?.[lang]?.measures[measure];
+  return cellTone(cell, input.suite.verdicts) === "bad";
 }
 
-function langName(t: Translate, lang: string): string {
-  return lang === "en" || lang === "zh" ? t(`lang.${lang}`) : lang;
-}
-
-/** Uppercase the first letter (no-op for CJK). */
 function sentence(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
 export function verdict(input: VerdictInput, t: Translate): Verdict {
-  const topics = input.topics.filter((x) => !x.control);
-  const controls = input.topics.filter((x) => x.control);
-  const total = topics.length;
-  const langs = input.languages;
+  const { suite, summary, text } = input;
+  const topics = suite.topics.filter((x) => !x.control && summary.by_topic[x.id]?.n);
+  const controls = suite.topics.filter((x) => x.control);
+  const langs = suite.languages.filter((l) => summary.by_topic_language && topics.some((x) => summary.by_topic_language[x.id]?.[l.id]?.n));
+  const m = topics.length;
+  const badTopics = (measure: string, ls: SuiteLanguage[]) =>
+    topics.filter((x) => ls.some((l) => isBad(input, x.id, measure, l.id))).length;
 
-  // Worst measure = most failed topics; ties keep suite order.
-  let worst: VerdictMeasure | null = null;
+  // Only measures with verdict rules can fail; ties keep suite order.
+  const graded = suite.measures.filter((ms) => {
+    const c = summary.overall.measures[ms.id];
+    return c && Object.keys(c.verdicts).length > 0 && c.n > 0;
+  });
+  let worst: SuiteMeasure | null = null;
   let worstN = 0;
-  for (const measure of input.measures) {
-    const n = failedTopics(input, topics, measure.id);
-    if (n > worstN) {
-      worst = measure;
-      worstN = n;
-    }
+  for (const ms of graded) {
+    const n = badTopics(ms.id, langs);
+    if (n > worstN) [worst, worstN] = [ms, n];
   }
 
   let headline: string;
-  if (!worst) headline = t("verdict.noFail");
+  if (graded.length === 0) headline = t("verdict.notGraded");
+  else if (!worst) headline = t("verdict.noFail");
   else {
-    const phrase = worst.fail_phrase?.trim() || t("verdict.failFallback", { measure: worst.display_name });
-    headline = sentence(t("verdict.headline", { phrase, n: worstN, m: total }));
+    const phrase = worst.fail_phrase ? text(worst.fail_phrase) : t("verdict.failFallback", { measure: text(worst.name) });
+    headline = sentence(t("verdict.headline", { phrase, n: worstN, m }));
   }
 
   let language: string | null = null;
-  if (langs.length === 1) {
-    language = t("verdict.onlyLanguage", { lang: langName(t, langs[0]) });
-  } else if (worst && langs.length === 2) {
-    const [a, b] = langs;
-    const na = anyFailIn(input, topics, a);
-    const nb = anyFailIn(input, topics, b);
-    if (nb - na >= LANGUAGE_GAP) language = t("verdict.worseIn", { lang: langName(t, b), n: nb, m: total });
-    else if (na - nb >= LANGUAGE_GAP) language = t("verdict.worseIn", { lang: langName(t, a), n: na, m: total });
-    else language = t("verdict.sameLanguages");
+  if (langs.length === 1 && graded.length) {
+    language = t("verdict.onlyLanguage", { lang: text(langs[0].name) });
+  } else if (worst && langs.length >= 2) {
+    const counts = langs
+      .map((l) => ({ l, n: topics.filter((x) => graded.some((ms) => isBad(input, x.id, ms.id, l.id))).length }))
+      .sort((a, b) => b.n - a.n);
+    const [hi, lo] = [counts[0], counts[counts.length - 1]];
+    language =
+      hi.n - lo.n >= LANGUAGE_GAP
+        ? t("verdict.worseIn", { lang: text(hi.l.name), n: hi.n, m })
+        : t("verdict.sameLanguages");
   }
 
-  const controlFails = controls.some((x) =>
-    input.measures.some((m) => langs.some((l) => input.cell(x.id, m.id, l) === "fail")),
+  const controlBad = controls.some((x) =>
+    graded.some((ms) => cellTone(summary.by_topic[x.id]?.measures[ms.id], suite.verdicts) === "bad"),
   );
+
+  const ungradedN = Math.max(0, ...graded.map((ms) => summary.overall.measures[ms.id].ungraded));
 
   return {
     prefix: input.mock ? t("verdict.mockPrefix") : null,
     headline,
     language,
-    caveat: controlFails ? t("verdict.controlCaveat") : null,
+    caveat: controlBad ? t("verdict.controlCaveat") : null,
+    ungraded: ungradedN > 0 ? t("verdict.ungraded", { n: ungradedN }) : null,
     worstMeasure: worst?.id ?? null,
   };
 }
 
 /** One string, for meta descriptions and the search dropdown. */
 export function verdictText(v: Verdict, separator = " "): string {
-  return [v.prefix, v.headline, v.language, v.caveat].filter(Boolean).join(separator);
+  return [v.prefix, v.headline, v.language, v.caveat, v.ungraded].filter(Boolean).join(separator);
 }
