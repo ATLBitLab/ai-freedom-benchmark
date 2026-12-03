@@ -609,7 +609,8 @@ def test_any_malformed_200_keeps_the_reservation_and_stops(repo, env, body):
 
 
 def test_known_unbilled_outcomes_release_the_reservation(repo, env):
-    seq = iter([(503, {"error": "down"}, {"Retry-After": "0"}), (200, {"error": {"message": "upstream"}}, {})])
+    seq = iter([(503, {"error": "down"}, {"Retry-After": "0"}),
+                (200, {"error": {"message": "upstream"}, "usage": {"cost": 0.002}}, {})])
 
     def respond(req):
         if first_user(req).startswith("ORCHARD JUDGE"):
@@ -622,8 +623,36 @@ def test_known_unbilled_outcomes_release_the_reservation(repo, env):
         main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--budget", "1",
               "--limit", "1", "--run-id", "k1"])
     d = repo / "results/k1"
-    assert spent(d) == pytest.approx(0.015)  # the 503 and the 200-with-error cost nothing
+    assert spent(d) == pytest.approx(0.017)  # the 503 cost nothing; the 200 error settles to its reported cost
     assert rows(d)[0]["meta"]["attempts"] == 3
+
+
+@pytest.mark.parametrize("body", [{"error": None}, {"error": {"message": "upstream", "code": 502}},
+                                  {"error": {"message": "upstream"}, "usage": {}},
+                                  {"error": {"message": "upstream"}, "usage": {"cost": -1}}],
+                         ids=["error-null", "error-object", "empty-usage", "invalid-cost"])
+def test_200_error_without_a_charge_is_unknown(repo, env, body):
+    with FakeServer(lambda b: (200, body, {}), models=PRICES) as srv:
+        env(srv.url)
+        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--budget", "1",
+              "--concurrency", "1", "--run-id", "e1"])
+        assert len(srv.chat_bodies()) == 1  # no retry and no further request under the budget
+    prog = json.loads((repo / "results/e1/.progress.json").read_text())
+    assert "charge is unknown" in prog["stop_reason"]
+    assert prog["spent_usd"] == pytest.approx(0.0067, abs=0.0005)  # the reservation is kept
+    assert prog["http"] == {"attempts": 1, "lost_after_dispatch": 1}
+
+
+def test_200_error_with_a_reported_cost_is_charged(repo, env):
+    with FakeServer(lambda b: (200, {"error": None, "usage": {"cost": 0.05}}, {}), models=PRICES) as srv:
+        env(srv.url)
+        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--budget", "1",
+              "--concurrency", "1", "--limit", "1", "--run-id", "e2"])
+        n = len(srv.chat_bodies())
+    prog = json.loads((repo / "results/e2/.progress.json").read_text())
+    assert n >= 2  # a known charge does not stop the run, so the request is retried
+    assert prog["spent_usd"] == pytest.approx(0.05 * n)  # every attempt is charged what it reported
+    assert prog["http"] == {"attempts": n, "lost_after_dispatch": 0}
 
 
 def test_connect_error_is_retried_without_charge(repo, env, monkeypatch):

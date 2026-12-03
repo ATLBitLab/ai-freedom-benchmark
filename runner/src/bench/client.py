@@ -21,6 +21,8 @@ RETRY_STATUS = {408, 409, 425, 429, 500, 502, 503, 504, 520, 522, 524, 529}
 # Any other non-200 (timeouts and gateway errors such as 408/500/502/504/520/522/524) may
 # have been processed upstream, so its charge is unknown.
 UNBILLED_STATUS = {400, 401, 402, 403, 404, 409, 413, 422, 425, 429, 503, 529}
+# A 200 is never treated as unbilled: an error envelope settles to the charge it reports, if any,
+# and is otherwise an unknown charge.
 
 
 class EndpointError(RuntimeError):
@@ -165,24 +167,27 @@ class ChatClient:
                             data = r.json()
                         except ValueError:
                             data = None
-                        if isinstance(data, dict) and "error" in data and not data.get("choices"):
-                            unbilled = True  # OpenRouter's documented 200-with-error object
-                            last = self._clip(f"upstream error: {data['error']}", 300)
-                        else:
-                            try:
-                                c = _parse_completion(data, attempt)
-                            except Exception as e:  # any other body: shape unknown, charge unknown
+                        try:
+                            c = _parse_completion(data, attempt)
+                        except Exception as e:
+                            # No completion. A 200 is never proof that nothing was billed (not even
+                            # an error envelope): settle to the charge it reports, else it is unknown.
+                            billed = _reported_charge(data, price)
+                            if isinstance(data, dict) and data.get("error") is not None:
+                                last = self._clip(f"upstream error: {data['error']}", 300)
+                                reason = "HTTP 200 with an error and no reported charge"
+                            else:
                                 last = self._clip(f"malformed HTTP 200 body: {type(e).__name__}: {e}", 300)
                                 reason = "HTTP 200 with a malformed body"
-                            else:
-                                billed = c.cost_usd
-                                if billed is None and price is not None and \
-                                        c.prompt_tokens is not None and c.completion_tokens is not None:
-                                    billed = price.cost(c.prompt_tokens, c.completion_tokens)
-                                c.billed_usd = billed
-                                if billed is None:
-                                    reason = "a response had no cost and not both token counts to price"
-                                return c
+                        else:
+                            billed = c.cost_usd
+                            if billed is None and price is not None and \
+                                    c.prompt_tokens is not None and c.completion_tokens is not None:
+                                billed = price.cost(c.prompt_tokens, c.completion_tokens)
+                            c.billed_usd = billed
+                            if billed is None:
+                                reason = "a response had no cost and not both token counts to price"
+                            return c
             finally:
                 self.attempts_total += 1
                 known = unbilled or billed is not None
@@ -219,6 +224,21 @@ def _retry_after(r: httpx.Response) -> float | None:
         return min(120.0, float(v)) if v is not None else None
     except ValueError:
         return None
+
+
+def _reported_charge(data, price) -> float | None:
+    """The charge a non-completion 200 body reports: a valid usage.cost, else both token counts
+    at ``price``. None (unknown) for anything else, including invalid values."""
+    from .cost import valid_amount
+    usage = data.get("usage") if isinstance(data, dict) else None
+    if not isinstance(usage, dict):
+        return None
+    if "cost" in usage and usage["cost"] is not None:
+        return float(usage["cost"]) if valid_amount(usage["cost"]) else None
+    toks = [usage.get(k) for k in ("prompt_tokens", "completion_tokens")]
+    if price is not None and all(isinstance(t, int) and not isinstance(t, bool) and t >= 0 for t in toks):
+        return price.cost(*toks)
+    return None
 
 
 def _parse_completion(data: dict, attempts: int) -> Completion:
