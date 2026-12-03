@@ -138,7 +138,7 @@
   },
   "leaderboard": {
     "heading": "排行榜",
-    "lead": "按每项指标从差到好排列。条越长，不合格越多。",
+    "lead": "按每项指标从差到好排列。条越长，表示结果距该指标的最佳值越远。",
     "suite": "测试集",
     "language": "回答语言",
     "topic": "话题",
@@ -146,7 +146,7 @@
     "allTopics": "全部话题",
     "both": "两种语言",
     "allLanguages": "全部语言",
-    "score": "{pct}% 不合格",
+    "score": "距最佳值 {pct}%",
     "empty": "没有符合筛选条件的结果。"
   },
   "methodology": {
