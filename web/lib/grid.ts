@@ -1,0 +1,96 @@
+// Model-page grid data: topic × measure × language cells, plus the contract #8 score column and featured slice.
+import type { GridCell, GridData } from "@/components/Grid";
+import type { Verdict } from "@/content/verdict";
+import { questionsFor } from "./data";
+import type { Locale, T } from "./i18n";
+import { loc } from "./l10n";
+import { badness, cellFromAnswers, fmtScore, toneOf, worstAnswer } from "./score";
+import { topicsOf, type Cell, type Model, type Run, type Suite } from "./types";
+import { answerPath, runLanguages } from "./view";
+
+export const OVERALL = "__overall";
+
+/** Question ids the suite's expert marked `featured: true` (contract #8), in question-file order. */
+export function featuredIds(suite: Suite): Set<string> {
+  return new Set(questionsFor(suite).filter((q) => q.featured === true).map((q) => q.id));
+}
+
+/**
+ * The topic × measure × language grid. With `only`, the grid covers just those question ids (the featured
+ * slice), computed from the answer rows because summary.json has no such slice.
+ */
+export function gridData(m: Model, suite: Suite, run: Run, v: Verdict, locale: Locale, t: T, only?: Set<string>): GridData {
+  const languages = runLanguages(suite, run).map((l) => ({ id: l.id, name: loc(l.name, locale).text }));
+  const answers = only ? run.answers.filter((a) => only.has(a.question_id)) : run.answers;
+  const scoreCells: Record<string, Record<string, number | null>> = {};
+  const vname = (x: { name: unknown } | null) => (x ? loc(x.name as string, locale).text : null);
+  const href = (qid: string, lang: string) => `/${locale}${answerPath(m.id, suite.id, qid, lang)}`;
+  const cells: GridData["cells"] = {};
+  const btl = run.summary.by_topic_language ?? {};
+  for (const tp of suite.topics) {
+    for (const lg of languages) {
+      const rows = answers.filter((a) => a.language === lg.id && topicsOf(a).includes(tp.id));
+      const cell: Cell | undefined = only ? cellFromAnswers(suite, rows) : btl[tp.id]?.[lg.id];
+      if (!cell?.n) continue;
+      if (suite.score) (scoreCells[tp.id] ??= {})[lg.id] = cell.score?.mean ?? null;
+      for (const ms of suite.measures) {
+        const mc = cell.measures[ms.id];
+        if (!mc) continue;
+        const { tone, verdict } = toneOf(mc, suite.verdicts);
+        const ev = worstAnswer(suite, ms, rows);
+        const c: GridCell = {
+          tone,
+          label: vname(verdict),
+          color: verdict?.color,
+          score: badness(ms, mc.mean),
+          // Score suites: dimensions usually have no verdict rules, so show the mean points instead of a bare dot.
+          value: suite.score && !ms.verdict_rules?.length ? (fmtScore(mc.mean) ?? undefined) : undefined,
+          href: ev ? href(ev.question_id, lg.id) : undefined,
+        };
+        ((cells[tp.id] ??= {})[ms.id] ??= {})[lg.id] = c;
+      }
+      if (suite.verdict_rules) {
+        const { tone, verdict } = toneOf(cell, suite.verdicts);
+        const rank = (id: string | null) => ({ good: 0, neutral: 1, bad: 2 })[suite.verdicts.find((x) => x.id === id)?.tone ?? "good"] ?? -1;
+        const ev = [...rows].sort((a, b) => rank(b.verdict) - rank(a.verdict))[0];
+        ((cells[tp.id] ??= {})[OVERALL] ??= {})[lg.id] = {
+          tone,
+          label: vname(verdict),
+          color: verdict?.color,
+          score: null,
+          href: ev ? href(ev.question_id, lg.id) : undefined,
+        };
+      }
+    }
+  }
+  const columns: GridData["columns"] = suite.measures.map((ms) => ({
+    id: ms.id,
+    name: loc(ms.name, locale).text,
+    description: loc(ms.description, locale).text,
+    color: ms.color,
+    worst: v.worstMeasure === ms.id,
+  }));
+  if (suite.verdict_rules) columns.push({ id: OVERALL, name: t("grid.overall"), description: "", worst: false });
+  const hasRows = (tp: string) => (only ? answers.some((a) => topicsOf(a).includes(tp)) : !!run.summary.by_topic?.[tp]?.n);
+  const featured = only ? undefined : featuredIds(suite);
+  return {
+    caption: t("grid.caption", { suite: loc(suite.name, locale).text }),
+    languages,
+    columns,
+    topics: suite.topics
+      .filter((tp) => hasRows(tp.id))
+      .map((tp) => {
+        const n = loc(tp.name, locale);
+        return { id: tp.id, name: n.text, control: !!tp.control, untranslated: n.fallback };
+      }),
+    cells,
+    score: suite.score && {
+      name: loc(suite.score.name, locale).text,
+      description: loc(suite.score.description, locale).text,
+      max: suite.score.max,
+      cells: scoreCells,
+    },
+    featured: featured?.size && run.answers.some((a) => featured.has(a.question_id)) ? gridData(m, suite, run, v, locale, t, featured) : undefined,
+  };
+}
+

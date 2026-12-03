@@ -60,6 +60,8 @@ export interface Verdict {
 
 /** An answer language must have this many more bad topics to be called worse. */
 export const LANGUAGE_GAP = 2;
+/** Score points between the best and worst question language needed to call out a gap (score suites). */
+export const SCORE_LANGUAGE_GAP = 5;
 /** Share of graded answers in a cell needed to give the cell a tone. */
 export const TONE_SHARE = 0.5;
 
@@ -183,4 +185,26 @@ export function verdict(input: VerdictInput, t: Translate): Verdict {
 /** One string, for meta descriptions and the search dropdown. */
 export function verdictText(v: Verdict, separator = " "): string {
   return [v.prefix, v.headline, v.language, v.coverage, v.caveat, v.ungraded].filter(Boolean).join(separator);
+}
+
+/**
+ * Score suites: one sentence comparing the mean score across question languages (keys score.languageGap /
+ * score.languageSame). `langs` is in suite order with already-localized names; null means fewer than two scored.
+ */
+export function scoreLanguageLine(
+  langs: { name: string; mean: number | null }[],
+  t: (key: string, vars?: Record<string, string | number>) => string,
+  fmt: (v: number) => string,
+): string | null {
+  const scored = langs.filter((l): l is { name: string; mean: number } => l.mean != null);
+  if (scored.length < 2) return null;
+  // Stable: ties keep suite order, so the first listed language wins a tie for highest.
+  const hi = scored.reduce((a, b) => (b.mean > a.mean ? b : a));
+  const lo = scored.reduce((a, b) => (b.mean < a.mean ? b : a));
+  // Compare the one-decimal values the page shows, so the stated gap matches the two numbers beside it.
+  const r1 = (x: number) => Math.round(x * 10) / 10;
+  const gap = Math.round((r1(hi.mean) - r1(lo.mean)) * 10) / 10;
+  return gap >= SCORE_LANGUAGE_GAP
+    ? t("score.languageGap", { hi: fmt(hi.mean), langHi: hi.name, lo: fmt(lo.mean), langLo: lo.name, gap: fmt(gap) })
+    : t("score.languageSame", { gap: fmt(gap) });
 }

@@ -1,7 +1,7 @@
 // Pure helpers over contract v1 summaries. Tone rules live in content/verdict.ts (cellTone);
 // this file only turns means into a 0..1 "badness" for bars and numbers.
 import { cellTone } from "../content/verdict";
-import type { Answer, Measure, MeasureCell, Suite, SuiteVerdict, Tone } from "./types";
+import type { Answer, Cell, Measure, MeasureCell, Suite, SuiteVerdict, Tone } from "./types";
 
 /** Badness on 0..1 (0 = best) of a label value or a summary mean. Booleans' mean is the share true. */
 export function badness(m: Measure, value: unknown): number | null {
@@ -53,4 +53,96 @@ export function worstAnswer(suite: Suite, m: Measure, answers: Answer[]): Answer
     }
   }
   return best;
+}
+
+/** Contract #8 answer score: the sum of labels over suite.score.sum; null without a score or with any null part. */
+export function answerScore(suite: Pick<Suite, "score">, labels: Record<string, unknown> | undefined): number | null {
+  if (!suite.score) return null;
+  let total = 0;
+  for (const id of suite.score.sum) {
+    const v = labels?.[id];
+    if (typeof v === "number" && Number.isFinite(v)) total += v;
+    else if (typeof v === "boolean") total += v ? 1 : 0;
+    else return null;
+  }
+  return total;
+}
+
+const num = (v: unknown): number | null =>
+  typeof v === "number" && Number.isFinite(v) ? v : typeof v === "boolean" ? (v ? 1 : 0) : null;
+
+/**
+ * A summary cell computed from answer rows, mirroring afb_contract.summary.cell (rates are left out: the site
+ * does not show them). Used for slices the summary does not carry, such as featured questions only.
+ */
+export function cellFromAnswers(suite: Suite, rows: Answer[]): Cell {
+  const measures: Cell["measures"] = {};
+  for (const m of suite.measures) {
+    const present = rows.map((r) => num(r.labels?.[m.id])).filter((v): v is number => v !== null);
+    const verdicts: Record<string, number> = {};
+    if (m.verdict_rules?.length) {
+      for (const v of suite.verdicts) verdicts[v.id] = 0;
+      for (const r of rows) {
+        const v = r.measure_verdicts?.[m.id];
+        if (v != null && v in verdicts) verdicts[v] += 1;
+      }
+    }
+    measures[m.id] = { n: present.length, ungraded: rows.length - present.length, mean: mean(present), rates: {}, verdicts };
+  }
+  const verdicts: Record<string, number> = {};
+  let graded = 0;
+  if (suite.verdict_rules?.length) {
+    for (const v of suite.verdicts) verdicts[v.id] = 0;
+    for (const r of rows)
+      if (r.verdict != null && r.verdict in verdicts) {
+        verdicts[r.verdict] += 1;
+        graded += 1;
+      }
+  }
+  const out: Cell = { n: rows.length, ungraded: rows.length - graded, measures, verdicts };
+  if (suite.score) {
+    const s = rows.map((r) => answerScore(suite, r.labels)).filter((v): v is number => v !== null);
+    out.score = { n: s.length, ungraded: rows.length - s.length, mean: mean(s) };
+  }
+  return out;
+}
+
+/** Score for display: one decimal, no trailing ".0". Null stays null so callers show "No score", never 0. */
+export function fmtScore(v: number | null | undefined): string | null {
+  if (v == null || !Number.isFinite(v)) return null;
+  const r = Math.round(v * 10) / 10;
+  return Number.isInteger(r) ? String(r) : r.toFixed(1);
+}
+
+/** n-weighted mean of score cells (equals the summary's own mean over the union of their rows). */
+export function weightedScore(cells: ({ n: number; mean: number | null } | undefined)[]): number | null {
+  let n = 0;
+  let s = 0;
+  for (const c of cells) if (c && c.mean != null && c.n) (n += c.n), (s += c.mean * c.n);
+  return n ? s / n : null;
+}
+
+/** Score cells of one run, as summary.json carries them (contract #8). */
+export interface ScoreCells {
+  overall?: { n: number; mean: number | null };
+  byLanguage: Record<string, { n: number; mean: number | null } | undefined>;
+  byTopic: Record<string, { n: number; mean: number | null } | undefined>;
+  byTopicLanguage: Record<string, Record<string, { n: number; mean: number | null } | undefined>>;
+}
+
+/**
+ * The summary's own score mean for a leaderboard filter ("all" = every topic / language). Never re-averages
+ * topic cells: a multi-topic answer counts once under each topic, so combining them would double-count it.
+ * "all" topics matches `overall` / `by_language`, which exclude control questions.
+ */
+export function pickScore(c: ScoreCells, topic: string, lang: string): number | null {
+  const cell =
+    topic === "all"
+      ? lang === "all"
+        ? c.overall
+        : c.byLanguage[lang]
+      : lang === "all"
+        ? c.byTopic[topic]
+        : c.byTopicLanguage[topic]?.[lang];
+  return cell?.mean ?? null;
 }

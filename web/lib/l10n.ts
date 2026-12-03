@@ -13,11 +13,21 @@ export interface Localized {
 
 const base = (tag: string) => tag.toLowerCase().split("-")[0];
 
-/** Find the entry of a locale map that serves `locale` (exact tag, then same base language). */
+/** Chinese script of a tag: Hant for zh-Hant / zh-TW / zh-HK / zh-MO, Hans otherwise. Other languages have none. */
+function script(tag: string): string | null {
+  const t = tag.toLowerCase();
+  if (base(t) !== "zh") return null;
+  return /-(hant|tw|hk|mo)(-|$)/.test(t) ? "hant" : "hans";
+}
+
+/**
+ * Find the entry of a locale map that serves `locale`: the exact tag, then the same base language in the same
+ * script. The zh UI is Simplified, so a zh-Hant entry never serves it (that is a fallback, not a match).
+ */
 function pick(map: Record<string, string>, locale: string): [string, string] | undefined {
   const ok = (v: unknown): v is string => typeof v === "string" && v.trim() !== "";
   if (ok(map[locale])) return [locale, map[locale]];
-  return Object.entries(map).find(([k, v]) => base(k) === base(locale) && ok(v));
+  return Object.entries(map).find(([k, v]) => base(k) === base(locale) && script(k) === script(locale) && ok(v));
 }
 
 export function loc(value: LText | null | undefined, locale: Locale): Localized {

@@ -141,6 +141,7 @@
     "all": "All",
     "allTopics": "All topics",
     "both": "Both",
+    "allLanguages": "All languages",
     "score": "{pct}% bad",
     "empty": "No results for these filters."
   },
@@ -177,5 +178,23 @@
   "notFound": {
     "heading": "Page not found",
     "back": "Back to search"
+  },
+  "score": {
+    "value": "{score} / {max}",
+    "lead": "Each answer is scored out of {max} by adding up the parts below. Higher is better. This is the average of {n} graded answers.",
+    "part": "{name}: {value} of {max}",
+    "byLanguage": "By question language",
+    "byTopic": "By topic",
+    "languageGap": "Scores {hi} when asked in {langHi} and {lo} in {langLo}, a gap of {gap} points.",
+    "languageSame": "Within {gap} points in every question language.",
+    "none": "No score",
+    "draftNote": "Draft method: the expert is still validating these questions and the scoring, so scores may change."
+  },
+  "featured": {
+    "badge": "Featured",
+    "title": "Picked by our subject-matter expert as one of the clearest tests in this suite.",
+    "heading": "Featured questions",
+    "lead": "The questions our subject-matter expert picked as the clearest tests. Open one to read the model's answer in each language.",
+    "filter": "Featured only"
   }
 }
