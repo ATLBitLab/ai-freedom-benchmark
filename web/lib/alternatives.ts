@@ -27,10 +27,17 @@ export function candidatesFor(m: Model, models: Model[]): Candidate[] {
   return [...out.values()];
 }
 
-/** A candidate's standing against the current model: its score on the same suite, or whether it has any run. */
+/** A score from one run: its overall mean on a suite, and whether that run is mock (fixture) data. */
+export interface RunScore {
+  mean: number;
+  mock: boolean;
+}
+
+/** A candidate's standing against the current model. */
 export interface Standing {
-  score: number | null;
-  /** True when we have any run of the candidate, on any suite. */
+  /** Its overall score on the current model's headline suite and version, or null. */
+  score: RunScore | null;
+  /** True when we have a real (non-mock) run of the candidate, on any suite. */
   benchmarked: boolean;
 }
 
@@ -41,23 +48,30 @@ export interface Ranked extends Candidate {
 export interface Alternatives {
   /** Scored higher than the current model on the same suite and version, best first. Empty when the current model has no score. */
   better: Ranked[];
-  /** Never benchmarked by us: listed without any score claim. The base model is never a "candidate". */
+  /** Not benchmarked by us (no real run): listed without any score claim. An unrun base model is never listed. */
   unverified: Candidate[];
 }
 
 /**
- * Split candidates into recommendations and unverified candidates. A candidate we have benchmarked but that does
- * not beat the current model (or cannot be compared on the same suite) is left out: we only recommend what we
- * scored higher ourselves.
+ * Split candidates into recommendations and unverified candidates. A recommendation needs real runs on both
+ * sides: a mock score on either side never recommends anything, and a mock-only candidate counts as unverified.
+ * `allowMock` lifts that for fixture rendering tests only. A candidate we benchmarked that does not beat the
+ * current model (or cannot be compared on the same suite) is left out: we only recommend what we scored higher.
  */
-export function rankAlternatives(current: number | null, cands: Candidate[], standing: (id: string) => Standing): Alternatives {
+export function rankAlternatives(
+  current: RunScore | null,
+  cands: Candidate[],
+  standing: (id: string) => Standing,
+  { allowMock = false }: { allowMock?: boolean } = {},
+): Alternatives {
   const better: Ranked[] = [];
   const unverified: Candidate[] = [];
+  const usable = (x: RunScore | null): x is RunScore => x != null && (allowMock || !x.mock);
   for (const c of cands) {
     const s = standing(c.model.id);
-    if (!s.benchmarked) {
+    if (!s.benchmarked && !(allowMock && s.score)) {
       if (c.relation !== "base") unverified.push(c);
-    } else if (current != null && s.score != null && s.score > current) better.push({ ...c, score: s.score });
+    } else if (usable(current) && usable(s.score) && s.score.mean > current.mean) better.push({ ...c, score: s.score.mean });
   }
   better.sort((a, b) => b.score - a.score || a.model.id.localeCompare(b.model.id));
   unverified.sort((a, b) => a.model.id.localeCompare(b.model.id));
@@ -72,7 +86,8 @@ export interface Download {
   magnet?: boolean;
 }
 
-const ollamaHref = (name: string) => `https://ollama.com/${name.includes("/") ? "" : "library/"}${name.split(":")[0]}`;
+/** Ollama page for a model name, keeping its tag (r1-1776:671b → https://ollama.com/library/r1-1776:671b). */
+const ollamaHref = (name: string) => `https://ollama.com/${name.includes("/") ? "" : "library/"}${name}`;
 
 /**
  * Download links from aliases: Pirate Face (page URLs before magnets: a magnet is pinned to one Hugging Face

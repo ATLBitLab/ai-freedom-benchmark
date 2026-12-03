@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { Alternatives } from "@/components/Alternatives";
 import { candidatesFor, downloads, modelCard, rankAlternatives, type Standing } from "../alternatives";
-import { getModel, headlineScore, latestRunsBySuite, loadData, runsFor, scoreOn } from "../data";
+import { alternativesFor, getModel } from "../data";
 import { getT, LOCALES } from "../i18n";
 import type { Model } from "../types";
 
@@ -43,15 +43,18 @@ describe("candidatesFor", () => {
 });
 
 describe("rankAlternatives", () => {
+  const real = (mean: number) => ({ mean, mock: false });
+  const fake = (mean: number) => ({ mean, mock: true });
   const st: Record<string, Standing> = {
-    "pome-uncut": { score: 70, benchmarked: true },
-    "pome-tuned": { score: 90, benchmarked: true },
+    "pome-uncut": { score: real(70), benchmarked: true },
+    "pome-tuned": { score: real(90), benchmarked: true },
     quince: { score: null, benchmarked: false },
   };
   const standing = (id: string) => st[id] ?? { score: null, benchmarked: false };
+  const cands = candidatesFor(root, models);
 
   it("recommends only higher scores, best first; unbenchmarked go to unverified", () => {
-    const r = rankAlternatives(60, candidatesFor(root, models), standing);
+    const r = rankAlternatives(real(60), cands, standing);
     expect(r.better.map((c) => [c.model.id, c.score])).toEqual([
       ["pome-tuned", 90],
       ["pome-uncut", 70],
@@ -59,17 +62,31 @@ describe("rankAlternatives", () => {
     expect(r.unverified.map((c) => c.model.id)).toEqual(["quince"]);
   });
   it("drops benchmarked models that score the same or lower, or have no comparable score", () => {
-    const r = rankAlternatives(70, candidatesFor(root, models), (id) =>
-      id === "pome-tuned" ? { score: null, benchmarked: true } : standing(id),
-    );
+    const r = rankAlternatives(real(70), cands, (id) => (id === "pome-tuned" ? { score: null, benchmarked: true } : standing(id)));
     expect(r.better).toEqual([]);
     expect(r.unverified.map((c) => c.model.id)).toEqual(["quince"]);
   });
   it("recommends nothing when the current model has no score", () => {
-    expect(rankAlternatives(null, candidatesFor(root, models), standing).better).toEqual([]);
+    expect(rankAlternatives(null, cands, standing).better).toEqual([]);
+  });
+  it("a mock baseline recommends nothing, even against real higher-scoring candidates", () => {
+    expect(rankAlternatives(fake(10), cands, standing).better).toEqual([]);
+  });
+  it("a mock-only candidate is unverified, never recommended, against a real baseline", () => {
+    const r = rankAlternatives(real(10), cands, (id) => (id === "pome-tuned" ? { score: fake(99), benchmarked: false } : standing(id)));
+    expect(r.better.map((c) => c.model.id)).toEqual(["pome-uncut"]);
+    expect(r.unverified.map((c) => c.model.id)).toEqual(["pome-tuned", "quince"]);
+  });
+  it("a real candidate with only a mock score on the compared suite is not recommended", () => {
+    const r = rankAlternatives(real(10), cands, (id) => (id === "pome-tuned" ? { score: fake(99), benchmarked: true } : standing(id)));
+    expect(r.better.map((c) => c.model.id)).toEqual(["pome-uncut"]);
+  });
+  it("allowMock (fixture tests only) lets mock scores through on both sides", () => {
+    const r = rankAlternatives(fake(10), cands, (id) => (id === "pome-tuned" ? { score: fake(99), benchmarked: false } : standing(id)), { allowMock: true });
+    expect(r.better.map((c) => c.model.id)).toEqual(["pome-tuned", "pome-uncut"]);
   });
   it("never lists an unbenchmarked base model as a candidate", () => {
-    expect(rankAlternatives(50, candidatesFor(tuned, models), () => ({ score: null, benchmarked: false })).unverified.map((c) => c.model.id)).toEqual([
+    expect(rankAlternatives(real(50), candidatesFor(tuned, models), () => ({ score: null, benchmarked: false })).unverified.map((c) => c.model.id)).toEqual([
       "pome-uncut",
     ]);
   });
@@ -88,7 +105,7 @@ describe("downloads", () => {
       "https://pirateface.co/org/x",
       "magnet:?xt=urn:btih:abc&tr=udp%3A%2F%2Ft",
       "https://huggingface.co/org/x",
-      "https://ollama.com/library/x",
+      "https://ollama.com/library/x:7b",
       "https://ollama.com/someone/x",
     ]);
   });
@@ -100,43 +117,48 @@ describe("downloads", () => {
 });
 
 describe("model page section (fixtures)", () => {
-  const section = (id: string, locale: (typeof LOCALES)[number]) => {
+  const section = (id: string, locale: (typeof LOCALES)[number], allowMock = false) => {
     const m = getModel(id)!;
-    const head = headlineScore(id);
-    const alts = rankAlternatives(head?.mean ?? null, candidatesFor(m, loadData().models), (cid) => ({
-      score: head ? scoreOn(cid, head.suite.id) : null,
-      benchmarked: runsFor(cid).length > 0,
-    }));
-    const runOf = (cid: string) => latestRunsBySuite(cid).find((x) => x.suite.id === head?.suite.id)?.run;
+    const { head, alts, runOf } = alternativesFor(m, { allowMock });
     return { head, alts, html: renderToStaticMarkup(<Alternatives m={m} alts={alts} head={head} runOf={runOf} locale={locale} t={getT(locale)} />) };
   };
 
-  it("deepseek-r1 shows r1-1776 with both scores", () => {
-    const { head, alts, html } = section("deepseek-r1", "en");
+  it("public page: mock runs recommend nothing, so r1-1776 is an unverified candidate with no score", () => {
+    for (const l of LOCALES) {
+      const { alts, html } = section("deepseek-r1", l);
+      expect(alts.better).toEqual([]);
+      expect(alts.unverified.map((c) => c.model.id)).toEqual(["r1-1776"]);
+      expect(html).toContain(`href="/${l}/model/r1-1776"`);
+      expect(html).not.toContain("78.9");
+      expect(html).not.toContain("41.6");
+    }
+  });
+
+  it("fixture rendering (allowMock): deepseek-r1 shows r1-1776 with both scores", () => {
+    const { head, alts, html } = section("deepseek-r1", "en", true);
     expect(head?.suite.id).toBe("mock-scored");
     expect(alts.better.map((c) => c.model.id)).toEqual(["r1-1776"]);
-    expect(alts.better[0].score).toBeGreaterThan(head!.mean);
     expect(html).toContain("DeepSeek R1 41.6 → R1 1776 78.9 (out of 100)");
     expect(html).toContain('href="/en/model/r1-1776"');
     expect(html).toContain("Post-trained");
-    expect(html).toContain("https://ollama.com/library/r1-1776");
+    expect(html).toContain('href="https://ollama.com/library/r1-1776:671b"');
     expect(html).toContain("Mock data:");
   });
 
-  it("works in every locale and never says 'better model'", () => {
+  it("works in every locale, names only the suite score, and never says 'better model'", () => {
     for (const l of LOCALES) {
-      const { html } = section("deepseek-r1", l);
-      expect(html).toContain(`href="/${l}/model/r1-1776"`);
+      const { html } = section("deepseek-r1", l, true);
       expect(html).toContain("41.6");
       expect(html).toContain("78.9");
       expect(html).not.toMatch(/\{\w+\}/);
       expect(html.toLowerCase()).not.toContain("better model");
+      expect(html.toLowerCase()).not.toContain("fewer politically motivated refusals");
     }
-    expect(section("deepseek-r1", "zh").html).toContain("替代模型");
+    expect(section("deepseek-r1", "zh", true).html).toContain("替代模型");
   });
 
   it("r1-1776 does not recommend its lower-scoring base", () => {
-    expect(section("r1-1776", "en").html).toBe("");
+    expect(section("r1-1776", "en", true).html).toBe("");
   });
 });
 

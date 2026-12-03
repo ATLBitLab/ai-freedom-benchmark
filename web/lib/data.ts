@@ -3,6 +3,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { load as yamlLoad } from "js-yaml";
+import { candidatesFor, rankAlternatives } from "./alternatives";
 import type { Answer, Model, Question, Run, RunMeta, Suite, Summary } from "./types";
 
 const FIXTURES = "_fixtures";
@@ -130,11 +131,6 @@ export function modelStatus(modelId: string): { status: ModelStatus; base?: Mode
 /** Every alias string of a model, any kind. */
 export const aliasList = (m: Model) => Object.values(m.aliases ?? {}).flat().filter((a): a is string => typeof a === "string");
 
-/** Overall score of a model's newest run on a suite at its current version, or null. */
-export function scoreOn(modelId: string, suiteId: string): number | null {
-  return latestRunsBySuite(modelId).find((x) => x.suite.id === suiteId)?.run.summary.overall?.score?.mean ?? null;
-}
-
 /** The model's headline score: the first of our scored suites (suite order) it has an overall score on. */
 export function headlineScore(modelId: string): { suite: Suite; run: Run; mean: number } | null {
   for (const { suite, run } of latestRunsBySuite(modelId)) {
@@ -142,4 +138,24 @@ export function headlineScore(modelId: string): { suite: Suite; run: Run; mean: 
     if (!isExternal(suite) && suite.score && mean != null) return { suite, run, mean };
   }
   return null;
+}
+
+/**
+ * #22 alternatives for a model page. Recommendations need real runs on both sides; `allowMock` is for fixture
+ * rendering tests only.
+ */
+export function alternativesFor(m: Model, { allowMock = false }: { allowMock?: boolean } = {}) {
+  const head = headlineScore(m.id);
+  const runOf = (cid: string) => (head ? latestRunsBySuite(cid).find((x) => x.suite.id === head.suite.id)?.run : undefined);
+  const alts = rankAlternatives(
+    head ? { mean: head.mean, mock: head.run.meta.mock } : null,
+    candidatesFor(m, loadData().models),
+    (cid) => {
+      const r = runOf(cid);
+      const mean = r?.summary.overall?.score?.mean;
+      return { score: mean != null ? { mean, mock: r!.meta.mock } : null, benchmarked: runsFor(cid).some((x) => !x.meta.mock) };
+    },
+    { allowMock },
+  );
+  return { head, alts, runOf };
 }

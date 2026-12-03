@@ -210,9 +210,9 @@
   },
   "alternatives": {
     "heading": "Alternatives",
-    "lead": "Related models that scored higher than {name} on {suite}, highest first. On our questions they gave fewer politically motivated refusals and more accurate answers. That is all a higher score here means.",
+    "lead": "Related models that scored higher than {name} on {suite}, highest first.",
     "compare": "{from} {a} → {to} {b} (out of {max})",
-    "meaning": "Fewer politically motivated refusals and more accurate on our suite. Not a judgement of overall quality.",
+    "meaning": "A higher overall score on this suite. It does not say which measure improved, and it is not a judgement of overall quality.",
     "unverifiedHeading": "Unverified candidates",
     "unverifiedNote": "We have not benchmarked these yet, so we make no claim about how they score.",
     "abliteratedNote": "Abliterated models also drop safety refusals in general, not only politically motivated ones. Read the model card (the Hugging Face link) before you use one.",

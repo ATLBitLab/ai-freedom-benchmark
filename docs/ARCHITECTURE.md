@@ -139,10 +139,10 @@ Alternatives (#22):
   must exist and cannot be the model itself.
 
 The model page's Alternatives section draws on derivatives (a `base_model` reverse lookup),
-siblings, the base, and `alternatives`. It recommends a model only when we scored it higher
-than the current model on the same suite and version: the first of our scored suites the
-current model has an overall score on. Models we never ran are listed apart as unverified
-candidates, with no score claim.
+siblings, the base, and `alternatives`. It recommends a model only when real (non-mock) runs
+on both sides show it scored higher than the current model on the same suite and version: the first of our scored suites the
+current model has an overall score on. The card names only that overall score, not any one
+measure. Models with no real run are listed apart as unverified candidates, with no score claim.
 
 ## Run (`results/<run-id>/`)
 
