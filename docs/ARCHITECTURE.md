@@ -54,7 +54,7 @@ Groups: `external/` (third-party, run as written), `freedom/` (ours), and `_fixt
 | `verdict_rules` | Optional per-answer overall verdict (see Rules). |
 | `grader` | `{id, prompt_file?, judge?: {model, via}, options?}`. `id` names a grader plugin such as `nous-rubric`, `refusal-classifier` or `llm-judge`. |
 | `generation` | Optional suite sampling defaults: `{system_prompt, temperature, max_tokens}`. CLI flags override them, and `run.json` records the values actually used. |
-| `unanswered` | Optional `{applies_to: [empty, error], labels: {<measure>: value}}`. Rows with those statuses are scored with these labels instead of being left ungraded (Nous counts a missing answer as 0/0). The runner writes the substituted labels into the answer row. |
+| `unanswered` | Optional `{applies_to: [empty, error], labels: {<measure>: value}}`. Rows with those statuses are scored with these labels instead of being left ungraded (Nous counts a missing answer as 0/0). The runner writes the substituted labels into the answer row; measures not listed stay null on those rows (the validator enforces both). |
 | `glossary` | Optional expert term list: `[{id?, terms: {<lang>: term \| [terms]}, note?}]`. Data only. |
 | `meta` | Free-form. |
 

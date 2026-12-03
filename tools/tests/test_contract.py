@@ -232,3 +232,9 @@ def test_unanswered_rows_with_configured_labels_pass(tmp_path):
 def test_error_labels_without_unanswered_block(tmp_path):
     errors = _with_unanswered(tmp_path, ["empty"], {"crunch": 0, "bruised": None, "sweetness": None})
     assert any("error rows must have null labels" in e for e in errors), errors
+
+
+def test_unanswered_partial_policy_requires_null_for_unconfigured(tmp_path):
+    errors = _with_unanswered(tmp_path, ["error"], {"crunch": 0, "bruised": True, "sweetness": 1})
+    assert any("must leave bruised null" in e for e in errors), errors
+    assert any("must leave sweetness null" in e for e in errors), errors

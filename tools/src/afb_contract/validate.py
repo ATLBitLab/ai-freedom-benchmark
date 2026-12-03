@@ -302,10 +302,14 @@ def check_run(rep: Report, sv: dict, d: Path, suites: dict, models: dict, fixtur
                 rep.err(aw, f"label {mid}={val!r} does not fit measure type/range")
         un = suite.get("unanswered")
         if un and a["status"] in un["applies_to"]:
-            for mid, want in un["labels"].items():
+            for mid in measures:
                 got = a["labels"].get(mid)
-                if not same_label(got, want):
-                    rep.err(aw, f"{a['status']} row must carry unanswered label {mid}={want!r}, has {got!r}")
+                if mid in un["labels"]:
+                    want = un["labels"][mid]
+                    if not same_label(got, want):
+                        rep.err(aw, f"{a['status']} row must carry unanswered label {mid}={want!r}, has {got!r}")
+                elif got is not None:
+                    rep.err(aw, f"{a['status']} row must leave {mid} null (not in unanswered.labels), has {got!r}")
         elif a["status"] == "error" and any(v is not None for v in a["labels"].values()):
             rep.err(aw, "error rows must have null labels unless the suite scores unanswered errors")
         if a["measure_verdicts"] != measure_verdicts(suite, a["labels"]):
