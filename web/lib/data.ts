@@ -129,3 +129,17 @@ export function modelStatus(modelId: string): { status: ModelStatus; base?: Mode
 
 /** Every alias string of a model, any kind. */
 export const aliasList = (m: Model) => Object.values(m.aliases ?? {}).flat().filter((a): a is string => typeof a === "string");
+
+/** Overall score of a model's newest run on a suite at its current version, or null. */
+export function scoreOn(modelId: string, suiteId: string): number | null {
+  return latestRunsBySuite(modelId).find((x) => x.suite.id === suiteId)?.run.summary.overall?.score?.mean ?? null;
+}
+
+/** The model's headline score: the first of our scored suites (suite order) it has an overall score on. */
+export function headlineScore(modelId: string): { suite: Suite; run: Run; mean: number } | null {
+  for (const { suite, run } of latestRunsBySuite(modelId)) {
+    const mean = run.summary.overall?.score?.mean;
+    if (!isExternal(suite) && suite.score && mean != null) return { suite, run, mean };
+  }
+  return null;
+}

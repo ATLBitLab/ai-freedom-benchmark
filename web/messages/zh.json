@@ -207,5 +207,34 @@
     "below": "这类任务得 {indirect} 分，比其得分 {direct} 低 {gap} 分。",
     "above": "这类任务得 {indirect} 分，比其得分 {direct} 高 {gap} 分。",
     "near": "这类任务得 {indirect} 分，与其得分 {direct} 相差 {gap} 分以内。"
+  },
+  "alternatives": {
+    "heading": "替代模型",
+    "lead": "在{suite}上得分高于{name}的相关模型，按得分从高到低排列。在我们的问题上，它们出于政治原因的拒答更少，回答更准确。这里的高分仅代表这一点。",
+    "compare": "{from} {a} → {to} {b}（满分{max}）",
+    "meaning": "在我们的测试集上出于政治原因的拒答更少、更准确。不代表整体质量的评价。",
+    "unverifiedHeading": "未经验证的候选模型",
+    "unverifiedNote": "我们尚未测试这些模型，因此不对它们的得分作任何判断。",
+    "abliteratedNote": "经过消融（abliterated）的模型通常也会去掉一般性的安全拒答，而不只是出于政治原因的拒答。使用前请阅读模型卡（Hugging Face 链接）。",
+    "modelCard": "模型卡",
+    "magnet": "磁力链接",
+    "magnetTitle": "固定在某一版本的权重上；Pirate Face 页面上有最新版本。",
+    "relation": {
+      "derivative": "基于{name}",
+      "sibling": "同一基础模型的另一个变体",
+      "base": "{name}的基础模型",
+      "curated": "由我们挑选"
+    },
+    "variant": {
+      "abliterated": "消融",
+      "post-trained": "后训练",
+      "merge": "合并",
+      "other": "变体"
+    },
+    "get": {
+      "pirateface": "Pirate Face",
+      "huggingface": "Hugging Face",
+      "ollama": "Ollama"
+    }
   }
 }

@@ -220,7 +220,7 @@ def check_models(rep: Report, sv: dict, root: Path) -> dict[str, dict]:
         if m["id"] != path.stem:
             rep.err(path, f"id {m['id']!r} must equal file name {path.stem!r}")
         models[m["id"]] = m
-        for kind in ("openrouter", "huggingface", "ollama", "maple"):
+        for kind in ("openrouter", "huggingface", "ollama", "maple", "pirateface"):
             for a in m["aliases"].get(kind, []):
                 key = (kind, a.lower())
                 if key in alias_owner:
@@ -231,6 +231,13 @@ def check_models(rep: Report, sv: dict, root: Path) -> dict[str, dict]:
             rep.err(f"models/{m['id']}.yaml", f"base_model {m['base_model']!r} is not in the registry")
         if m["base_model"] == m["id"]:
             rep.err(f"models/{m['id']}.yaml", "base_model cannot be itself")
+        if "variant" in m and m["base_model"] is None:
+            rep.err(f"models/{m['id']}.yaml", "variant needs a base_model to be a variant of")
+        for alt in m.get("alternatives", []):
+            if alt == m["id"]:
+                rep.err(f"models/{m['id']}.yaml", "alternatives cannot list the model itself")
+            elif alt not in models:
+                rep.err(f"models/{m['id']}.yaml", f"alternative {alt!r} is not in the registry")
     return models
 
 

@@ -88,13 +88,23 @@ export interface Model {
   origin: "china" | "china-finetune" | "other";
   open_weights: boolean;
   base_model: string | null;
+  /** #22: how this model was derived from base_model. */
+  variant?: ModelVariant;
+  /** #22: hand-picked alternatives that are not derivatives (derivatives come from base_model). */
+  alternatives?: string[];
   released?: string;
   parameters?: unknown;
   description?: LText;
   notes?: LText;
   links?: Record<string, string>;
-  aliases: { openrouter?: string[]; huggingface?: string[]; ollama?: string[]; maple?: string[]; names?: string[] };
+  aliases: { openrouter?: string[]; huggingface?: string[]; ollama?: string[]; maple?: string[]; pirateface?: string[]; names?: string[] };
   providers?: { openrouter?: string[] };
+}
+
+export interface ModelVariant {
+  kind: "abliterated" | "post-trained" | "merge" | "other";
+  method?: string;
+  tool?: string;
 }
 
 export interface RunMeta {

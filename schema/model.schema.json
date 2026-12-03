@@ -48,6 +48,43 @@
       ],
       "description": "Canonical id of the base model in this registry, or null."
     },
+    "variant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "description": "How this model was derived from base_model. Requires base_model.",
+      "properties": {
+        "kind": {
+          "enum": [
+            "abliterated",
+            "post-trained",
+            "merge",
+            "other"
+          ]
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What was done, e.g. 'post-trained on 40k censored-topic prompts'."
+        },
+        "tool": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Tool or recipe used, e.g. a repository URL or name."
+        }
+      }
+    },
+    "alternatives": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9.-]*$"
+      },
+      "description": "Registry ids of hand-picked alternatives that are not derivatives (derivatives are found through base_model). The site recommends one only when we have scored it higher."
+    },
     "released": {
       "type": "string",
       "pattern": "^\\d{4}-\\d{2}(-\\d{2})?$"
@@ -91,6 +128,14 @@
             "type": "string"
           },
           "description": "Model ids on a Maple proxy."
+        },
+        "pirateface": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(magnet:\\?xt=urn:btih:[A-Za-z0-9]+(&\\S*)?|https://pirateface\\.co/\\S+)$"
+          },
+          "description": "Pirate Face downloads. Prefer the page URL https://pirateface.co/<org>/<repo>: a magnet URI (magnet:?xt=urn:btih:...&...) is pinned to one Hugging Face revision and goes stale."
         }
       }
     },

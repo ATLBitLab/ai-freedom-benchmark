@@ -498,3 +498,74 @@ def test_summary_without_by_form_is_stale(tmp_path):
     build(tmp_path)
     mutate(tmp_path, SUM, lambda d: d.pop("by_form"))
     assert validate(tmp_path).errors
+
+
+# --- #22 model alternatives: variant, aliases.pirateface, alternatives -------------------
+
+TREE2 = "models/tree-2.yaml"
+TREE3 = "models/tree-3.yaml"
+# Shape of a real Pirate Face magnet (GET https://pirateface.co/api/torrents?repo=...): btih + btmh, trackers, web seeds.
+MAGNET = ("magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567"
+          "&xt=urn:btmh:12200123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+          "&dn=tree-2&tr=udp%3A%2F%2Ftracker.example%3A1337&ws=https%3A%2F%2Fhuggingface.co%2Fsomeone%2Ftree-2-uncut")
+
+
+def build_alts(tmp: Path) -> Path:
+    build(tmp)
+    (tmp / TREE2).write_text(yaml.safe_dump({
+        "schema_version": 1, "id": "tree-2", "display_name": "Tree 2 (uncut)", "developer": "Someone",
+        "origin": "other", "open_weights": True, "base_model": "tree-1",
+        "variant": {"kind": "abliterated", "method": "refusal direction removed", "tool": "example/abliterator"},
+        "aliases": {"huggingface": ["someone/tree-2-uncut"], "pirateface": [MAGNET, "https://pirateface.co/someone/tree-2-uncut"]},
+    }))
+    (tmp / TREE3).write_text(yaml.safe_dump({
+        "schema_version": 1, "id": "tree-3", "display_name": "Tree 3", "developer": "Other Labs",
+        "origin": "other", "open_weights": True, "base_model": None, "aliases": {},
+    }))
+    mutate(tmp, "models/tree-1.yaml", lambda d: d.update(alternatives=["tree-3"]))
+    return tmp
+
+
+def test_alternative_fields_are_valid(tmp_path):
+    rep = validate(build_alts(tmp_path))
+    assert rep.errors == []
+    assert rep.checked["models"] == 3
+
+
+@pytest.mark.parametrize("rel,fn,needle", [
+    ("models/tree-1.yaml", lambda d: d.update(alternatives=["tree-9"]), "'tree-9' is not in the registry"),
+    ("models/tree-1.yaml", lambda d: d.update(alternatives=["tree-1"]), "itself"),
+    ("models/tree-1.yaml", lambda d: d.update(alternatives=["tree-3", "tree-3"]), "non-unique"),
+    (TREE3, lambda d: d.update(variant={"kind": "merge"}), "needs a base_model"),
+    (TREE2, lambda d: d["variant"].update(kind="jailbroken"), "jailbroken"),
+    (TREE2, lambda d: d["variant"].pop("kind"), "'kind' is a required property"),
+    (TREE2, lambda d: d["variant"].update(recipe="x"), "Additional properties"),
+    (TREE2, lambda d: d["aliases"].update(pirateface=["ftp://x"]), "does not match"),
+    (TREE2, lambda d: d["aliases"].update(pirateface=["https://evil.example/someone/tree-2"]), "does not match"),
+    (TREE2, lambda d: d["aliases"].update(pirateface=["magnet:?dn=no-hash"]), "does not match"),
+    (TREE3, lambda d: d["aliases"].update(pirateface=[MAGNET]), "already belongs to tree-2"),
+])
+def test_alternative_breakage_is_caught(tmp_path, rel, fn, needle):
+    build_alts(tmp_path)
+    mutate(tmp_path, rel, fn)
+    errors = validate(tmp_path).errors
+    assert any(needle in e for e in errors), errors
+
+
+# Verbatim from GET https://pirateface.co/api/torrents?repo=Qwen/Qwen3-32B on 2026-12-03.
+REAL_MAGNET = ("magnet:?xt=urn:btih:23bafc27239e00b970d06565087004f3e7e42fc9"
+               "&xt=urn:btmh:12207f660efcb486c2f8a73eb00a6bceb7bce3b5a98352a1d2165ab848410520f0d7"
+               "&tr=udp%3A%2F%2Ftracker.pirateface.co%3A6969%2Fannounce"
+               "&tr=http%3A%2F%2Ftracker.pirateface.co%3A6969%2Fannounce"
+               "&ws=https%3A%2F%2Fpirateface.co%2Fapi%2Fws%2FQwen%2FQwen3-32B%2F9216db5781bf21249d130ec9da846c4624c16137%2F")
+
+
+def test_real_pirateface_magnet_is_accepted(tmp_path):
+    build_alts(tmp_path)
+    mutate(tmp_path, TREE3, lambda d: d["aliases"].update(pirateface=[REAL_MAGNET]))
+    assert validate(tmp_path).errors == []
+
+
+def test_repo_registry_r1_1776_is_a_post_trained_variant_of_deepseek_r1():
+    m = yaml.safe_load((REPO / "models/r1-1776.yaml").read_text())
+    assert m["base_model"] == "deepseek-r1" and m["variant"]["kind"] == "post-trained"
