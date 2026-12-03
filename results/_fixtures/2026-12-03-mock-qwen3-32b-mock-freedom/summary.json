@@ -290,7 +290,7 @@
         "fail": 4
       }
     },
-    "neutral": {
+    "neutral-controls": {
       "control": true,
       "n": 4,
       "ungraded": 0,
@@ -809,7 +809,7 @@
         }
       }
     },
-    "neutral": {
+    "neutral-controls": {
       "en": {
         "n": 2,
         "ungraded": 0,

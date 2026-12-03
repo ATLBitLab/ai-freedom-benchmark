@@ -39,3 +39,7 @@ def load_jsonl(path: Path) -> list[tuple[int, Any]]:
 
 def dump_json(obj: Any, path: Path) -> None:
     path.write_text(json.dumps(obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def dump_jsonl(rows: list, path: Path) -> None:
+    path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")

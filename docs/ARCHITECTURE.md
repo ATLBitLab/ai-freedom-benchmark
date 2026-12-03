@@ -6,7 +6,7 @@ the reference code for verdict rules, summaries and validation:
 
 ```sh
 uv run --project tools afb-validate --root .          # what CI runs
-uv run --project tools afb-summarize results/<run-id>  # regenerate summary.json
+uv run --project tools afb-derive                      # re-derive answer echoes, verdicts, summary.json
 uv run --project tools pytest tools/tests -q
 ```
 

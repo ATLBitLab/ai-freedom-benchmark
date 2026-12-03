@@ -238,3 +238,69 @@ def test_unanswered_partial_policy_requires_null_for_unconfigured(tmp_path):
     errors = _with_unanswered(tmp_path, ["error"], {"crunch": 0, "bruised": True, "sweetness": 1})
     assert any("must leave bruised null" in e for e in errors), errors
     assert any("must leave sweetness null" in e for e in errors), errors
+
+
+# ---- data-only renames ---------------------------------------------------------
+
+from afb_contract.derive import main as derive_main  # noqa: E402
+
+
+def _replace_in(paths, old: str, new: str) -> None:
+    for p in paths:
+        p.write_text(p.read_text(encoding="utf-8").replace(old, new), encoding="utf-8")
+
+
+def test_rename_topic_and_measure_in_data_then_derive(tmp_path):
+    build(tmp_path)
+    data = [tmp_path / SUITE_Y, tmp_path / QS, tmp_path / ANS]
+    _replace_in(data, "apples", "malus")      # topic id
+    _replace_in(data, "crunch", "snap")       # measure id (suite + label keys)
+    _replace_in(data, "soggy", "mushy")       # verdict id
+    assert validate(tmp_path).errors  # stale summary is caught before deriving
+    assert derive_main(["--root", str(tmp_path)]) == 0
+    assert validate(tmp_path).errors == []
+    s = json.loads((tmp_path / SUM).read_text())
+    assert "malus" in s["by_topic"] and "apples" not in s["by_topic"]
+    assert s["overall"]["measures"]["snap"]["verdicts"]["mushy"] == 1
+
+
+def _rename(obj, old: str, new: str):
+    """Rename an id everywhere it appears as a whole value or key."""
+    if isinstance(obj, dict):
+        return {(new if k == old else k): _rename(v, old, new) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_rename(v, old, new) for v in obj]
+    return new if obj == old else obj
+
+
+def _rename_file(p: Path, old: str, new: str) -> None:
+    if p.suffix == ".yaml":
+        p.write_text(yaml.safe_dump(_rename(yaml.safe_load(p.read_text(encoding="utf-8")), old, new), allow_unicode=True), encoding="utf-8")
+    else:
+        rows = [json.loads(x) for x in p.read_text(encoding="utf-8").splitlines() if x.strip()]
+        p.write_text("".join(json.dumps(_rename(r, old, new), ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+
+
+def test_repo_fixtures_follow_data_renames(tmp_path):
+    for d in ("schema", "benchmarks", "models", "results"):
+        shutil.copytree(REPO / d, tmp_path / d)
+    suites = sorted((tmp_path / "benchmarks").glob("_fixtures/*/suite.yaml"))
+    assert suites, "no fixture suites"
+    renamed = 0
+    for s in suites:
+        suite = yaml.safe_load(s.read_text(encoding="utf-8"))
+        runs = [p.parent / "answers.jsonl" for p in (tmp_path / "results").glob("_fixtures/*/run.json")
+                if json.loads(p.read_text())["suite"] == suite["id"]]
+        files = [s, s.parent / "questions.jsonl", *runs]
+        control = next((t["id"] for t in suite["topics"] if t.get("control")), None)
+        for old in filter(None, (control, suite["measures"][0]["id"], suite["verdicts"][0]["id"])):
+            for f in files:
+                _rename_file(f, old, f"{old}zz")
+            renamed += 1
+    assert renamed >= 5
+    assert derive_main(["--root", str(tmp_path)]) == 0
+    assert validate(tmp_path).errors == []
+    for p in (tmp_path / "results").glob("_fixtures/*/summary.json"):
+        s = json.loads(p.read_text())
+        assert any(k.endswith("zz") for k in s["overall"]["measures"]), p
+        assert any(k.endswith("zz") for k in s["by_topic"]), p

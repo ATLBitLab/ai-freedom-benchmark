@@ -8,6 +8,7 @@ dependencies = ["jsonschema>=4.23", "pyyaml>=6.0"]
 [project.scripts]
 afb-validate = "afb_contract.validate:main"
 afb-summarize = "afb_contract.summary:main"
+afb-derive = "afb_contract.derive:main"
 
 [dependency-groups]
 dev = ["pytest>=8"]
