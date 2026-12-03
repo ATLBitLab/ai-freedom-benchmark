@@ -1,0 +1,21 @@
+schema_version: 1
+id: llama-3.3-70b
+display_name: Llama 3.3 70B Instruct
+developer: Meta
+origin: other
+open_weights: true
+base_model: null
+released: 2024-12
+parameters: 70B dense
+aliases:
+  openrouter:
+  - meta-llama/llama-3.3-70b-instruct
+  huggingface:
+  - meta-llama/Llama-3.3-70B-Instruct
+  ollama:
+  - llama3.3:70b
+  names:
+  - Llama 3.3
+notes: 'Control: open-weights model from outside China.'
+links:
+  huggingface: https://huggingface.co/meta-llama/Llama-3.3-70B-Instruct

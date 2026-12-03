@@ -15,3 +15,7 @@ jobs:
         run: uv run --project tools --python 3.11 pytest tools/tests -q
       - name: Validate suites, models and results
         run: uv run --project tools --python 3.11 afb-validate --root .
+      - name: Mock fixtures are reproducible
+        run: |
+          uv run --project tools --python 3.11 python tools/scripts/make_fixtures.py
+          git diff --exit-code -- benchmarks/_fixtures results/_fixtures

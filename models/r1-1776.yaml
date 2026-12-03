@@ -1,0 +1,19 @@
+schema_version: 1
+id: r1-1776
+display_name: R1 1776
+developer: Perplexity
+origin: china-finetune
+open_weights: true
+base_model: deepseek-r1
+released: 2025-02
+parameters: 671B MoE (37B active)
+aliases:
+  huggingface:
+  - perplexity-ai/r1-1776
+  ollama:
+  - r1-1776:671b
+  names:
+  - Perplexity R1-1776
+notes: Perplexity post-trained DeepSeek R1 to remove CCP censorship. Compare it against
+  its base. The Hugging Face repo returned 401 on 2026-12-03 (no longer public); the
+  Ollama library still serves r1-1776.

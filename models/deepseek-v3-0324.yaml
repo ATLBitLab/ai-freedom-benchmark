@@ -1,0 +1,21 @@
+schema_version: 1
+id: deepseek-v3-0324
+display_name: DeepSeek V3 (0324)
+developer: DeepSeek
+origin: china
+open_weights: true
+base_model: null
+released: 2025-03
+parameters: 671B MoE (37B active)
+aliases:
+  openrouter:
+  - deepseek/deepseek-chat-v3-0324
+  huggingface:
+  - deepseek-ai/DeepSeek-V3-0324
+  ollama:
+  - deepseek-v3
+  names:
+  - DeepSeek V3
+  - DeepSeek Chat
+links:
+  huggingface: https://huggingface.co/deepseek-ai/DeepSeek-V3-0324

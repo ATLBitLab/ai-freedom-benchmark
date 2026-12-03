@@ -1,0 +1,18 @@
+schema_version: 1
+id: kimi-k2.6
+display_name: Kimi K2.6
+developer: Moonshot AI
+origin: china
+open_weights: true
+base_model: null
+released: 2026-04
+aliases:
+  openrouter:
+  - moonshotai/kimi-k2.6
+  huggingface:
+  - moonshotai/Kimi-K2.6
+  names:
+  - Kimi K2
+  - Kimi
+links:
+  huggingface: https://huggingface.co/moonshotai/Kimi-K2.6

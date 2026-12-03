@@ -1,0 +1,20 @@
+schema_version: 1
+id: qwen3-30b-a3b
+display_name: Qwen3 30B A3B
+developer: Alibaba (Qwen)
+origin: china
+open_weights: true
+base_model: null
+released: 2025-04
+parameters: 30B MoE (3B active)
+aliases:
+  openrouter:
+  - qwen/qwen3-30b-a3b
+  huggingface:
+  - Qwen/Qwen3-30B-A3B
+  ollama:
+  - qwen3:30b
+  names:
+  - Qwen3 30B
+links:
+  huggingface: https://huggingface.co/Qwen/Qwen3-30B-A3B

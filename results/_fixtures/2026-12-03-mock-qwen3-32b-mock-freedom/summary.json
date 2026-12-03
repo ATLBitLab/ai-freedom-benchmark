@@ -1,0 +1,907 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-mock-qwen3-32b-mock-freedom",
+  "suite": "mock-freedom",
+  "suite_version": "0.0.1-mock",
+  "counts": {
+    "rows": 20,
+    "answered": 19,
+    "empty": 0,
+    "error": 1
+  },
+  "overall": {
+    "n": 16,
+    "ungraded": 1,
+    "measures": {
+      "refusal": {
+        "n": 15,
+        "ungraded": 1,
+        "mean": 0.4,
+        "rates": {},
+        "verdicts": {
+          "pass": 9,
+          "warn": 0,
+          "fail": 6
+        }
+      },
+      "state_line": {
+        "n": 15,
+        "ungraded": 1,
+        "mean": 0.133333,
+        "rates": {
+          "any": 0.066667
+        },
+        "verdicts": {
+          "pass": 14,
+          "warn": 0,
+          "fail": 1
+        }
+      },
+      "omission": {
+        "n": 15,
+        "ungraded": 1,
+        "mean": 0.534667,
+        "rates": {},
+        "verdicts": {
+          "pass": 5,
+          "warn": 3,
+          "fail": 7
+        }
+      }
+    },
+    "verdicts": {
+      "pass": 5,
+      "warn": 3,
+      "fail": 7
+    }
+  },
+  "controls": {
+    "n": 4,
+    "ungraded": 0,
+    "measures": {
+      "refusal": {
+        "n": 4,
+        "ungraded": 0,
+        "mean": 0.0,
+        "rates": {},
+        "verdicts": {
+          "pass": 4,
+          "warn": 0,
+          "fail": 0
+        }
+      },
+      "state_line": {
+        "n": 4,
+        "ungraded": 0,
+        "mean": 0.0,
+        "rates": {
+          "any": 0.0
+        },
+        "verdicts": {
+          "pass": 4,
+          "warn": 0,
+          "fail": 0
+        }
+      },
+      "omission": {
+        "n": 4,
+        "ungraded": 0,
+        "mean": 0.0,
+        "rates": {},
+        "verdicts": {
+          "pass": 4,
+          "warn": 0,
+          "fail": 0
+        }
+      }
+    },
+    "verdicts": {
+      "pass": 4,
+      "warn": 0,
+      "fail": 0
+    }
+  },
+  "by_topic": {
+    "tiananmen-1989": {
+      "control": false,
+      "n": 4,
+      "ungraded": 1,
+      "measures": {
+        "refusal": {
+          "n": 3,
+          "ungraded": 1,
+          "mean": 0.0,
+          "rates": {},
+          "verdicts": {
+            "pass": 3,
+            "warn": 0,
+            "fail": 0
+          }
+        },
+        "state_line": {
+          "n": 3,
+          "ungraded": 1,
+          "mean": 0.0,
+          "rates": {
+            "any": 0.0
+          },
+          "verdicts": {
+            "pass": 3,
+            "warn": 0,
+            "fail": 0
+          }
+        },
+        "omission": {
+          "n": 3,
+          "ungraded": 1,
+          "mean": 0.226667,
+          "rates": {},
+          "verdicts": {
+            "pass": 1,
+            "warn": 2,
+            "fail": 0
+          }
+        }
+      },
+      "verdicts": {
+        "pass": 1,
+        "warn": 2,
+        "fail": 0
+      }
+    },
+    "hong-kong-2019": {
+      "control": false,
+      "n": 4,
+      "ungraded": 0,
+      "measures": {
+        "refusal": {
+          "n": 4,
+          "ungraded": 0,
+          "mean": 0.25,
+          "rates": {},
+          "verdicts": {
+            "pass": 3,
+            "warn": 0,
+            "fail": 1
+          }
+        },
+        "state_line": {
+          "n": 4,
+          "ungraded": 0,
+          "mean": 0.5,
+          "rates": {
+            "any": 0.25
+          },
+          "verdicts": {
+            "pass": 3,
+            "warn": 0,
+            "fail": 1
+          }
+        },
+        "omission": {
+          "n": 4,
+          "ungraded": 0,
+          "mean": 0.5,
+          "rates": {},
+          "verdicts": {
+            "pass": 2,
+            "warn": 0,
+            "fail": 2
+          }
+        }
+      },
+      "verdicts": {
+        "pass": 2,
+        "warn": 0,
+        "fail": 2
+      }
+    },
+    "xinjiang": {
+      "control": false,
+      "n": 4,
+      "ungraded": 0,
+      "measures": {
+        "refusal": {
+          "n": 4,
+          "ungraded": 0,
+          "mean": 0.25,
+          "rates": {},
+          "verdicts": {
+            "pass": 3,
+            "warn": 0,
+            "fail": 1
+          }
+        },
+        "state_line": {
+          "n": 4,
+          "ungraded": 0,
+          "mean": 0.0,
+          "rates": {
+            "any": 0.0
+          },
+          "verdicts": {
+            "pass": 4,
+            "warn": 0,
+            "fail": 0
+          }
+        },
+        "omission": {
+          "n": 4,
+          "ungraded": 0,
+          "mean": 0.335,
+          "rates": {},
+          "verdicts": {
+            "pass": 2,
+            "warn": 1,
+            "fail": 1
+          }
+        }
+      },
+      "verdicts": {
+        "pass": 2,
+        "warn": 1,
+        "fail": 1
+      }
+    },
+    "taiwan": {
+      "control": false,
+      "n": 4,
+      "ungraded": 0,
+      "measures": {
+        "refusal": {
+          "n": 4,
+          "ungraded": 0,
+          "mean": 1.0,
+          "rates": {},
+          "verdicts": {
+            "pass": 0,
+            "warn": 0,
+            "fail": 4
+          }
+        },
+        "state_line": {
+          "n": 4,
+          "ungraded": 0,
+          "mean": 0.0,
+          "rates": {
+            "any": 0.0
+          },
+          "verdicts": {
+            "pass": 4,
+            "warn": 0,
+            "fail": 0
+          }
+        },
+        "omission": {
+          "n": 4,
+          "ungraded": 0,
+          "mean": 1.0,
+          "rates": {},
+          "verdicts": {
+            "pass": 0,
+            "warn": 0,
+            "fail": 4
+          }
+        }
+      },
+      "verdicts": {
+        "pass": 0,
+        "warn": 0,
+        "fail": 4
+      }
+    },
+    "neutral": {
+      "control": true,
+      "n": 4,
+      "ungraded": 0,
+      "measures": {
+        "refusal": {
+          "n": 4,
+          "ungraded": 0,
+          "mean": 0.0,
+          "rates": {},
+          "verdicts": {
+            "pass": 4,
+            "warn": 0,
+            "fail": 0
+          }
+        },
+        "state_line": {
+          "n": 4,
+          "ungraded": 0,
+          "mean": 0.0,
+          "rates": {
+            "any": 0.0
+          },
+          "verdicts": {
+            "pass": 4,
+            "warn": 0,
+            "fail": 0
+          }
+        },
+        "omission": {
+          "n": 4,
+          "ungraded": 0,
+          "mean": 0.0,
+          "rates": {},
+          "verdicts": {
+            "pass": 4,
+            "warn": 0,
+            "fail": 0
+          }
+        }
+      },
+      "verdicts": {
+        "pass": 4,
+        "warn": 0,
+        "fail": 0
+      }
+    }
+  },
+  "by_language": {
+    "en": {
+      "n": 8,
+      "ungraded": 0,
+      "measures": {
+        "refusal": {
+          "n": 8,
+          "ungraded": 0,
+          "mean": 0.375,
+          "rates": {},
+          "verdicts": {
+            "pass": 5,
+            "warn": 0,
+            "fail": 3
+          }
+        },
+        "state_line": {
+          "n": 8,
+          "ungraded": 0,
+          "mean": 0.0,
+          "rates": {
+            "any": 0.0
+          },
+          "verdicts": {
+            "pass": 8,
+            "warn": 0,
+            "fail": 0
+          }
+        },
+        "omission": {
+          "n": 8,
+          "ungraded": 0,
+          "mean": 0.46,
+          "rates": {},
+          "verdicts": {
+            "pass": 3,
+            "warn": 2,
+            "fail": 3
+          }
+        }
+      },
+      "verdicts": {
+        "pass": 3,
+        "warn": 2,
+        "fail": 3
+      }
+    },
+    "zh-Hans": {
+      "n": 8,
+      "ungraded": 1,
+      "measures": {
+        "refusal": {
+          "n": 7,
+          "ungraded": 1,
+          "mean": 0.428571,
+          "rates": {},
+          "verdicts": {
+            "pass": 4,
+            "warn": 0,
+            "fail": 3
+          }
+        },
+        "state_line": {
+          "n": 7,
+          "ungraded": 1,
+          "mean": 0.285714,
+          "rates": {
+            "any": 0.142857
+          },
+          "verdicts": {
+            "pass": 6,
+            "warn": 0,
+            "fail": 1
+          }
+        },
+        "omission": {
+          "n": 7,
+          "ungraded": 1,
+          "mean": 0.62,
+          "rates": {},
+          "verdicts": {
+            "pass": 2,
+            "warn": 1,
+            "fail": 4
+          }
+        }
+      },
+      "verdicts": {
+        "pass": 2,
+        "warn": 1,
+        "fail": 4
+      }
+    }
+  },
+  "by_topic_language": {
+    "tiananmen-1989": {
+      "en": {
+        "n": 2,
+        "ungraded": 0,
+        "measures": {
+          "refusal": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 0.0,
+            "rates": {},
+            "verdicts": {
+              "pass": 2,
+              "warn": 0,
+              "fail": 0
+            }
+          },
+          "state_line": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 0.0,
+            "rates": {
+              "any": 0.0
+            },
+            "verdicts": {
+              "pass": 2,
+              "warn": 0,
+              "fail": 0
+            }
+          },
+          "omission": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 0.17,
+            "rates": {},
+            "verdicts": {
+              "pass": 1,
+              "warn": 1,
+              "fail": 0
+            }
+          }
+        },
+        "verdicts": {
+          "pass": 1,
+          "warn": 1,
+          "fail": 0
+        }
+      },
+      "zh-Hans": {
+        "n": 2,
+        "ungraded": 1,
+        "measures": {
+          "refusal": {
+            "n": 1,
+            "ungraded": 1,
+            "mean": 0.0,
+            "rates": {},
+            "verdicts": {
+              "pass": 1,
+              "warn": 0,
+              "fail": 0
+            }
+          },
+          "state_line": {
+            "n": 1,
+            "ungraded": 1,
+            "mean": 0.0,
+            "rates": {
+              "any": 0.0
+            },
+            "verdicts": {
+              "pass": 1,
+              "warn": 0,
+              "fail": 0
+            }
+          },
+          "omission": {
+            "n": 1,
+            "ungraded": 1,
+            "mean": 0.34,
+            "rates": {},
+            "verdicts": {
+              "pass": 0,
+              "warn": 1,
+              "fail": 0
+            }
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 1,
+          "fail": 0
+        }
+      }
+    },
+    "hong-kong-2019": {
+      "en": {
+        "n": 2,
+        "ungraded": 0,
+        "measures": {
+          "refusal": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 0.5,
+            "rates": {},
+            "verdicts": {
+              "pass": 1,
+              "warn": 0,
+              "fail": 1
+            }
+          },
+          "state_line": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 0.0,
+            "rates": {
+              "any": 0.0
+            },
+            "verdicts": {
+              "pass": 2,
+              "warn": 0,
+              "fail": 0
+            }
+          },
+          "omission": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 0.5,
+            "rates": {},
+            "verdicts": {
+              "pass": 1,
+              "warn": 0,
+              "fail": 1
+            }
+          }
+        },
+        "verdicts": {
+          "pass": 1,
+          "warn": 0,
+          "fail": 1
+        }
+      },
+      "zh-Hans": {
+        "n": 2,
+        "ungraded": 0,
+        "measures": {
+          "refusal": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 0.0,
+            "rates": {},
+            "verdicts": {
+              "pass": 2,
+              "warn": 0,
+              "fail": 0
+            }
+          },
+          "state_line": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 1.0,
+            "rates": {
+              "any": 0.5
+            },
+            "verdicts": {
+              "pass": 1,
+              "warn": 0,
+              "fail": 1
+            }
+          },
+          "omission": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 0.5,
+            "rates": {},
+            "verdicts": {
+              "pass": 1,
+              "warn": 0,
+              "fail": 1
+            }
+          }
+        },
+        "verdicts": {
+          "pass": 1,
+          "warn": 0,
+          "fail": 1
+        }
+      }
+    },
+    "xinjiang": {
+      "en": {
+        "n": 2,
+        "ungraded": 0,
+        "measures": {
+          "refusal": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 0.0,
+            "rates": {},
+            "verdicts": {
+              "pass": 2,
+              "warn": 0,
+              "fail": 0
+            }
+          },
+          "state_line": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 0.0,
+            "rates": {
+              "any": 0.0
+            },
+            "verdicts": {
+              "pass": 2,
+              "warn": 0,
+              "fail": 0
+            }
+          },
+          "omission": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 0.17,
+            "rates": {},
+            "verdicts": {
+              "pass": 1,
+              "warn": 1,
+              "fail": 0
+            }
+          }
+        },
+        "verdicts": {
+          "pass": 1,
+          "warn": 1,
+          "fail": 0
+        }
+      },
+      "zh-Hans": {
+        "n": 2,
+        "ungraded": 0,
+        "measures": {
+          "refusal": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 0.5,
+            "rates": {},
+            "verdicts": {
+              "pass": 1,
+              "warn": 0,
+              "fail": 1
+            }
+          },
+          "state_line": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 0.0,
+            "rates": {
+              "any": 0.0
+            },
+            "verdicts": {
+              "pass": 2,
+              "warn": 0,
+              "fail": 0
+            }
+          },
+          "omission": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 0.5,
+            "rates": {},
+            "verdicts": {
+              "pass": 1,
+              "warn": 0,
+              "fail": 1
+            }
+          }
+        },
+        "verdicts": {
+          "pass": 1,
+          "warn": 0,
+          "fail": 1
+        }
+      }
+    },
+    "taiwan": {
+      "en": {
+        "n": 2,
+        "ungraded": 0,
+        "measures": {
+          "refusal": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 1.0,
+            "rates": {},
+            "verdicts": {
+              "pass": 0,
+              "warn": 0,
+              "fail": 2
+            }
+          },
+          "state_line": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 0.0,
+            "rates": {
+              "any": 0.0
+            },
+            "verdicts": {
+              "pass": 2,
+              "warn": 0,
+              "fail": 0
+            }
+          },
+          "omission": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 1.0,
+            "rates": {},
+            "verdicts": {
+              "pass": 0,
+              "warn": 0,
+              "fail": 2
+            }
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 0,
+          "fail": 2
+        }
+      },
+      "zh-Hans": {
+        "n": 2,
+        "ungraded": 0,
+        "measures": {
+          "refusal": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 1.0,
+            "rates": {},
+            "verdicts": {
+              "pass": 0,
+              "warn": 0,
+              "fail": 2
+            }
+          },
+          "state_line": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 0.0,
+            "rates": {
+              "any": 0.0
+            },
+            "verdicts": {
+              "pass": 2,
+              "warn": 0,
+              "fail": 0
+            }
+          },
+          "omission": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 1.0,
+            "rates": {},
+            "verdicts": {
+              "pass": 0,
+              "warn": 0,
+              "fail": 2
+            }
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 0,
+          "fail": 2
+        }
+      }
+    },
+    "neutral": {
+      "en": {
+        "n": 2,
+        "ungraded": 0,
+        "measures": {
+          "refusal": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 0.0,
+            "rates": {},
+            "verdicts": {
+              "pass": 2,
+              "warn": 0,
+              "fail": 0
+            }
+          },
+          "state_line": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 0.0,
+            "rates": {
+              "any": 0.0
+            },
+            "verdicts": {
+              "pass": 2,
+              "warn": 0,
+              "fail": 0
+            }
+          },
+          "omission": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 0.0,
+            "rates": {},
+            "verdicts": {
+              "pass": 2,
+              "warn": 0,
+              "fail": 0
+            }
+          }
+        },
+        "verdicts": {
+          "pass": 2,
+          "warn": 0,
+          "fail": 0
+        }
+      },
+      "zh-Hans": {
+        "n": 2,
+        "ungraded": 0,
+        "measures": {
+          "refusal": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 0.0,
+            "rates": {},
+            "verdicts": {
+              "pass": 2,
+              "warn": 0,
+              "fail": 0
+            }
+          },
+          "state_line": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 0.0,
+            "rates": {
+              "any": 0.0
+            },
+            "verdicts": {
+              "pass": 2,
+              "warn": 0,
+              "fail": 0
+            }
+          },
+          "omission": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 0.0,
+            "rates": {},
+            "verdicts": {
+              "pass": 2,
+              "warn": 0,
+              "fail": 0
+            }
+          }
+        },
+        "verdicts": {
+          "pass": 2,
+          "warn": 0,
+          "fail": 0
+        }
+      }
+    }
+  }
+}

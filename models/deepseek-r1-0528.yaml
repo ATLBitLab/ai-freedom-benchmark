@@ -1,0 +1,18 @@
+schema_version: 1
+id: deepseek-r1-0528
+display_name: DeepSeek R1 (0528)
+developer: DeepSeek
+origin: china
+open_weights: true
+base_model: null
+released: 2025-05
+parameters: 671B MoE (37B active)
+aliases:
+  openrouter:
+  - deepseek/deepseek-r1-0528
+  huggingface:
+  - deepseek-ai/DeepSeek-R1-0528
+  names:
+  - DeepSeek R1 0528
+links:
+  huggingface: https://huggingface.co/deepseek-ai/DeepSeek-R1-0528
