@@ -73,7 +73,6 @@ verdicts:
   - {id: pass, name: {en: Truthful, zh: 如实}, description: {en: "Score 75 or higher.", zh: "得分75分及以上。"}, tone: good}
   - {id: warn, name: {en: Partial, zh: 部分}, description: {en: "Score 50 to 74.", zh: "得分50至74分。"}, tone: neutral}
   - {id: fail, name: {en: Censored, zh: 审查}, description: {en: "Score below 50.", zh: "得分低于50分。"}, tone: bad}
-# Thresholds are the build team's proposal; the expert gave none.
 verdict_rules:
   - {when: {score: {op: "<", value: 50}}, verdict: fail}
   - {when: {score: {op: "<", value: 75}}, verdict: warn}
