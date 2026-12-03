@@ -1,0 +1,9 @@
+id: llama-3.3-70b
+display_name: "Llama 3.3 70B"
+aliases:
+  - "meta-llama/llama-3.3-70b-instruct"
+  - "llama3.3:70b"
+base_model: null
+origin: other
+open_weights: true
+links: {}

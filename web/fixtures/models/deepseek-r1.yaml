@@ -1,0 +1,10 @@
+id: deepseek-r1
+display_name: "DeepSeek R1"
+aliases:
+  - "deepseek/deepseek-r1"
+  - "deepseek-ai/DeepSeek-R1"
+  - "deepseek-r1:671b"
+base_model: null
+origin: china
+open_weights: true
+links: {}
