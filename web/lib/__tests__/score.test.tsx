@@ -112,6 +112,28 @@ describe("score suite (mock-scored)", () => {
   });
 });
 
+describe("forms kept out of overall never supply a headline cell's evidence", () => {
+  const { suite, run } = hit("mock-scored");
+  const out = new Set(suite.forms.filter((f) => f.in_overall === false).map((f) => f.id));
+  // Make every excluded answer the worst possible, on every measure and overall.
+  const zero = Object.fromEntries(suite.measures.map((ms) => [ms.id, ms.good === "higher" ? (ms.range?.[0] ?? 0) : (ms.range?.[1] ?? 1)]));
+  const worst = suite.verdicts[suite.verdicts.length - 1].id;
+  const rigged = { ...run, answers: run.answers.map((a) => (out.has(a.form) ? { ...a, labels: zero, verdict: worst } : a)) };
+  const excluded = new Set(run.answers.filter((a) => out.has(a.form)).map((a) => a.question_id));
+  const links = (g: ReturnType<typeof gridData>) =>
+    Object.values(g.cells).flatMap((byM) => Object.values(byM).flatMap((byL) => Object.values(byL).map((c) => c.href ?? "")));
+
+  it("has excluded answers in the fixture", () => expect(excluded.size).toBeGreaterThan(0));
+  it("links only headline answers, in the full grid and the featured slice", () => {
+    const g = gridData(getModel(MODEL)!, suite, rigged, verdictFor(suite, rigged, "en"), "en", getT("en"));
+    const all = [...links(g), ...(g.featured ? links(g.featured) : [])].filter(Boolean);
+    expect(all.length).toBeGreaterThan(0);
+    for (const h of all) for (const id of excluded) expect(h).not.toContain(`/${encodeURIComponent(id)}/`);
+    const g2 = gridData(getModel(MODEL)!, suite, rigged, verdictFor(suite, rigged, "en"), "en", getT("en"), new Set([...excluded]));
+    expect(links(g2).filter(Boolean)).toEqual([]);
+  });
+});
+
 describe("suite without a score renders as before", () => {
   const { suite, run } = hit("mock-freedom");
   it("has no score fields anywhere, so the grid has no score column or featured toggle", () => {
