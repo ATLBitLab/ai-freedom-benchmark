@@ -353,7 +353,22 @@ class Runner:
                 if line.strip():
                     r = json.loads(line)
                     self.rows[(r["question_id"], r["sample"])] = r
-        self.meter.spent += float(prog.get("spent_usd") or 0.0)
+        # Spend carries over. Reservations still outstanding when the earlier process stopped were
+        # dispatched (or about to be) with no settled charge: count each at its worst case (issue #12).
+        self._resumed_legacy = "reserved_usd" not in prog
+        carried = float(prog.get("reserved_usd") or 0.0)
+        in_flight = int(prog.get("in_flight") or 0)
+        self.meter.spent += float(prog.get("spent_usd") or 0.0) + carried
+        http = prog.get("http") or {}
+        self._http_base = {"attempts": int(http.get("attempts") or 0),
+                           "lost_after_dispatch": int(http.get("lost_after_dispatch") or 0) + in_flight}
+        if in_flight:
+            print(f"resume: {in_flight} request(s) were in flight when the earlier process stopped; counting "
+                  f"their reservations (${carried:.4f}) as spent", file=self.out)
+        closed = prog.get("meter_closed")
+        if closed and self.meter.budget is not None and not self.meter.closed:
+            self.meter.closed = (f"carried over from the earlier process: {closed}. Resume without --budget "
+                                 "(the OpenRouter key limit is the ceiling) to continue")
         self.regrade = bool(prog.get("regrade"))
 
     def _load_regrade(self, src: Path) -> None:
@@ -412,6 +427,8 @@ class Runner:
         self._judge_provider_seen: str | None = None
         self.meter = self.opts.meter or Meter(self.opts.budget)
         self._spent_before = self.meter.spent
+        self._http_base = {"attempts": 0, "lost_after_dispatch": 0}
+        self._resumed_legacy = False
         self.operator = self.opts.operator or os.environ.get("BENCH_OPERATOR")
         if not self.operator:
             raise RunError("set --operator (or BENCH_OPERATOR): who ran this, e.g. a GitHub handle")
@@ -431,10 +448,10 @@ class Runner:
         if self.opts.resume:
             self.run_id = self.opts.resume
             self._load_resume()
-            if self.opts.budget is not None:
-                print("warning: --budget on --resume counts only the spend recorded in .progress.json; requests "
-                      "in flight when the earlier process stopped are not counted (issue #12). The OpenRouter key "
-                      "limit is the hard ceiling.", file=self.out)
+            if self.opts.budget is not None and self._resumed_legacy:
+                print("warning: this run's .progress.json predates in-flight tracking, so --budget counts only its "
+                      "recorded spend; requests in flight when the earlier process stopped are not counted "
+                      "(issue #12). The OpenRouter key limit is the hard ceiling.", file=self.out)
         else:
             self.run_id = self.opts.run_id or self._new_run_id()
             if self.run_dir().exists():
@@ -458,6 +475,8 @@ class Runner:
         self.run_dir().mkdir(parents=True, exist_ok=True)
         self._write_run(self.started_at)
         self._write_progress()
+        # From here every reservation is on disk before its request is sent (issue #12).
+        self.meter.on_change = self._write_progress
         total = len(self.questions) * self.settings["samples"]
         print(f"run {self.run_id}: {len(todo)} to do, {total - len(todo)} already done", file=self.out)
         self._lock = asyncio.Lock()
@@ -467,6 +486,7 @@ class Runner:
         try:
             await asyncio.gather(*(self._worker(queue) for _ in range(max(1, self.opts.concurrency))))
         finally:
+            self.meter.on_change = None
             await self.client.aclose()
             if judge_client is not None and judge_client is not self.client:
                 await judge_client.aclose()
@@ -606,14 +626,19 @@ class Runner:
     def _http_counts(self) -> dict:
         clients = {id(c): c for c in (getattr(self, "client", None),
                                       self.judge.client if self.judge else None) if c is not None}
-        return {"attempts": sum(c.attempts_total for c in clients.values()),
-                "lost_after_dispatch": sum(c.ambiguous_total for c in clients.values())}
+        base = getattr(self, "_http_base", {})
+        return {"attempts": base.get("attempts", 0) + sum(c.attempts_total for c in clients.values()),
+                "lost_after_dispatch": base.get("lost_after_dispatch", 0)
+                + sum(c.ambiguous_total for c in clients.values())}
 
     def _write_progress(self) -> None:
         missing = [(q.id, s) for q in self.questions for s in range(self.settings["samples"]) if self._needs(q, s)]
         _atomic_write(self.run_dir() / PROGRESS, json.dumps({
             "complete": not missing and not self.stop_reason, "remaining": len(missing),
             "spent_usd": round(self.meter.spent - self._spent_before, 6), "budget_usd": self.opts.budget,
+            # Issue #12: reservations not yet settled (requests that may be in flight), written before dispatch.
+            "reserved_usd": round(self.meter.reserved, 6), "in_flight": self.meter.outstanding,
+            "meter_closed": self.meter.closed,
             "stop_reason": self.stop_reason, "regrade": self.regrade, "notes": self.opts.notes,
             "selection": {"languages": self.opts.languages, "limit": self.opts.limit,
                           "sample": self.opts.sample, "seed": self.opts.seed,
