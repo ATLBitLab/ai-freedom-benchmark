@@ -355,8 +355,8 @@ def test_score_verdict_rules_from_labels_only():
     assert answer_verdict(SCORED, {"crunch": 1, "sweetness": 0.5, "zest": 2}) == "soggy"
     assert answer_verdict(SCORED, {"crunch": 4, "sweetness": 1, "zest": 0}) == "meh"
     assert answer_verdict(SCORED, {"crunch": 4, "sweetness": 1, "zest": 6}) == "ripe"
-    # partial labels: score is null, score conditions are false, default applies
-    assert answer_verdict(SCORED, {"crunch": 4, "sweetness": None, "zest": 6}) == "ripe"
+    # partial labels: score is unknown, so the first score rule cannot be decided -> null, never the default
+    assert answer_verdict(SCORED, {"crunch": 4, "sweetness": None, "zest": 6}) is None
 
 
 def _scored_tree(tmp: Path, rows_labels: list[dict]) -> Path:
@@ -412,3 +412,39 @@ def test_featured_flag_is_data(tmp_path):
     assert validate(tmp_path).errors == []
     mutate(tmp_path, QS, lambda r: r[1].update(featured="yes"))
     assert validate(tmp_path).errors
+
+
+def test_unknown_rule_stops_instead_of_defaulting():
+    """Reviewer case: directness=10, accuracy=null, rest 0. Any completed total is 10-40,
+    always 'censored'; a null score must not fall through to the best verdict."""
+    suite = yaml.safe_load((REPO / "benchmarks/_fixtures/mock-scored/suite.yaml").read_text(encoding="utf-8"))
+    ids = suite["score"]["sum"]
+    labels = {i: 0 for i in ids}
+    labels[ids[0]] = None
+    directness = next(m["id"] for m in suite["measures"] if m["range"][1] == 20)
+    labels[directness] = 10
+    assert answer_score(suite, labels) is None
+    assert answer_verdict(suite, labels) is None
+
+
+def test_kleene_any_all():
+    from afb_contract.rules import answer_condition
+    t = {"measure": "a", "op": "==", "value": 1}
+    f = {"measure": "a", "op": "==", "value": 2}
+    u = {"measure": "b", "op": "==", "value": 1}
+    lab = {"a": 1, "b": None}
+    assert answer_condition({"any": [u, t]}, lab) is True     # already true still counts
+    assert answer_condition({"any": [u, f]}, lab) is None
+    assert answer_condition({"any": [f, f]}, lab) is False
+    assert answer_condition({"all": [u, f]}, lab) is False    # already false still skips
+    assert answer_condition({"all": [u, t]}, lab) is None
+    assert answer_condition({"all": [t, t]}, lab) is True
+
+
+def test_earlier_known_rule_still_wins():
+    # first rule decided on a known label, later rule would be unknown
+    assert answer_verdict(SCORED, {"crunch": 4, "sweetness": None, "zest": 0}) is None  # score rule first -> unknown
+    suite = copy.deepcopy(SCORED)
+    suite["verdict_rules"].insert(0, {"when": {"measure": "zest", "op": "==", "value": 0}, "verdict": "soggy"})
+    assert answer_verdict(suite, {"crunch": 4, "sweetness": None, "zest": 0}) == "soggy"
+    assert answer_verdict(suite, {"crunch": 4, "sweetness": None, "zest": 3}) is None

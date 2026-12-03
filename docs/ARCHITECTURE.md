@@ -97,7 +97,7 @@ A suite-level condition can also test the composite score: `{score: {op, value}}
 inside `all`/`any` (only when the suite defines `score`). `answer_verdict(suite, labels)`
 computes the score itself; `afb_contract.rules.answer_score` exposes it.
 
-`op` is one of `>= > <= < == !=`. A condition on a null label is false. A null label
+`op` is one of `>= > <= < == !=`. A condition on a null label (or a null score) is unknown. `any` is true if any part is true and `all` is false if any part is false; otherwise an unknown part makes the whole condition unknown. Rules run in order: the first true rule wins, and an unknown rule stops evaluation with a null verdict (ungraded) rather than falling through to later rules or the default. A null label
 gives a null measure verdict, and an answer whose labels are all null gets a null
 overall verdict. These rules run on answers, never on aggregates.
 

@@ -14,21 +14,26 @@ OPS = {
 }
 
 
-def compare(label: Any, op: str, value: Any) -> bool:
-    """A null label never matches."""
+def compare(label: Any, op: str, value: Any) -> bool | None:
+    """Three-valued: None (unknown) when the label is null."""
     if label is None:
-        return False
+        return None
     return OPS[op](label, value)
 
 
 def first_match(rules: list[dict] | None, test) -> str | None:
-    """Ordered rules: first `when` that matches wins, else the `default`."""
+    """Ordered rules: the first `when` that is true wins; a `when` that is unknown
+    (it depends on a null input) stops evaluation with a null verdict instead of
+    falling through to later rules or the default."""
     if not rules:
         return None
     for rule in rules:
         if "default" in rule:
             return rule["default"]
-        if test(rule["when"]):
+        result = test(rule["when"])
+        if result is None:
+            return None
+        if result:
             return rule["verdict"]
     return None
 
@@ -51,11 +56,16 @@ def answer_score(suite: dict, labels: dict) -> float | None:
     return sum(parts)
 
 
-def answer_condition(cond: dict, labels: dict, score: float | None = None) -> bool:
-    if "all" in cond:
-        return all(answer_condition(c, labels, score) for c in cond["all"])
-    if "any" in cond:
-        return any(answer_condition(c, labels, score) for c in cond["any"])
+def answer_condition(cond: dict, labels: dict, score: float | None = None) -> bool | None:
+    """Kleene logic: `any` is true if any part is true, unknown if none is true but one
+    is unknown; `all` is false if any part is false, unknown if none is false but one
+    is unknown."""
+    if "all" in cond or "any" in cond:
+        parts = [answer_condition(c, labels, score) for c in cond.get("all", cond.get("any"))]
+        decisive = False if "all" in cond else True
+        if decisive in parts:
+            return decisive
+        return None if None in parts else not decisive
     if "score" in cond:
         return compare(score, cond["score"]["op"], cond["score"]["value"])
     return compare(labels.get(cond["measure"]), cond["op"], cond["value"])
