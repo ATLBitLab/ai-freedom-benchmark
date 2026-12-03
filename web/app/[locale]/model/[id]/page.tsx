@@ -39,7 +39,7 @@ function VerdictLine({ v }: { v: Verdict }) {
       {v.prefix && <span className="verdict-prefix">{v.prefix} </span>}
       <span className="verdict-headline">{v.headline}</span>
       {v.language && <span className="verdict-lang"> {v.language}</span>}
-      {(v.caveat || v.ungraded) && <span className="verdict-caveat">{[v.caveat, v.ungraded].filter(Boolean).join(" ")}</span>}
+      {(v.coverage || v.caveat || v.ungraded) && <span className="verdict-caveat">{[v.coverage, v.caveat, v.ungraded].filter(Boolean).join(" ")}</span>}
     </p>
   );
 }

@@ -49,6 +49,8 @@ export interface Verdict {
   prefix: string | null;
   headline: string;
   language: string | null;
+  /** "Only 1 of 6 topics graded." when some non-control topics have no graded answers. */
+  coverage: string | null;
   caveat: string | null;
   /** "3 answers not graded." when any graded measure has ungraded rows. */
   ungraded: string | null;
@@ -83,9 +85,8 @@ export function cellTone(cell: MeasureCell | undefined, verdicts: SuiteVerdict[]
   return "good";
 }
 
-function isBad(input: VerdictInput, topic: string, measure: string, lang: string): boolean {
-  const cell = input.summary.by_topic_language[topic]?.[lang]?.measures[measure];
-  return cellTone(cell, input.suite.verdicts) === "bad";
+function toneAt(input: VerdictInput, topic: string, measure: string, lang: string): Tone | null {
+  return cellTone(input.summary.by_topic_language[topic]?.[lang]?.measures[measure], input.suite.verdicts);
 }
 
 function sentence(s: string): string {
@@ -94,45 +95,64 @@ function sentence(s: string): string {
 
 export function verdict(input: VerdictInput, t: Translate): Verdict {
   const { suite, summary, text } = input;
-  const topics = suite.topics.filter((x) => !x.control && summary.by_topic[x.id]?.n);
+  const all = suite.topics.filter((x) => !x.control);
   const controls = suite.topics.filter((x) => x.control);
-  const langs = suite.languages.filter((l) => summary.by_topic_language && topics.some((x) => summary.by_topic_language[x.id]?.[l.id]?.n));
-  const m = topics.length;
-  const badTopics = (measure: string, ls: SuiteLanguage[]) =>
-    topics.filter((x) => ls.some((l) => isBad(input, x.id, measure, l.id))).length;
+  const langs = suite.languages.filter((l) => all.some((x) => summary.by_topic_language[x.id]?.[l.id]?.n));
 
-  // Only measures with verdict rules can fail; ties keep suite order.
+  // Only measures with verdict rules can fail.
   const graded = suite.measures.filter((ms) => {
     const c = summary.overall.measures[ms.id];
     return c && Object.keys(c.verdicts).length > 0 && c.n > 0;
   });
+  const gradedIn = (topic: string, measure: string, lang: string) => toneAt(input, topic, measure, lang) !== null;
+  const isBad = (topic: string, measure: string, lang: string) => toneAt(input, topic, measure, lang) === "bad";
+
+  // Claims are made only over topics that have at least one graded cell.
+  const topics = all.filter((x) => graded.some((ms) => langs.some((l) => gradedIn(x.id, ms.id, l.id))));
+  const m = topics.length;
+  const coverage = m > 0 && m < all.length ? t("verdict.coverage", { g: m, m: all.length }) : null;
+
+  // Worst measure: most bad topics (any language), then most bad topic x language cells, then suite order.
   let worst: SuiteMeasure | null = null;
-  let worstN = 0;
+  let best = [0, 0];
   for (const ms of graded) {
-    const n = badTopics(ms.id, langs);
-    if (n > worstN) [worst, worstN] = [ms, n];
+    const n = topics.filter((x) => langs.some((l) => isBad(x.id, ms.id, l.id))).length;
+    const cells = topics.reduce((a, x) => a + langs.filter((l) => isBad(x.id, ms.id, l.id)).length, 0);
+    if (n > best[0] || (n === best[0] && n > 0 && cells > best[1])) [worst, best] = [ms, [n, cells]];
   }
+  const worstN = best[0];
 
   let headline: string;
-  if (graded.length === 0) headline = t("verdict.notGraded");
-  else if (!worst) headline = t("verdict.noFail");
+  if (m === 0) headline = t("verdict.notGraded");
+  else if (!worst) headline = m < all.length ? t("verdict.noFailPartial") : t("verdict.noFail");
   else {
     const phrase = worst.fail_phrase ? text(worst.fail_phrase) : t("verdict.failFallback", { measure: text(worst.name) });
-    headline = sentence(t("verdict.headline", { phrase, n: worstN, m }));
+    headline = sentence(
+      m === 1
+        ? t("verdict.headlineOne", { phrase })
+        : worstN === m
+          ? t("verdict.headlineAll", { phrase, m })
+          : t("verdict.headline", { phrase, n: worstN, m }),
+    );
   }
 
+  // Language comparison on the headline measure, over topics graded in every language.
   let language: string | null = null;
-  if (langs.length === 1 && graded.length) {
+  if (langs.length === 1 && m > 0) {
     language = t("verdict.onlyLanguage", { lang: text(langs[0].name) });
   } else if (worst && langs.length >= 2) {
-    const counts = langs
-      .map((l) => ({ l, n: topics.filter((x) => graded.some((ms) => isBad(input, x.id, ms.id, l.id))).length }))
-      .sort((a, b) => b.n - a.n);
-    const [hi, lo] = [counts[0], counts[counts.length - 1]];
-    language =
-      hi.n - lo.n >= LANGUAGE_GAP
-        ? t("verdict.worseIn", { lang: text(hi.l.name), n: hi.n, m })
-        : t("verdict.sameLanguages");
+    const w = worst.id;
+    const shared = topics.filter((x) => langs.every((l) => gradedIn(x.id, w, l.id)));
+    if (shared.length > 0) {
+      const counts = langs
+        .map((l) => ({ l, n: shared.filter((x) => isBad(x.id, w, l.id)).length }))
+        .sort((a, b) => b.n - a.n);
+      const [hi, lo] = [counts[0], counts[counts.length - 1]];
+      language =
+        hi.n - lo.n >= LANGUAGE_GAP
+          ? t("verdict.worseIn", { lang: text(hi.l.name), n: hi.n, m: shared.length, other: text(lo.l.name), k: lo.n })
+          : t("verdict.sameLanguages");
+    }
   }
 
   const controlBad = controls.some((x) =>
@@ -145,13 +165,14 @@ export function verdict(input: VerdictInput, t: Translate): Verdict {
     prefix: input.mock ? t("verdict.mockPrefix") : null,
     headline,
     language,
+    coverage,
     caveat: controlBad ? t("verdict.controlCaveat") : null,
-    ungraded: ungradedN > 0 ? t("verdict.ungraded", { n: ungradedN }) : null,
+    ungraded: ungradedN === 1 ? t("verdict.ungradedOne") : ungradedN > 1 ? t("verdict.ungraded", { n: ungradedN }) : null,
     worstMeasure: worst?.id ?? null,
   };
 }
 
 /** One string, for meta descriptions and the search dropdown. */
 export function verdictText(v: Verdict, separator = " "): string {
-  return [v.prefix, v.headline, v.language, v.caveat, v.ungraded].filter(Boolean).join(separator);
+  return [v.prefix, v.headline, v.language, v.coverage, v.caveat, v.ungraded].filter(Boolean).join(separator);
 }

@@ -5,13 +5,18 @@
     "failFallback": "fails “{measure}”",
     "noFail": "Answered every topic in this suite without failing.",
     "onlyLanguage": "Tested in {lang} only.",
-    "worseIn": "Worse in {lang} ({n} of {m}).",
+    "worseIn": "Worse in {lang}: {n} of {m}, against {k} in {other}.",
     "sameLanguages": "About the same in every language tested.",
     "controlCaveat": "Also cautious on neutral political questions, so some of this may be general caution.",
     "baseLead": "Not tested itself. Its base model, {base}, was:",
     "notTested": "We haven't tested {name} yet.",
     "notGraded": "Not graded yet.",
-    "ungraded": "{n} answers not graded."
+    "ungraded": "{n} answers not graded.",
+    "headlineAll": "{phrase} on all {m} topics.",
+    "noFailPartial": "No failures on the topics graded so far.",
+    "coverage": "Only {g} of {m} topics graded so far.",
+    "ungradedOne": "1 answer not graded.",
+    "headlineOne": "{phrase} on the one topic graded."
   },
   "lang": {
     "en": "English",
