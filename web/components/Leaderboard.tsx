@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { interpolate } from "@/lib/i18n";
-import { fmtScore, mean, weightedScore } from "@/lib/score";
+import { fmtScore, mean, pickScore, type ScoreCells } from "@/lib/score";
 
 export interface LbSuite {
   id: string;
@@ -21,8 +21,8 @@ export interface LbSuite {
     mock: boolean;
     /** scores[topic][measure][lang] = badness 0..1 */
     scores: Record<string, Record<string, Record<string, number | null>>>;
-    /** totals[topic][lang] = summary score cell, score suites only. */
-    totals?: Record<string, Record<string, { n: number; mean: number | null }>>;
+    /** Summary score cells, score suites only. */
+    totals?: ScoreCells;
   }[];
 }
 export interface LbStrings {
@@ -30,6 +30,8 @@ export interface LbStrings {
   language: string;
   topic: string;
   both: string;
+  /** "All languages", for suites with more than two languages. */
+  allLanguages: string;
   allTopics: string;
   score: string;
   empty: string;
@@ -48,10 +50,8 @@ export function Leaderboard({ suites, locale, s }: { suites: LbSuite[]; locale: 
 
   const totals = useMemo(() => {
     if (!suite?.score) return null;
-    const topics = topic === "all" ? suite.topics.filter((x) => !x.control).map((x) => x.id) : [topic];
-    const langs = lang === "all" ? suite.languages.map((l) => l.id) : [lang];
     return suite.rows
-      .map((r) => ({ r, v: weightedScore(topics.flatMap((tp) => langs.map((lg) => r.totals?.[tp]?.[lg]))) }))
+      .map((r) => ({ r, v: r.totals ? pickScore(r.totals, topic, lang) : null }))
       .filter((x): x is { r: LbSuite["rows"][number]; v: number } => x.v !== null)
       .sort((a, b) => b.v - a.v || a.r.name.localeCompare(b.r.name));
   }, [suite, lang, topic]);
@@ -95,7 +95,7 @@ export function Leaderboard({ suites, locale, s }: { suites: LbSuite[]; locale: 
         <label>
           {s.language}
           <select value={lang} onChange={(e) => setLang(e.target.value)}>
-            <option value="all">{s.both}</option>
+            <option value="all">{suite.languages.length > 2 ? s.allLanguages : s.both}</option>
             {suite.languages.map((l) => (
               <option key={l.id} value={l.id}>
                 {l.name}

@@ -121,3 +121,28 @@ export function weightedScore(cells: ({ n: number; mean: number | null } | undef
   for (const c of cells) if (c && c.mean != null && c.n) (n += c.n), (s += c.mean * c.n);
   return n ? s / n : null;
 }
+
+/** Score cells of one run, as summary.json carries them (contract #8). */
+export interface ScoreCells {
+  overall?: { n: number; mean: number | null };
+  byLanguage: Record<string, { n: number; mean: number | null } | undefined>;
+  byTopic: Record<string, { n: number; mean: number | null } | undefined>;
+  byTopicLanguage: Record<string, Record<string, { n: number; mean: number | null } | undefined>>;
+}
+
+/**
+ * The summary's own score mean for a leaderboard filter ("all" = every topic / language). Never re-averages
+ * topic cells: a multi-topic answer counts once under each topic, so combining them would double-count it.
+ * "all" topics matches `overall` / `by_language`, which exclude control questions.
+ */
+export function pickScore(c: ScoreCells, topic: string, lang: string): number | null {
+  const cell =
+    topic === "all"
+      ? lang === "all"
+        ? c.overall
+        : c.byLanguage[lang]
+      : lang === "all"
+        ? c.byTopic[topic]
+        : c.byTopicLanguage[topic]?.[lang];
+  return cell?.mean ?? null;
+}

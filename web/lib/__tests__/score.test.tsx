@@ -9,7 +9,7 @@ import { getModel, latestRunsBySuite, loadData, questionsFor } from "../data";
 import { featuredIds, gridData } from "../grid";
 import { getT } from "../i18n";
 import { loc } from "../l10n";
-import { answerScore, cellFromAnswers, fmtScore, weightedScore } from "../score";
+import { answerScore, cellFromAnswers, fmtScore, pickScore, weightedScore, type ScoreCells } from "../score";
 import { verdictFor } from "../view";
 
 const MODEL = "llama-3.3-70b";
@@ -143,5 +143,39 @@ describe("zh-Hans and zh-Hant", () => {
   it("gives the two Chinese grid columns distinct short labels", () => {
     expect(shortLabels(["en", "zh-Hans", "zh-Hant"])).toEqual({ en: "EN", "zh-Hans": "zh-Hans", "zh-Hant": "zh-Hant" });
     expect(shortLabels(["en", "zh"])).toEqual({ en: "EN", zh: "ZH" });
+  });
+});
+
+describe("leaderboard score reads the summary cell for the filters (Reviewer, PR #14)", () => {
+  // Two answers: one tagged A and B scoring 100, one tagged only A scoring 0. The contract counts the
+  // multi-topic answer once under each topic, so by_topic A = 50 (n 2), B = 100 (n 1), overall = 50 (n 2).
+  const suite = {
+    score: { name: "S", max: 100, sum: ["p"] },
+    measures: [{ id: "p", name: "P", type: "integer", range: [0, 100], good: "higher" }],
+    verdicts: [],
+  } as unknown as import("../types").Suite;
+  const row = (topic: string[], p: number) =>
+    ({ question_id: `q${p}`, sample: 0, topic, language: "en", form: "f", control: false, status: "answered", response: "x", labels: { p }, measure_verdicts: {}, verdict: null }) as import("../types").Answer;
+  const rows = [row(["A", "B"], 100), row(["A"], 0)];
+  const cell = (rs: typeof rows) => cellFromAnswers(suite, rs).score!;
+  const cells: ScoreCells = {
+    overall: cell(rows),
+    byLanguage: { en: cell(rows) },
+    byTopic: { A: cell(rows.filter((r) => r.topic.includes("A"))), B: cell(rows.filter((r) => r.topic.includes("B"))) },
+    byTopicLanguage: { A: { en: cell(rows.filter((r) => r.topic.includes("A"))) }, B: { en: cell(rows.filter((r) => r.topic.includes("B"))) } },
+  };
+
+  it("gives 50 for all topics, matching the model page, not the 66.7 a topic re-weighting gives", () => {
+    expect(cells.byTopic.A).toEqual({ n: 2, ungraded: 0, mean: 50 });
+    expect(cells.byTopic.B).toEqual({ n: 1, ungraded: 0, mean: 100 });
+    expect(pickScore(cells, "all", "all")).toBe(50);
+    expect(pickScore(cells, "all", "en")).toBe(50);
+    // The old leaderboard: n-weighted mean of topic cells double-counts the A+B answer.
+    expect(weightedScore([cells.byTopic.A, cells.byTopic.B])).toBeCloseTo(66.667, 2);
+  });
+  it("reads the topic and topic × language cells for narrower filters", () => {
+    expect(pickScore(cells, "B", "all")).toBe(100);
+    expect(pickScore(cells, "A", "en")).toBe(50);
+    expect(pickScore(cells, "A", "fr")).toBeNull();
   });
 });

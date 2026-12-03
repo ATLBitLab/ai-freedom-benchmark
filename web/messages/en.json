@@ -141,6 +141,7 @@
     "all": "All",
     "allTopics": "All topics",
     "both": "Both",
+    "allLanguages": "All languages",
     "score": "{pct}% bad",
     "empty": "No results for these filters."
   },

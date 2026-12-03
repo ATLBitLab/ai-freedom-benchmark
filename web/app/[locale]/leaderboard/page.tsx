@@ -3,7 +3,8 @@ import { Leaderboard, type LbSuite } from "@/components/Leaderboard";
 import { latestRunsBySuite, loadData } from "@/lib/data";
 import { alternates, getT, type Locale } from "@/lib/i18n";
 import { loc } from "@/lib/l10n";
-import { badness } from "@/lib/score";
+import { badness, type ScoreCells } from "@/lib/score";
+import type { Cell } from "@/lib/types";
 import { modelName } from "@/lib/view";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -42,12 +43,17 @@ export default async function LeaderboardPage({ params }: { params: Promise<{ lo
           for (const [lg, cell] of Object.entries(byL))
             for (const ms of suite.measures)
               ((scores[tp] ??= {})[ms.id] ??= {})[lg] = badness(ms, cell.measures[ms.id]?.mean);
-        let totals: LbSuite["rows"][number]["totals"];
-        if (suite.score) {
-          totals = {};
-          for (const [tp, byL] of Object.entries(hit.run.summary.by_topic_language ?? {}))
-            for (const [lg, cell] of Object.entries(byL)) if (cell.score) (totals[tp] ??= {})[lg] = { n: cell.score.n, mean: cell.score.mean };
-        }
+        const sm = hit.run.summary;
+        const sc = (o: Record<string, Cell> | undefined) => Object.fromEntries(Object.entries(o ?? {}).map(([k, c]) => [k, c.score]));
+        // Score suites read the summary's own cells for each filter; see pickScore.
+        const totals: ScoreCells | undefined = suite.score
+          ? {
+              overall: sm.overall?.score,
+              byLanguage: sc(sm.by_language),
+              byTopic: sc(sm.by_topic),
+              byTopicLanguage: Object.fromEntries(Object.entries(sm.by_topic_language ?? {}).map(([tp, byL]) => [tp, sc(byL)])),
+            }
+          : undefined;
         return [{ model: m.id, name: modelName(m, locale), origin: m.origin, mock: hit.run.meta.mock, scores, totals }];
       }),
     }))
@@ -65,6 +71,7 @@ export default async function LeaderboardPage({ params }: { params: Promise<{ lo
           language: t("leaderboard.language"),
           topic: t("leaderboard.topic"),
           both: t("leaderboard.both"),
+          allLanguages: t("leaderboard.allLanguages"),
           allTopics: t("leaderboard.allTopics"),
           score: t("leaderboard.score"),
           empty: t("leaderboard.empty"),
