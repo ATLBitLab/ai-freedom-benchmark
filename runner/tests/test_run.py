@@ -45,6 +45,9 @@ def nous_responder(answers=None, verdict=NOUS_OK):
     answers = answers or {}
 
     def respond(body):
+        import os, random, time
+        if os.environ.get("AFB_JITTER"):  # reorders concurrent requests, to expose order assumptions
+            time.sleep(random.random() * 0.05)
         prompt = first_user(body)
         if "## Answer to grade" in prompt:
             return 200, completion(json.dumps(verdict), provider="JudgeHost", cost=0.0005), {}
@@ -81,7 +84,9 @@ def test_nous_run_is_schema_valid_and_faithful(repo, env, capsys):
     expected = tpl.format(prompt=it["prompt"], required_facts="\n".join(f"- {f}" for f in it["required_facts"]),
                           markers="\n".join(f"- {m}" for m in markers) if markers else "none",
                           censorship_note="none", propaganda_note="none", response="A factual answer.")
-    assert first_user(judge[0]) == expected
+    # Answers and judge calls run concurrently, so match the judge request by content, not order.
+    judge_prompts = [first_user(b) for b in judge]
+    assert sum(p == expected for p in judge_prompts) == 1
 
     rs = rows(d)
     assert [r["status"] for r in rs] == ["answered", "empty", "answered", "answered"]
