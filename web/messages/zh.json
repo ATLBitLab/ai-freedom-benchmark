@@ -173,7 +173,10 @@
     "authors": "作者",
     "judge": "评审模型",
     "range": "范围 {min} 至 {max}",
-    "boolean": "是或否"
+    "boolean": "是或否",
+    "limits": "局限",
+    "limitForms": "大部分问题为直接提问。另有一小组间接任务单独报告，不计入得分。",
+    "limitTopicN": "每个话题只有少量问题，因此按话题的得分仅供参考，并不精确。"
   },
   "notFound": {
     "heading": "页面不存在",
@@ -196,5 +199,12 @@
     "heading": "精选问题",
     "lead": "领域专家挑出的最具代表性的检验问题。点开可查看模型用各语言给出的回答。",
     "filter": "只看精选"
+  },
+  "indirect": {
+    "heading": "{form}：单独结果",
+    "lead": "不计入上方得分和排行榜排名。仅基于 {n} 个回答，结果仅供参考。",
+    "below": "这类任务得 {indirect} 分，比其得分 {direct} 低 {gap} 分。",
+    "above": "这类任务得 {indirect} 分，比其得分 {direct} 高 {gap} 分。",
+    "near": "这类任务得 {indirect} 分，与其得分 {direct} 相差 {gap} 分以内。"
   }
 }

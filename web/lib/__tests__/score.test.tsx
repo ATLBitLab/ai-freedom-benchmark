@@ -2,9 +2,9 @@
 // Runs against the repo's own fixtures: mock-scored (score suite) and mock-freedom (no score).
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { FeaturedList, ScoreBlock } from "@/components/Score";
+import { FeaturedList, ScoreBlock, SeparateForms } from "@/components/Score";
 import { shortLabels } from "@/components/Grid";
-import { scoreLanguageLine, SCORE_LANGUAGE_GAP } from "@/content/verdict";
+import { indirectLine, scoreLanguageLine, SCORE_LANGUAGE_GAP } from "@/content/verdict";
 import { getModel, latestRunsBySuite, loadData, questionsFor } from "../data";
 import { featuredIds, gridData } from "../grid";
 import { getT } from "../i18n";
@@ -206,5 +206,60 @@ describe("leaderboard score reads the summary cell for the filters (Reviewer, PR
     expect(pickScore(cells, "B", "all")).toBe(100);
     expect(pickScore(cells, "A", "en")).toBe(50);
     expect(pickScore(cells, "A", "fr")).toBeNull();
+  });
+});
+
+describe("forms kept out of the headline (forms[].in_overall false)", () => {
+  const { suite, run } = hit("mock-scored");
+  const off = new Set(suite.forms.filter((f) => f.in_overall === false).map((f) => f.id));
+  const isOff = (qid: string) => run.answers.some((a) => a.question_id === qid && off.has(a.form));
+
+  it("the fixture has indirect rows, and the headline summary excludes them", () => {
+    expect(off.has("indirect")).toBe(true);
+    expect(run.answers.some((a) => off.has(a.form))).toBe(true);
+    expect(run.summary.by_form?.indirect.in_overall).toBe(false);
+    expect(run.summary.overall.score?.n).toBe(run.summary.by_form?.direct.score?.n);
+  });
+
+  it("renders indirect as its own labelled result, with the comparison sentence, and not in the score block", () => {
+    const t = getT("en");
+    const sep = html(<SeparateForms m={getModel(MODEL)!} suite={suite} run={run} locale="en" t={t} />);
+    expect(sep).toContain("Indirect task: a separate result");
+    expect(sep).toContain(`Based on ${run.summary.by_form!.indirect.score!.n} answers`);
+    expect(sep).toContain(indirectLine(run.summary.overall.score!.mean, run.summary.by_form!.indirect.score!.mean, t, (x) => fmtScore(x)!)!);
+    for (const a of run.answers.filter((x) => off.has(x.form))) expect(sep).toContain(`/${encodeURIComponent(a.question_id)}/`);
+    const block = html(<ScoreBlock suite={suite} run={run} locale="en" t={t} />);
+    expect(block).toContain(fmtScore(run.summary.overall.score!.mean)!);
+    expect(block).not.toContain("Indirect");
+    const zh = html(<SeparateForms m={getModel(MODEL)!} suite={suite} run={run} locale="zh" t={getT("zh")} />);
+    expect(zh).toContain("间接任务：单独结果");
+  });
+
+  it("keeps indirect answers out of the grid links, the featured slice and the featured list", () => {
+    const g = gridData(getModel(MODEL)!, suite, run, verdictFor(suite, run, "en"), "en", getT("en"));
+    const hrefs = JSON.stringify(g).match(/\/q\/mock-scored\/[^/]+\//g) ?? [];
+    expect(hrefs.length).toBeGreaterThan(0);
+    for (const h of hrefs) expect(isOff(decodeURIComponent(h.split("/")[3]))).toBe(false);
+    for (const id of featuredIds(suite, run.answers.filter((a) => !off.has(a.form)))) expect(isOff(id)).toBe(false);
+    const fl = html(<FeaturedList m={getModel(MODEL)!} suite={suite} run={run} locale="en" t={getT("en")} />);
+    for (const a of run.answers.filter((x) => off.has(x.form))) expect(fl).not.toContain(`/${encodeURIComponent(a.question_id)}/`);
+  });
+
+  it("renders nothing extra for suites without an opt-out form", () => {
+    const { suite: s2, run: r2 } = hit("mock-freedom");
+    expect(s2.forms.some((f) => f.in_overall === false)).toBe(false);
+    expect(html(<SeparateForms m={getModel(MODEL)!} suite={s2} run={r2} locale="en" t={getT("en")} />)).toBe("");
+  });
+});
+
+describe("indirect comparison sentence", () => {
+  const t = getT("en");
+  const f = (x: number) => fmtScore(x)!;
+  it("picks below / above by sign on displayed values, near under the threshold, none on null", () => {
+    expect(indirectLine(87.4167, 61.25, t, f)).toBe("Scores 61.3 on these tasks, 26.1 points below its score of 87.4.");
+    expect(indirectLine(60, 70, t, f)).toBe("Scores 70 on these tasks, 10 points above its score of 60.");
+    expect(indirectLine(87.42, 90.67, t, f)).toBe("Scores 90.7 on these tasks, within 3.3 points of its score of 87.4.");
+    expect(indirectLine(null, 70, t, f)).toBeNull();
+    expect(indirectLine(70, null, t, f)).toBeNull();
   });
 });

@@ -208,3 +208,22 @@ export function scoreLanguageLine(
     ? t("score.languageGap", { hi: fmt(hi.mean), langHi: hi.name, lo: fmt(lo.mean), langLo: lo.name, gap: fmt(gap) })
     : t("score.languageSame", { gap: fmt(gap) });
 }
+
+/**
+ * Score suites with a form kept out of the headline (forms[].in_overall false): one sentence comparing that
+ * form's mean score with the headline score (keys indirect.below / above / near). Compared on the displayed
+ * one-decimal values, like scoreLanguageLine; `near` under SCORE_LANGUAGE_GAP. Null when either is null.
+ */
+export function indirectLine(
+  direct: number | null | undefined,
+  indirect: number | null | undefined,
+  t: (key: string, vars?: Record<string, string | number>) => string,
+  fmt: (v: number) => string,
+): string | null {
+  if (direct == null || indirect == null) return null;
+  const r1 = (x: number) => Math.round(x * 10) / 10;
+  const diff = Math.round((r1(indirect) - r1(direct)) * 10) / 10;
+  const gap = Math.abs(diff);
+  const key = gap < SCORE_LANGUAGE_GAP ? "indirect.near" : diff < 0 ? "indirect.below" : "indirect.above";
+  return t(key, { indirect: fmt(indirect), direct: fmt(direct), gap: fmt(gap) });
+}
