@@ -1,0 +1,7 @@
+{
+ "url": "https://pirateface.co/api/torrents?repo=ikarius%2FQwen3-32B-Abliterated-NF4",
+ "status": 404,
+ "body": {
+  "error": "not listed"
+ }
+}

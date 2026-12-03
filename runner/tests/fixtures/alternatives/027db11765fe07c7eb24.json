@@ -1,0 +1,15 @@
+{
+ "url": "https://pirateface.co/api/torrents?repo=mr-andrey-isachenko%2FTenet-32B-Qwen3-Unslop-v2",
+ "status": 200,
+ "body": {
+  "repoId": "mr-andrey-isachenko/Tenet-32B-Qwen3-Unslop-v2",
+  "revision": "667c6f6db84538d601f1e06302c1c03b6ec7f861",
+  "seeders": 0,
+  "leechers": 0,
+  "hf": true,
+  "quant": "c23f2a11af45b1180db523dcaff78356",
+  "infohash": "75c2363970cb1217ae3eb5c8b685e14576552313",
+  "magnet": "magnet:?xt=urn:btih:75c2363970cb1217ae3eb5c8b685e14576552313&xt=urn:btmh:1220caf2ad02bda3a0a6a52e7a8a7565fde088fcb49e0f39b42e9db1aafcf9a07aca&tr=udp%3A%2F%2Ftracker.pirateface.co%3A6969%2Fannounce&tr=http%3A%2F%2Ftracker.pirateface.co%3A6969%2Fannounce&ws=https%3A%2F%2Fpirateface.co%2Fapi%2Fws%2Fmr-andrey-isachenko%2FTenet-32B-Qwen3-Unslop-v2%2F667c6f6db84538d601f1e06302c1c03b6ec7f861%2F",
+  "torrent": "/api/torrents/75c2363970cb1217ae3eb5c8b685e14576552313.torrent"
+ }
+}

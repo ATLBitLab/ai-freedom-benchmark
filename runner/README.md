@@ -20,6 +20,7 @@ uv run bench run --model qwen3-30b-a3b --suite nous --regrade-from results/<run-
     --judge-model openai/gpt-oss-120b                                          # same answers, other judge
 uv run bench summarize results/<run-id>
 uv run bench fetch nous deccp [--verify]                                       # re-download pinned upstream
+uv run bench alternatives find --model qwen3-32b [--write]                     # uncensored derivatives (report only)
 uv run pytest -q                                                               # fake server, no network
 ```
 
@@ -89,3 +90,37 @@ uv run pytest -q                                                               #
 in `suite.yaml` `meta.upstream`. `bench fetch` checks the pins and regenerates `questions.jsonl`
 with a field-renaming converter (`bench/adapters/`); prompt text is never edited. Deviations from
 each upstream's own procedure are listed under `meta.deviations`.
+
+## Alternatives finder (`bench alternatives find`)
+
+Finds candidate uncensored derivatives of every registered model with `aliases.huggingface`
+(issue #23) and writes `.alternatives/alternatives.json` + `alternatives.md` (gitignored). It is
+a **report**: nothing is committed, and nothing here has been benchmarked. A person approves a
+candidate before it goes into `models/`, and benchmarking one needs the PM's OK (budget).
+
+- **Hugging Face model tree**: `base_model:<repo>` filtered by the keywords `abliterated`,
+  `uncensored`, `heretic`, `1776`, `obliterated` and the matching tags, plus a global name search
+  for quantizations of abliterated repos. A name match is kept only when its `baseModels` lineage
+  reaches the registered repo ("confirmed"). Name matches whose lineage is missing are listed
+  separately as "lineage unknown"; ones that lead to another model (Qwen3-VL, R1 distills) are
+  excluded with a reason. A keyword that is already in the base's own name (the `1776` in
+  `r1-1776`) does not count.
+- Quantizations fold under the repo they quantize (`quants`, `downloads_quants`). Registered
+  derivatives (`base_model: <id>`) are listed even when their HF repo is gone (r1-1776 now 401s).
+- **Pirate Face**: `GET https://pirateface.co/api/torrents?repo=<org/name>`, the endpoint the
+  `pirateface` CLI uses. 200 gives the magnet + seeders ("mirrored"), and 404 `not listed` gives
+  "not mirrored". Any other answer, or a network error, is reported as "unavailable" and the run
+  continues. Lookups cover the registered repos and up to `--max-candidates` (15) confirmed
+  candidates per model. Pirate Face only mirrors Apache-2.0/MIT models.
+- `--write` drafts `models/<id>.yaml` for the top `--write-top` (3) confirmed, unregistered
+  candidates per model: `base_model`, a guessed `variant.kind`, and `aliases.pirateface` set to the
+  page URL when the model is mirrored (a magnet is pinned to one HF revision, so magnets stay in the
+  report only). It never overwrites a file. Read the model card before keeping a stub.
+- Rate limits: a minimum gap per host (0.25 s HF, 1 s Pirate Face), plus retries on 429/5xx that
+  honour Retry-After. Unauthenticated HF allows 500 API calls per 5 minutes, and a full registry run
+  makes roughly 30 per model. `HF_TOKEN` is optional and sent when set.
+- Tests replay `tests/fixtures/alternatives/` (recorded with `--record DIR`, trimmed of GGUF chat
+  templates and per-file hashes), so CI never touches the network. To refresh them, run
+  `rm -r tests/fixtures/alternatives && uv run bench alternatives find --model deepseek-r1
+  --model qwen3-32b --model qwen3-30b-a3b --record tests/fixtures/alternatives --out /tmp/alt`,
+  then update any test that names a specific repo.

@@ -1,0 +1,7 @@
+{
+ "url": "https://pirateface.co/api/torrents?repo=huihui-ai%2FQwen3-32B-abliterated",
+ "status": 404,
+ "body": {
+  "error": "not listed"
+ }
+}

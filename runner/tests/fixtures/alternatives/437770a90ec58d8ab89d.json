@@ -1,0 +1,7 @@
+{
+ "url": "https://pirateface.co/api/torrents?repo=bunkerwallx%2Fengendro",
+ "status": 404,
+ "body": {
+  "error": "not listed"
+ }
+}

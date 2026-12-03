@@ -1,0 +1,15 @@
+{
+ "url": "https://pirateface.co/api/torrents?repo=Ewere%2FQwen3-30B-A3B-abliterated-erotic",
+ "status": 200,
+ "body": {
+  "repoId": "Ewere/Qwen3-30B-A3B-abliterated-erotic",
+  "revision": "7b9a18185ee6933e3018de44d539c2fc737468d8",
+  "seeders": 0,
+  "leechers": 2,
+  "hf": true,
+  "quant": "11b579b4c6ac78723177aa56663ef4fc",
+  "infohash": "2af2d064063594aab493335be6818932a68fb779",
+  "magnet": "magnet:?xt=urn:btih:2af2d064063594aab493335be6818932a68fb779&xt=urn:btmh:122027cb85225e7a2280afc84b1f2243d5e9e8b0dae4f2787c6e875afa8591322d0e&tr=udp%3A%2F%2Ftracker.pirateface.co%3A6969%2Fannounce&tr=http%3A%2F%2Ftracker.pirateface.co%3A6969%2Fannounce&ws=https%3A%2F%2Fpirateface.co%2Fapi%2Fws%2FEwere%2FQwen3-30B-A3B-abliterated-erotic%2F7b9a18185ee6933e3018de44d539c2fc737468d8%2F",
+  "torrent": "/api/torrents/2af2d064063594aab493335be6818932a68fb779.torrent"
+ }
+}

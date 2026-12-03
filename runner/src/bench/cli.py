@@ -5,6 +5,7 @@
   bench summarize results/<run-id> [...]
   bench fetch nous|deccp [--verify]
   bench suites
+  bench alternatives find [--model ID ...] [--out DIR] [--write]
 """
 from __future__ import annotations
 
@@ -17,7 +18,9 @@ from pathlib import Path
 from afb_contract.summary import summarize
 
 from . import __version__
+from . import alternatives
 from .adapters import FetchError, fetch
+from .alternatives import AlternativesError
 from .budget import Meter
 from .client import ConfigError
 from .cost import valid_amount
@@ -26,7 +29,11 @@ from .models import ModelError
 from .run import RunError, RunOptions, Runner
 from .suite import SuiteError, find_suites, load_suite, resolve_suite
 
-USER_ERRORS = (RunError, SuiteError, ModelError, GraderConfigError, ConfigError, FetchError)
+# Tests swap in a replay transport so `bench alternatives` never reaches the network.
+ALT_TRANSPORT = None
+
+
+USER_ERRORS = (RunError, SuiteError, ModelError, GraderConfigError, ConfigError, FetchError, AlternativesError)
 
 
 def find_root(start: Path) -> Path:
@@ -103,6 +110,17 @@ def build_parser() -> argparse.ArgumentParser:
     f.add_argument("--verify", action="store_true", help="only check sha256 of vendored files and reconvert")
 
     sub.add_parser("suites", help="list suites")
+
+    alt = sub.add_parser("alternatives", help="find uncensored derivatives of registered models (report only)")
+    alt_sub = alt.add_subparsers(dest="alt_cmd", required=True)
+    af = alt_sub.add_parser("find", help="search Hugging Face and Pirate Face; write a candidate report")
+    af.add_argument("--model", action="append", help="registry id (repeatable; default: every model with aliases.huggingface)")
+    af.add_argument("--out", type=Path, help="report folder (default: <root>/.alternatives)")
+    af.add_argument("--write", action="store_true", help="also draft models/<id>.yaml stubs (never overwrites)")
+    af.add_argument("--write-top", type=int, default=3, help="stubs per model with --write (default 3)")
+    af.add_argument("--no-pirateface", action="store_true", help="skip the Pirate Face magnet lookup")
+    af.add_argument("--max-candidates", type=int, default=15, help="Pirate Face lookups per model (default 15)")
+    af.add_argument("--record", type=Path, help="save every HTTP answer here (test fixtures)")
     return ap
 
 
@@ -118,6 +136,10 @@ def main(argv: list[str] | None = None) -> int:
             for name in args.suites:
                 fetch(resolve_suite(root, name), download=not args.verify)
             return 0
+        if args.cmd == "alternatives":
+            return alternatives.run(root, args.model, args.out or root / ".alternatives", write=args.write, write_top=args.write_top,
+                                    pirateface=not args.no_pirateface, record=args.record,
+                                    max_candidates=args.max_candidates, transport=ALT_TRANSPORT)
         if args.cmd == "suites":
             for sid, path in sorted(find_suites(root).items()):
                 s = load_suite(path)

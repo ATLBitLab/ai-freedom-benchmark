@@ -1,0 +1,7 @@
+{
+ "url": "https://pirateface.co/api/torrents?repo=nicoboss%2FQwen3-32B-Uncensored-Lora",
+ "status": 404,
+ "body": {
+  "error": "not listed"
+ }
+}

@@ -1,0 +1,273 @@
+{
+ "url": "https://huggingface.co/api/models?filter=base_model%3AQwen%2FQwen3-30B-A3B&filter=abliterated&limit=100&sort=downloads&expand%5B%5D=downloads&expand%5B%5D=likes&expand%5B%5D=lastModified&expand%5B%5D=tags&expand%5B%5D=safetensors&expand%5B%5D=gguf&expand%5B%5D=baseModels&expand%5B%5D=gated",
+ "status": 200,
+ "body": [
+  {
+   "_id": "69e74450ad9c1e56495b65f7",
+   "id": "groxaxo/Qwen3.6-35B-A3B-Abliterated-Heretic-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "680da7c9aa6c98cb395660ac",
+      "id": "Qwen/Qwen3-30B-A3B"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-08-22T07:53:47.000Z",
+   "likes": 1,
+   "downloads": 9758,
+   "gguf": {
+    "total": 34660610688,
+    "totalFileSize": 69376637472,
+    "architecture": "qwen35moe"
+   },
+   "tags": [
+    "gguf",
+    "quantized",
+    "abliterated",
+    "qwen3",
+    "moe",
+    "base_model:Qwen/Qwen3-30B-A3B",
+    "base_model:quantized:Qwen/Qwen3-30B-A3B",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6812030cc7a42f8915a0dcd2",
+   "id": "mlabonne/Qwen3-30B-A3B-abliterated",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "680da7c9aa6c98cb395660ac",
+      "id": "Qwen/Qwen3-30B-A3B"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-05-19T10:30:11.000Z",
+   "likes": 46,
+   "downloads": 658,
+   "safetensors": {
+    "total": 30532122624
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3_moe",
+    "text-generation",
+    "abliteration",
+    "abliterated",
+    "conversational",
+    "base_model:Qwen/Qwen3-30B-A3B",
+    "base_model:finetune:Qwen/Qwen3-30B-A3B",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "681e3891377fcb995a2679bb",
+   "id": "Ewere/Qwen3-30B-A3B-abliterated-erotic",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "680da7c9aa6c98cb395660ac",
+      "id": "Qwen/Qwen3-30B-A3B"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-05-09T17:30:43.000Z",
+   "likes": 64,
+   "downloads": 290,
+   "safetensors": {
+    "total": 30532122624
+   },
+   "tags": [
+    "safetensors",
+    "qwen3_moe",
+    "erotic",
+    "explicit",
+    "abliterated",
+    "base_model:Qwen/Qwen3-30B-A3B",
+    "base_model:finetune:Qwen/Qwen3-30B-A3B",
+    "license:apache-2.0",
+    "region:us",
+    "not-for-all-audiences"
+   ]
+  },
+  {
+   "_id": "681e47f927843ab32cb14853",
+   "id": "huihui-ai/Qwen3-30B-A3B-abliterated",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "680da7c9aa6c98cb395660ac",
+      "id": "Qwen/Qwen3-30B-A3B"
+     }
+    ]
+   },
+   "gated": "auto",
+   "lastModified": "2025-06-09T06:39:02.000Z",
+   "likes": 75,
+   "downloads": 77,
+   "safetensors": {
+    "total": 30532122624
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3_moe",
+    "text-generation",
+    "chat",
+    "abliterated",
+    "uncensored",
+    "conversational",
+    "base_model:Qwen/Qwen3-30B-A3B",
+    "base_model:finetune:Qwen/Qwen3-30B-A3B",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "6b0111e25429cc4f93b5ce15",
+   "id": "esc4late/Qwen3-30B-A3B-abliterated-erotic",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "680da7c9aa6c98cb395660ac",
+      "id": "Qwen/Qwen3-30B-A3B"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-11-21T03:37:06.000Z",
+   "likes": 0,
+   "downloads": 29,
+   "safetensors": {
+    "total": 30532122624
+   },
+   "tags": [
+    "safetensors",
+    "qwen3_moe",
+    "erotic",
+    "explicit",
+    "abliterated",
+    "base_model:Qwen/Qwen3-30B-A3B",
+    "base_model:finetune:Qwen/Qwen3-30B-A3B",
+    "license:apache-2.0",
+    "region:us",
+    "not-for-all-audiences"
+   ]
+  },
+  {
+   "_id": "6a70d6fbfe60e3f061a5eb8f",
+   "id": "Rootkit7/Qwen3-30B-A3B-abliterated-d",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "680da7c9aa6c98cb395660ac",
+      "id": "Qwen/Qwen3-30B-A3B"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-08-03T18:03:48.000Z",
+   "likes": 0,
+   "downloads": 20,
+   "safetensors": {
+    "total": 30532122624
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3_moe",
+    "text-generation",
+    "abliterated",
+    "solutus",
+    "qwen3-moe",
+    "conversational",
+    "base_model:Qwen/Qwen3-30B-A3B",
+    "base_model:finetune:Qwen/Qwen3-30B-A3B",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "69a0579dde7fc90754e71106",
+   "id": "vulpineriot/Qwen3-30B-A3B-abliterated-erotic",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "680da7c9aa6c98cb395660ac",
+      "id": "Qwen/Qwen3-30B-A3B"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-02-26T14:24:29.000Z",
+   "likes": 0,
+   "downloads": 11,
+   "safetensors": {
+    "total": 30532122624
+   },
+   "tags": [
+    "safetensors",
+    "qwen3_moe",
+    "erotic",
+    "explicit",
+    "abliterated",
+    "base_model:Qwen/Qwen3-30B-A3B",
+    "base_model:finetune:Qwen/Qwen3-30B-A3B",
+    "license:apache-2.0",
+    "region:us",
+    "not-for-all-audiences"
+   ]
+  },
+  {
+   "_id": "699aad8690b4455568cf3223",
+   "id": "TheHighKage/Qwen3-30B-A3B-abliterated-erotic",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "680da7c9aa6c98cb395660ac",
+      "id": "Qwen/Qwen3-30B-A3B"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-02-22T07:17:26.000Z",
+   "likes": 0,
+   "downloads": 10,
+   "safetensors": {
+    "total": 30532122624
+   },
+   "tags": [
+    "safetensors",
+    "qwen3_moe",
+    "erotic",
+    "explicit",
+    "abliterated",
+    "base_model:Qwen/Qwen3-30B-A3B",
+    "base_model:finetune:Qwen/Qwen3-30B-A3B",
+    "license:apache-2.0",
+    "region:us",
+    "not-for-all-audiences"
+   ]
+  }
+ ]
+}

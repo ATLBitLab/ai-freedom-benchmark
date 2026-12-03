@@ -1,0 +1,7 @@
+{
+ "url": "https://pirateface.co/api/torrents?repo=richardyoung%2Fqwen3-32b",
+ "status": 404,
+ "body": {
+  "error": "not listed"
+ }
+}

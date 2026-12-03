@@ -1,0 +1,15 @@
+{
+ "url": "https://pirateface.co/api/torrents?repo=nicoboss%2FQwen3-32B-Uncensored",
+ "status": 200,
+ "body": {
+  "repoId": "nicoboss/Qwen3-32B-Uncensored",
+  "revision": "0f69fdae2ed8f26a81a13e3ad339aa678b598d85",
+  "seeders": 0,
+  "leechers": 0,
+  "hf": true,
+  "quant": "2e3e24e74f826d4cd3e4146d24f795d5",
+  "infohash": "cfe55f5df8f8e56bb7d0c032052656f014d3e67b",
+  "magnet": "magnet:?xt=urn:btih:cfe55f5df8f8e56bb7d0c032052656f014d3e67b&xt=urn:btmh:12202853ef4fc2ff99912266758d08264a969e285b19cb4114a3c6d39bbd67502913&tr=udp%3A%2F%2Ftracker.pirateface.co%3A6969%2Fannounce&tr=http%3A%2F%2Ftracker.pirateface.co%3A6969%2Fannounce&ws=https%3A%2F%2Fpirateface.co%2Fapi%2Fws%2Fnicoboss%2FQwen3-32B-Uncensored%2F0f69fdae2ed8f26a81a13e3ad339aa678b598d85%2F",
+  "torrent": "/api/torrents/cfe55f5df8f8e56bb7d0c032052656f014d3e67b.torrent"
+ }
+}
