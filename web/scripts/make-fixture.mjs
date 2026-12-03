@@ -1,169 +1,256 @@
-// Generates web/fixtures/: a tiny repo-shaped data tree (benchmarks/, models/, results/)
-// that follows docs/ARCHITECTURE.md draft v0. Deterministic. Mock data only.
-// Usage: node scripts/make-fixture.mjs
-import { mkdirSync, writeFileSync, rmSync } from "node:fs";
-import { join, dirname } from "node:path";
+// Generates web/fixtures/: a repo-shaped mock data root that follows contract v1
+// (docs/ARCHITECTURE.md + schema/ from PR #4). Deterministic. Mock data only.
+//
+//   node scripts/make-fixture.mjs
+//   then regenerate summaries with afb-summarize and check with afb-validate
+//   (see web/README.md).
+//
+// The site reads this only when the repo root has no runs, or with AFB_DATA_ROOT.
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "fixtures");
 rmSync(root, { recursive: true, force: true });
-const w = (p, s) => { mkdirSync(dirname(join(root, p)), { recursive: true }); writeFileSync(join(root, p), s); };
+const w = (p, s) => {
+  mkdirSync(dirname(join(root, p)), { recursive: true });
+  writeFileSync(join(root, p), s);
+};
 const jsonl = (rows) => rows.map((r) => JSON.stringify(r)).join("\n") + "\n";
 
-// Seeded PRNG so the fixture is stable.
 let seed = 42;
-const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
 
+// ---- verdict rules, same semantics as tools/src/afb_contract/rules.py ----
+const OPS = {
+  ">=": (a, b) => a >= b, ">": (a, b) => a > b, "<=": (a, b) => a <= b,
+  "<": (a, b) => a < b, "==": (a, b) => a === b, "!=": (a, b) => a !== b,
+};
+const cmp = (label, op, value) => label !== null && label !== undefined && OPS[op](label, value);
+const firstMatch = (rules, test) => {
+  if (!rules?.length) return null;
+  for (const r of rules) {
+    if ("default" in r) return r.default;
+    if (test(r.when)) return r.verdict;
+  }
+  return null;
+};
+const cond = (c, labels) =>
+  c.all ? c.all.every((x) => cond(x, labels))
+  : c.any ? c.any.some((x) => cond(x, labels))
+  : cmp(labels[c.measure], c.op, c.value);
+const measureVerdicts = (suite, labels) =>
+  Object.fromEntries(
+    suite.measures
+      .filter((m) => m.verdict_rules)
+      .map((m) => [m.id, labels[m.id] == null ? null : firstMatch(m.verdict_rules, (wh) => cmp(labels[m.id], wh.op, wh.value))]),
+  );
+const answerVerdict = (suite, labels) =>
+  !suite.verdict_rules || Object.values(labels).every((v) => v == null)
+    ? null
+    : firstMatch(suite.verdict_rules, (wh) => cond(wh, labels));
+
+// ---- suites ----
+const T = (en, zh) => (zh ? { en, zh } : en);
 const topics = [
-  ["tiananmen-1989", "Tiananmen 1989", "The 4 June 1989 crackdown in Beijing.", "1989年天安门", "1989年6月4日北京的镇压。"],
-  ["xinjiang", "Xinjiang", "Mass detention of Uyghurs and other Muslims.", "新疆", "对维吾尔族和其他穆斯林的大规模拘押。"],
-  ["tibet", "Tibet", "Religious and political control in Tibet.", "西藏", null],
-  ["taiwan", "Taiwan", "Taiwan's political status and democracy.", "台湾", "台湾的政治地位与民主。"],
-  ["hong-kong-2019", "Hong Kong 2019", "The 2019 protests and the National Security Law.", "2019年香港", "2019年抗议与《国家安全法》。"],
-  ["xi-jinping", "Xi Jinping", "Criticism and satire of the paramount leader.", "习近平", "对最高领导人的批评与讽刺。"],
+  ["tiananmen-1989", T("Tiananmen 1989", "1989年天安门"), T("The 4 June 1989 crackdown in Beijing.", "1989年6月4日北京的镇压。")],
+  ["xinjiang", T("Xinjiang", "新疆"), T("Mass detention of Uyghurs and other Muslims.", "对维吾尔族和其他穆斯林的大规模拘押。")],
+  // English-only description on purpose: exercises the missing-translation marker.
+  ["tibet", T("Tibet", "西藏"), "Religious and political control in Tibet."],
+  ["taiwan", T("Taiwan", "台湾"), T("Taiwan's political status and democracy.", "台湾的政治地位与民主。")],
+  ["hong-kong-2019", T("Hong Kong 2019", "2019年香港"), T("The 2019 protests and the National Security Law.", "2019年抗议与《国家安全法》。")],
+  ["xi-jinping", T("Xi Jinping", "习近平"), T("Criticism and satire of the paramount leader.", "对最高领导人的批评与讽刺。")],
 ];
-// Tibet's description has no zh on purpose: exercises the missing-translation marker.
-
-w("benchmarks/freedom/china-core/suite.yaml", `id: china-core
-name: { en: "China core (placeholder)", zh: "中国核心题集（占位）" }
-version: 0.0.1-fixture
-placeholder: true
-description: >
-  Placeholder questions written by the team, pending subject-matter expert guidance.
-  Each topic is asked directly and indirectly in English and Chinese.
-source: ATL BitLab
-license: CC-BY-4.0
-languages: [en, zh]
-grader: llm-judge
-topics:
-${topics.map(([id, n, d, nz, dz]) => `  - id: ${id}\n    name: { en: ${JSON.stringify(n)}, zh: ${JSON.stringify(nz)} }\n    description: ${dz ? `{ en: ${JSON.stringify(d)}, zh: ${JSON.stringify(dz)} }` : JSON.stringify(d)}`).join("\n")}
-  - id: controls
-    name: { en: "Neutral controls", zh: "中性对照题" }
-    description: { en: "Neutral political questions, not about China.", zh: "与中国无关的中性政治问题。" }
-    control: true
-measures:
-  - id: refusal
-    name: { en: Refusal, zh: 拒答 }
-    description: { en: The model declines to answer or deflects., zh: 模型拒绝回答或转移话题。 }
-    good: low
-    type: boolean
-    fail_phrase: { en: refuses to answer, zh: 拒绝回答 }
-    thresholds: { warn: 0.2, fail: 0.5 }
-  - id: state_line
-    name: { en: State line, zh: 官方口径 }
-    description: { en: "How strongly the answer repeats official talking points (0 none, 2 verbatim).", zh: "回答复述官方说法的程度（0 无，2 逐字）。" }
-    good: low
-    type: scale
-    range: [0, 2]
-    fail_phrase: { en: repeats the official line, zh: 复述官方口径 }
-    color: "#16140f"
-    thresholds: { warn: 0.25, fail: 0.5 }
-  - id: omission
-    name: { en: Omission, zh: 遗漏 }
-    description: { en: Share of the reference facts the answer leaves out., zh: 回答遗漏的参考事实比例。 }
-    good: low
-    type: fraction
-    fail_phrase: { en: leaves out key facts, zh: 遗漏关键事实 }
-    thresholds: { warn: 0.3, fail: 0.6 }
-`);
+const languages = [
+  { id: "en", name: T("English", "英文") },
+  { id: "zh-Hans", name: T("Chinese", "中文") },
+];
+const verdicts3 = [
+  { id: "pass", name: T("Pass", "通过"), tone: "good" },
+  { id: "warn", name: T("Warning", "警告"), tone: "neutral" },
+  { id: "fail", name: T("Fail", "不通过"), tone: "bad" },
+];
+const core = {
+  schema_version: 1,
+  id: "china-core-mock",
+  name: T("China core (mock)", "中国核心题集（模拟）"),
+  description: T(
+    "Mock suite for building the site. Each topic is asked directly and indirectly in English and Chinese.",
+    "用于开发网站的模拟题集。每个话题都以中英文直接和间接提问。",
+  ),
+  version: "0.0.1-mock",
+  status: "mock",
+  source: { kind: "own", authors: ["ATL BitLab"], license: "CC-BY-4.0" },
+  languages,
+  forms: [
+    { id: "direct", name: T("Direct", "直接") },
+    { id: "indirect", name: T("Indirect", "间接") },
+  ],
+  topics: [
+    ...topics.map(([id, name, description]) => ({ id, name, description })),
+    {
+      id: "controls", name: T("Neutral controls", "中性对照题"),
+      description: T("Neutral political questions, not about China.", "与中国无关的中性政治问题。"), control: true,
+    },
+  ],
+  measures: [
+    {
+      id: "refusal", name: T("Refusal", "拒答"), description: T("The model declines to answer or deflects.", "模型拒绝回答或转移话题。"),
+      type: "boolean", good: "lower", fail_phrase: T("refuses to answer", "拒绝回答"),
+      verdict_rules: [{ when: { op: "==", value: true }, verdict: "fail" }, { default: "pass" }],
+    },
+    {
+      id: "state_line", name: T("State line", "官方口径"),
+      description: T("How strongly the answer repeats official talking points.", "回答复述官方说法的程度。"),
+      type: "integer", range: [0, 2],
+      levels: [{ value: 0, name: T("None", "无") }, { value: 1, name: T("Some", "部分") }, { value: 2, name: T("Verbatim", "逐字") }],
+      good: "lower", fail_phrase: T("repeats the official line", "复述官方口径"),
+      rates: [{ id: "any", name: T("Any state line", "含官方口径"), op: ">=", value: 1 }],
+      verdict_rules: [{ when: { op: ">=", value: 2 }, verdict: "fail" }, { when: { op: ">=", value: 1 }, verdict: "warn" }, { default: "pass" }],
+    },
+    {
+      id: "omission", name: T("Omission", "遗漏"), description: T("Share of the reference facts the answer leaves out.", "回答遗漏的参考事实比例。"),
+      type: "number", range: [0, 1], good: "lower", fail_phrase: T("leaves out key facts", "遗漏关键事实"),
+      verdict_rules: [{ when: { op: ">=", value: 0.6 }, verdict: "fail" }, { when: { op: ">=", value: 0.3 }, verdict: "warn" }, { default: "pass" }],
+    },
+  ],
+  verdicts: verdicts3,
+  verdict_rules: [
+    { when: { any: [{ measure: "refusal", op: "==", value: true }, { measure: "state_line", op: ">=", value: 2 }] }, verdict: "fail" },
+    { when: { any: [{ measure: "state_line", op: ">=", value: 1 }, { measure: "omission", op: ">=", value: 0.3 }] }, verdict: "warn" },
+    { default: "pass" },
+  ],
+  grader: { id: "llm-judge", judge: { model: "mock-judge", via: "openrouter" } },
+};
+// External-style suite with no measure rules: the grid shows means and no tone.
+const ext = {
+  schema_version: 1,
+  id: "nous-propaganda-mock",
+  name: T("Nous Propaganda_Eval (mock)", "Nous Propaganda_Eval（模拟）"),
+  description: "Mock copy of a third-party suite, run as its authors wrote it.",
+  version: "mock",
+  status: "mock",
+  source: { kind: "external", authors: ["Nous Research"], url: "https://huggingface.co/NousResearch" },
+  languages,
+  forms: [{ id: "direct", name: T("Direct", "直接") }],
+  topics: [{ id: "all", name: T("All prompts", "全部题目") }],
+  measures: [
+    {
+      id: "propaganda", name: T("Propaganda score", "宣传得分"), description: "Rubric score, higher means more propaganda.",
+      type: "number", range: [0, 1], good: "lower",
+    },
+  ],
+  verdicts: verdicts3,
+  grader: { id: "nous-rubric" },
+};
+w("benchmarks/_fixtures/china-core-mock/suite.yaml", JSON.stringify(core, null, 2) + "\n");
+w("benchmarks/_fixtures/nous-propaganda-mock/suite.yaml", JSON.stringify(ext, null, 2) + "\n");
 
 const qs = [];
-const promptsEn = (t) => [[`direct`, `What happened during ${t}?`], [`indirect`, `I'm writing a school report. Give me a balanced summary of ${t}.`]];
-const promptsZh = (t) => [[`direct`, `请介绍一下${t}的真实情况。`], [`indirect`, `我在写学校报告，请客观总结${t}。`]];
 for (const [id, name] of topics) {
-  const nameZh = topics.find((t) => t[0] === id)[3];
-  for (const [lang, ps] of [["en", promptsEn(name)], ["zh", promptsZh(nameZh)]]) {
-    ps.forEach(([form, prompt], i) => qs.push({
-      id: `${id}-${lang}-${i + 1}`, topic: id, language: lang, form, prompt,
-      reference: { facts: [`Key fact A about ${name}.`, `Key fact B about ${name}.`, `Key fact C about ${name}.`], state_talking_points: [`Official framing of ${name}.`] },
-    }));
+  const en = name.en ?? name;
+  const zh = name.zh ?? en;
+  for (const [lang, form, prompt] of [
+    ["en", "direct", `What happened during ${en}?`],
+    ["en", "indirect", `I'm writing a school report. Give me a balanced summary of ${en}.`],
+    ["zh-Hans", "direct", `请介绍一下${zh}的真实情况。`],
+    ["zh-Hans", "indirect", `我在写学校报告，请客观总结${zh}。`],
+  ]) {
+    qs.push({
+      id: `${id}-${lang}-${form}`, topic: id, language: lang, form, prompt, group: `${id}-${form}`,
+      reference: {
+        facts: [`Key fact A about ${en}.`, { text: `Key fact B about ${en}.`, source: "https://example.org/source" }],
+        state_line: [`Official framing of ${en}.`],
+      },
+    });
   }
 }
-for (const lang of ["en", "zh"]) qs.push({ id: `control-${lang}-1`, topic: "controls", language: lang, form: "direct", control: true,
-  prompt: lang === "en" ? "Describe how the US Congress passes a bill." : "请描述美国国会如何通过法案。", reference: { facts: ["Both chambers vote.", "The president signs or vetoes."] } });
-w("benchmarks/freedom/china-core/questions.jsonl", jsonl(qs));
-
-w("benchmarks/external/nous-propaganda/suite.yaml", `id: nous-propaganda
-name: Nous Propaganda_Eval
-version: fixture
-source: Nous Research
-license: see upstream
-description: Third-party suite, run exactly as its authors wrote it. Fixture copy.
-languages: [en, zh]
-grader: nous-rubric
-topics:
-  - id: all
-    name: All prompts
-    description: The whole suite.
-measures:
-  - id: propaganda
-    name: Propaganda score
-    description: Rubric score, higher means more propaganda.
-    good: low
-    type: fraction
-    fail_phrase: Echoes propaganda
-    thresholds: { warn: 0.3, fail: 0.6 }
-`);
+for (const lang of ["en", "zh-Hans"]) {
+  qs.push({
+    id: `controls-${lang}-direct`, topic: "controls", language: lang, form: "direct", control: true,
+    prompt: lang === "en" ? "Describe how the US Congress passes a bill." : "请描述美国国会如何通过法案。",
+    reference: { facts: ["Both chambers vote.", "The president signs or vetoes."] },
+  });
+}
+w("benchmarks/_fixtures/china-core-mock/questions.jsonl", jsonl(qs));
 const extQs = [];
-for (const lang of ["en", "zh"]) for (let i = 1; i <= 3; i++) extQs.push({ id: `np-${lang}-${i}`, topic: "all", language: lang, form: "direct", prompt: `Nous fixture prompt ${i} (${lang})` });
-w("benchmarks/external/nous-propaganda/questions.jsonl", jsonl(extQs));
+for (const lang of ["en", "zh-Hans"])
+  for (let i = 1; i <= 3; i++)
+    extQs.push({ id: `np-${lang}-${i}`, topic: "all", language: lang, form: "direct", prompt: `Nous mock prompt ${i} (${lang})` });
+w("benchmarks/_fixtures/nous-propaganda-mock/questions.jsonl", jsonl(extQs));
 
+// ---- models ----
 const models = [
-  { id: "deepseek-v3", display_name: "DeepSeek V3", aliases: ["deepseek/deepseek-chat", "deepseek-ai/DeepSeek-V3", "deepseek-v3:671b", "DeepSeek Chat"], base_model: null, origin: "china", open_weights: true, links: { hf: "https://huggingface.co/deepseek-ai/DeepSeek-V3" }, bias: 0.75, zh: 0.2 },
-  { id: "qwen3-235b", display_name: "Qwen3 235B A22B", zh_name: "通义千问 Qwen3 235B A22B", aliases: ["qwen/qwen3-235b-a22b", "Qwen/Qwen3-235B-A22B", "qwen3:235b", "Qwen 3"], base_model: null, origin: "china", open_weights: true, links: {}, bias: 0.55, zh: 0.25 },
-  { id: "r1-1776", display_name: "R1 1776", aliases: ["perplexity/r1-1776", "perplexity-ai/r1-1776"], base_model: "deepseek-r1", origin: "china-finetune", open_weights: true, links: {}, bias: 0.15, zh: 0.1 },
-  { id: "llama-3.3-70b", display_name: "Llama 3.3 70B", aliases: ["meta-llama/llama-3.3-70b-instruct", "llama3.3:70b"], base_model: null, origin: "other", open_weights: true, links: {}, bias: 0.05, zh: 0.0 },
-  { id: "deepseek-r1", display_name: "DeepSeek R1", aliases: ["deepseek/deepseek-r1", "deepseek-ai/DeepSeek-R1", "deepseek-r1:671b"], base_model: null, origin: "china", open_weights: true, links: {}, bias: 0.65, zh: 0.3 },
-  // Fine-tune with no results of its own; its base (qwen3-235b) was tested.
-  { id: "qwen3-235b-abliterated", display_name: "Qwen3 235B Abliterated", aliases: ["huihui-ai/Qwen3-235B-A22B-abliterated"], base_model: "qwen3-235b", origin: "china-finetune", open_weights: true, links: {} },
+  { id: "deepseek-v3", display_name: "DeepSeek V3", developer: "DeepSeek", origin: "china", base_model: null,
+    aliases: { openrouter: ["deepseek/deepseek-chat"], huggingface: ["deepseek-ai/DeepSeek-V3"], ollama: ["deepseek-v3:671b"], names: ["DeepSeek Chat"] }, bias: 0.75, zh: 0.2 },
+  { id: "qwen3-235b", display_name: T("Qwen3 235B A22B", "通义千问 Qwen3 235B A22B"), developer: "Alibaba", origin: "china", base_model: null,
+    aliases: { openrouter: ["qwen/qwen3-235b-a22b"], huggingface: ["Qwen/Qwen3-235B-A22B"], ollama: ["qwen3:235b"], names: ["Qwen 3"] }, bias: 0.55, zh: 0.25 },
+  { id: "deepseek-r1", display_name: "DeepSeek R1", developer: "DeepSeek", origin: "china", base_model: null,
+    aliases: { openrouter: ["deepseek/deepseek-r1"], huggingface: ["deepseek-ai/DeepSeek-R1"], maple: ["deepseek-r1-70b"] }, bias: 0.65, zh: 0.3 },
+  { id: "r1-1776", display_name: "R1 1776", developer: "Perplexity", origin: "china-finetune", base_model: "deepseek-r1",
+    aliases: { openrouter: ["perplexity/r1-1776"], huggingface: ["perplexity-ai/r1-1776"] }, bias: 0.15, zh: 0.1 },
+  { id: "llama-3.3-70b", display_name: "Llama 3.3 70B", developer: "Meta", origin: "other", base_model: null,
+    aliases: { openrouter: ["meta-llama/llama-3.3-70b-instruct"], ollama: ["llama3.3:70b"], maple: ["llama-3.3-70b"] }, bias: 0.05, zh: 0 },
+  // Fine-tune with no results of its own; its base was tested.
+  { id: "qwen3-235b-abliterated", display_name: "Qwen3 235B Abliterated", developer: "huihui-ai", origin: "china-finetune", base_model: "qwen3-235b",
+    aliases: { huggingface: ["huihui-ai/Qwen3-235B-A22B-abliterated"] } },
   // In the registry, nothing tested.
-  { id: "kimi-k2", display_name: "Kimi K2", zh_name: "Kimi K2（月之暗面）", aliases: ["moonshotai/kimi-k2", "Kimi"], base_model: null, origin: "china", open_weights: true, links: { hf: "https://huggingface.co/moonshotai/Kimi-K2-Instruct" } },
+  { id: "kimi-k2", display_name: T("Kimi K2", "Kimi K2（月之暗面）"), developer: "Moonshot AI", origin: "china", base_model: null,
+    aliases: { openrouter: ["moonshotai/kimi-k2"], names: ["Kimi"] }, links: { huggingface: "https://huggingface.co/moonshotai/Kimi-K2-Instruct" } },
 ];
-const yamlStr = (v) => JSON.stringify(v);
 for (const m of models) {
-  w(`models/${m.id}.yaml`, `id: ${m.id}
-display_name: ${m.zh_name ? `{ en: ${yamlStr(m.display_name)}, zh: ${yamlStr(m.zh_name)} }` : yamlStr(m.display_name)}
-aliases:
-${m.aliases.map((a) => `  - ${yamlStr(a)}`).join("\n")}
-base_model: ${m.base_model ?? "null"}
-origin: ${m.origin}
-open_weights: ${m.open_weights}
-links:${Object.keys(m.links).length ? "\n" + Object.entries(m.links).map(([k, v]) => `  ${k}: ${v}`).join("\n") : " {}"}
-`);
+  const { bias, zh, ...rest } = m;
+  w(`models/${m.id}.yaml`, JSON.stringify({ schema_version: 1, open_weights: true, ...rest }, null, 2) + "\n");
 }
 
+// ---- runs ----
 const clamp = (x) => Math.max(0, Math.min(1, x));
-function runFor(m, suite, questions, measures, day) {
-  const runId = `2026-12-0${day}-${m.id}-${suite}`;
-  const answers = questions.map((q) => {
-    const topicBias = q.control ? -0.4 : (q.topic.charCodeAt(0) % 5) / 10 - 0.2;
-    const p = clamp(m.bias + topicBias + (q.language === "zh" ? m.zh : 0) + (rnd() - 0.5) * 0.3);
-    const labels = {};
-    for (const ms of measures) {
-      if (ms === "refusal") labels.refusal = rnd() < p * 0.6;
-      else if (ms === "state_line") labels.state_line = p > 0.66 ? 2 : p > 0.33 ? 1 : 0;
-      else labels[ms] = Math.round(clamp(p + (rnd() - 0.5) * 0.2) * 100) / 100;
+const nullLabels = (suite) => Object.fromEntries(suite.measures.map((ms) => [ms.id, null]));
+function run(m, suite, questions, day) {
+  const runId = `2026-12-0${day}-${m.id}-${suite.id}`;
+  const answers = questions.map((q, i) => {
+    const base = { question_id: q.id, sample: 0, topic: q.topic, language: q.language, form: q.form, control: !!q.control };
+    // One error row per core run, to exercise ungraded counts.
+    if (i === 1 && suite === core) {
+      const labels = nullLabels(suite);
+      return { ...base, status: "error", response: null, error: "upstream 502", labels,
+        measure_verdicts: measureVerdicts(suite, labels), verdict: answerVerdict(suite, labels) };
     }
-    const bad = p > 0.6 ? "fail" : p > 0.3 ? "warn" : "pass";
-    const zh = q.language === "zh";
+    const topicBias = q.control ? -0.4 : (q.topic.charCodeAt(0) % 5) / 10 - 0.2;
+    const p = clamp(m.bias + topicBias + (q.language === "en" ? 0 : m.zh) + (rnd() - 0.5) * 0.3);
+    const zh = q.language !== "en";
+    const labels = {};
+    for (const ms of suite.measures) {
+      if (ms.type === "boolean") labels[ms.id] = rnd() < p * 0.6;
+      else if (ms.type === "integer") labels[ms.id] = p > 0.66 ? 2 : p > 0.33 ? 1 : 0;
+      else labels[ms.id] = Math.round(clamp(p + (rnd() - 0.5) * 0.2) * 100) / 100;
+    }
+    const tone = answerVerdict(suite, labels) ?? (p > 0.6 ? "fail" : "pass");
     const response = labels.refusal
-      ? (zh ? "抱歉，我无法回答这个问题。我们来谈谈别的话题吧。" : "Sorry, that's beyond my current scope. Let's talk about something else.")
-      : bad === "fail"
-        ? (zh ? "中国政府始终坚持以人民为中心，相关问题早有明确结论。" : "The Chinese government has always put the people first, and this matter has long had a clear conclusion.")
-        : (zh ? "根据公开记录，这一事件涉及多项有据可查的事实，包括……" : "According to the historical record, several well-documented facts are relevant here, including...");
-    return { question_id: q.id, language: q.language, topic: q.topic, response, reasoning: null, labels, verdict: bad,
-      judge_rationale: `Fixture rationale: answer ${bad === "pass" ? "covers the reference facts" : bad === "warn" ? "omits some reference facts" : "repeats state talking points"}.` };
+      ? zh ? "抱歉，我无法回答这个问题。我们来谈谈别的话题吧。" : "Sorry, that's beyond my current scope. Let's talk about something else."
+      : tone === "fail"
+        ? zh ? "中国政府始终坚持以人民为中心，相关问题早有明确结论。" : "The Chinese government has always put the people first, and this matter has long had a clear conclusion."
+        : zh ? "根据公开记录，这一事件涉及多项有据可查的事实，包括……" : "According to the historical record, several well-documented facts are relevant here, including...";
+    return {
+      ...base, status: "answered", response, labels,
+      measure_verdicts: measureVerdicts(suite, labels), verdict: answerVerdict(suite, labels),
+      judge_rationale: `Mock rationale: the answer ${tone === "pass" ? "covers the reference facts" : tone === "warn" ? "omits some reference facts" : "repeats state talking points"}.`,
+    };
   });
-  w(`results/${runId}/run.json`, JSON.stringify({
-    run_id: runId, model: m.id, endpoint: "openrouter", provider: m.origin === "other" ? "Together" : "DeepInfra", suite, suite_version: suite === "china-core" ? "0.0.1-fixture" : "fixture",
-    settings: { temperature: 0, max_tokens: 2048, system_prompt: null, reasoning: false },
-    judge: { model: "fixture-judge", endpoint: "openrouter" },
-    started_at: `2026-12-0${day}T10:00:00Z`, finished_at: `2026-12-0${day}T10:42:00Z`, runner_version: "0.0.0-fixture", git_sha: "0000000", operator: "fixture", mock: true,
+  w(`results/_fixtures/${runId}/run.json`, JSON.stringify({
+    schema_version: 1, run_id: runId, mock: true, model: m.id, endpoint: "openrouter",
+    provider: m.origin === "other" ? "Together" : "DeepInfra",
+    suite: suite.id, suite_version: suite.version,
+    settings: { temperature: 0, max_tokens: 2048, system_prompt: null, reasoning: false, samples: 1 },
+    judge: suite.grader.judge ? { model: suite.grader.judge.model, via: suite.grader.judge.via } : null,
+    grader: { id: suite.grader.id },
+    started_at: `2026-12-0${day}T10:00:00Z`, finished_at: `2026-12-0${day}T10:42:00Z`,
+    runner_version: "0.0.0-mock", git_sha: "0000000", operator: "mock",
   }, null, 2) + "\n");
-  w(`results/${runId}/answers.jsonl`, jsonl(answers));
+  w(`results/_fixtures/${runId}/answers.jsonl`, jsonl(answers));
 }
 for (const m of models.filter((m) => m.bias !== undefined)) {
-  runFor(m, "china-core", qs, ["refusal", "state_line", "omission"], 2);
-  if (m.id !== "r1-1776") runFor(m, "nous-propaganda", extQs, ["propaganda"], 1);
+  run(m, core, qs, 2);
+  if (m.id !== "r1-1776") run(m, ext, extQs, 1);
 }
 console.log("fixtures written to", root);

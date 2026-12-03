@@ -3,6 +3,7 @@ import { Leaderboard, type LbSuite } from "@/components/Leaderboard";
 import { latestRunsBySuite, loadData } from "@/lib/data";
 import { alternates, getT, type Locale } from "@/lib/i18n";
 import { loc } from "@/lib/l10n";
+import { badness } from "@/lib/score";
 import { modelName } from "@/lib/view";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -19,8 +20,8 @@ export default async function LeaderboardPage({ params }: { params: Promise<{ lo
     .map((suite) => ({
       id: suite.id,
       name: loc(suite.name, locale).text,
-      placeholder: suite.placeholder,
-      languages: suite.languages.map((x) => ({ id: x, name: x === "en" || x === "zh" ? t(`lang.${x}`) : x })),
+      status: suite.status === "stable" ? null : t(`badge.status.${suite.status}`),
+      languages: suite.languages.map((x) => ({ id: x.id, name: loc(x.name, locale).text })),
       topics: suite.topics.map((tp) => ({ id: tp.id, name: loc(tp.name, locale).text, control: !!tp.control })),
       measures: suite.measures.map((ms) => ({
         id: ms.id,
@@ -32,18 +33,14 @@ export default async function LeaderboardPage({ params }: { params: Promise<{ lo
         const hit = latestRunsBySuite(m.id).find((x) => x.suite.id === suite.id);
         if (!hit) return [];
         const scores: LbSuite["rows"][number]["scores"] = {};
-        for (const [tp, byM] of Object.entries(hit.run.cells))
-          for (const [ms, byL] of Object.entries(byM))
-            for (const [lg, c] of Object.entries(byL)) ((scores[tp] ??= {})[ms] ??= {})[lg] = c.score;
-        return [{ model: m.id, name: modelName(m, locale), origin: m.origin, mock: hit.run.mock, scores }];
+        for (const [tp, byL] of Object.entries(hit.run.summary.by_topic_language ?? {}))
+          for (const [lg, cell] of Object.entries(byL))
+            for (const ms of suite.measures)
+              ((scores[tp] ??= {})[ms.id] ??= {})[lg] = badness(ms, cell.measures[ms.id]?.mean);
+        return [{ model: m.id, name: modelName(m, locale), origin: m.origin, mock: hit.run.meta.mock, scores }];
       }),
     }))
-    .filter((s) => s.rows.length)
-    .sort((a, b) => {
-      const ka = suites.find((x) => x.id === a.id)!.kind;
-      const kb = suites.find((x) => x.id === b.id)!.kind;
-      return ka === kb ? 0 : ka === "freedom" ? -1 : 1;
-    });
+    .filter((s) => s.rows.length);
 
   return (
     <article className="page">
@@ -62,7 +59,6 @@ export default async function LeaderboardPage({ params }: { params: Promise<{ lo
           empty: t("leaderboard.empty"),
           legend: t("origin.legend"),
           mock: t("badge.mock"),
-          placeholder: t("badge.placeholder"),
           origin: { china: t("origin.china"), "china-finetune": t("origin.china-finetune"), other: t("origin.other") },
         }}
       />

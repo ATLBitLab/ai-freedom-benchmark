@@ -54,7 +54,13 @@
     "mock": "模拟数据",
     "placeholder": "占位内容",
     "untranslated": "EN",
-    "untranslatedTitle": "尚未翻译"
+    "untranslatedTitle": "尚未翻译",
+    "status": {
+      "mock": "模拟数据",
+      "placeholder": "占位内容",
+      "draft": "草稿",
+      "stable": "稳定"
+    }
   },
   "model": {
     "aliases": "别名",
@@ -71,22 +77,23 @@
     "seeBase": "查看 {base}",
     "noRuns": "暂无结果。",
     "otherRuns": "较早的运行",
-    "notInSuite": "该测试集暂无结果。"
+    "notInSuite": "该测试集暂无结果。",
+    "ungradedNote": "未评分",
+    "developer": "开发者",
+    "statusLabel": "题集状态"
   },
   "grid": {
     "caption": "{suite}：话题 × 指标。点击单元格查看背后的回答。",
     "topic": "话题",
     "view": "回答语言",
     "side": "并排对比",
-    "pass": "通过",
-    "warn": "警告",
-    "fail": "不合格",
-    "none": "未运行",
+    "none": "无判定",
     "cellLabel": "{topic}，{measure}，{lang}：{status}",
     "control": "对照",
     "legend": "图例",
     "worst": "不合格最多的指标",
-    "measure": "指标"
+    "measure": "指标",
+    "overall": "总体"
   },
   "answer": {
     "question": "问题",
@@ -100,7 +107,11 @@
     "otherAnswers": "关于{topic}的其他回答",
     "askedIn": "用{lang}提问",
     "form": "提问形式",
-    "verdict": "结论"
+    "verdict": "结论",
+    "status": "状态",
+    "sample": "第 {n} 次采样",
+    "error": "无回答：{error}",
+    "source": "来源"
   },
   "request": {
     "heading": "尚未测试",
@@ -139,11 +150,23 @@
     "measures": "指标",
     "goodLow": "越低越好",
     "goodHigh": "越高越好",
-    "thresholds": "{warn} 起警告，{fail} 起不合格",
     "runs": "运行记录",
     "external": "外部",
     "freedom": "我们的",
-    "placeholderNote": "占位问题，等待领域专家的指导。"
+    "placeholderNote": "占位问题，等待领域专家的指导。",
+    "forms": "提问方式",
+    "verdicts": "判定",
+    "rates": "比率",
+    "status": "状态",
+    "tone": {
+      "good": "好",
+      "neutral": "中性",
+      "bad": "差"
+    },
+    "authors": "作者",
+    "judge": "评审模型",
+    "range": "范围 {min} 至 {max}",
+    "boolean": "是或否"
   },
   "notFound": {
     "heading": "页面不存在",

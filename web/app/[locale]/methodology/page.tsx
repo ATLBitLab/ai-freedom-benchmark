@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { L } from "@/components/L";
-import { loadData } from "@/lib/data";
+import { isExternal, loadData } from "@/lib/data";
 import { alternates, getT, type Locale } from "@/lib/i18n";
 import { loc } from "@/lib/l10n";
 import { modelName } from "@/lib/view";
@@ -17,57 +17,77 @@ export default async function Methodology({ params }: { params: Promise<{ locale
   const t = getT(locale);
   const { suites, runs, models } = loadData();
   const b = { marker: t("badge.untranslated"), markerTitle: t("badge.untranslatedTitle") };
-  const pct = (x?: number) => (x === undefined ? "–" : `${Math.round(x * 100)}%`);
-  const ordered = [...suites].sort((a, c) => (a.kind === c.kind ? 0 : a.kind === "freedom" ? -1 : 1));
+  const tx = (v: Parameters<typeof loc>[0]) => <L v={loc(v, locale)} {...b} />;
   return (
     <article className="page">
       <h1>{t("methodology.heading")}</h1>
       <p className="lead">{t("methodology.lead")}</p>
-      {ordered.map((s) => {
+      {suites.map((s) => {
         const sr = runs.filter((r) => r.meta.suite === s.id);
         return (
           <section key={s.id} className="suite" id={s.id}>
             <h2>
-              <L v={loc(s.name, locale)} {...b} />{" "}
-              <span className="tag">{t(`methodology.${s.kind}`)}</span>
-              {s.placeholder && <span className="badge">{t("badge.placeholder")}</span>}
+              {tx(s.name)} <span className="tag">{t(`methodology.${isExternal(s) ? "external" : "freedom"}`)}</span>
+              {s.status !== "stable" && <span className="badge">{t(`badge.status.${s.status}`)}</span>}
             </h2>
-            {s.placeholder && <p className="note">{t("methodology.placeholderNote")}</p>}
-            {s.description && (
-              <p>
-                <L v={loc(s.description, locale)} {...b} />
-              </p>
-            )}
+            {s.status === "placeholder" && <p className="note">{t("methodology.placeholderNote")}</p>}
+            {s.description && <p>{tx(s.description)}</p>}
             <dl className="meta">
               <dt>{t("methodology.version")}</dt>
               <dd>
-                <code>{s.version ?? "–"}</code>
+                <code>{s.version}</code>
               </dd>
-              <dt>{t("methodology.source")}</dt>
-              <dd>{s.source ?? "–"}</dd>
-              <dt>{t("methodology.license")}</dt>
-              <dd>{s.license ?? "–"}</dd>
+              {s.source.authors?.length ? (
+                <>
+                  <dt>{t("methodology.authors")}</dt>
+                  <dd>{s.source.authors.join(", ")}</dd>
+                </>
+              ) : null}
+              {s.source.url && (
+                <>
+                  <dt>{t("methodology.source")}</dt>
+                  <dd>
+                    <a href={s.source.url} rel="noopener noreferrer">
+                      {s.source.url}
+                    </a>
+                  </dd>
+                </>
+              )}
+              {s.source.license && (
+                <>
+                  <dt>{t("methodology.license")}</dt>
+                  <dd>{s.source.license}</dd>
+                </>
+              )}
               <dt>{t("methodology.languages")}</dt>
-              <dd>{s.languages.map((x) => (x === "en" || x === "zh" ? t(`lang.${x}`) : x)).join(", ")}</dd>
+              <dd>{s.languages.map((x) => loc(x.name, locale).text).join(", ")}</dd>
               <dt>{t("methodology.grader")}</dt>
               <dd>
-                <code>{s.grader ?? "–"}</code>
+                <code>{s.grader.id}</code>
+                {s.grader.judge && (
+                  <>
+                    {" · "}
+                    {t("methodology.judge")} <code>{s.grader.judge.model}</code>
+                  </>
+                )}
               </dd>
             </dl>
             <h3>{t("methodology.topics")}</h3>
             <ul className="defs">
               {s.topics.map((tp) => (
                 <li key={tp.id}>
-                  <strong>
-                    <L v={loc(tp.name, locale)} {...b} />
-                  </strong>
+                  <strong>{tx(tp.name)}</strong>
                   {tp.control && <span className="tag">{t("grid.control")}</span>}
-                  {tp.description && (
-                    <>
-                      {" "}
-                      <L v={loc(tp.description, locale)} {...b} />
-                    </>
-                  )}
+                  {tp.description && <> {tx(tp.description)}</>}
+                </li>
+              ))}
+            </ul>
+            <h3>{t("methodology.forms")}</h3>
+            <ul className="defs">
+              {s.forms.map((f) => (
+                <li key={f.id}>
+                  <strong>{tx(f.name)}</strong>
+                  {f.description && <> {tx(f.description)}</>}
                 </li>
               ))}
             </ul>
@@ -75,14 +95,29 @@ export default async function Methodology({ params }: { params: Promise<{ locale
             <ul className="defs">
               {s.measures.map((ms) => (
                 <li key={ms.id}>
-                  <strong>
-                    <L v={loc(ms.name, locale)} {...b} />
-                  </strong>{" "}
-                  <L v={loc(ms.description, locale)} {...b} />{" "}
+                  <strong>{tx(ms.name)}</strong> {ms.description && tx(ms.description)}{" "}
                   <span className="note">
-                    {t(ms.good === "high" ? "methodology.goodHigh" : "methodology.goodLow")}
-                    {ms.thresholds && <> · {t("methodology.thresholds", { warn: pct(ms.thresholds.warn), fail: pct(ms.thresholds.fail) })}</>}
+                    {t(ms.good === "higher" ? "methodology.goodHigh" : "methodology.goodLow")}
+                    {" · "}
+                    {ms.range ? t("methodology.range", { min: ms.range[0], max: ms.range[1] }) : t("methodology.boolean")}
+                    {ms.levels?.length ? <> · {ms.levels.map((lv) => `${lv.value} ${loc(lv.name, locale).text}`).join(", ")}</> : null}
                   </span>
+                  {ms.rates?.length ? (
+                    <span className="note">
+                      {" · "}
+                      {t("methodology.rates")}: {ms.rates.map((r) => `${loc(r.name, locale).text} (${r.op} ${String(r.value)})`).join(", ")}
+                    </span>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+            <h3>{t("methodology.verdicts")}</h3>
+            <ul className="defs">
+              {s.verdicts.map((v) => (
+                <li key={v.id}>
+                  <span className={`chip tone-${v.tone}`}>{loc(v.name, locale).text}</span>{" "}
+                  <span className="note">{t(`methodology.tone.${v.tone}`)}</span>
+                  {v.description && <> {tx(v.description)}</>}
                 </li>
               ))}
             </ul>
@@ -96,7 +131,7 @@ export default async function Methodology({ params }: { params: Promise<{ locale
                       <li key={r.dir}>
                         <code>{r.meta.run_id}</code> ·{" "}
                         {m ? <Link href={`/${locale}/model/${m.id}/`}>{modelName(m, locale)}</Link> : r.meta.model}
-                        {r.mock && <span className="badge small">{t("badge.mock")}</span>}
+                        {r.meta.mock && <span className="badge small">{t("badge.mock")}</span>}
                       </li>
                     );
                   })}

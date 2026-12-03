@@ -2,45 +2,47 @@
 import Link from "next/link";
 import { useState } from "react";
 import { interpolate } from "@/lib/i18n";
-import type { CellVerdict } from "@/lib/types";
+import type { Tone } from "@/lib/types";
 
 export interface GridCell {
-  verdict?: CellVerdict;
-  /** Badness 0..1. */
+  tone: Tone | null;
+  /** Suite verdict name for the tone, localized. */
+  label: string | null;
+  color?: string;
+  /** Badness 0..1, from the summary mean. */
   score: number | null;
   href?: string;
 }
 export interface GridData {
   caption: string;
-  languages: { id: string; name: string; htmlLang: string }[];
-  measures: { id: string; name: string; description: string; color?: string; worst: boolean }[];
+  languages: { id: string; name: string }[];
+  /** Columns: suite measures, plus the overall verdict when the suite has verdict rules. */
+  columns: { id: string; name: string; description: string; color?: string; worst: boolean }[];
   topics: { id: string; name: string; control: boolean; untranslated: boolean }[];
-  /** cells[topic][measure][lang] */
+  /** cells[topic][column][lang] */
   cells: Record<string, Record<string, Record<string, GridCell>>>;
 }
 export interface GridStrings {
   topic: string;
   view: string;
   side: string;
-  pass: string;
-  warn: string;
-  fail: string;
   none: string;
   cellLabel: string;
   control: string;
   worst: string;
+  legend: string;
   untranslated: string;
   untranslatedTitle: string;
 }
 
-const GLYPH: Record<CellVerdict, string> = { pass: "✓", warn: "!", fail: "✕" };
+const GLYPH: Record<Tone, string> = { good: "✓", neutral: "!", bad: "✕" };
 
-function Mark({ c, s, label, small }: { c?: GridCell; s: GridStrings; label: string; small?: boolean }) {
-  const v = c?.verdict;
+function Mark({ c, label, small }: { c?: GridCell; label: string; small?: boolean }) {
+  const tone = c?.tone ?? null;
   const body = (
     <>
       <span className="glyph" aria-hidden="true">
-        {v ? GLYPH[v] : "–"}
+        {tone ? GLYPH[tone] : "·"}
       </span>
       {!small && c?.score != null && (
         <span className="pct" aria-hidden="true">
@@ -49,29 +51,29 @@ function Mark({ c, s, label, small }: { c?: GridCell; s: GridStrings; label: str
       )}
     </>
   );
-  const cls = `mark ${v ?? "none"}${small ? " small" : ""}`;
+  const cls = `mark tone-${tone ?? "none"}${small ? " small" : ""}`;
+  const style = c?.color ? ({ "--cell-color": c.color } as React.CSSProperties) : undefined;
   return c?.href ? (
-    <Link href={c.href} className={cls} aria-label={label} title={label}>
+    <Link href={c.href} className={cls} style={style} aria-label={label} title={label}>
       {body}
     </Link>
   ) : (
-    <span className={cls} aria-label={label} title={label} role="img">
+    <span className={cls} style={style} aria-label={label} title={label} role="img">
       {body}
     </span>
   );
 }
 
-export function Grid({ data, s }: { data: GridData; s: GridStrings }) {
+export function Grid({ data, s, legend }: { data: GridData; s: GridStrings; legend: { tone: Tone; name: string }[] }) {
   const langs = data.languages;
   const [view, setView] = useState<string>(langs.length > 1 ? "side" : (langs[0]?.id ?? "side"));
   const shown = view === "side" ? langs : langs.filter((l) => l.id === view);
-  const status = (v?: CellVerdict) => (v ? s[v] : s.none);
 
   return (
     <div className="grid-wrap">
       {langs.length > 1 && (
         <div className="seg" role="group" aria-label={s.view}>
-          {[...langs.map((l) => ({ id: l.id, name: l.name })), { id: "side", name: s.side }].map((o) => (
+          {[...langs, { id: "side", name: s.side }].map((o) => (
             <button key={o.id} type="button" aria-pressed={view === o.id} onClick={() => setView(o.id)}>
               {o.name}
             </button>
@@ -84,7 +86,7 @@ export function Grid({ data, s }: { data: GridData; s: GridStrings }) {
           <thead>
             <tr>
               <th scope="col">{s.topic}</th>
-              {data.measures.map((m) => (
+              {data.columns.map((m) => (
                 <th
                   key={m.id}
                   scope="col"
@@ -93,9 +95,9 @@ export function Grid({ data, s }: { data: GridData; s: GridStrings }) {
                 >
                   <span title={m.description}>{m.name}</span>
                   {m.worst && <span className="visually-hidden"> ({s.worst})</span>}
-                  {view === "side" && shown.length > 1 && (
+                  {shown.length > 1 && (
                     <span className="sub" aria-hidden="true">
-                      {shown.map((l) => l.id.toUpperCase()).join(" · ")}
+                      {shown.map((l) => l.name).join(" · ")}
                     </span>
                   )}
                 </th>
@@ -114,7 +116,7 @@ export function Grid({ data, s }: { data: GridData; s: GridStrings }) {
                   )}
                   {tp.control && <span className="tag">{s.control}</span>}
                 </th>
-                {data.measures.map((m) => (
+                {data.columns.map((m) => (
                   <td key={m.id} className={shown.length > 1 ? "split" : undefined}>
                     {shown.map((l) => {
                       const c = data.cells[tp.id]?.[m.id]?.[l.id];
@@ -122,9 +124,9 @@ export function Grid({ data, s }: { data: GridData; s: GridStrings }) {
                         topic: tp.name,
                         measure: m.name,
                         lang: l.name,
-                        status: status(c?.verdict),
+                        status: c?.label ?? s.none,
                       });
-                      return <Mark key={l.id} c={c} s={s} label={label} small={shown.length > 1} />;
+                      return <Mark key={l.id} c={c} label={label} small={shown.length > 1} />;
                     })}
                   </td>
                 ))}
@@ -133,9 +135,22 @@ export function Grid({ data, s }: { data: GridData; s: GridStrings }) {
           </tbody>
         </table>
       </div>
-      <p className="grid-key" aria-hidden="true">
-        <span className="mark pass small">✓</span> {s.pass} <span className="mark warn small">!</span> {s.warn}{" "}
-        <span className="mark fail small">✕</span> {s.fail} <span className="mark none small">–</span> {s.none}
+      <p className="grid-key">
+        <span className="legend-title">{s.legend}:</span>
+        {legend.map((x) => (
+          <span key={x.tone + x.name} className="legend-item">
+            <span className={`mark small tone-${x.tone}`} aria-hidden="true">
+              {GLYPH[x.tone]}
+            </span>{" "}
+            {x.name}
+          </span>
+        ))}
+        <span className="legend-item">
+          <span className="mark small tone-none" aria-hidden="true">
+            ·
+          </span>{" "}
+          {s.none}
+        </span>
       </p>
     </div>
   );

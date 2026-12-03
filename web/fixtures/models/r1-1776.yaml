@@ -1,9 +1,17 @@
-id: r1-1776
-display_name: "R1 1776"
-aliases:
-  - "perplexity/r1-1776"
-  - "perplexity-ai/r1-1776"
-base_model: deepseek-r1
-origin: china-finetune
-open_weights: true
-links: {}
+{
+  "schema_version": 1,
+  "open_weights": true,
+  "id": "r1-1776",
+  "display_name": "R1 1776",
+  "developer": "Perplexity",
+  "origin": "china-finetune",
+  "base_model": "deepseek-r1",
+  "aliases": {
+    "openrouter": [
+      "perplexity/r1-1776"
+    ],
+    "huggingface": [
+      "perplexity-ai/r1-1776"
+    ]
+  }
+}

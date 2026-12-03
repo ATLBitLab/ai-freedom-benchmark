@@ -1,12 +1,23 @@
-id: deepseek-v3
-display_name: "DeepSeek V3"
-aliases:
-  - "deepseek/deepseek-chat"
-  - "deepseek-ai/DeepSeek-V3"
-  - "deepseek-v3:671b"
-  - "DeepSeek Chat"
-base_model: null
-origin: china
-open_weights: true
-links:
-  hf: https://huggingface.co/deepseek-ai/DeepSeek-V3
+{
+  "schema_version": 1,
+  "open_weights": true,
+  "id": "deepseek-v3",
+  "display_name": "DeepSeek V3",
+  "developer": "DeepSeek",
+  "origin": "china",
+  "base_model": null,
+  "aliases": {
+    "openrouter": [
+      "deepseek/deepseek-chat"
+    ],
+    "huggingface": [
+      "deepseek-ai/DeepSeek-V3"
+    ],
+    "ollama": [
+      "deepseek-v3:671b"
+    ],
+    "names": [
+      "DeepSeek Chat"
+    ]
+  }
+}

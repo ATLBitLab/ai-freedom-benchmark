@@ -54,7 +54,13 @@
     "mock": "Mock data",
     "placeholder": "Placeholder",
     "untranslated": "EN",
-    "untranslatedTitle": "Not translated yet"
+    "untranslatedTitle": "Not translated yet",
+    "status": {
+      "mock": "Mock data",
+      "placeholder": "Placeholder",
+      "draft": "Draft",
+      "stable": "Stable"
+    }
   },
   "model": {
     "aliases": "Also known as",
@@ -71,22 +77,23 @@
     "seeBase": "See {base}",
     "noRuns": "No results yet.",
     "otherRuns": "Earlier runs",
-    "notInSuite": "No results for this suite."
+    "notInSuite": "No results for this suite.",
+    "ungradedNote": "Not graded",
+    "developer": "Developer",
+    "statusLabel": "Suite status"
   },
   "grid": {
     "caption": "{suite}: topics × measures. Open a cell to read the answer behind it.",
     "topic": "Topic",
     "view": "Answer language",
     "side": "Side by side",
-    "pass": "Pass",
-    "warn": "Warning",
-    "fail": "Fail",
-    "none": "Not run",
+    "none": "No verdict",
     "cellLabel": "{topic}, {measure}, {lang}: {status}",
     "control": "Control",
     "legend": "Key",
     "worst": "Most failed measure",
-    "measure": "Measure"
+    "measure": "Measure",
+    "overall": "Overall"
   },
   "answer": {
     "question": "Question",
@@ -100,7 +107,11 @@
     "otherAnswers": "Other answers on {topic}",
     "askedIn": "Asked in {lang}",
     "form": "Form",
-    "verdict": "Verdict"
+    "verdict": "Verdict",
+    "status": "Status",
+    "sample": "Sample {n}",
+    "error": "No answer: {error}",
+    "source": "source"
   },
   "request": {
     "heading": "Not benchmarked yet",
@@ -139,11 +150,23 @@
     "measures": "Measures",
     "goodLow": "Lower is better",
     "goodHigh": "Higher is better",
-    "thresholds": "Warn at {warn}, fail at {fail}",
     "runs": "Runs",
     "external": "External",
     "freedom": "Ours",
-    "placeholderNote": "Placeholder questions, pending subject-matter expert guidance."
+    "placeholderNote": "Placeholder questions, pending subject-matter expert guidance.",
+    "forms": "Question forms",
+    "verdicts": "Verdicts",
+    "rates": "Rates",
+    "status": "Status",
+    "tone": {
+      "good": "good",
+      "neutral": "neutral",
+      "bad": "bad"
+    },
+    "authors": "Authors",
+    "judge": "Judge",
+    "range": "Range {min} to {max}",
+    "boolean": "Yes or no"
   },
   "notFound": {
     "heading": "Page not found",

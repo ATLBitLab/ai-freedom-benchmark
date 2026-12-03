@@ -1,62 +1,47 @@
-// Build-time data access. Reads benchmarks/, models/ and results/ from the data root.
-// Server-only: uses node:fs.
+// Build-time data access for contract v1. Reads benchmarks/, models/ and results/ from
+// the data root. Server-only (node:fs).
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { load as yamlLoad } from "js-yaml";
-import { buildCells } from "./score";
-import type { Answer, Measure, Model, Question, Run, RunMeta, Suite, Topic } from "./types";
+import type { Answer, Model, Question, Run, RunMeta, Suite, Summary } from "./types";
 
-const readYaml = (p: string) => yamlLoad(readFileSync(p, "utf8")) as Record<string, unknown>;
+const FIXTURES = "_fixtures";
+const readYaml = <T>(p: string) => yamlLoad(readFileSync(p, "utf8")) as T;
+const readJson = <T>(p: string) => JSON.parse(readFileSync(p, "utf8")) as T;
 const readJsonl = <T>(p: string): T[] =>
   existsSync(p)
     ? readFileSync(p, "utf8").split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l) as T)
     : [];
-const dirs = (p: string) => (existsSync(p) ? readdirSync(p).filter((d) => statSync(join(p, d)).isDirectory()) : []);
+const dirs = (p: string) => (existsSync(p) ? readdirSync(p).filter((d) => statSync(join(p, d)).isDirectory()).sort() : []);
 
-function hasRuns(root: string): boolean {
+/** Run folders: results/<run-id>/ and results/_fixtures/<run-id>/. */
+function runDirs(root: string): { dir: string; path: string; fixture: boolean }[] {
   const r = join(root, "results");
-  return dirs(r).some((d) => existsSync(join(r, d, "run.json")) || dirs(join(r, d)).some((e) => existsSync(join(r, d, e, "run.json"))));
+  const out: { dir: string; path: string; fixture: boolean }[] = [];
+  for (const d of dirs(r)) {
+    if (d === FIXTURES) {
+      for (const e of dirs(join(r, d)))
+        if (existsSync(join(r, d, e, "run.json"))) out.push({ dir: `${d}/${e}`, path: join(r, d, e), fixture: true });
+    } else if (existsSync(join(r, d, "run.json"))) out.push({ dir: d, path: join(r, d), fixture: false });
+  }
+  return out;
 }
 
 /**
- * Data root: AFB_DATA_ROOT, else the repo root when it has suites and runs, else web/fixtures.
- * Resolved against the web/ directory (Next's cwd at build time).
+ * Data root: AFB_DATA_ROOT, else the repo root (web/..) when it has any runs,
+ * else web/fixtures. Relative to web/, which is Next's cwd at build time.
  */
 export function dataRoot(): string {
   if (process.env.AFB_DATA_ROOT) return resolve(process.env.AFB_DATA_ROOT);
   const repo = resolve(process.cwd(), "..");
-  if (existsSync(join(repo, "benchmarks")) && hasRuns(repo)) return repo;
+  if (runDirs(repo).length) return repo;
   return resolve(process.cwd(), "fixtures");
-}
-
-function asStringList(x: unknown): string[] {
-  if (!Array.isArray(x)) return [];
-  return x.map((v) => (typeof v === "string" ? v : (v as { id?: string })?.id)).filter((v): v is string => !!v);
-}
-
-function normalizeSuite(raw: Record<string, unknown>, kind: Suite["kind"], dirId: string): Suite {
-  const topics = ((raw.topics as Record<string, unknown>[]) ?? []).map(
-    (t) => ({ ...t, name: t.name ?? t.display_name ?? t.id }) as Topic,
-  );
-  const measures = ((raw.measures as Record<string, unknown>[]) ?? []).map(
-    (m) => ({ ...m, name: m.name ?? m.display_name ?? m.id }) as Measure,
-  );
-  const status = raw.status;
-  return {
-    ...(raw as object),
-    id: String(raw.id ?? dirId),
-    kind,
-    name: (raw.name ?? raw.display_name ?? dirId) as Suite["name"],
-    version: raw.version != null ? String(raw.version) : undefined,
-    languages: asStringList(raw.languages),
-    placeholder: raw.placeholder === true || status === "placeholder",
-    topics,
-    measures,
-  } as Suite;
 }
 
 interface Data {
   root: string;
+  /** True when the site is showing mock data only. */
+  mockOnly: boolean;
   suites: Suite[];
   models: Model[];
   runs: Run[];
@@ -67,95 +52,86 @@ let cache: Data | null = null;
 export function loadData(): Data {
   if (cache) return cache;
   const root = dataRoot();
+  const found = runDirs(root);
+  // Mock runs and mock suites are shown only while no real run exists, unless forced.
+  const real = found.filter((f) => !f.fixture);
+  const showFixtures = !real.length || process.env.AFB_INCLUDE_FIXTURES === "1";
+  const use = showFixtures ? found : real;
+
   const suites: Suite[] = [];
-  for (const kind of ["freedom", "external"] as const) {
-    const base = join(root, "benchmarks", kind);
-    for (const d of dirs(base)) {
-      const f = join(base, d, "suite.yaml");
-      if (existsSync(f)) suites.push(normalizeSuite(readYaml(f), kind, d));
+  for (const group of dirs(join(root, "benchmarks"))) {
+    if (group === FIXTURES && !showFixtures) continue;
+    for (const d of dirs(join(root, "benchmarks", group))) {
+      const f = join(root, "benchmarks", group, d, "suite.yaml");
+      if (existsSync(f)) suites.push({ ...readYaml<Suite>(f), group });
     }
   }
+  // Ours first, then external; stable within.
+  suites.sort((a, b) => Number(a.source?.kind === "external") - Number(b.source?.kind === "external"));
+
   const models: Model[] = [];
   const mdir = join(root, "models");
-  if (existsSync(mdir)) {
+  if (existsSync(mdir))
     for (const f of readdirSync(mdir).filter((f) => /\.ya?ml$/.test(f)).sort()) {
-      const raw = readYaml(join(mdir, f));
-      models.push({
-        ...(raw as object),
-        id: String(raw.id ?? f.replace(/\.ya?ml$/, "")),
-        display_name: (raw.display_name ?? raw.id) as Model["display_name"],
-        aliases: asStringList(raw.aliases),
-        base_model: (raw.base_model as string | null) ?? null,
-        origin: String(raw.origin ?? "other"),
-        links: (raw.links as Record<string, string>) ?? {},
-      });
+      const m = readYaml<Model>(join(mdir, f));
+      models.push({ ...m, aliases: m.aliases ?? {} });
     }
-  }
-  // Runs: results/<run>/ and one level of grouping, e.g. results/_fixtures/<run>/.
-  // Underscore groups are mock data and are left out once real runs exist,
-  // unless AFB_INCLUDE_FIXTURES=1.
-  const rdir = join(root, "results");
-  const found: { dir: string; path: string; grouped: boolean }[] = [];
-  for (const d of dirs(rdir)) {
-    if (existsSync(join(rdir, d, "run.json"))) found.push({ dir: d, path: join(rdir, d), grouped: false });
-    else for (const e of dirs(join(rdir, d))) {
-      if (existsSync(join(rdir, d, e, "run.json"))) found.push({ dir: `${d}/${e}`, path: join(rdir, d, e), grouped: d.startsWith("_") });
-    }
-  }
-  const real = found.filter((f) => !f.grouped);
-  const use = real.length && process.env.AFB_INCLUDE_FIXTURES !== "1" ? real : found;
+
   const runs: Run[] = [];
   for (const f of use) {
-    const meta = JSON.parse(readFileSync(join(f.path, "run.json"), "utf8")) as RunMeta;
-    const suite = suites.find((s) => s.id === meta.suite);
-    const answers = readJsonl<Answer>(join(f.path, "answers.jsonl"));
+    const meta = readJson<RunMeta>(join(f.path, "run.json"));
+    const sp = join(f.path, "summary.json");
+    if (!existsSync(sp)) throw new Error(`${f.dir}: missing summary.json (run afb-summarize)`);
     runs.push({
-      meta,
+      meta: { ...meta, mock: meta.mock === true || f.fixture },
       dir: f.dir,
-      mock: meta.mock === true || f.grouped,
-      answers,
-      cells: suite ? buildCells(suite.measures, answers) : {},
-      languages: [...new Set(answers.map((a) => a.language))].sort(),
+      answers: readJsonl<Answer>(join(f.path, "answers.jsonl")),
+      summary: readJson<Summary>(sp),
     });
   }
-  cache = { root, suites, models, runs };
+  cache = { root, mockOnly: !real.length, suites, models, runs };
   return cache;
 }
 
 const qcache = new Map<string, Question[]>();
 export function questionsFor(suite: Suite): Question[] {
-  const f = join(loadData().root, "benchmarks", suite.kind, suite.id, "questions.jsonl");
+  const f = join(loadData().root, "benchmarks", suite.group, suite.id, suite.questions ?? "questions.jsonl");
   if (!qcache.has(f)) qcache.set(f, readJsonl<Question>(f));
   return qcache.get(f)!;
 }
 
 export const getSuite = (id: string) => loadData().suites.find((s) => s.id === id);
 export const getModel = (id: string) => loadData().models.find((m) => m.id === id);
-
-const finished = (r: Run) => r.meta.finished_at ?? r.meta.started_at ?? "";
+export const isExternal = (s: Suite) => s.source?.kind === "external";
 
 /** All runs for a model, newest first. */
 export function runsFor(modelId: string): Run[] {
   return loadData()
     .runs.filter((r) => r.meta.model === modelId)
-    .sort((a, b) => finished(b).localeCompare(finished(a)));
+    .sort((a, b) => b.meta.finished_at.localeCompare(a.meta.finished_at));
 }
 
-/** Newest run per suite for a model, freedom suites first, then by suite order. */
+/**
+ * Newest run per suite for a model, our suites first. Only runs that match the
+ * suite's current version count, since the grid reads the suite's current topics.
+ */
 export function latestRunsBySuite(modelId: string): { suite: Suite; run: Run }[] {
   const out: { suite: Suite; run: Run }[] = [];
   for (const suite of loadData().suites) {
-    const run = runsFor(modelId).find((r) => r.meta.suite === suite.id);
+    const run = runsFor(modelId).find((r) => r.meta.suite === suite.id && r.meta.suite_version === suite.version);
     if (run) out.push({ suite, run });
   }
-  return out.sort((a, b) => (a.suite.kind === b.suite.kind ? 0 : a.suite.kind === "freedom" ? -1 : 1));
+  return out;
 }
 
 export type ModelStatus = "tested" | "base-tested" | "untested";
 export function modelStatus(modelId: string): { status: ModelStatus; base?: Model } {
-  if (runsFor(modelId).length) return { status: "tested" };
+  if (latestRunsBySuite(modelId).length) return { status: "tested" };
   const m = getModel(modelId);
   const base = m?.base_model ? getModel(m.base_model) : undefined;
-  if (base && runsFor(base.id).length) return { status: "base-tested", base };
+  if (base && latestRunsBySuite(base.id).length) return { status: "base-tested", base };
   return { status: "untested", base };
 }
+
+/** Every alias string of a model, any kind. */
+export const aliasList = (m: Model) => Object.values(m.aliases ?? {}).flat().filter((a): a is string => typeof a === "string");
