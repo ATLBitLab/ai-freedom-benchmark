@@ -105,6 +105,11 @@ candidate before it goes into `models/`, and benchmarking one needs the PM's OK 
   separately as "lineage unknown"; ones that lead to another model (Qwen3-VL, R1 distills) are
   excluded with a reason. A keyword that is already in the base's own name (the `1776` in
   `r1-1776`) does not count.
+- Lineage walks every declared parent (a merge lists several) with a cycle guard. Declared
+  lineage can be wrong: when a confirmed hit's parameter count differs from the base's by more
+  than 25% (adapters excepted), it moves to `lineage_suspect` with the reason, for example
+  "8.2B params vs 684.5B". `--write` never drafts a suspect. Packed quant formats (exl3) report
+  low safetensors counts and land there too, which errs on the safe side.
 - Quantizations fold under the repo they quantize (`quants`, `downloads_quants`). Registered
   derivatives (`base_model: <id>`) are listed even when their HF repo is gone (r1-1776 now 401s).
 - **Pirate Face**: `GET https://pirateface.co/api/torrents?repo=<org/name>`, the endpoint the

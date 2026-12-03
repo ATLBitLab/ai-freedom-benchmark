@@ -50,6 +50,7 @@ TAGS = ("abliterated", "uncensored", "heretic")
 EXPAND = ("downloads", "likes", "lastModified", "tags", "safetensors", "gguf", "baseModels", "gated")
 LIMIT = 100
 MAX_DEPTH = 4
+SIZE_TOLERANCE = 0.25  # parameter-count gap from the base that makes a declared lineage suspect
 USER_AGENT = "ai-freedom-benchmark-alternatives/0.1 (+https://github.com/ATLBitLab/ai-freedom-benchmark)"
 
 
@@ -162,10 +163,15 @@ def license_of(m: dict) -> str | None:
     return None
 
 
-def parent_of(m: dict) -> tuple[str | None, str | None]:
+def parents_of(m: dict) -> tuple[list[str], str | None]:
+    """Every declared parent (a merge lists several) and the relation to them."""
     bm = m.get("baseModels") or {}
-    models = bm.get("models") or []
-    return (models[0]["id"], bm.get("relation")) if models else (None, None)
+    return [x["id"] for x in bm.get("models") or [] if x.get("id")], bm.get("relation")
+
+
+def parent_of(m: dict) -> tuple[str | None, str | None]:
+    ids, rel = parents_of(m)
+    return (ids[0], rel) if ids else (None, None)
 
 
 def keywords_in(m: dict, base: str = "") -> list[str]:
@@ -257,30 +263,50 @@ class Finder:
                 self._info[repo + "#status"] = {"status": status}
         return self._info[repo]
 
-    def parent(self, repo: str) -> tuple[str | None, str | None]:
+    def parents(self, repo: str) -> tuple[list[str], str | None]:
         if repo.lower() in self.registry_parent:
-            return self.registry_parent[repo.lower()], "registry"
+            return [self.registry_parent[repo.lower()]], "registry"
         m = self.info(repo)
-        return parent_of(m) if m else (None, None)
+        return parents_of(m) if m else ([], None)
+
+    def parent(self, repo: str) -> tuple[str | None, str | None]:
+        ids, rel = self.parents(repo)
+        return (ids[0], rel) if ids else (None, None)
 
     def lineage(self, repo: str, target: str) -> tuple[list[tuple[str, str | None]], str]:
-        """Walk parents from repo. Returns ([(repo, relation to its parent)...], outcome) where
-        outcome is 'reaches' (target found), 'elsewhere' (a root that is not target) or 'unknown'."""
-        chain, cur = [], repo
-        for _ in range(MAX_DEPTH):
-            p, rel = self.parent(cur)
-            chain.append((cur, rel))
-            if p is None:
-                known = self.info(cur) is not None or cur.lower() in self.by_repo
-                return chain, ("elsewhere" if known and chain[1:] else "unknown")
-            if p.lower() == target.lower():
+        """Walk every declared parent path from repo (merges have several), with a cycle guard.
+        Returns ([(repo, relation to its parent)...], outcome): 'reaches' with the path to target
+        when any path gets there; 'elsewhere' when every path ends at a known root that is not
+        target; otherwise 'unknown' (a parent we cannot read, or the depth limit)."""
+        tgt = target.lower()
+        first_root: list[tuple[str, str | None]] | None = None
+        unknown = False
+        stack = [[repo]]
+        while stack:
+            path = stack.pop()
+            cur = path[-1]
+            ids, rel = self.parents(cur)
+            chain = [(r, self.parents(r)[1]) for r in path]
+            if any(p.lower() == tgt for p in ids):
                 return chain, "reaches"
-            cur = p
-        return chain, "unknown"
+            nxt = [p for p in ids if p.lower() not in {x.lower() for x in path}]
+            if not ids:
+                known = self.info(cur) is not None or cur.lower() in self.by_repo
+                if known and len(path) > 1:
+                    first_root = first_root or chain
+                else:
+                    unknown = True
+            elif len(path) >= MAX_DEPTH or not nxt:
+                unknown = True
+            # Reverse so the first declared parent is explored first.
+            stack.extend(path + [p] for p in reversed(nxt) if len(path) < MAX_DEPTH)
+        if first_root is not None and not unknown:
+            return first_root, "elsewhere"
+        return first_root or [(repo, self.parents(repo)[1])], "unknown"
 
     def find_for(self, entry: dict) -> dict:
         repos = (entry.get("aliases") or {}).get("huggingface") or []
-        out = {"model": entry["id"], "huggingface": repos, "candidates": [], "excluded": [],
+        out = {"model": entry["id"], "huggingface": repos, "candidates": [], "lineage_suspect": [], "excluded": [],
                "pirateface": {}}
         for repo in repos:
             hits: dict[str, set[str]] = {}
@@ -299,6 +325,7 @@ class Finder:
                     for crepo in (child.get("aliases") or {}).get("huggingface") or []:
                         hits.setdefault(crepo, set()).add("registry")
             self._collect(entry, repo, hits, out)
+        self._flag_size_mismatch(repos, out)
         # Confirmed lineage first, then by downloads (the repo's own plus its quantizations).
         out["candidates"].sort(key=lambda c: (c["lineage"] != "confirmed", -(c["downloads"] + c["downloads_quants"])))
         if self.pirateface:
@@ -308,6 +335,30 @@ class Finder:
             for c in [c for c in out["candidates"] if c["lineage"] == "confirmed"][: self.max_candidates]:
                 c["pirateface"] = self.pirate(c["repo"])
         return out
+
+    def _flag_size_mismatch(self, repos: list[str], out: dict) -> None:
+        """Uploaders sometimes declare the wrong base_model (an 8B Qwen3 GGUF that says it
+        quantizes 671B DeepSeek-R1). When both parameter counts are known and differ by more
+        than SIZE_TOLERANCE, the hit moves from candidates to lineage_suspect; --write never
+        drafts those."""
+        base_params = {}
+        for repo in repos:
+            p = size_of(self.info(repo) or {}).get("params")
+            if p:
+                base_params[repo.lower()] = p
+        keep = []
+        for c in out["candidates"]:
+            bp = base_params.get((c["path"][-1] if c["path"] else "").lower())
+            p = c.get("params")
+            # An adapter (LoRA) is small by design, so its size says nothing about its base.
+            if (c["lineage"] == "confirmed" and c["relation"] != "adapter" and bp and p
+                    and abs(p - bp) / bp > SIZE_TOLERANCE):
+                c["lineage"] = "suspect"
+                c["suspect_reason"] = f"{_fmt_n(p)} params vs {_fmt_n(bp)} for {c['path'][-1]}"
+                out["lineage_suspect"].append(c)
+            else:
+                keep.append(c)
+        out["candidates"] = keep
 
     def _collect(self, entry: dict, repo: str, hits: dict[str, set[str]], out: dict) -> None:
         base = norm(repo_name(repo))
@@ -343,6 +394,9 @@ class Finder:
             c = primaries.get(prim)
             if c is None:
                 p_parent, p_rel = self.parent(prim)
+                path_after = [r for r, _ in chain[idx + 1:]] + ([repo] if outcome == "reaches" else [])
+                if path_after:
+                    p_parent = path_after[0]  # the parent on the path to our base (merges have several)
                 reg = self.by_repo.get(prim.lower())
                 c = {
                     "repo": prim,
@@ -462,6 +516,9 @@ def markdown(report: dict) -> str:
                     f"| [{c['repo']}]({c['url']}){reg} | {_relation(c)} "
                     f"| {c['variant_guess']['kind']} | {c['downloads']:,} (+{c['downloads_quants']:,}) | {c['likes']} "
                     f"| {c['license'] or '?'} | {_fmt_n(c.get('params'))} | {(c['last_modified'] or '')[:10]} | {pf} |")
+        if r.get("lineage_suspect"):
+            lines += ["", f"### Lineage suspect ({len(r['lineage_suspect'])}): declared base, wrong size", ""]
+            lines += [f"- [{c['repo']}]({c['url']}): {c['suspect_reason']}" for c in r["lineage_suspect"]]
         if r["excluded"]:
             lines += ["", f"<details><summary>{len(r['excluded'])} name matches excluded</summary>", ""]
             lines += [f"- `{x['repo']}`: {x['reason']}" for x in r["excluded"]]

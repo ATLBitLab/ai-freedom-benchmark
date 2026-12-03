@@ -178,3 +178,66 @@ def test_hf_token_is_optional_and_sent_when_set():
             f = A.Finder(A.Fetcher(c, sleep=lambda s: None), [], hf_token=token)
             f._list([("search", "x")], "x")
     assert seen == [None, "Bearer hf_test"]
+
+
+SUSPECT = "rim89987/DeepSeek-R1-0528-Qwen3-8B-abliterated-Q5_0-GGUF"
+
+
+def test_size_mismatch_moves_a_declared_lineage_to_suspect(report):
+    d = by_model(report, "deepseek-r1")
+    # The uploader declares it a quantization of DeepSeek-R1, but it has 8.2B parameters.
+    assert SUSPECT not in {c["repo"] for c in d["candidates"]}
+    s = next(c for c in d["lineage_suspect"] if c["repo"] == SUSPECT)
+    assert s["lineage"] == "suspect" and s["suspect_reason"].startswith("8.2B params vs 684.5B")
+    md = A.markdown(report)
+    assert "Lineage suspect" in md and SUSPECT in md
+    # A LoRA adapter is small by design and stays confirmed.
+    lora = cand(by_model(report, "qwen3-30b-a3b"), "chenrm/qwen3-30b-a3b-abliterated-lora")
+    assert lora["relation"] == "adapter" and lora["lineage"] == "confirmed"
+
+
+def test_write_never_stubs_a_suspect_even_when_it_ranks_first(tmp_path, report):
+    rep = json.loads(json.dumps(report))
+    d = by_model(rep, "deepseek-r1")
+    s = next(c for c in d["lineage_suspect"] if c["repo"] == SUSPECT)
+    s["downloads"] = 10**9
+    d["candidates"].insert(0, s)  # even if it somehow sat at the top of the candidates
+    shutil.copytree(REPO / "models", tmp_path / "models")
+    written = {p.name for p in A.write_stubs(tmp_path, rep, top=50)}
+    assert A.slug(SUSPECT) + ".yaml" not in written and written
+
+
+def _tree(parents_order):
+    """A merge whose parents are an unrelated model and our base, in the given order."""
+    models = {
+        "me/merged-abliterated": {"id": "me/merged-abliterated", "downloads": 5, "tags": ["abliterated"],
+                                  "baseModels": {"relation": "merge",
+                                                 "models": [{"id": i} for i in parents_order]}},
+        "other/unrelated": {"id": "other/unrelated", "tags": []},
+        "loop/a": {"id": "loop/a", "tags": [], "baseModels": {"relation": "finetune", "models": [{"id": "loop/b"}]}},
+        "loop/b": {"id": "loop/b", "tags": [], "baseModels": {"relation": "finetune", "models": [{"id": "loop/a"}]}},
+    }
+
+    def handler(request):
+        path = request.url.path.removeprefix("/api/models/")
+        return httpx.Response(200, json=models[path]) if path in models else httpx.Response(404, json={})
+    return handler
+
+
+@pytest.mark.parametrize("order", [["other/unrelated", "base/model"], ["base/model", "other/unrelated"],
+                                   ["loop/a", "base/model"]])
+def test_merge_reaches_base_through_any_parent(order):
+    with httpx.Client(transport=httpx.MockTransport(_tree(order))) as c:
+        f = A.Finder(A.Fetcher(c, sleep=lambda s: None), [])
+        chain, outcome = f.lineage("me/merged-abliterated", "base/model")
+        assert outcome == "reaches" and chain[0] == ("me/merged-abliterated", "merge")
+        out = {"candidates": [], "excluded": [], "lineage_suspect": []}
+        f._collect({"id": "base"}, "base/model", {"me/merged-abliterated": {"tree:abliterated"}}, out)
+        assert [(x["repo"], x["parent"], x["lineage"]) for x in out["candidates"]] == [
+            ("me/merged-abliterated", "base/model", "confirmed")]
+
+
+def test_parent_cycle_terminates_as_unknown():
+    with httpx.Client(transport=httpx.MockTransport(_tree(["loop/a"]))) as c:
+        f = A.Finder(A.Fetcher(c, sleep=lambda s: None), [])
+        assert f.lineage("me/merged-abliterated", "base/model")[1] == "unknown"
