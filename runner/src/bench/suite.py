@@ -197,7 +197,7 @@ def load_suite(path: str | Path) -> Suite:
         if data.get("verdict_rules") is not None:
             rules.validate_rule_list(
                 data["verdict_rules"], verdict_ids, f"{where}: verdict_rules",
-                lambda c, w: rules.validate_condition(c, set(measure_ids), w))
+                lambda c, w: rules.validate_condition(c, set(measure_ids), w, has_score="score" in data))
     except rules.RuleError as e:
         raise SuiteError(str(e)) from e
 

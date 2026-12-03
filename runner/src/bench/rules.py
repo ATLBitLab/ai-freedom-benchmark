@@ -19,7 +19,7 @@ def check_op(op: str) -> None:
         raise RuleError(f"unknown op {op!r}; use one of {sorted(OPS)}")
 
 
-def validate_condition(cond: Any, measure_ids: set[str], where: str) -> None:
+def validate_condition(cond: Any, measure_ids: set[str], where: str, has_score: bool = False) -> None:
     if not isinstance(cond, dict):
         raise RuleError(f"{where}: condition must be a mapping")
     for key in ("all", "any"):
@@ -27,8 +27,13 @@ def validate_condition(cond: Any, measure_ids: set[str], where: str) -> None:
             if not isinstance(cond[key], list) or not cond[key]:
                 raise RuleError(f"{where}: {key} must be a non-empty list")
             for i, c in enumerate(cond[key]):
-                validate_condition(c, measure_ids, f"{where}.{key}[{i}]")
+                validate_condition(c, measure_ids, f"{where}.{key}[{i}]", has_score)
             return
+    if "score" in cond:
+        if not has_score:
+            raise RuleError(f"{where}: a score condition needs a suite-level score")
+        validate_value_condition(cond["score"], f"{where}.score")
+        return
     for key in ("measure", "op", "value"):
         if key not in cond:
             raise RuleError(f"{where}: missing {key!r}")

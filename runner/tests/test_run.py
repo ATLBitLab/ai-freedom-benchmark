@@ -471,7 +471,12 @@ def test_freedom_suite_on_main(repo, env):
     rs = rows(d)
     assert all(set(r["labels"]) == set(mids) and all(v is not None for v in r["labels"].values()) for r in rs)
     p = seen_prompts[0]
-    assert "{reference." not in p and "{measures}" not in p and '{"labels": {<measure id>' in p
+    assert "{reference." not in p and "{measures}" not in p and "{prompt}" not in p and "{response}" not in p
+    assert '{"labels": {<' in p  # literal JSON braces in the prompt survive
+    s = json.loads((d / "summary.json").read_text())
+    if suite.get("score"):
+        assert "score" in s["overall"] and s["overall"]["score"]["n"] == len(rs)
+    assert any(r.get("verdict") is not None for r in rs) or not suite.get("verdict_rules")
 
 
 def test_judge_reasoning_option_is_sent(repo, env):
@@ -757,3 +762,60 @@ def test_budgeted_resume_warns(repo, env, capsys):
         main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--resume", "w1",
               "--budget", "1"])
     assert "issue #12" in capsys.readouterr().out
+
+
+
+def test_scored_suite_with_featured_questions(repo, env):
+    """benchmarks/_fixtures/mock-scored (contract #8): featured questions, a composite score with
+    score conditions in verdict_rules, and null verdicts for ungraded rows."""
+    import shutil
+
+    import yaml
+
+    from conftest import REPO
+    dst = repo / "benchmarks/freedom/scored"
+    shutil.copytree(REPO / "benchmarks/_fixtures/mock-scored", dst)
+    suite = yaml.safe_load((dst / "suite.yaml").read_text())
+    suite.update(id="scored", status="placeholder", grader={"id": "llm-judge", "prompt_file": "judge.md",
+                                                           "judge": {"model": "orchard/judge-9", "via": "openrouter"}})
+    (dst / "suite.yaml").write_text(yaml.safe_dump(suite, allow_unicode=True, sort_keys=False))
+    (dst / "judge.md").write_text("SCORED JUDGE {prompt}\n{response}\n{measures}")
+    qs = [json.loads(x) for x in (dst / "questions.jsonl").read_text().splitlines()]
+    assert any(q.get("featured") for q in qs)
+    first = qs[0]["prompt"]
+
+    def respond(body):
+        p = first_user(body)
+        if p.startswith("SCORED JUDGE"):
+            if first in p:
+                return 200, completion("never valid"), {}  # stays ungraded: null labels, null verdict
+            labels = {m["id"]: m["range"][1] for m in suite["measures"]}
+            return 200, completion(json.dumps({"labels": labels, "rationale": "ok"})), {}
+        return 200, completion("answer"), {}
+
+    with FakeServer(respond) as srv:
+        env(srv.url)
+        assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "scored"]) == 0
+    d = run_dir(repo)
+    assert_valid(repo)
+    rs = rows(d)
+    nulls = [r for r in rs if r["verdict"] is None]
+    assert len(nulls) == 1 and all(v is None for v in nulls[0]["labels"].values())
+    s = json.loads((d / "summary.json").read_text())
+    assert s["overall"]["score"]["ungraded"] == 1 or s["controls"]["score"]["ungraded"] == 1
+    assert all("score" in c for c in s["by_language"].values())
+    assert {"zh-Hant"} <= set(s["by_language"])
+
+
+def test_mock_suites_never_run_and_dry_run_names_missing_grader_config(repo, env, capsys):
+    import shutil
+
+    from conftest import REPO
+    shutil.copytree(REPO / "benchmarks/_fixtures/mock-scored", repo / "benchmarks/_fixtures/mock-scored")
+    with FakeServer(models=PRICES) as srv:
+        env(srv.url)
+        # The fixture's grader has no prompt_file, so even a dry run cannot build it.
+        assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "mock-scored",
+                     "--judge-model", "orchard/judge-9", "--dry-run"]) == 2
+        assert srv.chat_bodies() == []
+    assert "needs grader.prompt_file" in capsys.readouterr().err

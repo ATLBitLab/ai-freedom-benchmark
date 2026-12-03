@@ -159,7 +159,7 @@ def cmd_run(args, root: Path) -> int:
             est_output_tokens=args.est_output_tokens, est_judge_output_tokens=args.est_judge_output_tokens, samples=args.samples, resume=args.resume, regrade_from=args.regrade_from,
             run_id=args.run_id, operator=args.operator, notes=args.notes,
         )
-        if suite.data.get("status") == "mock":
+        if suite.data.get("status") == "mock" and not args.dry_run:
             raise RunError(f"suite {suite.id} is a mock fixture suite; real runs cannot use it")
         runners.append(Runner(suite, opts))
 
