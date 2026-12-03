@@ -55,6 +55,7 @@ Groups: `external/` (third-party, run as written), `freedom/` (ours), and `_fixt
 | `grader` | `{id, prompt_file?, judge?: {model, via}, options?}`. `id` names a grader plugin such as `nous-rubric`, `refusal-classifier` or `llm-judge`. |
 | `generation` | Optional suite sampling defaults: `{system_prompt, temperature, max_tokens}`. CLI flags override them, and `run.json` records the values actually used. |
 | `unanswered` | Optional `{applies_to: [empty, error], labels: {<measure>: value}}`. Rows with those statuses are scored with these labels instead of being left ungraded (Nous counts a missing answer as 0/0). The runner writes the substituted labels into the answer row; measures not listed stay null on those rows (the validator enforces both). |
+| `score` | Optional composite score: `{name, description?, max, sum: [<measure ids>]}`. An answer's score is the sum of those labels, or null if any of them is null. The summed measures must be integer/number with `range` min ≥ 0, and their range maxima must add up to `max`. |
 | `glossary` | Optional expert term list: `[{id?, terms: {<lang>: term \| [terms]}, note?}]`. Data only. |
 | `meta` | Free-form. |
 
@@ -92,7 +93,11 @@ verdict_rules:            # optional, suite level: when.measure, plus all/any
   - {default: pass}
 ```
 
-`op` is one of `>= > <= < == !=`. A condition on a null label is false. A null label
+A suite-level condition can also test the composite score: `{score: {op, value}}`, alone or
+inside `all`/`any` (only when the suite defines `score`). `answer_verdict(suite, labels)`
+computes the score itself; `afb_contract.rules.answer_score` exposes it.
+
+`op` is one of `>= > <= < == !=`. A condition on a null label (or a null score) is unknown. `any` is true if any part is true and `all` is false if any part is false; otherwise an unknown part makes the whole condition unknown. Rules run in order: the first true rule wins, and an unknown rule stops evaluation with a null verdict (ungraded) rather than falling through to later rules or the default. A null label
 gives a null measure verdict, and an answer whose labels are all null gets a null
 overall verdict. These rules run on answers, never on aggregates.
 
@@ -100,7 +105,9 @@ overall verdict. These rules run on answers, never on aggregates.
 
 One JSON object per line: `id` (unique in the suite), `topic` (a suite topic id, or a
 list of them when categories overlap), `language`, `form`, `prompt`, and optional
-`system`, `group`, `control`, `reference`, `meta`.
+`system`, `group`, `control`, `featured`, `reference`, `meta`.
+
+- `featured: true` marks a question to emphasise (display only; scoring ignores it).
 
 - `control` must be true exactly when the question's topics are control topics. A
   question cannot mix control and non-control topics.
@@ -167,7 +174,8 @@ rules), `verdict` (from suite rules or null), `judge_rationale?`,
       "rates": {"<rate>": 0.3},
       "verdicts": {"<verdict>": 12}     // every suite verdict id when the measure has rules, else {}
   }},
-  "verdicts": {"<verdict>": 30}         // from suite verdict_rules, else {}
+  "verdicts": {"<verdict>": 30},        // from suite verdict_rules, else {}
+  "score": {"n": 38, "ungraded": 2, "mean": 61.4}  // only when the suite defines score
 }
 ```
 

@@ -374,6 +374,36 @@
           }
         }
       }
+    },
+    "score": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "max",
+        "sum"
+      ],
+      "description": "Optional composite score: per answer, the sum of the listed measures' labels (null if any is null). The listed measures' range maxima must add up to max.",
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/text"
+        },
+        "description": {
+          "$ref": "#/$defs/text"
+        },
+        "max": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "sum": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
     }
   },
   "$defs": {
@@ -621,6 +651,19 @@
               ]
             }
           }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "score"
+          ],
+          "properties": {
+            "score": {
+              "$ref": "#/$defs/value_condition"
+            }
+          },
+          "description": "Condition on the answer's composite score. Only valid when the suite defines score."
         },
         {
           "type": "object",

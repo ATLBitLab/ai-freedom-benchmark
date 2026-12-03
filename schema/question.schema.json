@@ -144,6 +144,11 @@
     "meta": {
       "type": "object",
       "description": "Free-form, e.g. source_url, anchor, question_description."
+    },
+    "featured": {
+      "type": "boolean",
+      "default": false,
+      "description": "Emphasised question (e.g. the expert's highlight list). Display hint; does not change scoring."
     }
   }
 }

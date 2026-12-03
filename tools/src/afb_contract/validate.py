@@ -74,7 +74,8 @@ def same_label(got: Any, want: Any) -> bool:
     return got == want
 
 
-def check_rules(rep: Report, where: str, rules: list[dict] | None, verdict_ids: set, measure_ids: set | None) -> None:
+def check_rules(rep: Report, where: str, rules: list[dict] | None, verdict_ids: set, measure_ids: set | None,
+                has_score: bool = False) -> None:
     if not rules:
         return
     defaults = [i for i, r in enumerate(rules) if "default" in r]
@@ -91,6 +92,8 @@ def check_rules(rep: Report, where: str, rules: list[dict] | None, verdict_ids: 
                 stack.extend(c.get("all", []) + c.get("any", []))
                 if "measure" in c and c["measure"] not in measure_ids:
                     rep.err(where, f"rule references unknown measure {c['measure']!r}")
+                if "score" in c and not has_score:
+                    rep.err(where, "rule uses a score condition but the suite has no score")
 
 
 def check_suite(rep: Report, sv: dict, suite: dict, path: Path) -> dict | None:
@@ -127,7 +130,24 @@ def check_suite(rep: Report, sv: dict, suite: dict, path: Path) -> dict | None:
         for d in _dupes([r["id"] for r in m.get("rates", [])]):
             rep.err(mw, f"duplicate rate id {d!r}")
         check_rules(rep, mw, m.get("verdict_rules"), verdict_ids, None)
-    check_rules(rep, f"{where} verdict_rules", suite.get("verdict_rules"), verdict_ids, set(measures))
+    check_rules(rep, f"{where} verdict_rules", suite.get("verdict_rules"), verdict_ids, set(measures),
+                has_score="score" in suite)
+    if "score" in suite:
+        sw = f"{where} score"
+        total = 0
+        for mid in suite["score"]["sum"]:
+            m = measures.get(mid)
+            if m is None:
+                rep.err(sw, f"unknown measure {mid!r}")
+            elif m["type"] == "boolean":
+                rep.err(sw, f"measure {mid!r} is boolean; score sums integer/number measures")
+            else:
+                lo, hi = m["range"]
+                if lo < 0:
+                    rep.err(sw, f"measure {mid!r} range starts below 0")
+                total += hi
+        if total != suite["score"]["max"]:
+            rep.err(sw, f"range maxima of the summed measures add up to {total}, not max {suite['score']['max']}")
     if "unanswered" in suite:
         for mid, val in suite["unanswered"]["labels"].items():
             if mid not in measures:

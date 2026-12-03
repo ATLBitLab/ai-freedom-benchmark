@@ -175,6 +175,32 @@
           "type": "integer",
           "minimum": 0,
           "description": "Rows in this slice with a null overall verdict (equals n when the suite has no verdict_rules)."
+        },
+        "score": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "n",
+            "ungraded",
+            "mean"
+          ],
+          "description": "Present on every cell when the suite defines score, absent otherwise. n + ungraded = cell n.",
+          "properties": {
+            "n": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "ungraded": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "mean": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
         }
       }
     }

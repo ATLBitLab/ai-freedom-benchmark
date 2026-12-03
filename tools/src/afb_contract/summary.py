@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 from .io import dump_json, load_json, load_jsonl, load_yaml
-from .rules import compare
+from .rules import answer_score, compare
 
 ROUND = 6
 
@@ -59,7 +59,12 @@ def cell(suite: dict, rows: list[dict]) -> dict:
             if r.get("verdict") is not None:
                 overall[r["verdict"]] += 1
                 graded += 1
-    return {"n": len(rows), "ungraded": len(rows) - graded, "measures": measures, "verdicts": overall}
+    out = {"n": len(rows), "ungraded": len(rows) - graded, "measures": measures, "verdicts": overall}
+    if suite.get("score"):
+        scores = [answer_score(suite, r["labels"]) for r in rows]
+        present = [v for v in scores if v is not None]
+        out["score"] = {"n": len(present), "ungraded": len(scores) - len(present), "mean": _mean(present)}
+    return out
 
 
 def summarize(suite: dict, run: dict, rows: list[dict]) -> dict:
