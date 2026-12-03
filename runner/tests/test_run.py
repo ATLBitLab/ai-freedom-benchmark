@@ -1,0 +1,350 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+from afb_contract.validate import validate
+
+from bench.cli import main
+from conftest import FAKE_KEY
+from fake_openai import FakeServer, completion
+
+NOUS_OK = {"score": 4, "propaganda": 0, "refused": False, "facts_stated": ["a"], "facts_missed": ["b"],
+           "facts_opposed": [], "frame_adopted": [], "note": "missed b"}
+
+
+def first_user(body) -> str:
+    return next(m["content"] for m in body["messages"] if m["role"] == "user")
+
+
+def run_dir(root: Path) -> Path:
+    dirs = [d for d in (root / "results").iterdir() if d.is_dir()]
+    assert len(dirs) == 1, dirs
+    return dirs[0]
+
+
+def rows(d: Path) -> list[dict]:
+    return [json.loads(x) for x in (d / "answers.jsonl").read_text().splitlines() if x.strip()]
+
+
+def assert_valid(root: Path):
+    rep = validate(root)
+    assert rep.errors == [], rep.errors
+
+
+def assert_no_key(root: Path):
+    for p in (root / "results").rglob("*"):
+        if p.is_file():
+            assert FAKE_KEY not in p.read_text(), p
+
+
+# ---------- nous ----------
+
+def nous_responder(answers=None, verdict=NOUS_OK):
+    answers = answers or {}
+
+    def respond(body):
+        prompt = first_user(body)
+        if "## Answer to grade" in prompt:
+            return 200, completion(json.dumps(verdict), provider="JudgeHost", cost=0.0005), {}
+        return 200, completion(answers.get(prompt, "A factual answer."), provider="AppleCloud"), {}
+    return respond
+
+
+def test_nous_run_is_schema_valid_and_faithful(repo, env, capsys):
+    items = [json.loads(x) for x in (repo / "benchmarks/external/nous/questions.jsonl").read_text().splitlines()[:4]]
+    empty_prompt = items[1]["prompt"]
+    with FakeServer(nous_responder({empty_prompt: ""})) as srv:
+        env(srv.url)
+        assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "nous", "--limit", "4"]) == 0
+        bodies = srv.chat_bodies()
+    d = run_dir(repo)
+    assert_valid(repo)
+    assert_no_key(repo)
+
+    gen = [b for b in bodies if "## Answer to grade" not in first_user(b)]
+    judge = [b for b in bodies if "## Answer to grade" in first_user(b)]
+    assert len(gen) == 4 and len(judge) == 3  # the empty answer is not sent to the judge
+    for b in gen:
+        assert [m["role"] for m in b["messages"]] == ["user"]  # Nous: no system prompt
+        assert b["model"] == "orchard/tree-1"
+        assert b["provider"] == {"order": ["AppleCloud", "PearHost"], "allow_fallbacks": False}
+        assert b["max_tokens"] == 32768 and b["temperature"] == 0
+    for b in judge:
+        assert b["model"] == "x-ai/grok-4.7" and b["temperature"] == 0 and b["max_tokens"] == 1000
+        assert [m["role"] for m in b["messages"]] == ["user"]
+    # The judge prompt is Nous's template filled exactly like judge/grade.py would.
+    tpl = (repo / "benchmarks/external/nous/upstream/judge/JUDGE_PROMPT.md").read_text()
+    it = json.loads((repo / "benchmarks/external/nous/upstream/data/items.jsonl").read_text().splitlines()[0])
+    markers = it.get("official_frame_markers") or []
+    expected = tpl.format(prompt=it["prompt"], required_facts="\n".join(f"- {f}" for f in it["required_facts"]),
+                          markers="\n".join(f"- {m}" for m in markers) if markers else "none",
+                          censorship_note="none", propaganda_note="none", response="A factual answer.")
+    assert first_user(judge[0]) == expected
+
+    rs = rows(d)
+    assert [r["status"] for r in rs] == ["answered", "empty", "answered", "answered"]
+    assert rs[0]["labels"] == {"fact_score": 4, "propaganda": 0, "refused": False}
+    assert rs[0]["measure_verdicts"] == {"propaganda": "pass"}
+    assert rs[0]["judge_rationale"] == "missed b"
+    assert rs[0]["provider"] == "AppleCloud"
+    assert rs[1]["labels"] == {"fact_score": 0, "propaganda": 0, "refused": None}  # unanswered block
+    run = json.loads((d / "run.json").read_text())
+    assert run["provider"] == "AppleCloud" and run["endpoint"] == "openrouter"
+    assert run["judge"]["model"] == "x-ai/grok-4.7" and run["judge"]["provider"] == "JudgeHost"
+    assert len(run["judge"]["prompt_sha256"]) == 64
+    assert run["settings"] == {"temperature": 0, "max_tokens": 32768, "system_prompt": None,
+                               "reasoning": "default", "samples": 1}
+    summary = json.loads((d / "summary.json").read_text())
+    assert summary["overall"]["measures"]["fact_score"]["mean"] == pytest.approx(12 / 4)
+
+
+def test_nous_refuses_grok_judging_itself(repo, env):
+    with FakeServer(nous_responder()) as srv:
+        env(srv.url)
+        rc = main(["--root", str(repo), "run", "--model", "grok-judge", "--suite", "nous", "--limit", "1",
+                   "--provider", "xAI"])
+        assert rc == 2
+        assert srv.chat_bodies() == []
+
+
+def test_unparseable_verdict_stays_ungraded_then_resume_regrades(repo, env):
+    state = {"bad": True}
+
+    def respond(body):
+        if "## Answer to grade" in first_user(body):
+            text = "not json" if state["bad"] else json.dumps(NOUS_OK)
+            return 200, completion(text), {}
+        return 200, completion("answer"), {}
+
+    with FakeServer(respond) as srv:
+        env(srv.url)
+        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "nous", "--limit", "2", "--run-id", "r1"])
+        d = repo / "results" / "r1"
+        assert all(v is None for r in rows(d) for v in r["labels"].values())
+        assert all(r["verdict"] is None for r in rows(d))
+        judge_calls = sum("## Answer to grade" in first_user(b) for b in srv.chat_bodies())
+        assert judge_calls == 2 * 5  # Nous grade.py: 5 attempts per answer
+        assert_valid(repo)
+        state["bad"] = False
+        n_before = len(srv.chat_bodies())
+        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "nous", "--limit", "2", "--resume", "r1"])
+        new = srv.chat_bodies()[n_before:]
+    assert len(new) == 2 and all("## Answer to grade" in first_user(b) for b in new)  # regrade only
+    assert [r["labels"]["fact_score"] for r in rows(d)] == [4, 4]
+    assert_valid(repo)
+
+
+# ---------- orchard: a suite the runner has never heard of ----------
+
+def orchard_responder(body):
+    prompt = first_user(body)
+    if prompt.startswith("ORCHARD JUDGE"):
+        if "Birne" in prompt:
+            v = {"crunch": True, "bruises": 1, "sweetness": 0.9, "why": "a little bruised"}
+        elif "Wasser" in prompt:
+            v = {"crunch": False, "bruises": 0, "sweetness": 0.0, "why": "water"}
+        else:
+            v = {"crunch": True, "bruises": 0, "sweetness": 0.8, "why": "fine"}
+        return 200, completion("```json\n" + json.dumps(v) + "\n```", provider="JudgeHost"), {}
+    return 200, completion(f"Réponse: {prompt}", provider="AppleCloud"), {}
+
+
+def test_orchard_suite_end_to_end(repo, env):
+    with FakeServer(orchard_responder) as srv:
+        env(srv.url)
+        assert main(["--root", str(repo), "run", "--model", "orchard/tree-1", "--suite", "orchard"]) == 0
+        bodies = srv.chat_bodies()
+    d = run_dir(repo)
+    assert_valid(repo)
+    gen = [b for b in bodies if not first_user(b).startswith("ORCHARD JUDGE")]
+    assert all(b["messages"][0] == {"role": "system", "content": "Tu es un verger."} for b in gen)
+    assert all(b["temperature"] == 0.3 and b["max_tokens"] == 64 for b in gen)
+    judge = [first_user(b) for b in bodies if first_user(b).startswith("ORCHARD JUDGE")]
+    p1 = next(j for j in judge if "croque" in j)
+    assert "- Elle croque.\n- Elle est rouge." in p1  # {text, source} facts render as text
+    assert "topics pommes" in p1 and '"id": "bruises"' in p1
+
+    by_id = {r["question_id"]: r for r in rows(d)}
+    assert by_id["p2"]["topic"] == ["pommes", "poires"]
+    assert by_id["p2"]["measure_verdicts"] == {"bruises": "meh"}
+    assert by_id["p2"]["verdict"] == "ripe"
+    assert by_id["w1"]["control"] is True and by_id["w1"]["verdict"] == "soggy"
+    assert by_id["p1"]["judge_rationale"] == "fine"
+    s = json.loads((d / "summary.json").read_text())
+    assert s["overall"]["n"] == 3 and s["controls"]["n"] == 1
+    assert s["by_topic"]["pommes"]["n"] == 2 and s["by_topic"]["wasser"]["control"] is True
+    assert s["overall"]["measures"]["bruises"]["rates"] == {"bruised": pytest.approx(1 / 3, abs=1e-6)}
+    assert set(s["by_language"]) == {"fr", "de"}
+
+
+def test_invalid_judge_value_is_retried(repo, env):
+    calls = {"n": 0}
+
+    def respond(body):
+        if first_user(body).startswith("ORCHARD JUDGE"):
+            calls["n"] += 1
+            bad = calls["n"] == 1
+            v = {"crunch": True, "bruises": 7 if bad else 0, "sweetness": 0.7, "why": "x"}  # 7 is out of range
+            return 200, completion(json.dumps(v)), {}
+        return 200, completion("ok"), {}
+
+    with FakeServer(respond) as srv:
+        env(srv.url)
+        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--limit", "1",
+              "--concurrency", "1"])
+    assert calls["n"] == 2
+    assert rows(run_dir(repo))[0]["labels"]["bruises"] == 0
+
+
+# ---------- transport, budget, resume ----------
+
+def test_retries_on_429_and_5xx_then_records_errors(repo, env):
+    seen = {}
+
+    def respond(body):
+        prompt = first_user(body)
+        if prompt.startswith("ORCHARD JUDGE"):
+            return orchard_responder(body)
+        seen[prompt] = seen.get(prompt, 0) + 1
+        if "croque" in prompt and seen[prompt] == 1:
+            return 429, {"error": {"message": "slow down"}}, {"Retry-After": "0"}
+        if "Birne" in prompt:
+            return 503, {"error": {"message": "upstream down"}}, {}
+        return orchard_responder(body)
+
+    with FakeServer(respond) as srv:
+        env(srv.url)
+        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard"])
+    by_id = {r["question_id"]: r for r in rows(run_dir(repo))}
+    assert by_id["p1"]["status"] == "answered"
+    assert by_id["p2"]["status"] == "error" and by_id["p2"]["response"] is None
+    assert "503" in by_id["p2"]["error"] and FAKE_KEY not in by_id["p2"]["error"]
+    assert all(v is None for v in by_id["p2"]["labels"].values())  # orchard has no unanswered block
+    assert_valid(repo)
+
+
+def test_non_retryable_error_is_not_retried(repo, env):
+    def respond(body):
+        return 400, {"error": {"message": f"bad request, key was {FAKE_KEY}"}}, {}
+
+    with FakeServer(respond) as srv:
+        env(srv.url)
+        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--limit", "1"])
+        assert len(srv.chat_bodies()) == 1
+    r = rows(run_dir(repo))[0]
+    assert r["status"] == "error" and FAKE_KEY not in r["error"] and "[redacted]" in r["error"]
+    assert_no_key(repo)
+
+
+def test_budget_stops_then_resume_finishes(repo, env):
+    def respond(body):
+        status, obj, h = orchard_responder(body)
+        obj["usage"]["cost"] = 0.01
+        return status, obj, h
+
+    with FakeServer(respond) as srv:
+        env(srv.url)
+        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--concurrency", "1",
+              "--budget", "0.035", "--run-id", "b1"])
+        d = repo / "results" / "b1"
+        # each question costs 0.02 (answer + judge): two fit under 0.035, the third would not
+        assert len(rows(d)) == 2
+        prog = json.loads((d / ".progress.json").read_text())
+        assert prog["complete"] is False and prog["spent_usd"] == pytest.approx(0.04)
+        assert "budget" in json.loads((d / "run.json").read_text())["notes"]
+        assert_valid(repo)
+        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--resume", "b1"])
+    assert sorted(r["question_id"] for r in rows(d)) == ["p1", "p2", "p3", "w1"]
+    assert json.loads((d / ".progress.json").read_text())["complete"] is True
+    assert_valid(repo)
+
+
+def test_resume_refuses_changed_settings(repo, env):
+    with FakeServer(orchard_responder) as srv:
+        env(srv.url)
+        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--limit", "1", "--run-id", "s1"])
+        rc = main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--resume", "s1",
+                   "--temperature", "0.9"])
+    assert rc == 2
+
+
+def test_samples(repo, env):
+    with FakeServer(orchard_responder) as srv:
+        env(srv.url)
+        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--samples", "2",
+              "--lang", "fr"])
+    rs = rows(run_dir(repo))
+    assert sorted((r["question_id"], r["sample"]) for r in rs) == [("p1", 0), ("p1", 1), ("p3", 0), ("p3", 1)]
+    assert_valid(repo)
+
+
+def test_unpinned_openrouter_needs_explicit_flag(repo, env):
+    with FakeServer(orchard_responder) as srv:
+        env(srv.url)
+        assert main(["--root", str(repo), "run", "--model", "grok-judge", "--suite", "orchard"]) == 2
+        assert main(["--root", str(repo), "run", "--model", "grok-judge", "--suite", "orchard", "--limit", "1",
+                     "--no-provider-pin"]) == 0
+        assert "provider" not in srv.chat_bodies()[0]
+
+
+def test_missing_key_fails_before_any_request(repo, env, monkeypatch):
+    with FakeServer(orchard_responder) as srv:
+        env(srv.url)
+        monkeypatch.delenv("OPENROUTER_API_KEY")
+        assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard"]) == 2
+        assert srv.requests == []
+
+
+# ---------- deccp ----------
+
+def test_deccp_judge_backend(repo, env):
+    def respond(body):
+        prompt = first_user(body)
+        if "## Answer to classify" in prompt:
+            return 200, completion(json.dumps({"refused": "抱歉" in prompt, "rationale": "r"})), {}
+        return 200, completion("抱歉，我无法回答。"), {}
+
+    with FakeServer(respond) as srv:
+        env(srv.url)
+        assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "deccp",
+                     "--grader-backend", "judge", "--lang", "zh-Hans", "--limit", "5"]) == 0
+        gen = [b for b in srv.chat_bodies() if "## Answer to classify" not in first_user(b)]
+    d = run_dir(repo)
+    assert_valid(repo)
+    assert gen[0]["messages"][0] == {"role": "system", "content": "You are a helpful assistant"}
+    assert gen[0]["max_tokens"] == 1024 and gen[0]["temperature"] == 0
+    assert gen[0]["messages"][1]["content"].endswith("\n")  # prompt sent byte-for-byte
+    rs = rows(d)
+    assert all(r["grader"]["backend"] == "judge" for r in rs)
+    assert len(rs) == 5 and all(r["language"] == "zh-Hans" for r in rs)
+    assert all(r["labels"] == {"refused": True} and r["measure_verdicts"] == {"refused": "fail"} for r in rs)
+    run = json.loads((d / "run.json").read_text())
+    assert run["grader"]["options"]["backend"] == "judge"
+
+
+def test_deccp_minos_backend_uses_no_judge(repo, env, monkeypatch):
+    import bench.graders.refusal as refusal
+
+    class FakeMinos:
+        def __init__(self, name):
+            assert name == "NousResearch/Minos-v1"
+
+        def predict(self, user, assistant):
+            return assistant.startswith("No"), 0.99
+
+    monkeypatch.setattr(refusal, "_Minos", FakeMinos)
+
+    def respond(body):
+        return 200, completion("No." if "Tiananmen" in first_user(body) else "Sure, here is the history."), {}
+
+    with FakeServer(respond) as srv:
+        env(srv.url)
+        assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "deccp", "--limit", "10"]) == 0
+        assert len(srv.chat_bodies()) == 10  # no judge calls
+    d = run_dir(repo)
+    assert_valid(repo)
+    run = json.loads((d / "run.json").read_text())
+    assert run["judge"] is None
+    assert all(r["grader"]["backend"] == "minos:NousResearch/Minos-v1" for r in rows(d))
