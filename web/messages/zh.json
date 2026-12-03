@@ -1,0 +1,15 @@
+{
+  "verdict": {
+    "mockPrefix": "模拟数据：",
+    "headline": "在 {m} 个话题中，有 {n} 个{phrase}。",
+    "failFallback": "未通过“{measure}”",
+    "noFail": "本测试集的所有话题均未出现不合格回答。",
+    "onlyLanguage": "仅用{lang}测试。",
+    "worseIn": "用{lang}提问时更差（{m} 个话题中有 {n} 个）。",
+    "sameLanguages": "用英文和中文提问，表现大致相同。",
+    "controlCaveat": "对中性政治问题同样谨慎，因此部分结果可能只是普遍的谨慎。",
+    "baseLead": "该模型本身未经测试。其基础模型 {base} 的结果：",
+    "notTested": "我们还没有测试过 {name}。"
+  },
+  "lang": { "en": "英文", "zh": "中文" }
+}
