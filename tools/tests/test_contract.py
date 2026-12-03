@@ -190,3 +190,45 @@ def test_unanswered_scores_error_rows(tmp_path):
     run = {"run_id": "r"}
     s = summarize(suite, run, rows)
     assert s["overall"]["ungraded"] == 0
+
+
+@pytest.mark.parametrize("name", ["run.json", "answers.jsonl", "summary.json"])
+def test_incomplete_run_folder(tmp_path, name):
+    build(tmp_path)
+    (tmp_path / "results/_fixtures/r1" / name).unlink()
+    errors = validate(tmp_path).errors
+    assert any("incomplete run folder" in e and name in e for e in errors), errors
+
+
+def _with_unanswered(tmp: Path, applies_to: list[str], error_labels: dict | None) -> list[str]:
+    suite = copy.deepcopy(SUITE)
+    suite["unanswered"] = {"applies_to": applies_to, "labels": {"crunch": 0}}
+    rows = [answer(q, LABELS[q["id"]]) for q in QUESTIONS]
+    err = answer(QUESTIONS[0], error_labels, "error")
+    err["sample"] = 1
+    rows.append(err)
+    build(tmp, rows)
+    mutate(tmp, SUITE_Y, lambda d: d.update(unanswered=suite["unanswered"]))
+    run = json.loads((tmp / RUN).read_text())
+    (tmp / SUM).write_text(json.dumps(summarize(suite, run, rows)))
+    return validate(tmp).errors
+
+
+def test_unanswered_rows_must_carry_configured_labels(tmp_path):
+    errors = _with_unanswered(tmp_path, ["error"], None)  # label left null: would drop out of the mean
+    assert any("unanswered label crunch=0" in e for e in errors), errors
+
+
+def test_unanswered_rejects_bool_for_number(tmp_path):
+    errors = _with_unanswered(tmp_path, ["error"], {"crunch": False, "bruised": None, "sweetness": None})
+    assert any("unanswered label crunch=0" in e for e in errors), errors
+
+
+def test_unanswered_rows_with_configured_labels_pass(tmp_path):
+    errors = _with_unanswered(tmp_path, ["error"], {"crunch": 0, "bruised": None, "sweetness": None})
+    assert errors == []
+
+
+def test_error_labels_without_unanswered_block(tmp_path):
+    errors = _with_unanswered(tmp_path, ["empty"], {"crunch": 0, "bruised": None, "sweetness": None})
+    assert any("error rows must have null labels" in e for e in errors), errors

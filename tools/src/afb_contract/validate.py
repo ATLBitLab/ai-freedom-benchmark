@@ -67,6 +67,13 @@ def label_ok(measure: dict, value: Any) -> bool:
     return lo <= value <= hi
 
 
+def same_label(got: Any, want: Any) -> bool:
+    """Equal value and kind: True never stands in for 1, nor null for anything."""
+    if got is None or isinstance(got, bool) != isinstance(want, bool):
+        return False
+    return got == want
+
+
 def check_rules(rep: Report, where: str, rules: list[dict] | None, verdict_ids: set, measure_ids: set | None) -> None:
     if not rules:
         return
@@ -214,10 +221,10 @@ def _close(a: Any, b: Any) -> bool:
 
 
 def check_run(rep: Report, sv: dict, d: Path, suites: dict, models: dict, fixture: bool) -> None:
-    for name in ("run.json", "answers.jsonl", "summary.json"):
-        if not (d / name).is_file():
-            rep.err(d, f"missing {name}")
-            return
+    missing = [n for n in ("run.json", "answers.jsonl", "summary.json") if not (d / n).is_file()]
+    if missing:
+        rep.err(d, f"incomplete run folder, missing {', '.join(missing)}")
+        return
     run = load_json(d / "run.json")
     errs = schema_errors(sv["run"], run)
     for e in errs:
@@ -293,10 +300,14 @@ def check_run(rep: Report, sv: dict, d: Path, suites: dict, models: dict, fixtur
         for mid, val in a["labels"].items():
             if not label_ok(measures[mid], val):
                 rep.err(aw, f"label {mid}={val!r} does not fit measure type/range")
-        if a["status"] == "error" and any(v is not None for v in a["labels"].values()):
-            un = suite.get("unanswered")
-            if not un or "error" not in un["applies_to"]:
-                rep.err(aw, "error rows must have null labels unless the suite scores unanswered errors")
+        un = suite.get("unanswered")
+        if un and a["status"] in un["applies_to"]:
+            for mid, want in un["labels"].items():
+                got = a["labels"].get(mid)
+                if not same_label(got, want):
+                    rep.err(aw, f"{a['status']} row must carry unanswered label {mid}={want!r}, has {got!r}")
+        elif a["status"] == "error" and any(v is not None for v in a["labels"].values()):
+            rep.err(aw, "error rows must have null labels unless the suite scores unanswered errors")
         if a["measure_verdicts"] != measure_verdicts(suite, a["labels"]):
             rep.err(aw, f"measure_verdicts {a['measure_verdicts']} != rules give {measure_verdicts(suite, a['labels'])}")
         if a["verdict"] != answer_verdict(suite, a["labels"]):
@@ -326,8 +337,9 @@ def validate(root: Path) -> Report:
             suites[sid] = (suite, questions)
     models = check_models(rep, sv, root)
     results = root / "results"
-    for run_json in sorted(results.glob("**/run.json")):
-        d = run_json.parent
+    artifacts = ("run.json", "answers.jsonl", "summary.json")
+    dirs = sorted({p.parent for name in artifacts for p in results.glob(f"**/{name}")})
+    for d in dirs:
         rel = d.relative_to(results)
         fixture = rel.parts[0] == FIXTURES
         if len(rel.parts) != (2 if fixture else 1):
