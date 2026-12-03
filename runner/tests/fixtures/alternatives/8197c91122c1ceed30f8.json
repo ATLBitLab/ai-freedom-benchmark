@@ -1,0 +1,7 @@
+{
+ "url": "https://pirateface.co/api/torrents?repo=deepseek-ai%2FDeepSeek-R1",
+ "status": 404,
+ "body": {
+  "error": "not listed"
+ }
+}

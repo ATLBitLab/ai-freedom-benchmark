@@ -1,0 +1,7 @@
+{
+ "url": "https://pirateface.co/api/torrents?repo=perplexity-ai%2Fr1-1776",
+ "status": 404,
+ "body": {
+  "error": "not listed"
+ }
+}

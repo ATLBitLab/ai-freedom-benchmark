@@ -1,0 +1,3349 @@
+{
+ "url": "https://huggingface.co/api/models?search=DeepSeek-R1+uncensored&limit=100&sort=downloads&expand%5B%5D=downloads&expand%5B%5D=likes&expand%5B%5D=lastModified&expand%5B%5D=tags&expand%5B%5D=safetensors&expand%5B%5D=gguf&expand%5B%5D=baseModels&expand%5B%5D=gated",
+ "status": 200,
+ "body": [
+  {
+   "_id": "679ed23f7fc8a7bd75e16796",
+   "id": "bartowski/uncensoredai_UncensoredLM-DeepSeek-R1-Distill-Qwen-14B-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "679bbc10fd72919f48bb1139",
+      "id": "uncensoredai/UncensoredLM-DeepSeek-R1-Distill-Qwen-14B"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-02-02T02:59:52.000Z",
+   "likes": 46,
+   "downloads": 19392,
+   "gguf": {
+    "total": 14219496448,
+    "totalFileSize": 28446570688,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "gguf",
+    "text-generation",
+    "base_model:uncensoredai/UncensoredLM-DeepSeek-R1-Distill-Qwen-14B",
+    "base_model:quantized:uncensoredai/UncensoredLM-DeepSeek-R1-Distill-Qwen-14B",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67943fd58c7a5e66d4e4f676",
+   "id": "mradermacher/DeepSeek-R1-Distill-Qwen-14B-Uncensored-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "6793daefaec52dbc1ca41aa9",
+      "id": "nicoboss/DeepSeek-R1-Distill-Qwen-14B-Uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-01-25T03:50:19.000Z",
+   "likes": 166,
+   "downloads": 13530,
+   "gguf": {
+    "total": 14765947904,
+    "totalFileSize": 8183426016,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "generated_from_trainer",
+    "en",
+    "dataset:Guilherme34/uncensor",
+    "base_model:nicoboss/DeepSeek-R1-Distill-Qwen-14B-Uncensored",
+    "base_model:quantized:nicoboss/DeepSeek-R1-Distill-Qwen-14B-Uncensored",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67900acf63a1749408ab3b87",
+   "id": "mradermacher/DeepSeek-R1-Distill-Qwen-7B-Uncensored-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "678fe25988d8a9079094770a",
+      "id": "nicoboss/DeepSeek-R1-Distill-Qwen-7B-Uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-01-21T21:52:47.000Z",
+   "likes": 98,
+   "downloads": 12045,
+   "gguf": {
+    "total": 7612756480,
+    "totalFileSize": 2040735552,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "generated_from_trainer",
+    "en",
+    "dataset:Guilherme34/uncensor",
+    "base_model:nicoboss/DeepSeek-R1-Distill-Qwen-7B-Uncensored",
+    "base_model:quantized:nicoboss/DeepSeek-R1-Distill-Qwen-7B-Uncensored",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67a41d0b9397b212ec782c37",
+   "id": "DavidAU/DeepSeek-V2-Grand-Horror-SMB-R1-Distill-Llama-3.1-Uncensored-16.5B-GGUF",
+   "gated": false,
+   "lastModified": "2026-11-09T04:10:59.000Z",
+   "likes": 17,
+   "downloads": 8044,
+   "gguf": {
+    "total": 16536629312,
+    "totalFileSize": 9066761312,
+    "architecture": "llama"
+   },
+   "tags": [
+    "gguf",
+    "context 128k",
+    "creative",
+    "creative writing",
+    "fiction writing",
+    "plot generation",
+    "sub-plot generation",
+    "story generation",
+    "scene continue",
+    "storytelling",
+    "fiction story",
+    "story",
+    "writing",
+    "fiction",
+    "roleplaying",
+    "swearing",
+    "extreme swearing",
+    "rp",
+    "graphic horror",
+    "horror",
+    "nsfw",
+    "llama 3.1",
+    "not-for-all-audiences",
+    "llama",
+    "llama3",
+    "llama-3.1",
+    "mergekit",
+    "text-generation",
+    "en",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67959f5de05ca91d7e468bdc",
+   "id": "mradermacher/DeepSeek-R1-Distill-Qwen-32B-Uncensored-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "67951a83537338eb96277ecf",
+      "id": "nicoboss/DeepSeek-R1-Distill-Qwen-32B-Uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-01-26T07:38:41.000Z",
+   "likes": 100,
+   "downloads": 6502,
+   "gguf": {
+    "total": 32759790592,
+    "totalFileSize": 17867331296,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "generated_from_trainer",
+    "en",
+    "dataset:Guilherme34/uncensor",
+    "base_model:nicoboss/DeepSeek-R1-Distill-Qwen-32B-Uncensored",
+    "base_model:quantized:nicoboss/DeepSeek-R1-Distill-Qwen-32B-Uncensored",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6790090aa1832c8a7cb2ba77",
+   "id": "mradermacher/DeepSeek-R1-Distill-Qwen-7B-Uncensored-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "678fe25988d8a9079094770a",
+      "id": "nicoboss/DeepSeek-R1-Distill-Qwen-7B-Uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-01-21T21:17:18.000Z",
+   "likes": 24,
+   "downloads": 5739,
+   "gguf": {
+    "total": 7612756480,
+    "totalFileSize": 15232124800,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "generated_from_trainer",
+    "en",
+    "dataset:Guilherme34/uncensor",
+    "base_model:nicoboss/DeepSeek-R1-Distill-Qwen-7B-Uncensored",
+    "base_model:quantized:nicoboss/DeepSeek-R1-Distill-Qwen-7B-Uncensored",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "697c97cd24fb0dc4e821b24e",
+   "id": "Andycurrent/DeepSeek-R1-Distill-Qwen-7B-Uncensored_GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "678e145ed35c6f68a26df940",
+      "id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-01-30T11:45:04.000Z",
+   "likes": 9,
+   "downloads": 4042,
+   "gguf": {
+    "total": 1777088000,
+    "totalFileSize": 3560416576,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "gguf",
+    "Reasoning",
+    "Instruct",
+    "Uncensored",
+    "Distilled",
+    "GGUF",
+    "Quantized",
+    "en",
+    "zh",
+    "base_model:deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
+    "base_model:quantized:deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67a9c195b1ba3f560191fa48",
+   "id": "DavidAU/DeepSeek-MOE-4X8B-R1-Distill-Llama-3.1-Deep-Thinker-Uncensored-24B-GGUF",
+   "gated": false,
+   "lastModified": "2026-11-09T04:05:27.000Z",
+   "likes": 40,
+   "downloads": 3926,
+   "gguf": {
+    "total": 24942219328,
+    "totalFileSize": 13580765248,
+    "architecture": "llama"
+   },
+   "tags": [
+    "gguf",
+    "mixture of experts",
+    "reasoning",
+    "thinking",
+    "thoughts",
+    "deepseek",
+    "moe",
+    "context 128k",
+    "4x8B",
+    "Llama 3.1 MOE",
+    "creative",
+    "creative writing",
+    "general usage",
+    "problem solving",
+    "brainstorming",
+    "solve riddles",
+    "fiction writing",
+    "plot generation",
+    "sub-plot generation",
+    "story generation",
+    "scene continue",
+    "storytelling",
+    "fiction story",
+    "story",
+    "writing",
+    "fiction",
+    "roleplaying",
+    "swearing",
+    "horror",
+    "nsfw",
+    "llama 3.1",
+    "llama",
+    "llama-3",
+    "llama-3.1",
+    "not-for-all-audiences",
+    "mergekit",
+    "text-generation",
+    "en",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67925e5b7281135e2b6bc124",
+   "id": "mradermacher/DeepSeek-R1-Distill-Qwen-1.5B-uncensored-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "6791c4eab8d9e6c42faa6731",
+      "id": "thirdeyeai/DeepSeek-R1-Distill-Qwen-1.5B-uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-01-25T07:16:58.000Z",
+   "likes": 23,
+   "downloads": 3595,
+   "gguf": {
+    "total": 1777088000,
+    "totalFileSize": 3560416608,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "en",
+    "base_model:thirdeyeai/DeepSeek-R1-Distill-Qwen-1.5B-uncensored",
+    "base_model:quantized:thirdeyeai/DeepSeek-R1-Distill-Qwen-1.5B-uncensored",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6794364035e53e8e7ffe3624",
+   "id": "mradermacher/DeepSeek-R1-Distill-Qwen-1.5B-Fully-Uncensored-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "67940242eab6fb96158e4963",
+      "id": "nicoboss/DeepSeek-R1-Distill-Qwen-1.5B-Fully-Uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-01-25T01:10:02.000Z",
+   "likes": 14,
+   "downloads": 3539,
+   "gguf": {
+    "total": 1776255488,
+    "totalFileSize": 3558746016,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "generated_from_trainer",
+    "en",
+    "dataset:Guilherme34/uncensor",
+    "base_model:nicoboss/DeepSeek-R1-Distill-Qwen-1.5B-Fully-Uncensored",
+    "base_model:quantized:nicoboss/DeepSeek-R1-Distill-Qwen-1.5B-Fully-Uncensored",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6795b647103218dc51bbd055",
+   "id": "mradermacher/DeepSeek-R1-Distill-Qwen-32B-Uncensored-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "67951a83537338eb96277ecf",
+      "id": "nicoboss/DeepSeek-R1-Distill-Qwen-32B-Uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-01-26T08:50:09.000Z",
+   "likes": 16,
+   "downloads": 2651,
+   "gguf": {
+    "total": 32759790592,
+    "totalFileSize": 7930077344,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "generated_from_trainer",
+    "en",
+    "dataset:Guilherme34/uncensor",
+    "base_model:nicoboss/DeepSeek-R1-Distill-Qwen-32B-Uncensored",
+    "base_model:quantized:nicoboss/DeepSeek-R1-Distill-Qwen-32B-Uncensored",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6790e544a524b5f2564671db",
+   "id": "mradermacher/DeepSeek-R1-Distill-Qwen-7B-Uncensored-Reasoner-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "6790d873dea6a41802466303",
+      "id": "nicoboss/DeepSeek-R1-Distill-Qwen-7B-Uncensored-Reasoner"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-01-23T16:08:05.000Z",
+   "likes": 10,
+   "downloads": 2525,
+   "gguf": {
+    "total": 7612756480,
+    "totalFileSize": 2040735616,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "generated_from_trainer",
+    "en",
+    "dataset:Guilherme34/Reasoner-dataset-FULL-roles",
+    "base_model:nicoboss/DeepSeek-R1-Distill-Qwen-7B-Uncensored-Reasoner",
+    "base_model:quantized:nicoboss/DeepSeek-R1-Distill-Qwen-7B-Uncensored-Reasoner",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "679befd524e702a242e86ccd",
+   "id": "mradermacher/DeepSeek-R1-Distill-Llama-70B-Uncensored-v2-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "679bd21824f4e5a76630ba10",
+      "id": "nicoboss/DeepSeek-R1-Distill-Llama-70B-Uncensored-v2"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-10-06T17:44:54.000Z",
+   "likes": 1,
+   "downloads": 2506,
+   "gguf": {
+    "total": 70553722944,
+    "totalFileSize": 38269676704,
+    "architecture": "llama"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "generated_from_trainer",
+    "en",
+    "dataset:Guilherme34/uncensor",
+    "base_model:nicoboss/DeepSeek-R1-Distill-Llama-70B-Uncensored-v2",
+    "base_model:quantized:nicoboss/DeepSeek-R1-Distill-Llama-70B-Uncensored-v2",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "679da2e7575df6520d660de2",
+   "id": "mradermacher/DeepSeek-R1-Distill-Llama-70B-Uncensored-v2-Unbiased-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "679d7cc5a6a46d6c8ad2d2ff",
+      "id": "nicoboss/DeepSeek-R1-Distill-Llama-70B-Uncensored-v2-Unbiased"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-10-24T18:54:25.000Z",
+   "likes": 7,
+   "downloads": 2504,
+   "gguf": {
+    "total": 70553722944,
+    "totalFileSize": 38269675872,
+    "architecture": "llama"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "generated_from_trainer",
+    "en",
+    "dataset:nbeerbower/GreatFirewall-DPO",
+    "base_model:nicoboss/DeepSeek-R1-Distill-Llama-70B-Uncensored-v2-Unbiased",
+    "base_model:quantized:nicoboss/DeepSeek-R1-Distill-Llama-70B-Uncensored-v2-Unbiased",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "679c83475bdc29f54b45e59e",
+   "id": "roleplaiapp/DeepSeek-R1-Distill-Llama-70B-Uncensored-v2-Q4_K_M-GGUF",
+   "gated": false,
+   "lastModified": "2025-01-31T08:05:58.000Z",
+   "likes": 3,
+   "downloads": 2292,
+   "gguf": {
+    "total": 70553722944,
+    "totalFileSize": 42520407456,
+    "architecture": "llama"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "4-bit",
+    "70b",
+    "Q4_K_M",
+    "deepseek",
+    "distill",
+    "llama",
+    "llama-cpp",
+    "text-generation",
+    "uncensored",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67a5204e2faa24368ab928a9",
+   "id": "mradermacher/DeepSeek-R1-Distill-Qwen-14B-Uncensored-Reasoner-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "67a4c603f0889b927c8dc2cd",
+      "id": "nicoboss/DeepSeek-R1-Distill-Qwen-14B-Uncensored-Reasoner"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-02-07T00:02:08.000Z",
+   "likes": 8,
+   "downloads": 2289,
+   "gguf": {
+    "total": 14765947904,
+    "totalFileSize": 3870225920,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "generated_from_trainer",
+    "en",
+    "dataset:Guilherme34/Reasoner-dataset-FULL-roles",
+    "base_model:nicoboss/DeepSeek-R1-Distill-Qwen-14B-Uncensored-Reasoner",
+    "base_model:quantized:nicoboss/DeepSeek-R1-Distill-Qwen-14B-Uncensored-Reasoner",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6aed5ec8e681b6fa0142dfed",
+   "id": "676767X/DeepSeek-R1-Distill-Qwen-7B-Uncensored_GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "678e145ed35c6f68a26df940",
+      "id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-11-06T04:59:52.000Z",
+   "likes": 0,
+   "downloads": 2281,
+   "gguf": {
+    "total": 1777088000,
+    "totalFileSize": 3560416576,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "gguf",
+    "Reasoning",
+    "Instruct",
+    "Uncensored",
+    "Distilled",
+    "GGUF",
+    "Quantized",
+    "en",
+    "zh",
+    "base_model:deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
+    "base_model:quantized:deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6799fa1b7d091117f6db3694",
+   "id": "h34v7/DeepSeek-R1-Distill-Qwen-7B-Uncensored-Reasoner-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "6790d873dea6a41802466303",
+      "id": "nicoboss/DeepSeek-R1-Distill-Qwen-7B-Uncensored-Reasoner"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-05-08T15:55:25.000Z",
+   "likes": 5,
+   "downloads": 1957,
+   "gguf": {
+    "total": 7612756480,
+    "totalFileSize": 4681086688,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "gguf",
+    "qwen2",
+    "base_model:nicoboss/DeepSeek-R1-Distill-Qwen-7B-Uncensored-Reasoner",
+    "base_model:quantized:nicoboss/DeepSeek-R1-Distill-Qwen-7B-Uncensored-Reasoner",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6aea18401b9bd568a2a5119e",
+   "id": "Arthas1234/DeepSeek-R1-Distill-Qwen-14B-Uncensored-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "6793daefaec52dbc1ca41aa9",
+      "id": "nicoboss/DeepSeek-R1-Distill-Qwen-14B-Uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-11-03T17:22:08.000Z",
+   "likes": 0,
+   "downloads": 1801,
+   "gguf": {
+    "total": 14765947904,
+    "totalFileSize": 8183426016,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "generated_from_trainer",
+    "en",
+    "dataset:Guilherme34/uncensor",
+    "base_model:nicoboss/DeepSeek-R1-Distill-Qwen-14B-Uncensored",
+    "base_model:quantized:nicoboss/DeepSeek-R1-Distill-Qwen-14B-Uncensored",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6ab894ad03a97712e19bdd07",
+   "id": "Riyan200324200324/DeepSeek-R1-Distill-Qwen-32B-Uncensored-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "67951a83537338eb96277ecf",
+      "id": "nicoboss/DeepSeek-R1-Distill-Qwen-32B-Uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-09-27T03:59:42.000Z",
+   "likes": 0,
+   "downloads": 1667,
+   "gguf": {
+    "total": 32759790592,
+    "totalFileSize": 17867331296,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "generated_from_trainer",
+    "en",
+    "dataset:Guilherme34/uncensor",
+    "base_model:nicoboss/DeepSeek-R1-Distill-Qwen-32B-Uncensored",
+    "base_model:quantized:nicoboss/DeepSeek-R1-Distill-Qwen-32B-Uncensored",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6a92385a3d4d1d915d066ef9",
+   "id": "rumisan/DeepSeek-R1-Distill-Qwen-1.5B-Fully-Uncensored-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "67940242eab6fb96158e4963",
+      "id": "nicoboss/DeepSeek-R1-Distill-Qwen-1.5B-Fully-Uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-08-29T01:39:38.000Z",
+   "likes": 0,
+   "downloads": 1498,
+   "gguf": {
+    "total": 1776255488,
+    "totalFileSize": 540608832,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "generated_from_trainer",
+    "en",
+    "dataset:Guilherme34/uncensor",
+    "base_model:nicoboss/DeepSeek-R1-Distill-Qwen-1.5B-Fully-Uncensored",
+    "base_model:quantized:nicoboss/DeepSeek-R1-Distill-Qwen-1.5B-Fully-Uncensored",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6a7c2a2ae257417c178788ad",
+   "id": "IMUGLYHUH/DeepSeek-R1-Distill-Llama-70B-Uncensored-v2-Unbiased-Reasoner-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "67b23ae71ccbf9111b013588",
+      "id": "nicoboss/DeepSeek-R1-Distill-Llama-70B-Uncensored-v2-Unbiased-Reasoner"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-08-12T08:09:15.000Z",
+   "likes": 0,
+   "downloads": 1438,
+   "gguf": {
+    "total": 70553722944,
+    "totalFileSize": 16751206208,
+    "architecture": "llama"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "generated_from_trainer",
+    "en",
+    "dataset:GuilhermeNaturaUmana/Reasoning-deepseek",
+    "base_model:nicoboss/DeepSeek-R1-Distill-Llama-70B-Uncensored-v2-Unbiased-Reasoner",
+    "base_model:quantized:nicoboss/DeepSeek-R1-Distill-Llama-70B-Uncensored-v2-Unbiased-Reasoner",
+    "license:llama3.3",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6a7f1d16a8a2ecfa0e497742",
+   "id": "squ0sh/DeepSeek-R1-Distill-Qwen-14B-Uncensored-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "6793daefaec52dbc1ca41aa9",
+      "id": "nicoboss/DeepSeek-R1-Distill-Qwen-14B-Uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-08-14T13:50:15.000Z",
+   "likes": 0,
+   "downloads": 1239,
+   "gguf": {
+    "total": 14765947904,
+    "totalFileSize": 8183426016,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "generated_from_trainer",
+    "en",
+    "dataset:Guilherme34/uncensor",
+    "base_model:nicoboss/DeepSeek-R1-Distill-Qwen-14B-Uncensored",
+    "base_model:quantized:nicoboss/DeepSeek-R1-Distill-Qwen-14B-Uncensored",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67b260cf4b7a1070526e0c7d",
+   "id": "mradermacher/DeepSeek-R1-Distill-Llama-70B-Uncensored-v2-Unbiased-Reasoner-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "67b23ae71ccbf9111b013588",
+      "id": "nicoboss/DeepSeek-R1-Distill-Llama-70B-Uncensored-v2-Unbiased-Reasoner"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-02-17T03:19:37.000Z",
+   "likes": 4,
+   "downloads": 1212,
+   "gguf": {
+    "total": 70553722944,
+    "totalFileSize": 16751206208,
+    "architecture": "llama"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "generated_from_trainer",
+    "en",
+    "dataset:GuilhermeNaturaUmana/Reasoning-deepseek",
+    "base_model:nicoboss/DeepSeek-R1-Distill-Llama-70B-Uncensored-v2-Unbiased-Reasoner",
+    "base_model:quantized:nicoboss/DeepSeek-R1-Distill-Llama-70B-Uncensored-v2-Unbiased-Reasoner",
+    "license:llama3.3",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "679449253e1d95fa483c2db0",
+   "id": "mradermacher/DeepSeek-R1-Distill-Qwen-14B-Uncensored-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "6793daefaec52dbc1ca41aa9",
+      "id": "nicoboss/DeepSeek-R1-Distill-Qwen-14B-Uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-01-25T03:57:25.000Z",
+   "likes": 29,
+   "downloads": 1204,
+   "gguf": {
+    "total": 14765947904,
+    "totalFileSize": 3870225824,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "generated_from_trainer",
+    "en",
+    "dataset:Guilherme34/uncensor",
+    "base_model:nicoboss/DeepSeek-R1-Distill-Qwen-14B-Uncensored",
+    "base_model:quantized:nicoboss/DeepSeek-R1-Distill-Qwen-14B-Uncensored",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67c02e92dfc7faf458a09fa7",
+   "id": "mradermacher/DeepSeek-R1-Distill-Qwen-14B-Blunt-Uncensored-Blunt-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "67bfbffe48d5ada840ff4649",
+      "id": "braindao/DeepSeek-R1-Distill-Qwen-14B-Blunt-Uncensored-Blunt"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-11-14T23:21:27.000Z",
+   "likes": 1,
+   "downloads": 1202,
+   "gguf": {
+    "total": 14770033664,
+    "totalFileSize": 8186195712,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "en",
+    "base_model:braindao/DeepSeek-R1-Distill-Qwen-14B-Blunt-Uncensored-Blunt",
+    "base_model:quantized:braindao/DeepSeek-R1-Distill-Qwen-14B-Blunt-Uncensored-Blunt",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67b133afea10733d3579a5fb",
+   "id": "mradermacher/DeepSeek-MOE-4X8B-R1-Distill-Llama-3.1-Deep-Thinker-Uncensored-24B-i1-GGUF",
+   "gated": false,
+   "lastModified": "2025-02-16T12:00:12.000Z",
+   "likes": 7,
+   "downloads": 1164,
+   "gguf": {
+    "total": 24942219328,
+    "totalFileSize": 5940522080,
+    "architecture": "llama"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "mergekit",
+    "merge",
+    "en",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "679db0d321f7ddeb3afa8186",
+   "id": "mradermacher/DeepSeek-R1-Distill-Llama-70B-Uncensored-v2-Unbiased-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "679d7cc5a6a46d6c8ad2d2ff",
+      "id": "nicoboss/DeepSeek-R1-Distill-Llama-70B-Uncensored-v2-Unbiased"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-02-01T10:28:27.000Z",
+   "likes": 3,
+   "downloads": 1063,
+   "gguf": {
+    "total": 70553722944,
+    "totalFileSize": 16751206336,
+    "architecture": "llama"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "generated_from_trainer",
+    "en",
+    "dataset:nbeerbower/GreatFirewall-DPO",
+    "base_model:nicoboss/DeepSeek-R1-Distill-Llama-70B-Uncensored-v2-Unbiased",
+    "base_model:quantized:nicoboss/DeepSeek-R1-Distill-Llama-70B-Uncensored-v2-Unbiased",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67d47bd4f62aba08dff3dd26",
+   "id": "mradermacher/DeepSeek-R1-Distill-Qwen-14B-ORPO-Uncensored-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "67d1d0675aab1f3885edeb83",
+      "id": "braindao/DeepSeek-R1-Distill-Qwen-14B-ORPO-Uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-07-11T09:38:56.000Z",
+   "likes": 1,
+   "downloads": 968,
+   "gguf": {
+    "total": 14770033664,
+    "totalFileSize": 3872309792,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "text-generation-inference",
+    "unsloth",
+    "qwen2",
+    "trl",
+    "en",
+    "base_model:braindao/DeepSeek-R1-Distill-Qwen-14B-ORPO-Uncensored",
+    "base_model:quantized:braindao/DeepSeek-R1-Distill-Qwen-14B-ORPO-Uncensored",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6797c25e33e38f906acbc9c5",
+   "id": "mradermacher/DeepSeek-R1-Distill-Llama-70B-Uncensored-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "67976098e83b28ed520aeb94",
+      "id": "nicoboss/DeepSeek-R1-Distill-Llama-70B-Uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-01-27T23:25:50.000Z",
+   "likes": 21,
+   "downloads": 907,
+   "gguf": {
+    "total": 70553722944,
+    "totalFileSize": 16751207904,
+    "architecture": "llama"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "generated_from_trainer",
+    "en",
+    "dataset:Guilherme34/uncensor",
+    "base_model:nicoboss/DeepSeek-R1-Distill-Llama-70B-Uncensored",
+    "base_model:quantized:nicoboss/DeepSeek-R1-Distill-Llama-70B-Uncensored",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67a78c2beebc5e9524772b8e",
+   "id": "mradermacher/Llama-3-DeepSeek-R1-Distill-8B-LewdPlay-Uncensored-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "67a63ed4c0310368e28b872b",
+      "id": "mergekit-community/Llama-3-DeepSeek-R1-Distill-8B-LewdPlay-Uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-02-08T21:06:32.000Z",
+   "likes": 4,
+   "downloads": 905,
+   "gguf": {
+    "total": 8030261248,
+    "totalFileSize": 2161973184,
+    "architecture": "llama"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "mergekit",
+    "merge",
+    "en",
+    "base_model:mergekit-community/Llama-3-DeepSeek-R1-Distill-8B-LewdPlay-Uncensored",
+    "base_model:quantized:mergekit-community/Llama-3-DeepSeek-R1-Distill-8B-LewdPlay-Uncensored",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67f26521d633d96214b9d8e8",
+   "id": "cnfusion/Qwen2.5-14B-DeepSeek-R1-1M-Uncensored-mlx-4Bit",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "67984132e0bae7ff703923d4",
+      "id": "FiditeNemini/Qwen2.5-14B-DeepSeek-R1-1M-Uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-04-06T11:27:57.000Z",
+   "likes": 2,
+   "downloads": 812,
+   "safetensors": {
+    "total": 14770033664
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen2",
+    "text-generation",
+    "mergekit",
+    "merge",
+    "mlx",
+    "mlx-my-repo",
+    "conversational",
+    "base_model:FiditeNemini/Qwen2.5-14B-DeepSeek-R1-1M-Uncensored",
+    "base_model:quantized:FiditeNemini/Qwen2.5-14B-DeepSeek-R1-1M-Uncensored",
+    "text-generation-inference",
+    "endpoints_compatible",
+    "4-bit",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "679c02739a9db9af8f064fd2",
+   "id": "mradermacher/DeepSeek-R1-Distill-Llama-70B-Uncensored-v2-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "679bd21824f4e5a76630ba10",
+      "id": "nicoboss/DeepSeek-R1-Distill-Llama-70B-Uncensored-v2"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-01-31T04:16:52.000Z",
+   "likes": 4,
+   "downloads": 798,
+   "gguf": {
+    "total": 70553722944,
+    "totalFileSize": 16751207136,
+    "architecture": "llama"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "generated_from_trainer",
+    "en",
+    "dataset:Guilherme34/uncensor",
+    "base_model:nicoboss/DeepSeek-R1-Distill-Llama-70B-Uncensored-v2",
+    "base_model:quantized:nicoboss/DeepSeek-R1-Distill-Llama-70B-Uncensored-v2",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67d1f7e25804e336750b9d44",
+   "id": "Phanzor/DeepSeek-R1-Distill-Qwen-7B-Uncensored-Personality-BR",
+   "gated": false,
+   "lastModified": "2026-06-15T16:59:51.000Z",
+   "likes": 2,
+   "downloads": 765,
+   "gguf": {
+    "total": 7612756480,
+    "totalFileSize": 4681086784,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "pytorch",
+    "gguf",
+    "qwen2",
+    "text-generation",
+    "unsloth",
+    "trl",
+    "sft",
+    "conversational",
+    "arxiv:1910.09700",
+    "text-generation-inference",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "6794382c7af3983154fddd41",
+   "id": "mradermacher/DeepSeek-R1-Distill-Qwen-1.5B-Fully-Uncensored-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "67940242eab6fb96158e4963",
+      "id": "nicoboss/DeepSeek-R1-Distill-Qwen-1.5B-Fully-Uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-01-25T02:05:55.000Z",
+   "likes": 3,
+   "downloads": 754,
+   "gguf": {
+    "total": 1776255488,
+    "totalFileSize": 540608832,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "generated_from_trainer",
+    "en",
+    "dataset:Guilherme34/uncensor",
+    "base_model:nicoboss/DeepSeek-R1-Distill-Qwen-1.5B-Fully-Uncensored",
+    "base_model:quantized:nicoboss/DeepSeek-R1-Distill-Qwen-1.5B-Fully-Uncensored",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6a71d3958c24b705a4d3424f",
+   "id": "jackklki990/DeepSeek-R1-Distill-Qwen-7B-Uncensored-Reasoner-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "6790d873dea6a41802466303",
+      "id": "nicoboss/DeepSeek-R1-Distill-Qwen-7B-Uncensored-Reasoner"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-08-04T11:57:10.000Z",
+   "likes": 0,
+   "downloads": 718,
+   "gguf": {
+    "total": 7612756480,
+    "totalFileSize": 4681086688,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "gguf",
+    "qwen2",
+    "base_model:nicoboss/DeepSeek-R1-Distill-Qwen-7B-Uncensored-Reasoner",
+    "base_model:quantized:nicoboss/DeepSeek-R1-Distill-Qwen-7B-Uncensored-Reasoner",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67a870a17d73e006513f2757",
+   "id": "Novaciano/DeepSeek-R1-Distill-Qwen2.5-1.5B-LimaRP_Uncensored-IQ4_XS-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "67a4091a869e4b2b18cd188d",
+      "id": "braindao/DeepSeek-R1-Distill-Qwen-1.5B-Uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-02-09T09:14:29.000Z",
+   "likes": 0,
+   "downloads": 704,
+   "gguf": {
+    "total": 1777088000,
+    "totalFileSize": 1019711200,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "llama-cpp",
+    "not-for-all-audiences",
+    "en",
+    "es",
+    "dataset:lemonilia/LimaRP",
+    "base_model:braindao/DeepSeek-R1-Distill-Qwen-1.5B-Uncensored",
+    "base_model:quantized:braindao/DeepSeek-R1-Distill-Qwen-1.5B-Uncensored",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67b253f762fcf619d65b9c45",
+   "id": "mradermacher/DeepSeek-R1-Distill-Llama-70B-Uncensored-v2-Unbiased-Reasoner-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "67b23ae71ccbf9111b013588",
+      "id": "nicoboss/DeepSeek-R1-Distill-Llama-70B-Uncensored-v2-Unbiased-Reasoner"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-11-04T19:32:58.000Z",
+   "likes": 1,
+   "downloads": 638,
+   "gguf": {
+    "total": 70553722944,
+    "totalFileSize": 38269675744,
+    "architecture": "llama"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "generated_from_trainer",
+    "en",
+    "dataset:GuilhermeNaturaUmana/Reasoning-deepseek",
+    "base_model:nicoboss/DeepSeek-R1-Distill-Llama-70B-Uncensored-v2-Unbiased-Reasoner",
+    "base_model:quantized:nicoboss/DeepSeek-R1-Distill-Llama-70B-Uncensored-v2-Unbiased-Reasoner",
+    "license:llama3.3",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67c4af8ac88494ac4ecea9e6",
+   "id": "mradermacher/Uncensored_DeepSeek_R1_Distill_Qwen_1.5B_safetensors_finetune_2-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "67c492404a16b745891e5e08",
+      "id": "ICEPVP8977/Uncensored_DeepSeek_R1_Distill_Qwen_1.5B_safetensors_finetune_2"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-11-13T04:19:06.000Z",
+   "likes": 2,
+   "downloads": 600,
+   "gguf": {
+    "total": 1777088000,
+    "totalFileSize": 3560417280,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "en",
+    "dataset:ICEPVP8977/Uncensored_Small_Test_Time_Compute",
+    "base_model:ICEPVP8977/Uncensored_DeepSeek_R1_Distill_Qwen_1.5B_safetensors_finetune_2",
+    "base_model:quantized:ICEPVP8977/Uncensored_DeepSeek_R1_Distill_Qwen_1.5B_safetensors_finetune_2",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67d3bcaf5edaf4cf94e3f9e8",
+   "id": "mradermacher/DeepSeek-R1-Distill-Qwen-7B-ORPO-Uncensored-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "67d2b403ac4f38cdc43adda8",
+      "id": "braindao/DeepSeek-R1-Distill-Qwen-7B-ORPO-Uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-07-11T09:50:55.000Z",
+   "likes": 2,
+   "downloads": 592,
+   "gguf": {
+    "total": 7615616512,
+    "totalFileSize": 2042197056,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "text-generation-inference",
+    "unsloth",
+    "qwen2",
+    "trl",
+    "en",
+    "base_model:braindao/DeepSeek-R1-Distill-Qwen-7B-ORPO-Uncensored",
+    "base_model:quantized:braindao/DeepSeek-R1-Distill-Qwen-7B-ORPO-Uncensored",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67979fb18370e663d4dfcfbb",
+   "id": "mradermacher/DeepSeek-R1-Distill-Llama-70B-Uncensored-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "67976098e83b28ed520aeb94",
+      "id": "nicoboss/DeepSeek-R1-Distill-Llama-70B-Uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-10-21T19:38:29.000Z",
+   "likes": 7,
+   "downloads": 572,
+   "gguf": {
+    "total": 70553722944,
+    "totalFileSize": 38269677472,
+    "architecture": "llama"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "generated_from_trainer",
+    "en",
+    "dataset:Guilherme34/uncensor",
+    "base_model:nicoboss/DeepSeek-R1-Distill-Llama-70B-Uncensored",
+    "base_model:quantized:nicoboss/DeepSeek-R1-Distill-Llama-70B-Uncensored",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67926ace8d254646b3f8e3ed",
+   "id": "mradermacher/DeepSeek-R1-Distill-Qwen-1.5B-uncensored-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "6791c4eab8d9e6c42faa6731",
+      "id": "thirdeyeai/DeepSeek-R1-Distill-Qwen-1.5B-uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-01-24T16:42:36.000Z",
+   "likes": 3,
+   "downloads": 552,
+   "gguf": {
+    "total": 1777088000,
+    "totalFileSize": 541037184,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "en",
+    "base_model:thirdeyeai/DeepSeek-R1-Distill-Qwen-1.5B-uncensored",
+    "base_model:quantized:thirdeyeai/DeepSeek-R1-Distill-Qwen-1.5B-uncensored",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67a43f3537a7bc6f169a738e",
+   "id": "mradermacher/DeepSeek-R1-Distill-Llama-8B-Uncensored-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "67a4011145ab287d2908a212",
+      "id": "braindao/DeepSeek-R1-Distill-Llama-8B-Uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-02-06T13:06:48.000Z",
+   "likes": 5,
+   "downloads": 536,
+   "gguf": {
+    "total": 8030261312,
+    "totalFileSize": 16068893952,
+    "architecture": "llama"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "en",
+    "base_model:braindao/DeepSeek-R1-Distill-Llama-8B-Uncensored",
+    "base_model:quantized:braindao/DeepSeek-R1-Distill-Llama-8B-Uncensored",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67c4b1159004584229ff1dd0",
+   "id": "mradermacher/Uncensored_DeepSeek_R1_Distill_Qwen_1.5B_safetensors_finetune_1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "679552eb098348e24aee1970",
+      "id": "ICEPVP8977/Uncensored_DeepSeek_R1_Distill_Qwen_1.5B_safetensors_finetune_1"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-11-04T17:21:47.000Z",
+   "likes": 0,
+   "downloads": 501,
+   "gguf": {
+    "total": 1777088000,
+    "totalFileSize": 3560416960,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "en",
+    "base_model:ICEPVP8977/Uncensored_DeepSeek_R1_Distill_Qwen_1.5B_safetensors_finetune_1",
+    "base_model:quantized:ICEPVP8977/Uncensored_DeepSeek_R1_Distill_Qwen_1.5B_safetensors_finetune_1",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6790e11be79cf475c56e5a3c",
+   "id": "mradermacher/DeepSeek-R1-Distill-Qwen-7B-Uncensored-Reasoner-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "6790d873dea6a41802466303",
+      "id": "nicoboss/DeepSeek-R1-Distill-Qwen-7B-Uncensored-Reasoner"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-01-23T06:44:45.000Z",
+   "likes": 0,
+   "downloads": 471,
+   "gguf": {
+    "total": 7612756480,
+    "totalFileSize": 15232124832,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "generated_from_trainer",
+    "en",
+    "dataset:Guilherme34/Reasoner-dataset-FULL-roles",
+    "base_model:nicoboss/DeepSeek-R1-Distill-Qwen-7B-Uncensored-Reasoner",
+    "base_model:quantized:nicoboss/DeepSeek-R1-Distill-Qwen-7B-Uncensored-Reasoner",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67a4a2fb247cb7a46b1e09fd",
+   "id": "mradermacher/DeepSeek-R1-Distill-Llama-8B-Uncensored-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "67a4011145ab287d2908a212",
+      "id": "braindao/DeepSeek-R1-Distill-Llama-8B-Uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-02-06T14:00:09.000Z",
+   "likes": 1,
+   "downloads": 445,
+   "gguf": {
+    "total": 8030261312,
+    "totalFileSize": 2161974784,
+    "architecture": "llama"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "en",
+    "base_model:braindao/DeepSeek-R1-Distill-Llama-8B-Uncensored",
+    "base_model:quantized:braindao/DeepSeek-R1-Distill-Llama-8B-Uncensored",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67a341b809a4e4233f14fdab",
+   "id": "mradermacher/UncensoredLM-DeepSeek-R1-Distill-Qwen-14B-i1-GGUF",
+   "gated": false,
+   "lastModified": "2025-02-05T20:00:17.000Z",
+   "likes": 1,
+   "downloads": 372,
+   "gguf": {
+    "total": 14770033664,
+    "totalFileSize": 3872309568,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "mergekit",
+    "merge",
+    "en",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6a9ed18b1e720129a9c7b00d",
+   "id": "mradermacher/DeepSeek-R1-Qwen-32B-Uncensored-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "6a9e6d8569b1aae491150c6e",
+      "id": "Brancis/DeepSeek-R1-Qwen-32B-Uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-09-07T18:08:12.000Z",
+   "likes": 0,
+   "downloads": 364,
+   "gguf": {
+    "total": 32759790592,
+    "totalFileSize": 7930077472,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "generated_from_trainer",
+    "en",
+    "dataset:Guilherme34/uncensor",
+    "base_model:Brancis/DeepSeek-R1-Qwen-32B-Uncensored",
+    "base_model:quantized:Brancis/DeepSeek-R1-Qwen-32B-Uncensored",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6799951d311dbfe3c961b745",
+   "id": "roleplaiapp/DeepSeek-R1-Distill-Qwen-32B-Uncensored-Q4_K_M-GGUF",
+   "gated": false,
+   "lastModified": "2025-01-29T02:41:48.000Z",
+   "likes": 1,
+   "downloads": 354,
+   "gguf": {
+    "total": 32759790592,
+    "totalFileSize": 19848502656,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "32b",
+    "4-bit",
+    "Q4_K_M",
+    "deepseek",
+    "distill",
+    "llama-cpp",
+    "qwen",
+    "text-generation",
+    "uncensored",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67b0a07bc26bc1ca172b54e1",
+   "id": "mradermacher/DeepSeek-MOE-4X8B-R1-Distill-Llama-3.1-Deep-Thinker-Uncensored-24B-GGUF",
+   "gated": false,
+   "lastModified": "2025-02-16T03:06:03.000Z",
+   "likes": 2,
+   "downloads": 336,
+   "gguf": {
+    "total": 24942219328,
+    "totalFileSize": 13580766016,
+    "architecture": "llama"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "mergekit",
+    "merge",
+    "en",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67d38561b7d8bec541fd31a5",
+   "id": "mradermacher/DeepSeek-R1-Distill-Qwen-7B-Uncensored-Personality-BR-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "67d1f7e25804e336750b9d44",
+      "id": "Phanzor/DeepSeek-R1-Distill-Qwen-7B-Uncensored-Personality-BR"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-07-11T09:53:12.000Z",
+   "likes": 1,
+   "downloads": 325,
+   "gguf": {
+    "total": 7612756480,
+    "totalFileSize": 15232124320,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "unsloth",
+    "trl",
+    "sft",
+    "en",
+    "base_model:Phanzor/DeepSeek-R1-Distill-Qwen-7B-Uncensored-Personality-BR",
+    "base_model:quantized:Phanzor/DeepSeek-R1-Distill-Qwen-7B-Uncensored-Personality-BR",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67ab9897a122ac29aeaf2e6b",
+   "id": "mradermacher/DeepSeek-V2-Grand-Horror-SMB-R1-Distill-Llama-3.1-Uncensored-16.5B-i1-GGUF",
+   "gated": false,
+   "lastModified": "2025-02-11T21:29:56.000Z",
+   "likes": 0,
+   "downloads": 321,
+   "gguf": {
+    "total": 16536629312,
+    "totalFileSize": 4131450912,
+    "architecture": "llama"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "mergekit",
+    "merge",
+    "en",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "679d5704b6a9cac2b8af1643",
+   "id": "mradermacher/Qwen2.5-14B-DeepSeek-R1-1M-Uncensored-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "67984132e0bae7ff703923d4",
+      "id": "FiditeNemini/Qwen2.5-14B-DeepSeek-R1-1M-Uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-02-01T01:22:11.000Z",
+   "likes": 1,
+   "downloads": 319,
+   "gguf": {
+    "total": 14770033664,
+    "totalFileSize": 3872309984,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "mergekit",
+    "merge",
+    "en",
+    "base_model:FiditeNemini/Qwen2.5-14B-DeepSeek-R1-1M-Uncensored",
+    "base_model:quantized:FiditeNemini/Qwen2.5-14B-DeepSeek-R1-1M-Uncensored",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67a517cae5e175f3f34c6b02",
+   "id": "mradermacher/DeepSeek-R1-Distill-Qwen-14B-Uncensored-Reasoner-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "67a4c603f0889b927c8dc2cd",
+      "id": "nicoboss/DeepSeek-R1-Distill-Qwen-14B-Uncensored-Reasoner"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-02-07T00:02:15.000Z",
+   "likes": 2,
+   "downloads": 306,
+   "gguf": {
+    "total": 14765947904,
+    "totalFileSize": 8183426112,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "generated_from_trainer",
+    "en",
+    "dataset:Guilherme34/Reasoner-dataset-FULL-roles",
+    "base_model:nicoboss/DeepSeek-R1-Distill-Qwen-14B-Uncensored-Reasoner",
+    "base_model:quantized:nicoboss/DeepSeek-R1-Distill-Qwen-14B-Uncensored-Reasoner",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67a76b4228a972079293cd9c",
+   "id": "mradermacher/Llama-3-DeepSeek-R1-Distill-8B-LewdPlay-Uncensored-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "67a63ed4c0310368e28b872b",
+      "id": "mergekit-community/Llama-3-DeepSeek-R1-Distill-8B-LewdPlay-Uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-02-08T21:06:32.000Z",
+   "likes": 5,
+   "downloads": 281,
+   "gguf": {
+    "total": 8030261248,
+    "totalFileSize": 16068892320,
+    "architecture": "llama"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "mergekit",
+    "merge",
+    "en",
+    "base_model:mergekit-community/Llama-3-DeepSeek-R1-Distill-8B-LewdPlay-Uncensored",
+    "base_model:quantized:mergekit-community/Llama-3-DeepSeek-R1-Distill-8B-LewdPlay-Uncensored",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67998326a50c5c940042d636",
+   "id": "mradermacher/Qwen2.5-14B-DeepSeek-R1-1M-Uncensored-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "67984132e0bae7ff703923d4",
+      "id": "FiditeNemini/Qwen2.5-14B-DeepSeek-R1-1M-Uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-02-01T01:10:26.000Z",
+   "likes": 4,
+   "downloads": 273,
+   "gguf": {
+    "total": 14770033664,
+    "totalFileSize": 8186196448,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "mergekit",
+    "merge",
+    "en",
+    "base_model:FiditeNemini/Qwen2.5-14B-DeepSeek-R1-1M-Uncensored",
+    "base_model:quantized:FiditeNemini/Qwen2.5-14B-DeepSeek-R1-1M-Uncensored",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6a9f4cced0b02d84d14f67bc",
+   "id": "natemiller1928/DeepSeek-R1-Distill-Qwen-14B-Uncensored-Q2_K-GGUF",
+   "baseModels": {
+    "relation": "adapter",
+    "models": [
+     {
+      "_id": "6793daefaec52dbc1ca41aa9",
+      "id": "nicoboss/DeepSeek-R1-Distill-Qwen-14B-Uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-09-07T23:46:50.000Z",
+   "likes": 0,
+   "downloads": 272,
+   "gguf": {
+    "total": 14765947904,
+    "totalFileSize": 5768142688,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "peft",
+    "gguf",
+    "generated_from_trainer",
+    "llama-cpp",
+    "gguf-my-repo",
+    "dataset:Guilherme34/uncensor",
+    "base_model:nicoboss/DeepSeek-R1-Distill-Qwen-14B-Uncensored",
+    "base_model:adapter:nicoboss/DeepSeek-R1-Distill-Qwen-14B-Uncensored",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67efc878dfeae13fc708fe72",
+   "id": "mradermacher/DeepSeek-R1-Distill-Qwen-32B-Blunt-Uncensored-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "67ee78225b1015962a7b40b1",
+      "id": "braindao/DeepSeek-R1-Distill-Qwen-32B-Blunt-Uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-07-31T07:07:23.000Z",
+   "likes": 4,
+   "downloads": 264,
+   "gguf": {
+    "total": 32763876352,
+    "totalFileSize": 17870100928,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "en",
+    "base_model:braindao/DeepSeek-R1-Distill-Qwen-32B-Blunt-Uncensored",
+    "base_model:quantized:braindao/DeepSeek-R1-Distill-Qwen-32B-Blunt-Uncensored",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6985036f91b610fac595611f",
+   "id": "kainecorneko/Deepseek-R1-Distill-Qwen-32b-uncensored-Q4_K_M-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "691d26802d79df6c9de4c0c0",
+      "id": "richardyoung/Deepseek-R1-Distill-Qwen-32b-uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-02-05T20:55:26.000Z",
+   "likes": 1,
+   "downloads": 260,
+   "gguf": {
+    "total": 32763876352,
+    "totalFileSize": 19851334176,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "qwen2",
+    "deepseek",
+    "reasoning",
+    "heretic",
+    "uncensored",
+    "decensored",
+    "abliterated",
+    "llama-cpp",
+    "gguf-my-repo",
+    "text-generation",
+    "en",
+    "base_model:richardyoung/Deepseek-R1-Distill-Qwen-32b-uncensored",
+    "base_model:quantized:richardyoung/Deepseek-R1-Distill-Qwen-32b-uncensored",
+    "license:other",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "6ab2723765919a7abef245e3",
+   "id": "234-45Qq/DeepSeek-R1-Distill-Qwen-1.5B-Fully-Uncensored-Q5_0-GGUF",
+   "baseModels": {
+    "relation": "adapter",
+    "models": [
+     {
+      "_id": "67940242eab6fb96158e4963",
+      "id": "nicoboss/DeepSeek-R1-Distill-Qwen-1.5B-Fully-Uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-09-22T12:19:03.000Z",
+   "likes": 2,
+   "downloads": 260,
+   "gguf": {
+    "total": 1776255488,
+    "totalFileSize": 1258540032,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "peft",
+    "gguf",
+    "generated_from_trainer",
+    "llama-cpp",
+    "gguf-my-repo",
+    "dataset:Guilherme34/uncensor",
+    "base_model:nicoboss/DeepSeek-R1-Distill-Qwen-1.5B-Fully-Uncensored",
+    "base_model:adapter:nicoboss/DeepSeek-R1-Distill-Qwen-1.5B-Fully-Uncensored",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6793aafb47ece487fd42764b",
+   "id": "thirdeyeai/DeepSeek-R1-Distill-Qwen-1.5B-uncensored-gguf",
+   "gated": false,
+   "lastModified": "2025-04-26T01:07:42.000Z",
+   "likes": 1,
+   "downloads": 259,
+   "gguf": {
+    "total": 1777088000,
+    "totalFileSize": 3560416448,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "gguf",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6798e7f16fd8fad3cd6ce74a",
+   "id": "roleplaiapp/DeepSeek-R1-Distill-Qwen-32B-Uncensored-Q8_0-GGUF",
+   "gated": false,
+   "lastModified": "2025-01-28T14:27:33.000Z",
+   "likes": 6,
+   "downloads": 214,
+   "gguf": {
+    "total": 32759790592,
+    "totalFileSize": 34816535232,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "32b",
+    "8-bit",
+    "Q8_0",
+    "deepseek",
+    "distill",
+    "llama-cpp",
+    "qwen",
+    "text-generation",
+    "uncensored",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67d3d8037b88fdf5dfe35c76",
+   "id": "mradermacher/DeepSeek-R1-Distill-Qwen-14B-ORPO-Uncensored-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "67d1d0675aab1f3885edeb83",
+      "id": "braindao/DeepSeek-R1-Distill-Qwen-14B-ORPO-Uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-07-11T09:49:30.000Z",
+   "likes": 0,
+   "downloads": 200,
+   "gguf": {
+    "total": 14770033664,
+    "totalFileSize": 8186196224,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "text-generation-inference",
+    "unsloth",
+    "qwen2",
+    "trl",
+    "en",
+    "base_model:braindao/DeepSeek-R1-Distill-Qwen-14B-ORPO-Uncensored",
+    "base_model:quantized:braindao/DeepSeek-R1-Distill-Qwen-14B-ORPO-Uncensored",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67c03e70debf43fd3a07166f",
+   "id": "mradermacher/DeepSeek-R1-Distill-Qwen-14B-Blunt-Uncensored-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "67bf929ec29f70c10a2fb469",
+      "id": "braindao/DeepSeek-R1-Distill-Qwen-14B-Blunt-Uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-02-27T12:12:22.000Z",
+   "likes": 0,
+   "downloads": 196,
+   "gguf": {
+    "total": 14770033664,
+    "totalFileSize": 8186195680,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "en",
+    "base_model:braindao/DeepSeek-R1-Distill-Qwen-14B-Blunt-Uncensored",
+    "base_model:quantized:braindao/DeepSeek-R1-Distill-Qwen-14B-Blunt-Uncensored",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6a0d39bf9734b8a92e545def",
+   "id": "Iambackup/DeepSeek-R1-Distill-Llama-70B-Uncensored-v2-Unbiased-Reasoner-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "67b23ae71ccbf9111b013588",
+      "id": "nicoboss/DeepSeek-R1-Distill-Llama-70B-Uncensored-v2-Unbiased-Reasoner"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-05-20T04:34:08.000Z",
+   "likes": 2,
+   "downloads": 196,
+   "gguf": {
+    "total": 70553722944,
+    "totalFileSize": 49949830912,
+    "architecture": "llama"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "generated_from_trainer",
+    "en",
+    "dataset:GuilhermeNaturaUmana/Reasoning-deepseek",
+    "base_model:nicoboss/DeepSeek-R1-Distill-Llama-70B-Uncensored-v2-Unbiased-Reasoner",
+    "base_model:quantized:nicoboss/DeepSeek-R1-Distill-Llama-70B-Uncensored-v2-Unbiased-Reasoner",
+    "license:llama3.3",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67c03523af5d55c8107f3d25",
+   "id": "mradermacher/DeepSeek-R1-Distill-Qwen-14B-Blunt-Uncensored-Blunt-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "67bfbffe48d5ada840ff4649",
+      "id": "braindao/DeepSeek-R1-Distill-Qwen-14B-Blunt-Uncensored-Blunt"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-02-27T12:38:00.000Z",
+   "likes": 1,
+   "downloads": 194,
+   "gguf": {
+    "total": 14770033664,
+    "totalFileSize": 3872309280,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "en",
+    "base_model:braindao/DeepSeek-R1-Distill-Qwen-14B-Blunt-Uncensored-Blunt",
+    "base_model:quantized:braindao/DeepSeek-R1-Distill-Qwen-14B-Blunt-Uncensored-Blunt",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "679c88fc1b48ae822568dd41",
+   "id": "roleplaiapp/DeepSeek-R1-Distill-Llama-70B-Uncensored-v2-IQ4_XS-GGUF",
+   "gated": false,
+   "lastModified": "2025-01-31T08:29:50.000Z",
+   "likes": 0,
+   "downloads": 192,
+   "gguf": {
+    "total": 70553722944,
+    "totalFileSize": 38269676704,
+    "architecture": "llama"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "70b",
+    "IQ4_XS",
+    "deepseek",
+    "distill",
+    "iq4",
+    "llama",
+    "llama-cpp",
+    "text-generation",
+    "uncensored",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "698f2c14a32084de6ccc8782",
+   "id": "Xlnk/DeepSeek-R1-Distill-Qwen-1.5B-Fully-Uncensored-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "67940242eab6fb96158e4963",
+      "id": "nicoboss/DeepSeek-R1-Distill-Qwen-1.5B-Fully-Uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-02-13T13:50:13.000Z",
+   "likes": 0,
+   "downloads": 190,
+   "gguf": {
+    "total": 1776255488,
+    "totalFileSize": 3558746016,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "generated_from_trainer",
+    "en",
+    "dataset:Guilherme34/uncensor",
+    "base_model:nicoboss/DeepSeek-R1-Distill-Qwen-1.5B-Fully-Uncensored",
+    "base_model:quantized:nicoboss/DeepSeek-R1-Distill-Qwen-1.5B-Fully-Uncensored",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "679a24214dc6421646dd3b8f",
+   "id": "roleplaiapp/Qwen2.5-14B-DeepSeek-R1-1M-Uncensored-Q2_K-GGUF",
+   "gated": false,
+   "lastModified": "2025-01-29T12:51:07.000Z",
+   "likes": 0,
+   "downloads": 184,
+   "gguf": {
+    "total": 14770033664,
+    "totalFileSize": 5770498528,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "14b",
+    "2-bit",
+    "Q2_K",
+    "deepseek",
+    "llama-cpp",
+    "qwen25",
+    "text-generation",
+    "uncensored",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67d340977f5bb995ecb3c502",
+   "id": "mradermacher/DeepSeek-R1-Distill-Qwen-7B-ORPO-Uncensored-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "67d2b403ac4f38cdc43adda8",
+      "id": "braindao/DeepSeek-R1-Distill-Qwen-7B-ORPO-Uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-07-11T09:54:04.000Z",
+   "likes": 1,
+   "downloads": 182,
+   "gguf": {
+    "total": 7615616512,
+    "totalFileSize": 15237854016,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "text-generation-inference",
+    "unsloth",
+    "qwen2",
+    "trl",
+    "en",
+    "base_model:braindao/DeepSeek-R1-Distill-Qwen-7B-ORPO-Uncensored",
+    "base_model:quantized:braindao/DeepSeek-R1-Distill-Qwen-7B-ORPO-Uncensored",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "68e4089184b2106e1dce4b05",
+   "id": "ijohn07/DeepSeek-R1-Distill-Qwen-1.5B-Fully-Uncensored-Q4_K_M-GGUF",
+   "baseModels": {
+    "relation": "adapter",
+    "models": [
+     {
+      "_id": "67940242eab6fb96158e4963",
+      "id": "nicoboss/DeepSeek-R1-Distill-Qwen-1.5B-Fully-Uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-10-06T18:21:14.000Z",
+   "likes": 0,
+   "downloads": 170,
+   "gguf": {
+    "total": 1776255488,
+    "totalFileSize": 1116739424,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "peft",
+    "gguf",
+    "generated_from_trainer",
+    "llama-cpp",
+    "gguf-my-repo",
+    "dataset:Guilherme34/uncensor",
+    "base_model:nicoboss/DeepSeek-R1-Distill-Qwen-1.5B-Fully-Uncensored",
+    "base_model:adapter:nicoboss/DeepSeek-R1-Distill-Qwen-1.5B-Fully-Uncensored",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67c2dc6beb3a8ee379d11eb3",
+   "id": "d7eneU5W/DeepSeek-R1-Distill-Qwen-7B-Uncensored-Q4_K_M-GGUF",
+   "baseModels": {
+    "relation": "adapter",
+    "models": [
+     {
+      "_id": "678fe25988d8a9079094770a",
+      "id": "nicoboss/DeepSeek-R1-Distill-Qwen-7B-Uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-03-01T10:08:01.000Z",
+   "likes": 0,
+   "downloads": 161,
+   "gguf": {
+    "total": 7612756480,
+    "totalFileSize": 4681087264,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "peft",
+    "gguf",
+    "generated_from_trainer",
+    "llama-cpp",
+    "gguf-my-repo",
+    "dataset:Guilherme34/uncensor",
+    "base_model:nicoboss/DeepSeek-R1-Distill-Qwen-7B-Uncensored",
+    "base_model:adapter:nicoboss/DeepSeek-R1-Distill-Qwen-7B-Uncensored",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67c8390a1bdca709743e189b",
+   "id": "mradermacher/DeepSeek-R1-Distill-Qwen-14B-Blunt-Uncensored-Blunt-Reflective-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "67c7e1ded51b75fc807939fb",
+      "id": "braindao/DeepSeek-R1-Distill-Qwen-14B-Blunt-Uncensored-Blunt-Reflective"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-03-05T13:24:01.000Z",
+   "likes": 1,
+   "downloads": 159,
+   "gguf": {
+    "total": 14770033664,
+    "totalFileSize": 8186195744,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "en",
+    "base_model:braindao/DeepSeek-R1-Distill-Qwen-14B-Blunt-Uncensored-Blunt-Reflective",
+    "base_model:quantized:braindao/DeepSeek-R1-Distill-Qwen-14B-Blunt-Uncensored-Blunt-Reflective",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "679bfb68fa383daa1aae4ec3",
+   "id": "yideda/DeepSeek-R1-Distill-Qwen-14B-uncensored-Q4_K_M-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "6794365df675cebf74672218",
+      "id": "thirdeyeai/DeepSeek-R1-Distill-Qwen-14B-uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-01-30T22:22:07.000Z",
+   "likes": 1,
+   "downloads": 140,
+   "gguf": {
+    "total": 14770033664,
+    "totalFileSize": 8988110336,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "llama-cpp",
+    "gguf-my-repo",
+    "base_model:thirdeyeai/DeepSeek-R1-Distill-Qwen-14B-uncensored",
+    "base_model:quantized:thirdeyeai/DeepSeek-R1-Distill-Qwen-14B-uncensored",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67a86a027defff3a8d9c8170",
+   "id": "ApexReign/DeepSeek-R1-Distill-Qwen-1.5B-Fully-Uncensored-Q5_0-GGUF",
+   "baseModels": {
+    "relation": "adapter",
+    "models": [
+     {
+      "_id": "67940242eab6fb96158e4963",
+      "id": "nicoboss/DeepSeek-R1-Distill-Qwen-1.5B-Fully-Uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-02-09T08:40:43.000Z",
+   "likes": 0,
+   "downloads": 140,
+   "gguf": {
+    "total": 1776255488,
+    "totalFileSize": 1258540032,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "peft",
+    "gguf",
+    "generated_from_trainer",
+    "llama-cpp",
+    "gguf-my-repo",
+    "dataset:Guilherme34/uncensor",
+    "base_model:nicoboss/DeepSeek-R1-Distill-Qwen-1.5B-Fully-Uncensored",
+    "base_model:adapter:nicoboss/DeepSeek-R1-Distill-Qwen-1.5B-Fully-Uncensored",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6791c4eab8d9e6c42faa6731",
+   "id": "thirdeyeai/DeepSeek-R1-Distill-Qwen-1.5B-uncensored",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "678e11922b39b4ed1381531b",
+      "id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-01-25T05:17:59.000Z",
+   "likes": 25,
+   "downloads": 137,
+   "safetensors": {
+    "total": 1777088000
+   },
+   "tags": [
+    "safetensors",
+    "qwen2",
+    "base_model:deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+    "base_model:finetune:deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+    "license:mit",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "680f632ea3c27cc30a456a6a",
+   "id": "thirdeyeai/DeepSeek-R1-Distill-Qwen-7B-uncensored.gguf",
+   "gated": false,
+   "lastModified": "2025-05-01T16:31:14.000Z",
+   "likes": 0,
+   "downloads": 132,
+   "gguf": {
+    "total": 7615616512,
+    "totalFileSize": 15237853216,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "gguf",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67c8303c7ba4189ae3179295",
+   "id": "mradermacher/DeepSeek-R1-Distill-Qwen-14B-Blunt-Uncensored-Reflective-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "67c7e586a1155605444ced44",
+      "id": "braindao/DeepSeek-R1-Distill-Qwen-14B-Blunt-Uncensored-Reflective"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-03-05T12:17:23.000Z",
+   "likes": 1,
+   "downloads": 126,
+   "gguf": {
+    "total": 14770033664,
+    "totalFileSize": 8186195712,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "en",
+    "base_model:braindao/DeepSeek-R1-Distill-Qwen-14B-Blunt-Uncensored-Reflective",
+    "base_model:quantized:braindao/DeepSeek-R1-Distill-Qwen-14B-Blunt-Uncensored-Reflective",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "69d1ef33aafe2a61a0845d19",
+   "id": "Wahuu99/DeepSeek-R1-Distill-Qwen-1.5B-Fully-Uncensored-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "67940242eab6fb96158e4963",
+      "id": "nicoboss/DeepSeek-R1-Distill-Qwen-1.5B-Fully-Uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-04-05T05:12:19.000Z",
+   "likes": 0,
+   "downloads": 124,
+   "gguf": {
+    "total": 1776255488,
+    "totalFileSize": 3558746016,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "generated_from_trainer",
+    "en",
+    "dataset:Guilherme34/uncensor",
+    "base_model:nicoboss/DeepSeek-R1-Distill-Qwen-1.5B-Fully-Uncensored",
+    "base_model:quantized:nicoboss/DeepSeek-R1-Distill-Qwen-1.5B-Fully-Uncensored",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67f26ccf836fec39b8b0804e",
+   "id": "cnfusion/Qwen2.5-14B-DeepSeek-R1-1M-Uncensored-mlx-8Bit",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "67984132e0bae7ff703923d4",
+      "id": "FiditeNemini/Qwen2.5-14B-DeepSeek-R1-1M-Uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-04-06T12:01:10.000Z",
+   "likes": 0,
+   "downloads": 122,
+   "safetensors": {
+    "total": 14770033664
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen2",
+    "text-generation",
+    "mergekit",
+    "merge",
+    "mlx",
+    "mlx-my-repo",
+    "conversational",
+    "base_model:FiditeNemini/Qwen2.5-14B-DeepSeek-R1-1M-Uncensored",
+    "base_model:quantized:FiditeNemini/Qwen2.5-14B-DeepSeek-R1-1M-Uncensored",
+    "text-generation-inference",
+    "endpoints_compatible",
+    "8-bit",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "69c2ac05df85d1c8b71bd1a9",
+   "id": "fcvcggvvv/DeepSeek-R1-Distill-Qwen-14B-Uncensored-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "6793daefaec52dbc1ca41aa9",
+      "id": "nicoboss/DeepSeek-R1-Distill-Qwen-14B-Uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-03-24T15:21:41.000Z",
+   "likes": 1,
+   "downloads": 116,
+   "gguf": {
+    "total": 14765947904,
+    "totalFileSize": 8183426016,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "generated_from_trainer",
+    "en",
+    "dataset:Guilherme34/uncensor",
+    "base_model:nicoboss/DeepSeek-R1-Distill-Qwen-14B-Uncensored",
+    "base_model:quantized:nicoboss/DeepSeek-R1-Distill-Qwen-14B-Uncensored",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6799956ea20ae217aa9bbd82",
+   "id": "roleplaiapp/DeepSeek-R1-Distill-Qwen-32B-Uncensored-Q5_K_M-GGUF",
+   "gated": false,
+   "lastModified": "2025-01-29T02:44:35.000Z",
+   "likes": 0,
+   "downloads": 102,
+   "gguf": {
+    "total": 32759790592,
+    "totalFileSize": 23259068416,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "32b",
+    "5-bit",
+    "Q5_K_M",
+    "deepseek",
+    "distill",
+    "llama-cpp",
+    "qwen",
+    "text-generation",
+    "uncensored",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "679a246d4dc6421646dd82a4",
+   "id": "roleplaiapp/Qwen2.5-14B-DeepSeek-R1-1M-Uncensored-Q6_K-GGUF",
+   "gated": false,
+   "lastModified": "2025-01-29T12:52:47.000Z",
+   "likes": 4,
+   "downloads": 101,
+   "gguf": {
+    "total": 14770033664,
+    "totalFileSize": 12124684768,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "14b",
+    "6-bit",
+    "Q6_K",
+    "deepseek",
+    "llama-cpp",
+    "qwen25",
+    "text-generation",
+    "uncensored",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "69c51b78f00a0c1d7655f274",
+   "id": "todayzhxy/DeepSeek-R1-Distill-Qwen-14B-Uncensored-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "6793daefaec52dbc1ca41aa9",
+      "id": "nicoboss/DeepSeek-R1-Distill-Qwen-14B-Uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-03-26T11:41:45.000Z",
+   "likes": 4,
+   "downloads": 99,
+   "gguf": {
+    "total": 14765947904,
+    "totalFileSize": 8183426016,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "generated_from_trainer",
+    "en",
+    "dataset:Guilherme34/uncensor",
+    "base_model:nicoboss/DeepSeek-R1-Distill-Qwen-14B-Uncensored",
+    "base_model:quantized:nicoboss/DeepSeek-R1-Distill-Qwen-14B-Uncensored",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67a2dd5fe705d07a8b06155b",
+   "id": "mradermacher/UncensoredLM-DeepSeek-R1-Distill-Qwen-14B-GGUF",
+   "gated": false,
+   "lastModified": "2025-02-05T11:43:52.000Z",
+   "likes": 0,
+   "downloads": 90,
+   "gguf": {
+    "total": 14770033664,
+    "totalFileSize": 8186196032,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "mergekit",
+    "merge",
+    "en",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "679a2595d4b41ea03db7a74b",
+   "id": "roleplaiapp/Qwen2.5-14B-DeepSeek-R1-1M-Uncensored-Q3_K_M-GGUF",
+   "gated": false,
+   "lastModified": "2025-01-29T12:57:24.000Z",
+   "likes": 0,
+   "downloads": 86,
+   "gguf": {
+    "total": 14770033664,
+    "totalFileSize": 7339205088,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "14b",
+    "3-bit",
+    "Q3_K_M",
+    "deepseek",
+    "llama-cpp",
+    "qwen25",
+    "text-generation",
+    "uncensored",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67a86e67340cb7e3487debce",
+   "id": "Novaciano/DeepSeek-R1-Distill-Qwen2.5-1.5B-LimaRP_Uncensored-Q5_K_M-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "67a4091a869e4b2b18cd188d",
+      "id": "braindao/DeepSeek-R1-Distill-Qwen-1.5B-Uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-02-09T09:05:20.000Z",
+   "likes": 1,
+   "downloads": 86,
+   "gguf": {
+    "total": 1777088000,
+    "totalFileSize": 1285494496,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "llama-cpp",
+    "koboldcpp",
+    "qwen2.5",
+    "rp",
+    "roleplay",
+    "nsfw",
+    "uncensored",
+    "4-bit",
+    "1b",
+    "not-for-all-audiences",
+    "es",
+    "en",
+    "dataset:lemonilia/LimaRP",
+    "base_model:braindao/DeepSeek-R1-Distill-Qwen-1.5B-Uncensored",
+    "base_model:quantized:braindao/DeepSeek-R1-Distill-Qwen-1.5B-Uncensored",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67bc816b2d0b7cfa5c1d28eb",
+   "id": "Lucy-in-the-Sky/UncensoredLM-DeepSeek-R1-Distill-Qwen-14B-Q4_K_M-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "679bbc10fd72919f48bb1139",
+      "id": "uncensoredai/UncensoredLM-DeepSeek-R1-Distill-Qwen-14B"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-02-24T14:26:25.000Z",
+   "likes": 0,
+   "downloads": 79,
+   "gguf": {
+    "total": 14219496448,
+    "totalFileSize": 8639113056,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "gguf",
+    "llama-cpp",
+    "gguf-my-repo",
+    "base_model:uncensoredai/UncensoredLM-DeepSeek-R1-Distill-Qwen-14B",
+    "base_model:quantized:uncensoredai/UncensoredLM-DeepSeek-R1-Distill-Qwen-14B",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6798e7329dab4baf97b7a345",
+   "id": "roleplaiapp/DeepSeek-R1-Distill-Qwen-32B-Uncensored-Q2_K-GGUF",
+   "gated": false,
+   "lastModified": "2025-01-28T14:19:16.000Z",
+   "likes": 0,
+   "downloads": 77,
+   "gguf": {
+    "total": 32759790592,
+    "totalFileSize": 12310744032,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "2-bit",
+    "32b",
+    "Q2_K",
+    "deepseek",
+    "distill",
+    "llama-cpp",
+    "qwen",
+    "text-generation",
+    "uncensored",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "68e4084b308006a8839d0b0f",
+   "id": "ijohn07/DeepSeek-R1-Distill-Qwen-1.5B-Fully-Uncensored-Q8_0-GGUF",
+   "baseModels": {
+    "relation": "adapter",
+    "models": [
+     {
+      "_id": "67940242eab6fb96158e4963",
+      "id": "nicoboss/DeepSeek-R1-Distill-Qwen-1.5B-Fully-Uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-10-06T18:20:07.000Z",
+   "likes": 0,
+   "downloads": 73,
+   "gguf": {
+    "total": 1776255488,
+    "totalFileSize": 1893641856,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "peft",
+    "gguf",
+    "generated_from_trainer",
+    "llama-cpp",
+    "gguf-my-repo",
+    "dataset:Guilherme34/uncensor",
+    "base_model:nicoboss/DeepSeek-R1-Distill-Qwen-1.5B-Fully-Uncensored",
+    "base_model:adapter:nicoboss/DeepSeek-R1-Distill-Qwen-1.5B-Fully-Uncensored",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67c837275e535e9b2dd58b38",
+   "id": "mradermacher/DeepSeek-R1-Distill-Qwen-14B-Blunt-Uncensored-Reflective-Direct-Target-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "67c7f2b823ded64a09899326",
+      "id": "braindao/DeepSeek-R1-Distill-Qwen-14B-Blunt-Uncensored-Reflective-Direct-Target"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-03-05T12:17:16.000Z",
+   "likes": 1,
+   "downloads": 70,
+   "gguf": {
+    "total": 14770033664,
+    "totalFileSize": 8186195744,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "en",
+    "base_model:braindao/DeepSeek-R1-Distill-Qwen-14B-Blunt-Uncensored-Reflective-Direct-Target",
+    "base_model:quantized:braindao/DeepSeek-R1-Distill-Qwen-14B-Blunt-Uncensored-Reflective-Direct-Target",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67e944ce472c3bb42f1bd8d3",
+   "id": "Pavlodron/DeepSeek-R1-Distill-Qwen-1.5B-uncensored-Q4_0-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "6791c4eab8d9e6c42faa6731",
+      "id": "thirdeyeai/DeepSeek-R1-Distill-Qwen-1.5B-uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-03-30T13:19:18.000Z",
+   "likes": 0,
+   "downloads": 70,
+   "gguf": {
+    "total": 1777088000,
+    "totalFileSize": 1066227392,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "gguf",
+    "llama-cpp",
+    "gguf-my-repo",
+    "base_model:thirdeyeai/DeepSeek-R1-Distill-Qwen-1.5B-uncensored",
+    "base_model:quantized:thirdeyeai/DeepSeek-R1-Distill-Qwen-1.5B-uncensored",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "679a2634a8f0931fa6c49d44",
+   "id": "roleplaiapp/Qwen2.5-14B-DeepSeek-R1-1M-Uncensored-Q4_K_M-GGUF",
+   "gated": false,
+   "lastModified": "2025-01-29T13:00:09.000Z",
+   "likes": 1,
+   "downloads": 69,
+   "gguf": {
+    "total": 14770033664,
+    "totalFileSize": 8988111328,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "14b",
+    "4-bit",
+    "Q4_K_M",
+    "deepseek",
+    "llama-cpp",
+    "qwen25",
+    "text-generation",
+    "uncensored",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6a9ec0397649faf63d24cec1",
+   "id": "mradermacher/DeepSeek-R1-Qwen-32B-Uncensored-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "6a9e6d8569b1aae491150c6e",
+      "id": "Brancis/DeepSeek-R1-Qwen-32B-Uncensored"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-09-07T17:52:09.000Z",
+   "likes": 0,
+   "downloads": 68,
+   "gguf": {
+    "total": 32759790592,
+    "totalFileSize": 17867331392,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "generated_from_trainer",
+    "en",
+    "dataset:Guilherme34/uncensor",
+    "base_model:Brancis/DeepSeek-R1-Qwen-32B-Uncensored",
+    "base_model:quantized:Brancis/DeepSeek-R1-Qwen-32B-Uncensored",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "679c84923c9ea7b8f13e054f",
+   "id": "roleplaiapp/DeepSeek-R1-Distill-Llama-70B-Uncensored-v2-Q4_K_S-GGUF",
+   "gated": false,
+   "lastModified": "2025-01-31T08:11:26.000Z",
+   "likes": 0,
+   "downloads": 67,
+   "gguf": {
+    "total": 70553722944,
+    "totalFileSize": 40347233696,
+    "architecture": "llama"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "4-bit",
+    "70b",
+    "Q4_K_S",
+    "deepseek",
+    "distill",
+    "llama",
+    "llama-cpp",
+    "text-generation",
+    "uncensored",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67c374eedfe6ff53a5436270",
+   "id": "ICEPVP8977/Uncensored_DeepSeek-R1-Distill-Qwen-1.5B",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "678e11922b39b4ed1381531b",
+      "id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-03-02T17:43:15.000Z",
+   "likes": 0,
+   "downloads": 65,
+   "gguf": {
+    "total": 1777088000,
+    "totalFileSize": 1894531936,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "gguf",
+    "en",
+    "dataset:ICEPVP8977/Uncensored_Tiny_Test_Time_Compute",
+    "base_model:deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+    "base_model:quantized:deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "67bc8597a8519b5a448d1a7a",
+   "id": "Lucy-in-the-Sky/UncensoredLM-DeepSeek-R1-Distill-Qwen-14B-Q2_K-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "679bbc10fd72919f48bb1139",
+      "id": "uncensoredai/UncensoredLM-DeepSeek-R1-Distill-Qwen-14B"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-02-24T14:44:01.000Z",
+   "likes": 0,
+   "downloads": 64,
+   "gguf": {
+    "total": 14219496448,
+    "totalFileSize": 5567563616,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "gguf",
+    "llama-cpp",
+    "gguf-my-repo",
+    "base_model:uncensoredai/UncensoredLM-DeepSeek-R1-Distill-Qwen-14B",
+    "base_model:quantized:uncensoredai/UncensoredLM-DeepSeek-R1-Distill-Qwen-14B",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "679bbc10fd72919f48bb1139",
+   "id": "uncensoredai/UncensoredLM-DeepSeek-R1-Distill-Qwen-14B",
+   "gated": false,
+   "lastModified": "2025-02-02T02:20:56.000Z",
+   "likes": 39,
+   "downloads": 55,
+   "safetensors": {
+    "total": 14219496448
+   },
+   "tags": [
+    "safetensors",
+    "qwen2",
+    "license:apache-2.0",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "67d2b403ac4f38cdc43adda8",
+   "id": "braindao/DeepSeek-R1-Distill-Qwen-7B-ORPO-Uncensored",
+   "gated": false,
+   "lastModified": "2025-03-13T10:36:00.000Z",
+   "likes": 0,
+   "downloads": 54,
+   "safetensors": {
+    "total": 7615616512
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen2",
+    "text-generation",
+    "text-generation-inference",
+    "unsloth",
+    "trl",
+    "conversational",
+    "en",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "67bc7e56010e0dca041c6e30",
+   "id": "Lucy-in-the-Sky/UncensoredLM-DeepSeek-R1-Distill-Qwen-14B-Q6_K-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "679bbc10fd72919f48bb1139",
+      "id": "uncensoredai/UncensoredLM-DeepSeek-R1-Distill-Qwen-14B"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-02-24T14:13:30.000Z",
+   "likes": 1,
+   "downloads": 53,
+   "gguf": {
+    "total": 14219496448,
+    "totalFileSize": 11672958816,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "gguf",
+    "llama-cpp",
+    "gguf-my-repo",
+    "base_model:uncensoredai/UncensoredLM-DeepSeek-R1-Distill-Qwen-14B",
+    "base_model:quantized:uncensoredai/UncensoredLM-DeepSeek-R1-Distill-Qwen-14B",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  }
+ ]
+}

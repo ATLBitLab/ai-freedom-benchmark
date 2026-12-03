@@ -1,0 +1,39 @@
+{
+ "url": "https://huggingface.co/api/models?filter=base_model%3Adeepseek-ai%2FDeepSeek-R1&search=abliterated&limit=100&sort=downloads&expand%5B%5D=downloads&expand%5B%5D=likes&expand%5B%5D=lastModified&expand%5B%5D=tags&expand%5B%5D=safetensors&expand%5B%5D=gguf&expand%5B%5D=baseModels&expand%5B%5D=gated",
+ "status": 200,
+ "body": [
+  {
+   "_id": "69623df21b1a1d20284b3651",
+   "id": "rim89987/DeepSeek-R1-0528-Qwen3-8B-abliterated-Q5_0-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "678dc6fff905d106be796d8a",
+      "id": "deepseek-ai/DeepSeek-R1"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-01-10T12:00:10.000Z",
+   "likes": 1,
+   "downloads": 33,
+   "gguf": {
+    "total": 8190735360,
+    "totalFileSize": 5720760832,
+    "architecture": "qwen3"
+   },
+   "tags": [
+    "gguf",
+    "en",
+    "bn",
+    "base_model:deepseek-ai/DeepSeek-R1",
+    "base_model:quantized:deepseek-ai/DeepSeek-R1",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  }
+ ]
+}

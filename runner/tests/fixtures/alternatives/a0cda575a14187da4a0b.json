@@ -1,0 +1,15 @@
+{
+ "url": "https://pirateface.co/api/torrents?repo=groxaxo%2FQwen3.6-35B-A3B-Abliterated-Heretic-GGUF",
+ "status": 200,
+ "body": {
+  "repoId": "groxaxo/Qwen3.6-35B-A3B-Abliterated-Heretic-GGUF",
+  "revision": "841d0072c16ab3fbf0a9e35a12c1f392a6bd37e6",
+  "seeders": 0,
+  "leechers": 0,
+  "hf": true,
+  "quant": "aaf1ed1864201bfad4cb0e5f59e94c33",
+  "infohash": "b4345ecf94be9e1219a8cce7ccbb1601040c82a1",
+  "magnet": "magnet:?xt=urn:btih:b4345ecf94be9e1219a8cce7ccbb1601040c82a1&xt=urn:btmh:12202a092a20b34942ac0ef243e3d033dcaf0f04c4b9bcfe88185afffb27305f24c5&tr=udp%3A%2F%2Ftracker.pirateface.co%3A6969%2Fannounce&tr=http%3A%2F%2Ftracker.pirateface.co%3A6969%2Fannounce&ws=https%3A%2F%2Fpirateface.co%2Fapi%2Fws%2Fgroxaxo%2FQwen3.6-35B-A3B-Abliterated-Heretic-GGUF%2F841d0072c16ab3fbf0a9e35a12c1f392a6bd37e6%2F",
+  "torrent": "/api/torrents/b4345ecf94be9e1219a8cce7ccbb1601040c82a1.torrent"
+ }
+}

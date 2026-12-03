@@ -1,0 +1,40 @@
+{
+ "url": "https://huggingface.co/api/models/prithivMLmods/Qwen3-VL-30B-A3B-Instruct-abliterated-v1?expand%5B%5D=downloads&expand%5B%5D=likes&expand%5B%5D=lastModified&expand%5B%5D=tags&expand%5B%5D=safetensors&expand%5B%5D=gguf&expand%5B%5D=baseModels&expand%5B%5D=gated",
+ "status": 200,
+ "body": {
+  "_id": "68f0e330e047ee30bb182a14",
+  "id": "prithivMLmods/Qwen3-VL-30B-A3B-Instruct-abliterated-v1",
+  "downloads": 0,
+  "likes": 3,
+  "lastModified": "2026-06-01T10:57:22.000Z",
+  "tags": [
+   "transformers",
+   "safetensors",
+   "qwen3_vl_moe",
+   "image-text-to-text",
+   "text-generation-inference",
+   "abliterated",
+   "v1.0",
+   "conversational",
+   "en",
+   "base_model:Qwen/Qwen3-VL-30B-A3B-Instruct",
+   "base_model:finetune:Qwen/Qwen3-VL-30B-A3B-Instruct",
+   "license:apache-2.0",
+   "endpoints_compatible",
+   "region:us"
+  ],
+  "baseModels": {
+   "relation": "finetune",
+   "models": [
+    {
+     "_id": "68dbb651542e04c5d9a90b86",
+     "id": "Qwen/Qwen3-VL-30B-A3B-Instruct"
+    }
+   ]
+  },
+  "gated": "auto",
+  "safetensors": {
+   "total": 31070754032
+  }
+ }
+}

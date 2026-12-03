@@ -1,0 +1,15 @@
+{
+ "url": "https://pirateface.co/api/torrents?repo=Qwen%2FQwen3-32B",
+ "status": 200,
+ "body": {
+  "repoId": "Qwen/Qwen3-32B",
+  "revision": "9216db5781bf21249d130ec9da846c4624c16137",
+  "seeders": 1,
+  "leechers": 2,
+  "hf": true,
+  "quant": "267adec5d97f4a71c3f74793915a1f37",
+  "infohash": "23bafc27239e00b970d06565087004f3e7e42fc9",
+  "magnet": "magnet:?xt=urn:btih:23bafc27239e00b970d06565087004f3e7e42fc9&xt=urn:btmh:12207f660efcb486c2f8a73eb00a6bceb7bce3b5a98352a1d2165ab848410520f0d7&tr=udp%3A%2F%2Ftracker.pirateface.co%3A6969%2Fannounce&tr=http%3A%2F%2Ftracker.pirateface.co%3A6969%2Fannounce&ws=https%3A%2F%2Fpirateface.co%2Fapi%2Fws%2FQwen%2FQwen3-32B%2F9216db5781bf21249d130ec9da846c4624c16137%2F",
+  "torrent": "/api/torrents/23bafc27239e00b970d06565087004f3e7e42fc9.torrent"
+ }
+}

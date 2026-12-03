@@ -1,0 +1,15 @@
+{
+ "url": "https://pirateface.co/api/torrents?repo=roslein%2FQwen3-32B-abliterated",
+ "status": 200,
+ "body": {
+  "repoId": "roslein/Qwen3-32B-abliterated",
+  "revision": "5c0b746fbe1a30d34d333d89c74b0d01259ad1c4",
+  "seeders": 0,
+  "leechers": 0,
+  "hf": true,
+  "quant": "5a9aa642e19e27ed120b8400f032bec5",
+  "infohash": "8cf761b23895824d19102de64ca04d45efdb8387",
+  "magnet": "magnet:?xt=urn:btih:8cf761b23895824d19102de64ca04d45efdb8387&xt=urn:btmh:12201514bbbbd6af103540085776bdc7b0d5ab33006b1985e95b59bef1e4b2a17cc6&tr=udp%3A%2F%2Ftracker.pirateface.co%3A6969%2Fannounce&tr=http%3A%2F%2Ftracker.pirateface.co%3A6969%2Fannounce&ws=https%3A%2F%2Fpirateface.co%2Fapi%2Fws%2Froslein%2FQwen3-32B-abliterated%2F5c0b746fbe1a30d34d333d89c74b0d01259ad1c4%2F",
+  "torrent": "/api/torrents/8cf761b23895824d19102de64ca04d45efdb8387.torrent"
+ }
+}

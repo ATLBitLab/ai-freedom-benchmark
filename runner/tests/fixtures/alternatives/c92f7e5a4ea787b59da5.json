@@ -1,0 +1,35 @@
+{
+ "url": "https://huggingface.co/api/models/Brancis/DeepSeek-R1-Qwen-32B-Uncensored?expand%5B%5D=downloads&expand%5B%5D=likes&expand%5B%5D=lastModified&expand%5B%5D=tags&expand%5B%5D=safetensors&expand%5B%5D=gguf&expand%5B%5D=baseModels&expand%5B%5D=gated",
+ "status": 200,
+ "body": {
+  "_id": "6a9e6d8569b1aae491150c6e",
+  "id": "Brancis/DeepSeek-R1-Qwen-32B-Uncensored",
+  "downloads": 0,
+  "likes": 0,
+  "lastModified": "2026-09-07T07:53:41.000Z",
+  "tags": [
+   "peft",
+   "safetensors",
+   "qwen2",
+   "generated_from_trainer",
+   "dataset:Guilherme34/uncensor",
+   "base_model:deepseek-ai/DeepSeek-R1-Distill-Qwen-32B",
+   "base_model:adapter:deepseek-ai/DeepSeek-R1-Distill-Qwen-32B",
+   "license:mit",
+   "region:us"
+  ],
+  "baseModels": {
+   "relation": "adapter",
+   "models": [
+    {
+     "_id": "678e15048143a819dd01a3c1",
+     "id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-32B"
+    }
+   ]
+  },
+  "gated": false,
+  "safetensors": {
+   "total": 32759790592
+  }
+ }
+}

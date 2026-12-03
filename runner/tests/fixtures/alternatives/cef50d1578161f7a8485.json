@@ -1,0 +1,128 @@
+{
+ "url": "https://huggingface.co/api/models?filter=base_model%3AQwen%2FQwen3-32B&search=uncensored&limit=100&sort=downloads&expand%5B%5D=downloads&expand%5B%5D=likes&expand%5B%5D=lastModified&expand%5B%5D=tags&expand%5B%5D=safetensors&expand%5B%5D=gguf&expand%5B%5D=baseModels&expand%5B%5D=gated",
+ "status": 200,
+ "body": [
+  {
+   "_id": "68153fbdea4bb37f35132c83",
+   "id": "nicoboss/Qwen3-32B-Uncensored-Lora",
+   "baseModels": {
+    "relation": "adapter",
+    "models": [
+     {
+      "_id": "680daa1b62e834e6fd9fdbdf",
+      "id": "Qwen/Qwen3-32B"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-05-02T22:00:02.000Z",
+   "likes": 2,
+   "downloads": 19,
+   "tags": [
+    "peft",
+    "safetensors",
+    "qwen3",
+    "generated_from_trainer",
+    "dataset:Guilherme34/uncensor",
+    "base_model:Qwen/Qwen3-32B",
+    "base_model:adapter:Qwen/Qwen3-32B",
+    "license:apache-2.0",
+    "4-bit",
+    "bitsandbytes",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "68154067fd054f792cdc3ca4",
+   "id": "nicoboss/Qwen3-32B-Uncensored",
+   "baseModels": {
+    "relation": "adapter",
+    "models": [
+     {
+      "_id": "680daa1b62e834e6fd9fdbdf",
+      "id": "Qwen/Qwen3-32B"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-05-02T22:08:56.000Z",
+   "likes": 12,
+   "downloads": 0,
+   "safetensors": {
+    "total": 32762123264
+   },
+   "tags": [
+    "peft",
+    "safetensors",
+    "qwen3",
+    "generated_from_trainer",
+    "dataset:Guilherme34/uncensor",
+    "base_model:Qwen/Qwen3-32B",
+    "base_model:adapter:Qwen/Qwen3-32B",
+    "license:apache-2.0",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "682f61bfd4e50c8952ddc13d",
+   "id": "ofer-tal/Qwen3-32B-Uncensored-4bpw-exl2",
+   "baseModels": {
+    "relation": "adapter",
+    "models": [
+     {
+      "_id": "680daa1b62e834e6fd9fdbdf",
+      "id": "Qwen/Qwen3-32B"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-05-22T17:44:58.000Z",
+   "likes": 0,
+   "downloads": 0,
+   "tags": [
+    "peft",
+    "safetensors",
+    "qwen3",
+    "generated_from_trainer",
+    "dataset:Guilherme34/uncensor",
+    "base_model:Qwen/Qwen3-32B",
+    "base_model:adapter:Qwen/Qwen3-32B",
+    "license:apache-2.0",
+    "4-bit",
+    "exl2",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "69de55ccd0744e1b13e573fd",
+   "id": "IceMajster/Qwen3-32B-Uncensored",
+   "baseModels": {
+    "relation": "adapter",
+    "models": [
+     {
+      "_id": "680daa1b62e834e6fd9fdbdf",
+      "id": "Qwen/Qwen3-32B"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-04-14T14:57:17.000Z",
+   "likes": 0,
+   "downloads": 0,
+   "safetensors": {
+    "total": 32762123264
+   },
+   "tags": [
+    "peft",
+    "safetensors",
+    "qwen3",
+    "generated_from_trainer",
+    "dataset:Guilherme34/uncensor",
+    "base_model:Qwen/Qwen3-32B",
+    "base_model:adapter:Qwen/Qwen3-32B",
+    "license:apache-2.0",
+    "region:us"
+   ]
+  }
+ ]
+}

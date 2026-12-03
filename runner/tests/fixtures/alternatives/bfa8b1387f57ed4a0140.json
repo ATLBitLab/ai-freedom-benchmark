@@ -1,0 +1,3370 @@
+{
+ "url": "https://huggingface.co/api/models?search=Qwen3-30B-A3B+abliterated&limit=100&sort=downloads&expand%5B%5D=downloads&expand%5B%5D=likes&expand%5B%5D=lastModified&expand%5B%5D=tags&expand%5B%5D=safetensors&expand%5B%5D=gguf&expand%5B%5D=baseModels&expand%5B%5D=gated",
+ "status": 200,
+ "body": [
+  {
+   "_id": "688da396e4a1fc2581937ba7",
+   "id": "mradermacher/Huihui-Qwen3-30B-A3B-Instruct-2507-abliterated-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "688c872c80f69c25c93071a1",
+      "id": "huihui-ai/Huihui-Qwen3-30B-A3B-Instruct-2507-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-08-03T07:30:51.000Z",
+   "likes": 42,
+   "downloads": 265022,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 16557093536,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "abliterated",
+    "uncensored",
+    "en",
+    "base_model:huihui-ai/Huihui-Qwen3-30B-A3B-Instruct-2507-abliterated",
+    "base_model:quantized:huihui-ai/Huihui-Qwen3-30B-A3B-Instruct-2507-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "69dc1f4c97388ce31fbebe30",
+   "id": "YuYu1015/Huihui-Qwen3-30B-A3B-Instruct-2507-abliterated-NVFP4",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "688c872c80f69c25c93071a1",
+      "id": "huihui-ai/Huihui-Qwen3-30B-A3B-Instruct-2507-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-04-12T23:00:21.000Z",
+   "likes": 0,
+   "downloads": 177164,
+   "safetensors": {
+    "total": 17452222848
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3_moe",
+    "text-generation",
+    "qwen3",
+    "moe",
+    "nvfp4",
+    "4-bit",
+    "quantized",
+    "abliterated",
+    "dgx-spark",
+    "blackwell",
+    "gb10",
+    "sm121",
+    "vllm",
+    "llm-compressor",
+    "conversational",
+    "en",
+    "zh",
+    "base_model:huihui-ai/Huihui-Qwen3-30B-A3B-Instruct-2507-abliterated",
+    "base_model:quantized:huihui-ai/Huihui-Qwen3-30B-A3B-Instruct-2507-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "8-bit",
+    "compressed-tensors",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "688f367d9a71e76315f250be",
+   "id": "mradermacher/Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "688da9d280123ca87d9e0966",
+      "id": "huihui-ai/Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-12-25T03:18:26.000Z",
+   "likes": 229,
+   "downloads": 100465,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 7078295040,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "abliterated",
+    "uncensored",
+    "en",
+    "base_model:huihui-ai/Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated",
+    "base_model:quantized:huihui-ai/Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "688f1638f355b4a885d44a12",
+   "id": "mradermacher/Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "688da9d280123ca87d9e0966",
+      "id": "huihui-ai/Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-08-03T13:54:43.000Z",
+   "likes": 14,
+   "downloads": 51730,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 16557096128,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "abliterated",
+    "uncensored",
+    "en",
+    "base_model:huihui-ai/Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated",
+    "base_model:quantized:huihui-ai/Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "681263fc7adf54f53de36e02",
+   "id": "mradermacher/Qwen3-30B-A3B-abliterated-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "6812030cc7a42f8915a0dcd2",
+      "id": "mlabonne/Qwen3-30B-A3B-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-05-20T22:00:47.000Z",
+   "likes": 28,
+   "downloads": 48897,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 16557092832,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "abliteration",
+    "abliterated",
+    "en",
+    "base_model:mlabonne/Qwen3-30B-A3B-abliterated",
+    "base_model:quantized:mlabonne/Qwen3-30B-A3B-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "69087e3a14bf90a4df92fa5f",
+   "id": "mradermacher/Huihui-Qwen3-VL-30B-A3B-Instruct-abliterated-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "68e1e69738e724da0fbe2bc9",
+      "id": "huihui-ai/Huihui-Qwen3-VL-30B-A3B-Instruct-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-10-23T01:04:48.000Z",
+   "likes": 6,
+   "downloads": 32624,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 16557094656,
+    "architecture": "qwen3vlmoe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "abliterated",
+    "uncensored",
+    "en",
+    "base_model:huihui-ai/Huihui-Qwen3-VL-30B-A3B-Instruct-abliterated",
+    "base_model:quantized:huihui-ai/Huihui-Qwen3-VL-30B-A3B-Instruct-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "68f88f952c57bfd825a8623f",
+   "id": "noctrex/Huihui-Qwen3-VL-30B-A3B-Instruct-abliterated-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "68e1e69738e724da0fbe2bc9",
+      "id": "huihui-ai/Huihui-Qwen3-VL-30B-A3B-Instruct-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-11-07T13:26:52.000Z",
+   "likes": 33,
+   "downloads": 29907,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 10169509376,
+    "architecture": "qwen3vlmoe"
+   },
+   "tags": [
+    "gguf",
+    "image-text-to-text",
+    "base_model:huihui-ai/Huihui-Qwen3-VL-30B-A3B-Instruct-abliterated",
+    "base_model:quantized:huihui-ai/Huihui-Qwen3-VL-30B-A3B-Instruct-abliterated",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "69e862366b68f7e6cfc601e5",
+   "id": "mradermacher/Huihui-Qwen3-Omni-30B-A3B-Instruct-abliterated-GGUF",
+   "gated": false,
+   "lastModified": "2026-10-12T14:37:44.000Z",
+   "likes": 3,
+   "downloads": 29415,
+   "gguf": {
+    "total": 30532646912,
+    "totalFileSize": 16557453152,
+    "architecture": "qwen3vlmoe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "abliterated",
+    "uncensored",
+    "en",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "688ee80d3f2ff2c3437bc050",
+   "id": "mradermacher/Huihui-Qwen3-30B-A3B-Instruct-2507-abliterated-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "688c872c80f69c25c93071a1",
+      "id": "huihui-ai/Huihui-Qwen3-30B-A3B-Instruct-2507-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-12-25T02:50:09.000Z",
+   "likes": 13,
+   "downloads": 24161,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 7078292416,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "abliterated",
+    "uncensored",
+    "en",
+    "base_model:huihui-ai/Huihui-Qwen3-30B-A3B-Instruct-2507-abliterated",
+    "base_model:quantized:huihui-ai/Huihui-Qwen3-30B-A3B-Instruct-2507-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "681eb30422821bfa68b269ac",
+   "id": "mradermacher/Qwen3-30B-A3B-abliterated-erotic-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "681e3891377fcb995a2679bb",
+      "id": "Ewere/Qwen3-30B-A3B-abliterated-erotic"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-07-11T03:08:54.000Z",
+   "likes": 137,
+   "downloads": 22313,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 13513063040,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "erotic",
+    "explicit",
+    "abliterated",
+    "en",
+    "base_model:Ewere/Qwen3-30B-A3B-abliterated-erotic",
+    "base_model:quantized:Ewere/Qwen3-30B-A3B-abliterated-erotic",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational",
+    "not-for-all-audiences"
+   ]
+  },
+  {
+   "_id": "6ab347c3f30ac5367263cf3d",
+   "id": "Thaurock/Qwen3-Coder-30B-A3B-Instruct-abliterated-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "688da9d280123ca87d9e0966",
+      "id": "huihui-ai/Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-09-23T14:23:00.000Z",
+   "likes": 5,
+   "downloads": 8958,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 61095805792,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "gguf",
+    "qwen",
+    "qwen3",
+    "coder",
+    "text-generation",
+    "GGUF",
+    "abliterated",
+    "uncensored",
+    "moe",
+    "base_model:huihui-ai/Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated",
+    "base_model:quantized:huihui-ai/Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "69166bbda00ee4635b3f97e7",
+   "id": "mradermacher/Qwen3-VL-30B-A3B-Instruct-abliterated-v1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "68f0e330e047ee30bb182a14",
+      "id": "prithivMLmods/Qwen3-VL-30B-A3B-Instruct-abliterated-v1"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-11-02T15:49:13.000Z",
+   "likes": 0,
+   "downloads": 6139,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 16557094752,
+    "architecture": "qwen3vlmoe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "text-generation-inference",
+    "abliterated",
+    "v1.0",
+    "en",
+    "base_model:prithivMLmods/Qwen3-VL-30B-A3B-Instruct-abliterated-v1",
+    "base_model:quantized:prithivMLmods/Qwen3-VL-30B-A3B-Instruct-abliterated-v1",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6812b03b9321a9bc56a48116",
+   "id": "mradermacher/Qwen3-30B-A3B-abliterated-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "6812030cc7a42f8915a0dcd2",
+      "id": "mlabonne/Qwen3-30B-A3B-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-07-11T04:05:44.000Z",
+   "likes": 17,
+   "downloads": 6080,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 13513062624,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "abliteration",
+    "abliterated",
+    "en",
+    "base_model:mlabonne/Qwen3-30B-A3B-abliterated",
+    "base_model:quantized:mlabonne/Qwen3-30B-A3B-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "691669bdb38ecaf595cd6c02",
+   "id": "mradermacher/Qwen3-VL-30B-A3B-Thinking-abliterated-v1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "68f281b9d4485e162a251281",
+      "id": "prithivMLmods/Qwen3-VL-30B-A3B-Thinking-abliterated-v1"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-11-02T15:49:27.000Z",
+   "likes": 0,
+   "downloads": 5994,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 16557094656,
+    "architecture": "qwen3vlmoe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "text-generation-inference",
+    "abliterated",
+    "v1.0",
+    "en",
+    "base_model:prithivMLmods/Qwen3-VL-30B-A3B-Thinking-abliterated-v1",
+    "base_model:quantized:prithivMLmods/Qwen3-VL-30B-A3B-Thinking-abliterated-v1",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "68373a4e3377d7188027ea3c",
+   "id": "mradermacher/huihui-ai_Qwen3-30B-A3B-abliterated-clone-GGUF",
+   "gated": false,
+   "lastModified": "2026-10-25T20:56:52.000Z",
+   "likes": 0,
+   "downloads": 5488,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 16557093408,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "chat",
+    "abliterated",
+    "uncensored",
+    "en",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "688da9d280123ca87d9e0966",
+   "id": "huihui-ai/Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "688b1597e5e83e19d1b3238a",
+      "id": "Qwen/Qwen3-Coder-30B-A3B-Instruct"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-08-02T15:23:51.000Z",
+   "likes": 93,
+   "downloads": 5139,
+   "safetensors": {
+    "total": 30532122624
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3_moe",
+    "text-generation",
+    "abliterated",
+    "uncensored",
+    "conversational",
+    "en",
+    "base_model:Qwen/Qwen3-Coder-30B-A3B-Instruct",
+    "base_model:finetune:Qwen/Qwen3-Coder-30B-A3B-Instruct",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "68547572ab1e90112018da26",
+   "id": "mradermacher/Josiefied-Qwen3-30B-A3B-abliterated-v2-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "6845c49beadade8ad83797dc",
+      "id": "Goekdeniz-Guelmez/Josiefied-Qwen3-30B-A3B-abliterated-v2"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-07-11T00:44:54.000Z",
+   "likes": 3,
+   "downloads": 5023,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 16557089088,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "chat",
+    "en",
+    "base_model:Goekdeniz-Guelmez/Josiefied-Qwen3-30B-A3B-abliterated-v2",
+    "base_model:quantized:Goekdeniz-Guelmez/Josiefied-Qwen3-30B-A3B-abliterated-v2",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "69926bca8be5bf8321b03850",
+   "id": "mradermacher/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "698bf46eb9b8fbd45e1fc44e",
+      "id": "DavidAU/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-02-16T17:19:25.000Z",
+   "likes": 13,
+   "downloads": 4959,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 7078293024,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "finetune",
+    "unsloth",
+    "abliterated",
+    "uncensored",
+    "specialized post tuning",
+    "claude-4.5-opus",
+    "reasoning",
+    "thinking",
+    "distill-fine-tune",
+    "moe",
+    "128 experts",
+    "256k context",
+    "mixture of experts",
+    "en",
+    "dataset:TeichAI/gemini-3-pro-preview-high-reasoning-250x",
+    "base_model:DavidAU/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED",
+    "base_model:quantized:DavidAU/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "68c34a44fd2e6a5f59a23ae9",
+   "id": "mradermacher/Qwen3-30B-A3B-Thinking-2507-abliterated-CPT-SFT-sft-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "68c21f817fe172387e91be8f",
+      "id": "nicoboss/Qwen3-30B-A3B-Thinking-2507-abliterated-CPT-SFT-sft"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-11-30T04:21:37.000Z",
+   "likes": 0,
+   "downloads": 4125,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 16557092928,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "en",
+    "base_model:nicoboss/Qwen3-30B-A3B-Thinking-2507-abliterated-CPT-SFT-sft",
+    "base_model:quantized:nicoboss/Qwen3-30B-A3B-Thinking-2507-abliterated-CPT-SFT-sft",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "698bf46eb9b8fbd45e1fc44e",
+   "id": "DavidAU/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "688e3667eb16f8e3d5e20156",
+      "id": "huihui-ai/Huihui-Qwen3-30B-A3B-Thinking-2507-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-11-09T04:39:24.000Z",
+   "likes": 7,
+   "downloads": 3640,
+   "safetensors": {
+    "total": 30532122624
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3_moe",
+    "text-generation",
+    "finetune",
+    "unsloth",
+    "abliterated",
+    "uncensored",
+    "specialized post tuning",
+    "claude-4.5-opus",
+    "reasoning",
+    "thinking",
+    "distill-fine-tune",
+    "moe",
+    "128 experts",
+    "256k context",
+    "mixture of experts",
+    "conversational",
+    "en",
+    "dataset:TeichAI/gemini-3-pro-preview-high-reasoning-250x",
+    "base_model:huihui-ai/Huihui-Qwen3-30B-A3B-Thinking-2507-abliterated",
+    "base_model:finetune:huihui-ai/Huihui-Qwen3-30B-A3B-Thinking-2507-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "68c3aa61f84828ebe161c245",
+   "id": "mradermacher/Huihui-Qwen3-30B-A3B-abliterated-Fusion-5050-GGUF",
+   "gated": false,
+   "lastModified": "2026-11-30T04:20:01.000Z",
+   "likes": 1,
+   "downloads": 3578,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 16557093760,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "chat",
+    "Fusion",
+    "en",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "688f1a6a8773403b84693a09",
+   "id": "mradermacher/Huihui-Qwen3-30B-A3B-Thinking-2507-abliterated-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "688e3667eb16f8e3d5e20156",
+      "id": "huihui-ai/Huihui-Qwen3-30B-A3B-Thinking-2507-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-10-21T08:02:46.000Z",
+   "likes": 15,
+   "downloads": 3499,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 16557093536,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "abliterated",
+    "uncensored",
+    "en",
+    "base_model:huihui-ai/Huihui-Qwen3-30B-A3B-Thinking-2507-abliterated",
+    "base_model:quantized:huihui-ai/Huihui-Qwen3-30B-A3B-Thinking-2507-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "68c3b25ad70c5170cb688d62",
+   "id": "mradermacher/Huihui-Qwen3-30B-A3B-abliterated-Fusion-7030-GGUF",
+   "gated": false,
+   "lastModified": "2026-11-30T04:19:50.000Z",
+   "likes": 1,
+   "downloads": 3478,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 16557093760,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "chat",
+    "Fusion",
+    "en",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "69931ed90dc3e3ee56d62e70",
+   "id": "mradermacher/Qwen3-30B-A3B-Claude-4.5-Opus-High-Reasoning-2507-ABLITERATED-UNCENSORED-V2-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "698be70f7f65d407e2514799",
+      "id": "DavidAU/Qwen3-30B-A3B-Claude-4.5-Opus-High-Reasoning-2507-ABLITERATED-UNCENSORED-V2"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-02-16T19:32:47.000Z",
+   "likes": 10,
+   "downloads": 3460,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 7078293024,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "finetune",
+    "unsloth",
+    "abliterated",
+    "uncensored",
+    "specialized post tuning",
+    "claude-4.5-opus",
+    "reasoning",
+    "thinking",
+    "distill-fine-tune",
+    "moe",
+    "128 experts",
+    "256k context",
+    "mixture of experts",
+    "en",
+    "dataset:TeichAI/claude-4.5-opus-high-reasoning-250x",
+    "base_model:DavidAU/Qwen3-30B-A3B-Claude-4.5-Opus-High-Reasoning-2507-ABLITERATED-UNCENSORED-V2",
+    "base_model:quantized:DavidAU/Qwen3-30B-A3B-Claude-4.5-Opus-High-Reasoning-2507-ABLITERATED-UNCENSORED-V2",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6854affa0cad67e2cd67bf8d",
+   "id": "mradermacher/Josiefied-Qwen3-30B-A3B-abliterated-v2-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "6845c49beadade8ad83797dc",
+      "id": "Goekdeniz-Guelmez/Josiefied-Qwen3-30B-A3B-abliterated-v2"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-07-11T00:44:35.000Z",
+   "likes": 2,
+   "downloads": 2921,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 13513058880,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "chat",
+    "en",
+    "base_model:Goekdeniz-Guelmez/Josiefied-Qwen3-30B-A3B-abliterated-v2",
+    "base_model:quantized:Goekdeniz-Guelmez/Josiefied-Qwen3-30B-A3B-abliterated-v2",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix"
+   ]
+  },
+  {
+   "_id": "688f43bdddbd6606b91f169b",
+   "id": "mradermacher/Huihui-Qwen3-30B-A3B-Thinking-2507-abliterated-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "688e3667eb16f8e3d5e20156",
+      "id": "huihui-ai/Huihui-Qwen3-30B-A3B-Thinking-2507-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-12-25T02:48:58.000Z",
+   "likes": 9,
+   "downloads": 2516,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 7078292448,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "abliterated",
+    "uncensored",
+    "en",
+    "base_model:huihui-ai/Huihui-Qwen3-30B-A3B-Thinking-2507-abliterated",
+    "base_model:quantized:huihui-ai/Huihui-Qwen3-30B-A3B-Thinking-2507-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "688c872c80f69c25c93071a1",
+   "id": "huihui-ai/Huihui-Qwen3-30B-A3B-Instruct-2507-abliterated",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "6887274f2626398dc2e9f540",
+      "id": "Qwen/Qwen3-30B-A3B-Instruct-2507"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-08-02T05:55:21.000Z",
+   "likes": 41,
+   "downloads": 2358,
+   "safetensors": {
+    "total": 30532122624
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3_moe",
+    "text-generation",
+    "abliterated",
+    "uncensored",
+    "conversational",
+    "en",
+    "base_model:Qwen/Qwen3-30B-A3B-Instruct-2507",
+    "base_model:finetune:Qwen/Qwen3-30B-A3B-Instruct-2507",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "69088233e2f08e13dbb7465b",
+   "id": "mradermacher/Qwen3-VL-30B-A3B-Instruct-abliterated-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "68f0e330e047ee30bb182a14",
+      "id": "prithivMLmods/Qwen3-VL-30B-A3B-Instruct-abliterated-v1"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-10-23T01:04:28.000Z",
+   "likes": 2,
+   "downloads": 2250,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 16557094720,
+    "architecture": "qwen3vlmoe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "text-generation-inference",
+    "abliterated",
+    "v1.0",
+    "en",
+    "base_model:prithivMLmods/Qwen3-VL-30B-A3B-Instruct-abliterated-v1",
+    "base_model:quantized:prithivMLmods/Qwen3-VL-30B-A3B-Instruct-abliterated-v1",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6908940369bbe46b3f31e0c6",
+   "id": "mradermacher/Huihui-Qwen3-VL-30B-A3B-Instruct-abliterated-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "68e1e69738e724da0fbe2bc9",
+      "id": "huihui-ai/Huihui-Qwen3-VL-30B-A3B-Instruct-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-12-07T17:55:42.000Z",
+   "likes": 6,
+   "downloads": 2083,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 7078293568,
+    "architecture": "qwen3vlmoe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "abliterated",
+    "uncensored",
+    "en",
+    "base_model:huihui-ai/Huihui-Qwen3-VL-30B-A3B-Instruct-abliterated",
+    "base_model:quantized:huihui-ai/Huihui-Qwen3-VL-30B-A3B-Instruct-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "69922ee361b2cd203fec2fad",
+   "id": "mradermacher/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "698bf46eb9b8fbd45e1fc44e",
+      "id": "DavidAU/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-02-16T01:01:20.000Z",
+   "likes": 2,
+   "downloads": 1954,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 16557094176,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "finetune",
+    "unsloth",
+    "abliterated",
+    "uncensored",
+    "specialized post tuning",
+    "claude-4.5-opus",
+    "reasoning",
+    "thinking",
+    "distill-fine-tune",
+    "moe",
+    "128 experts",
+    "256k context",
+    "mixture of experts",
+    "en",
+    "dataset:TeichAI/gemini-3-pro-preview-high-reasoning-250x",
+    "base_model:DavidAU/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED",
+    "base_model:quantized:DavidAU/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6a9b1d545ccb3178e5a31e70",
+   "id": "marafx2007/Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "688da9d280123ca87d9e0966",
+      "id": "huihui-ai/Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-09-04T19:34:44.000Z",
+   "likes": 1,
+   "downloads": 1679,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 7078295040,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "abliterated",
+    "uncensored",
+    "en",
+    "base_model:huihui-ai/Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated",
+    "base_model:quantized:huihui-ai/Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "683664659a711ff2fffa3ad0",
+   "id": "DevQuasar-15/huihui-ai.Qwen3-30B-A3B-abliterated-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "681e47f927843ab32cb14853",
+      "id": "huihui-ai/Qwen3-30B-A3B-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-05-28T06:11:32.000Z",
+   "likes": 3,
+   "downloads": 1658,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 11258609696,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "gguf",
+    "text-generation",
+    "base_model:huihui-ai/Qwen3-30B-A3B-abliterated",
+    "base_model:quantized:huihui-ai/Qwen3-30B-A3B-abliterated",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6af5d8ad0d03c4880fb0fe25",
+   "id": "dbgworld/Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated-Q4_K_M-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "688da9d280123ca87d9e0966",
+      "id": "huihui-ai/Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-11-12T15:19:24.000Z",
+   "likes": 6,
+   "downloads": 1551,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 18556682432,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "abliterated",
+    "uncensored",
+    "llama-cpp",
+    "gguf-my-repo",
+    "text-generation",
+    "en",
+    "base_model:huihui-ai/Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated",
+    "base_model:quantized:huihui-ai/Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "69e47dc1c4b1465fd386ac75",
+   "id": "mradermacher/Huihui-Qwen3-Omni-30B-A3B-Thinking-abliterated-GGUF",
+   "gated": false,
+   "lastModified": "2026-10-09T19:09:59.000Z",
+   "likes": 2,
+   "downloads": 1530,
+   "gguf": {
+    "total": 30532646912,
+    "totalFileSize": 16557452480,
+    "architecture": "qwen3vlmoe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "abliterated",
+    "uncensored",
+    "en",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "69916fd29ce0e2fe493930c5",
+   "id": "mradermacher/Qwen3-30B-A3B-Claude-4.5-Opus-High-Reasoning-2507-ABLITERATED-UNCENSORED-V2-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "698be70f7f65d407e2514799",
+      "id": "DavidAU/Qwen3-30B-A3B-Claude-4.5-Opus-High-Reasoning-2507-ABLITERATED-UNCENSORED-V2"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-02-16T18:08:10.000Z",
+   "likes": 3,
+   "downloads": 1386,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 16557094112,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "finetune",
+    "unsloth",
+    "abliterated",
+    "uncensored",
+    "specialized post tuning",
+    "claude-4.5-opus",
+    "reasoning",
+    "thinking",
+    "distill-fine-tune",
+    "moe",
+    "128 experts",
+    "256k context",
+    "mixture of experts",
+    "en",
+    "dataset:TeichAI/claude-4.5-opus-high-reasoning-250x",
+    "base_model:DavidAU/Qwen3-30B-A3B-Claude-4.5-Opus-High-Reasoning-2507-ABLITERATED-UNCENSORED-V2",
+    "base_model:quantized:DavidAU/Qwen3-30B-A3B-Claude-4.5-Opus-High-Reasoning-2507-ABLITERATED-UNCENSORED-V2",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "69e6048c28074f00ced3300c",
+   "id": "mradermacher/Huihui-Qwen3-Omni-30B-A3B-Thinking-abliterated-i1-GGUF",
+   "gated": false,
+   "lastModified": "2026-10-10T22:53:41.000Z",
+   "likes": 4,
+   "downloads": 1367,
+   "gguf": {
+    "total": 30532646912,
+    "totalFileSize": 7078563296,
+    "architecture": "qwen3vlmoe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "abliterated",
+    "uncensored",
+    "en",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6a0754b5886995b989d9cdfd",
+   "id": "Tipur/Huihui-Qwen3-VL-30B-A3B-Instruct-abliterated-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "68e1e69738e724da0fbe2bc9",
+      "id": "huihui-ai/Huihui-Qwen3-VL-30B-A3B-Instruct-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-05-15T17:15:33.000Z",
+   "likes": 0,
+   "downloads": 1300,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 10169509376,
+    "architecture": "qwen3vlmoe"
+   },
+   "tags": [
+    "gguf",
+    "image-text-to-text",
+    "base_model:huihui-ai/Huihui-Qwen3-VL-30B-A3B-Instruct-abliterated",
+    "base_model:quantized:huihui-ai/Huihui-Qwen3-VL-30B-A3B-Instruct-abliterated",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "685b6cd9d55429986f864e0a",
+   "id": "chenrm/qwen3-vl-30b-a3b-instruct-abliterated-h-corpus",
+   "gated": false,
+   "lastModified": "2025-11-07T16:17:41.000Z",
+   "likes": 1,
+   "downloads": 1074,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 16368350784,
+    "architecture": "qwen3vlmoe"
+   },
+   "tags": [
+    "gguf",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6854705d47f305e04717af24",
+   "id": "mlx-community/Josiefied-Qwen3-30B-A3B-abliterated-v2-4bit",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "6845c49beadade8ad83797dc",
+      "id": "Goekdeniz-Guelmez/Josiefied-Qwen3-30B-A3B-abliterated-v2"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-06-19T20:21:40.000Z",
+   "likes": 3,
+   "downloads": 1049,
+   "safetensors": {
+    "total": 30532122624
+   },
+   "tags": [
+    "mlx",
+    "safetensors",
+    "qwen3_moe",
+    "chat",
+    "text-generation",
+    "conversational",
+    "base_model:Goekdeniz-Guelmez/Josiefied-Qwen3-30B-A3B-abliterated-v2",
+    "base_model:quantized:Goekdeniz-Guelmez/Josiefied-Qwen3-30B-A3B-abliterated-v2",
+    "4-bit",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "69d9762c76bfcafd5bff6bc2",
+   "id": "Anachronox39/Qwen3-30B-A3B-abliterated-erotic-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "681e3891377fcb995a2679bb",
+      "id": "Ewere/Qwen3-30B-A3B-abliterated-erotic"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-04-10T22:14:04.000Z",
+   "likes": 1,
+   "downloads": 1005,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 13513063040,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "erotic",
+    "explicit",
+    "abliterated",
+    "en",
+    "base_model:Ewere/Qwen3-30B-A3B-abliterated-erotic",
+    "base_model:quantized:Ewere/Qwen3-30B-A3B-abliterated-erotic",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational",
+    "not-for-all-audiences"
+   ]
+  },
+  {
+   "_id": "6908b5295cb25b3f472fe11c",
+   "id": "mradermacher/Qwen3-VL-30B-A3B-Instruct-abliterated-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "68f0e330e047ee30bb182a14",
+      "id": "prithivMLmods/Qwen3-VL-30B-A3B-Instruct-abliterated-v1"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-12-07T20:08:44.000Z",
+   "likes": 1,
+   "downloads": 984,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 7078293600,
+    "architecture": "qwen3vlmoe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "text-generation-inference",
+    "abliterated",
+    "v1.0",
+    "en",
+    "base_model:prithivMLmods/Qwen3-VL-30B-A3B-Instruct-abliterated-v1",
+    "base_model:quantized:prithivMLmods/Qwen3-VL-30B-A3B-Instruct-abliterated-v1",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6acbef8dc69c0e73d4413082",
+   "id": "AI-conn/Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "688da9d280123ca87d9e0966",
+      "id": "huihui-ai/Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-10-13T00:45:34.000Z",
+   "likes": 2,
+   "downloads": 947,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 18556689920,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "gguf",
+    "uncensored",
+    "abliterated",
+    "code",
+    "moe",
+    "ollama",
+    "base_model:huihui-ai/Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated",
+    "base_model:quantized:huihui-ai/Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6a78cc4ba2a6e135c3fd37d1",
+   "id": "akpsahan/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "688e3667eb16f8e3d5e20156",
+      "id": "huihui-ai/Huihui-Qwen3-30B-A3B-Thinking-2507-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-08-09T18:51:55.000Z",
+   "likes": 0,
+   "downloads": 936,
+   "safetensors": {
+    "total": 30532122624
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3_moe",
+    "text-generation",
+    "finetune",
+    "unsloth",
+    "abliterated",
+    "uncensored",
+    "specialized post tuning",
+    "claude-4.5-opus",
+    "reasoning",
+    "thinking",
+    "distill-fine-tune",
+    "moe",
+    "128 experts",
+    "256k context",
+    "mixture of experts",
+    "conversational",
+    "en",
+    "dataset:TeichAI/gemini-3-pro-preview-high-reasoning-250x",
+    "base_model:huihui-ai/Huihui-Qwen3-30B-A3B-Thinking-2507-abliterated",
+    "base_model:finetune:huihui-ai/Huihui-Qwen3-30B-A3B-Thinking-2507-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "681e9e7ee761c99f94299243",
+   "id": "mradermacher/Qwen3-30B-A3B-abliterated-erotic-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "681e3891377fcb995a2679bb",
+      "id": "Ewere/Qwen3-30B-A3B-abliterated-erotic"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-07-11T03:09:18.000Z",
+   "likes": 16,
+   "downloads": 891,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 16557093248,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "erotic",
+    "explicit",
+    "abliterated",
+    "en",
+    "base_model:Ewere/Qwen3-30B-A3B-abliterated-erotic",
+    "base_model:quantized:Ewere/Qwen3-30B-A3B-abliterated-erotic",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational",
+    "not-for-all-audiences"
+   ]
+  },
+  {
+   "_id": "68c40f9e7c0b86029e3be4c1",
+   "id": "mradermacher/Huihui-Qwen3-30B-A3B-abliterated-Fusion-7030-i1-GGUF",
+   "gated": false,
+   "lastModified": "2025-12-04T20:57:56.000Z",
+   "likes": 0,
+   "downloads": 838,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 7078292672,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "chat",
+    "Fusion",
+    "en",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "69e869e16bea3f667304d3a9",
+   "id": "mradermacher/Huihui-Qwen3-Omni-30B-A3B-Instruct-abliterated-i1-GGUF",
+   "gated": false,
+   "lastModified": "2026-06-30T14:29:38.000Z",
+   "likes": 1,
+   "downloads": 786,
+   "gguf": {
+    "total": 30532646912,
+    "totalFileSize": 7078564000,
+    "architecture": "qwen3vlmoe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "abliterated",
+    "uncensored",
+    "en",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "69e475bc857f4da2f6c80e97",
+   "id": "mradermacher/Huihui-Qwen3-Omni-30B-A3B-Captioner-abliterated-GGUF",
+   "gated": false,
+   "lastModified": "2026-10-09T19:10:06.000Z",
+   "likes": 3,
+   "downloads": 778,
+   "gguf": {
+    "total": 30532646912,
+    "totalFileSize": 16557452480,
+    "architecture": "qwen3vlmoe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "abliterated",
+    "uncensored",
+    "en",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "690de708f2d88fbd705ee024",
+   "id": "mradermacher/Huihui-Qwen3-VL-30B-A3B-Thinking-abliterated-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "690d6f8e67ea25a1a33f7e03",
+      "id": "huihui-ai/Huihui-Qwen3-VL-30B-A3B-Thinking-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-12-04T17:32:21.000Z",
+   "likes": 3,
+   "downloads": 761,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 7078293472,
+    "architecture": "qwen3vlmoe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "abliterated",
+    "uncensored",
+    "trl",
+    "en",
+    "base_model:huihui-ai/Huihui-Qwen3-VL-30B-A3B-Thinking-abliterated",
+    "base_model:quantized:huihui-ai/Huihui-Qwen3-VL-30B-A3B-Thinking-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "690de074f2d88fbd705e7a40",
+   "id": "mradermacher/Huihui-Qwen3-VL-30B-A3B-Thinking-abliterated-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "690d6f8e67ea25a1a33f7e03",
+      "id": "huihui-ai/Huihui-Qwen3-VL-30B-A3B-Thinking-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-10-27T03:11:13.000Z",
+   "likes": 2,
+   "downloads": 733,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 16557094592,
+    "architecture": "qwen3vlmoe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "abliterated",
+    "uncensored",
+    "trl",
+    "en",
+    "base_model:huihui-ai/Huihui-Qwen3-VL-30B-A3B-Thinking-abliterated",
+    "base_model:quantized:huihui-ai/Huihui-Qwen3-VL-30B-A3B-Thinking-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "690de21dc9390ed6ab0e2c15",
+   "id": "noctrex/Huihui-Qwen3-VL-30B-A3B-Thinking-abliterated-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "690d6f8e67ea25a1a33f7e03",
+      "id": "huihui-ai/Huihui-Qwen3-VL-30B-A3B-Thinking-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-11-07T17:08:25.000Z",
+   "likes": 3,
+   "downloads": 723,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 10169509280,
+    "architecture": "qwen3vlmoe"
+   },
+   "tags": [
+    "gguf",
+    "image-text-to-text",
+    "base_model:huihui-ai/Huihui-Qwen3-VL-30B-A3B-Thinking-abliterated",
+    "base_model:quantized:huihui-ai/Huihui-Qwen3-VL-30B-A3B-Thinking-abliterated",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "690894e760608c724b36787a",
+   "id": "mradermacher/Qwen3-VL-30B-A3B-Thinking-abliterated-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "68f281b9d4485e162a251281",
+      "id": "prithivMLmods/Qwen3-VL-30B-A3B-Thinking-abliterated-v1"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-12-07T17:51:11.000Z",
+   "likes": 0,
+   "downloads": 684,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 7078293504,
+    "architecture": "qwen3vlmoe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "text-generation-inference",
+    "abliterated",
+    "v1.0",
+    "en",
+    "base_model:prithivMLmods/Qwen3-VL-30B-A3B-Thinking-abliterated-v1",
+    "base_model:quantized:prithivMLmods/Qwen3-VL-30B-A3B-Thinking-abliterated-v1",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "688e3667eb16f8e3d5e20156",
+   "id": "huihui-ai/Huihui-Qwen3-30B-A3B-Thinking-2507-abliterated",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "6888aae7c54baad7997d7b4b",
+      "id": "Qwen/Qwen3-30B-A3B-Thinking-2507"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-08-02T17:58:03.000Z",
+   "likes": 25,
+   "downloads": 675,
+   "safetensors": {
+    "total": 30532122624
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3_moe",
+    "text-generation",
+    "abliterated",
+    "uncensored",
+    "conversational",
+    "en",
+    "base_model:Qwen/Qwen3-30B-A3B-Thinking-2507",
+    "base_model:finetune:Qwen/Qwen3-30B-A3B-Thinking-2507",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "6812030cc7a42f8915a0dcd2",
+   "id": "mlabonne/Qwen3-30B-A3B-abliterated",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "680da7c9aa6c98cb395660ac",
+      "id": "Qwen/Qwen3-30B-A3B"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-05-19T10:30:11.000Z",
+   "likes": 46,
+   "downloads": 658,
+   "safetensors": {
+    "total": 30532122624
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3_moe",
+    "text-generation",
+    "abliteration",
+    "abliterated",
+    "conversational",
+    "base_model:Qwen/Qwen3-30B-A3B",
+    "base_model:finetune:Qwen/Qwen3-30B-A3B",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "68c43a1d43cb1bbe40803c29",
+   "id": "mradermacher/Huihui-Qwen3-30B-A3B-abliterated-Fusion-9010-i1-GGUF",
+   "gated": false,
+   "lastModified": "2025-12-04T19:48:47.000Z",
+   "likes": 4,
+   "downloads": 639,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 7078292672,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "chat",
+    "Fusion",
+    "en",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "688cc8078025d3c071dcb441",
+   "id": "Sowkwndms/Huihui-Qwen3-30B-A3B-Instruct-2507-abliterated-Q4_K_M-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "688c872c80f69c25c93071a1",
+      "id": "huihui-ai/Huihui-Qwen3-30B-A3B-Instruct-2507-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-08-01T13:59:58.000Z",
+   "likes": 2,
+   "downloads": 635,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 18556686496,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "abliterated",
+    "uncensored",
+    "llama-cpp",
+    "gguf-my-repo",
+    "text-generation",
+    "en",
+    "base_model:huihui-ai/Huihui-Qwen3-30B-A3B-Instruct-2507-abliterated",
+    "base_model:quantized:huihui-ai/Huihui-Qwen3-30B-A3B-Instruct-2507-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "69181345b9d00158e226bb8b",
+   "id": "mradermacher/Qwen3-VL-30B-A3B-Instruct-abliterated-v1-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "68f0e330e047ee30bb182a14",
+      "id": "prithivMLmods/Qwen3-VL-30B-A3B-Instruct-abliterated-v1"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-12-06T11:32:02.000Z",
+   "likes": 0,
+   "downloads": 624,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 7078293664,
+    "architecture": "qwen3vlmoe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "text-generation-inference",
+    "abliterated",
+    "v1.0",
+    "en",
+    "base_model:prithivMLmods/Qwen3-VL-30B-A3B-Instruct-abliterated-v1",
+    "base_model:quantized:prithivMLmods/Qwen3-VL-30B-A3B-Instruct-abliterated-v1",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6908735679a299cf9ba534e9",
+   "id": "mradermacher/Qwen3-VL-30B-A3B-Thinking-abliterated-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "68f281b9d4485e162a251281",
+      "id": "prithivMLmods/Qwen3-VL-30B-A3B-Thinking-abliterated-v1"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-10-23T01:05:22.000Z",
+   "likes": 3,
+   "downloads": 619,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 16557094624,
+    "architecture": "qwen3vlmoe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "text-generation-inference",
+    "abliterated",
+    "v1.0",
+    "en",
+    "base_model:prithivMLmods/Qwen3-VL-30B-A3B-Thinking-abliterated-v1",
+    "base_model:quantized:prithivMLmods/Qwen3-VL-30B-A3B-Thinking-abliterated-v1",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "68c351c842916538cbe6df71",
+   "id": "mradermacher/Qwen3-30B-A3B-Thinking-2507-abliterated-CPT-SFT-sft-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "68c21f817fe172387e91be8f",
+      "id": "nicoboss/Qwen3-30B-A3B-Thinking-2507-abliterated-CPT-SFT-sft"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-12-04T21:01:09.000Z",
+   "likes": 0,
+   "downloads": 575,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 7078291840,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "en",
+    "base_model:nicoboss/Qwen3-30B-A3B-Thinking-2507-abliterated-CPT-SFT-sft",
+    "base_model:quantized:nicoboss/Qwen3-30B-A3B-Thinking-2507-abliterated-CPT-SFT-sft",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "68e1e69738e724da0fbe2bc9",
+   "id": "huihui-ai/Huihui-Qwen3-VL-30B-A3B-Instruct-abliterated",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "68dbb651542e04c5d9a90b86",
+      "id": "Qwen/Qwen3-VL-30B-A3B-Instruct"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-12-15T07:49:39.000Z",
+   "likes": 96,
+   "downloads": 559,
+   "safetensors": {
+    "total": 31070754032
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3_vl_moe",
+    "image-text-to-text",
+    "abliterated",
+    "uncensored",
+    "conversational",
+    "base_model:Qwen/Qwen3-VL-30B-A3B-Instruct",
+    "base_model:finetune:Qwen/Qwen3-VL-30B-A3B-Instruct",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "6917ba81a08335bc330d7a94",
+   "id": "mradermacher/Qwen3-VL-30B-A3B-Thinking-abliterated-v1-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "68f281b9d4485e162a251281",
+      "id": "prithivMLmods/Qwen3-VL-30B-A3B-Thinking-abliterated-v1"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-12-06T06:10:28.000Z",
+   "likes": 1,
+   "downloads": 501,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 7078293568,
+    "architecture": "qwen3vlmoe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "text-generation-inference",
+    "abliterated",
+    "v1.0",
+    "en",
+    "base_model:prithivMLmods/Qwen3-VL-30B-A3B-Thinking-abliterated-v1",
+    "base_model:quantized:prithivMLmods/Qwen3-VL-30B-A3B-Thinking-abliterated-v1",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6a0bd171559a9380544faa9a",
+   "id": "avi686/Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated-Q8_0",
+   "gated": false,
+   "lastModified": "2026-05-19T02:58:09.000Z",
+   "likes": 0,
+   "downloads": 485,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 32483935424,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "gguf",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "69a374a2310e7af8f1eae85e",
+   "id": "Syujil/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "698bf46eb9b8fbd45e1fc44e",
+      "id": "DavidAU/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-02-28T23:05:06.000Z",
+   "likes": 0,
+   "downloads": 471,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 7078293024,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "finetune",
+    "unsloth",
+    "abliterated",
+    "uncensored",
+    "specialized post tuning",
+    "claude-4.5-opus",
+    "reasoning",
+    "thinking",
+    "distill-fine-tune",
+    "moe",
+    "128 experts",
+    "256k context",
+    "mixture of experts",
+    "en",
+    "dataset:TeichAI/gemini-3-pro-preview-high-reasoning-250x",
+    "base_model:DavidAU/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED",
+    "base_model:quantized:DavidAU/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "69b5594cd3cc52f95d57b376",
+   "id": "Gambet2026/Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated-i1-GGUF",
+   "gated": false,
+   "lastModified": "2026-03-14T13:51:32.000Z",
+   "likes": 2,
+   "downloads": 396,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 18556689920,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "gguf",
+    "license:other",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6837e3f20fb1ddbe91afbcff",
+   "id": "mradermacher/huihui-ai_Qwen3-30B-A3B-abliterated-clone-i1-GGUF",
+   "gated": false,
+   "lastModified": "2025-05-29T12:07:39.000Z",
+   "likes": 1,
+   "downloads": 322,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 13513063200,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "en",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6ab7f4048f765b6dd92c0765",
+   "id": "pinecoresystems/Huihui-Qwen3-VL-30B-A3B-Instruct-abliterated-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "68f88f952c57bfd825a8623f",
+      "id": "noctrex/Huihui-Qwen3-VL-30B-A3B-Instruct-abliterated-GGUF"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-09-26T16:36:32.000Z",
+   "likes": 0,
+   "downloads": 317,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 18556687872,
+    "architecture": "qwen3vlmoe"
+   },
+   "tags": [
+    "gguf",
+    "base_model:noctrex/Huihui-Qwen3-VL-30B-A3B-Instruct-abliterated-GGUF",
+    "base_model:quantized:noctrex/Huihui-Qwen3-VL-30B-A3B-Instruct-abliterated-GGUF",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "681e3891377fcb995a2679bb",
+   "id": "Ewere/Qwen3-30B-A3B-abliterated-erotic",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "680da7c9aa6c98cb395660ac",
+      "id": "Qwen/Qwen3-30B-A3B"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-05-09T17:30:43.000Z",
+   "likes": 64,
+   "downloads": 290,
+   "safetensors": {
+    "total": 30532122624
+   },
+   "tags": [
+    "safetensors",
+    "qwen3_moe",
+    "erotic",
+    "explicit",
+    "abliterated",
+    "base_model:Qwen/Qwen3-30B-A3B",
+    "base_model:finetune:Qwen/Qwen3-30B-A3B",
+    "license:apache-2.0",
+    "region:us",
+    "not-for-all-audiences"
+   ]
+  },
+  {
+   "_id": "698be70f7f65d407e2514799",
+   "id": "DavidAU/Qwen3-30B-A3B-Claude-4.5-Opus-High-Reasoning-2507-ABLITERATED-UNCENSORED-V2",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "688e3667eb16f8e3d5e20156",
+      "id": "huihui-ai/Huihui-Qwen3-30B-A3B-Thinking-2507-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-11-09T04:39:11.000Z",
+   "likes": 12,
+   "downloads": 273,
+   "safetensors": {
+    "total": 30532122624
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3_moe",
+    "text-generation",
+    "finetune",
+    "unsloth",
+    "abliterated",
+    "uncensored",
+    "specialized post tuning",
+    "claude-4.5-opus",
+    "reasoning",
+    "thinking",
+    "distill-fine-tune",
+    "moe",
+    "128 experts",
+    "256k context",
+    "mixture of experts",
+    "conversational",
+    "en",
+    "dataset:TeichAI/claude-4.5-opus-high-reasoning-250x",
+    "base_model:huihui-ai/Huihui-Qwen3-30B-A3B-Thinking-2507-abliterated",
+    "base_model:finetune:huihui-ai/Huihui-Qwen3-30B-A3B-Thinking-2507-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "6a53c671375625ebf20c9836",
+   "id": "jeffrog/Qwen3-Coder-30B-A3B-abliterated-FP8",
+   "gated": false,
+   "lastModified": "2026-07-12T17:01:24.000Z",
+   "likes": 0,
+   "downloads": 257,
+   "safetensors": {
+    "total": 30554486784
+   },
+   "tags": [
+    "safetensors",
+    "qwen3_moe",
+    "compressed-tensors",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "6933161c5afe39a2be19063d",
+   "id": "IDKHowItWorks/Qwen3-30B-A3B-abliterated-erotic-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "681e3891377fcb995a2679bb",
+      "id": "Ewere/Qwen3-30B-A3B-abliterated-erotic"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-12-08T03:41:46.000Z",
+   "likes": 2,
+   "downloads": 256,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 61095802784,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "gguf",
+    "text-generation",
+    "base_model:Ewere/Qwen3-30B-A3B-abliterated-erotic",
+    "base_model:quantized:Ewere/Qwen3-30B-A3B-abliterated-erotic",
+    "endpoints_compatible",
+    "region:us",
+    "conversational",
+    "not-for-all-audiences"
+   ]
+  },
+  {
+   "_id": "68c3b9a6cb234f34dc658f4d",
+   "id": "mradermacher/Huihui-Qwen3-30B-A3B-abliterated-Fusion-5050-i1-GGUF",
+   "gated": false,
+   "lastModified": "2025-12-04T20:59:50.000Z",
+   "likes": 0,
+   "downloads": 255,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 7078292672,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "chat",
+    "Fusion",
+    "en",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "698c72fdace660bbed4e176f",
+   "id": "kainah/Qwen3-30B-A3B-Claude-4.5-Opus-High-Reasoning-2507-ABLITERATED-UNCENSORED-V2-Q4_K_M-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "698be70f7f65d407e2514799",
+      "id": "DavidAU/Qwen3-30B-A3B-Claude-4.5-Opus-High-Reasoning-2507-ABLITERATED-UNCENSORED-V2"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-02-11T12:17:20.000Z",
+   "likes": 6,
+   "downloads": 255,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 18556683008,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "finetune",
+    "unsloth",
+    "abliterated",
+    "uncensored",
+    "specialized post tuning",
+    "claude-4.5-opus",
+    "reasoning",
+    "thinking",
+    "distill-fine-tune",
+    "moe",
+    "128 experts",
+    "256k context",
+    "mixture of experts",
+    "llama-cpp",
+    "gguf-my-repo",
+    "text-generation",
+    "en",
+    "dataset:TeichAI/claude-4.5-opus-high-reasoning-250x",
+    "base_model:DavidAU/Qwen3-30B-A3B-Claude-4.5-Opus-High-Reasoning-2507-ABLITERATED-UNCENSORED-V2",
+    "base_model:quantized:DavidAU/Qwen3-30B-A3B-Claude-4.5-Opus-High-Reasoning-2507-ABLITERATED-UNCENSORED-V2",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "682b8461ae6a4f496abeae48",
+   "id": "Sowkwndms/Qwen3-30B-A3B-abliterated-Q4_K_M-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "681e47f927843ab32cb14853",
+      "id": "huihui-ai/Qwen3-30B-A3B-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-05-19T19:21:30.000Z",
+   "likes": 1,
+   "downloads": 253,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 18556686336,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "chat",
+    "abliterated",
+    "uncensored",
+    "llama-cpp",
+    "gguf-my-repo",
+    "text-generation",
+    "base_model:huihui-ai/Qwen3-30B-A3B-abliterated",
+    "base_model:quantized:huihui-ai/Qwen3-30B-A3B-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6869c9a68bcd643b9b0f8f0a",
+   "id": "day078/Qwen3-30B-A3B-abliterated-erotic-Q4_K_M-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "681e3891377fcb995a2679bb",
+      "id": "Ewere/Qwen3-30B-A3B-abliterated-erotic"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-07-06T00:57:10.000Z",
+   "likes": 3,
+   "downloads": 235,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 18556686240,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "gguf",
+    "erotic",
+    "explicit",
+    "abliterated",
+    "llama-cpp",
+    "gguf-my-repo",
+    "base_model:Ewere/Qwen3-30B-A3B-abliterated-erotic",
+    "base_model:quantized:Ewere/Qwen3-30B-A3B-abliterated-erotic",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational",
+    "not-for-all-audiences"
+   ]
+  },
+  {
+   "_id": "68121e665a3960dea1298e82",
+   "id": "nytopop/Qwen3-30B-A3B-abliterated.w4a16",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "6812030cc7a42f8915a0dcd2",
+      "id": "mlabonne/Qwen3-30B-A3B-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-05-01T09:09:28.000Z",
+   "likes": 0,
+   "downloads": 230,
+   "safetensors": {
+    "total": 30765730176
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3_moe",
+    "text-generation",
+    "conversational",
+    "base_model:mlabonne/Qwen3-30B-A3B-abliterated",
+    "base_model:quantized:mlabonne/Qwen3-30B-A3B-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "compressed-tensors",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "69e5e62de1008dc2ade15618",
+   "id": "mradermacher/Huihui-Qwen3-Omni-30B-A3B-Captioner-abliterated-i1-GGUF",
+   "gated": false,
+   "lastModified": "2026-08-11T20:00:54.000Z",
+   "likes": 1,
+   "downloads": 190,
+   "gguf": {
+    "total": 30532646912,
+    "totalFileSize": 7078563328,
+    "architecture": "qwen3vlmoe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "abliterated",
+    "uncensored",
+    "en",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "69d75888a061d8d3daa0dd48",
+   "id": "nguyenthilaitrieulong/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "698bf46eb9b8fbd45e1fc44e",
+      "id": "DavidAU/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-04-09T07:43:05.000Z",
+   "likes": 1,
+   "downloads": 180,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 32483933472,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "finetune",
+    "unsloth",
+    "abliterated",
+    "uncensored",
+    "specialized post tuning",
+    "claude-4.5-opus",
+    "reasoning",
+    "thinking",
+    "distill-fine-tune",
+    "moe",
+    "128 experts",
+    "256k context",
+    "mixture of experts",
+    "en",
+    "dataset:TeichAI/gemini-3-pro-preview-high-reasoning-250x",
+    "base_model:DavidAU/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED",
+    "base_model:quantized:DavidAU/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6812416375b9d0b18f9dfdc6",
+   "id": "Disya/Josiefied-Qwen3-30B-A3B-abliterated-v1-Q4_K_M-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "6845c49beadade8ad83797dc",
+      "id": "Goekdeniz-Guelmez/Josiefied-Qwen3-30B-A3B-abliterated-v2"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-04-30T15:28:53.000Z",
+   "likes": 1,
+   "downloads": 169,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 18556686240,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "gguf",
+    "chat",
+    "llama-cpp",
+    "gguf-my-repo",
+    "text-generation",
+    "base_model:Goekdeniz-Guelmez/Josiefied-Qwen3-30B-A3B-abliterated-v2",
+    "base_model:quantized:Goekdeniz-Guelmez/Josiefied-Qwen3-30B-A3B-abliterated-v2",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "69d7568eef2e10daa1453e03",
+   "id": "nguyenthilaitrieulong/Huihui-Qwen3-30B-A3B-Thinking-2507-abliterated-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "688e3667eb16f8e3d5e20156",
+      "id": "huihui-ai/Huihui-Qwen3-30B-A3B-Thinking-2507-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-04-09T07:34:38.000Z",
+   "likes": 0,
+   "downloads": 168,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 32483932832,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "abliterated",
+    "uncensored",
+    "en",
+    "base_model:huihui-ai/Huihui-Qwen3-30B-A3B-Thinking-2507-abliterated",
+    "base_model:quantized:huihui-ai/Huihui-Qwen3-30B-A3B-Thinking-2507-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "688d4bcd267cf3c6b2242fd5",
+   "id": "therummage/Huihui-Qwen3-30B-A3B-Instruct-2507-abliterated-Q8_0-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "688c872c80f69c25c93071a1",
+      "id": "huihui-ai/Huihui-Qwen3-30B-A3B-Instruct-2507-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-08-01T23:22:51.000Z",
+   "likes": 0,
+   "downloads": 155,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 32483932320,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "abliterated",
+    "uncensored",
+    "llama-cpp",
+    "gguf-my-repo",
+    "text-generation",
+    "en",
+    "base_model:huihui-ai/Huihui-Qwen3-30B-A3B-Instruct-2507-abliterated",
+    "base_model:quantized:huihui-ai/Huihui-Qwen3-30B-A3B-Instruct-2507-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "689dbc551d02cc75518e739a",
+   "id": "RiggityWrckd/Huihui-Qwen3-30B-A3B-Instruct-2507-abliterated-Q5_K_M-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "688c872c80f69c25c93071a1",
+      "id": "huihui-ai/Huihui-Qwen3-30B-A3B-Instruct-2507-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-08-14T10:38:39.000Z",
+   "likes": 0,
+   "downloads": 148,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 21725581472,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "abliterated",
+    "uncensored",
+    "llama-cpp",
+    "gguf-my-repo",
+    "text-generation",
+    "en",
+    "base_model:huihui-ai/Huihui-Qwen3-30B-A3B-Instruct-2507-abliterated",
+    "base_model:quantized:huihui-ai/Huihui-Qwen3-30B-A3B-Instruct-2507-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6893b6e0c66b94fbb33795ca",
+   "id": "cs2764/Huihui-Qwen3-30B-A3B-Instruct-2507-abliterated-mlx-6Bit-gs32",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "688c872c80f69c25c93071a1",
+      "id": "huihui-ai/Huihui-Qwen3-30B-A3B-Instruct-2507-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-08-06T20:13:20.000Z",
+   "likes": 0,
+   "downloads": 141,
+   "safetensors": {
+    "total": 30532122624
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3_moe",
+    "text-generation",
+    "abliterated",
+    "uncensored",
+    "mlx",
+    "mlx-my-repo",
+    "conversational",
+    "en",
+    "base_model:huihui-ai/Huihui-Qwen3-30B-A3B-Instruct-2507-abliterated",
+    "base_model:quantized:huihui-ai/Huihui-Qwen3-30B-A3B-Instruct-2507-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "6-bit",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "6985f1a56fd0b40bc4af50aa",
+   "id": "tgncr/typhoon2.5-qwen3-30b-a3b-abliterated-GGUF",
+   "gated": false,
+   "lastModified": "2026-02-06T14:47:57.000Z",
+   "likes": 1,
+   "downloads": 135,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 61095800864,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "gguf",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "699edb3873489fecb714346b",
+   "id": "nrlmuojb/Qwen3-30B-A3B-Claude-4.5-Opus-High-Reasoning-2507-ABLITERATED-UNCENSORED-V2-mlx-6Bit",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "698be70f7f65d407e2514799",
+      "id": "DavidAU/Qwen3-30B-A3B-Claude-4.5-Opus-High-Reasoning-2507-ABLITERATED-UNCENSORED-V2"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-02-25T11:23:34.000Z",
+   "likes": 1,
+   "downloads": 125,
+   "safetensors": {
+    "total": 30532122624
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3_moe",
+    "text-generation",
+    "finetune",
+    "unsloth",
+    "abliterated",
+    "uncensored",
+    "specialized post tuning",
+    "claude-4.5-opus",
+    "reasoning",
+    "thinking",
+    "distill-fine-tune",
+    "moe",
+    "128 experts",
+    "256k context",
+    "mixture of experts",
+    "mlx",
+    "mlx-my-repo",
+    "conversational",
+    "en",
+    "dataset:TeichAI/claude-4.5-opus-high-reasoning-250x",
+    "base_model:DavidAU/Qwen3-30B-A3B-Claude-4.5-Opus-High-Reasoning-2507-ABLITERATED-UNCENSORED-V2",
+    "base_model:quantized:DavidAU/Qwen3-30B-A3B-Claude-4.5-Opus-High-Reasoning-2507-ABLITERATED-UNCENSORED-V2",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "6-bit",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "6817ba7eea68a1d61ee7f18f",
+   "id": "amarck/Qwen3-30B-A3B-abliterated",
+   "gated": false,
+   "lastModified": "2025-05-20T01:14:16.000Z",
+   "likes": 5,
+   "downloads": 122,
+   "safetensors": {
+    "total": 30532122624
+   },
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 18556685824,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "safetensors",
+    "gguf",
+    "qwen3_moe",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "698c25dfd48d26ad476d7537",
+   "id": "nightmedia/Qwen3-30B-A3B-Claude-4.5-Opus-High-Reasoning-2507-ABLITERATED-UNCENSORED-V2-qx86-hi-mlx",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "698be70f7f65d407e2514799",
+      "id": "DavidAU/Qwen3-30B-A3B-Claude-4.5-Opus-High-Reasoning-2507-ABLITERATED-UNCENSORED-V2"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-02-11T11:38:07.000Z",
+   "likes": 1,
+   "downloads": 122,
+   "safetensors": {
+    "total": 30532122624
+   },
+   "tags": [
+    "mlx",
+    "safetensors",
+    "qwen3_moe",
+    "finetune",
+    "unsloth",
+    "abliterated",
+    "uncensored",
+    "specialized post tuning",
+    "claude-4.5-opus",
+    "reasoning",
+    "thinking",
+    "distill-fine-tune",
+    "moe",
+    "128 experts",
+    "256k context",
+    "mixture of experts",
+    "text-generation",
+    "conversational",
+    "en",
+    "dataset:TeichAI/claude-4.5-opus-high-reasoning-250x",
+    "base_model:DavidAU/Qwen3-30B-A3B-Claude-4.5-Opus-High-Reasoning-2507-ABLITERATED-UNCENSORED-V2",
+    "base_model:quantized:DavidAU/Qwen3-30B-A3B-Claude-4.5-Opus-High-Reasoning-2507-ABLITERATED-UNCENSORED-V2",
+    "license:apache-2.0",
+    "8-bit",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "68c3f4178ae13080fa3dc789",
+   "id": "mradermacher/Huihui-Qwen3-30B-A3B-abliterated-Fusion-9010-GGUF",
+   "gated": false,
+   "lastModified": "2025-09-12T15:20:02.000Z",
+   "likes": 2,
+   "downloads": 116,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 16557093760,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "chat",
+    "Fusion",
+    "en",
+    "license:mit",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6930b5fa3ec5aa57718ac421",
+   "id": "introvoyz041/Huihui-Qwen3-VL-30B-A3B-Thinking-abliterated-qx86-hi-mlx-mlx-4Bit",
+   "gated": false,
+   "lastModified": "2025-12-03T22:15:25.000Z",
+   "likes": 0,
+   "downloads": 111,
+   "safetensors": {
+    "total": 30532122624
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3_vl_moe",
+    "image-text-to-text",
+    "abliterated",
+    "uncensored",
+    "mlx",
+    "mlx-my-repo",
+    "conversational",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "8-bit",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "68a331f667dd441339aecf6e",
+   "id": "zehuajun/Huihui-Qwen3-30B-A3B-Thinking-2507-abliterated-Q4_K_M-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "688e3667eb16f8e3d5e20156",
+      "id": "huihui-ai/Huihui-Qwen3-30B-A3B-Thinking-2507-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-08-18T14:01:37.000Z",
+   "likes": 0,
+   "downloads": 99,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 18556682400,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "abliterated",
+    "uncensored",
+    "llama-cpp",
+    "gguf-my-repo",
+    "text-generation",
+    "en",
+    "base_model:huihui-ai/Huihui-Qwen3-30B-A3B-Thinking-2507-abliterated",
+    "base_model:quantized:huihui-ai/Huihui-Qwen3-30B-A3B-Thinking-2507-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "681f7498a7798f6b00dbd380",
+   "id": "DevQuasar/mlabonne.Qwen3-30B-A3B-abliterated-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "6812030cc7a42f8915a0dcd2",
+      "id": "mlabonne/Qwen3-30B-A3B-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-05-10T21:03:29.000Z",
+   "likes": 1,
+   "downloads": 97,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 11258609184,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "gguf",
+    "text-generation",
+    "base_model:mlabonne/Qwen3-30B-A3B-abliterated",
+    "base_model:quantized:mlabonne/Qwen3-30B-A3B-abliterated",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "68546c2fe61e064ef184e1e8",
+   "id": "mlx-community/Josiefied-Qwen3-30B-A3B-abliterated-v2-8bit",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "6845c49beadade8ad83797dc",
+      "id": "Goekdeniz-Guelmez/Josiefied-Qwen3-30B-A3B-abliterated-v2"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-06-19T20:09:12.000Z",
+   "likes": 1,
+   "downloads": 90,
+   "safetensors": {
+    "total": 30532122624
+   },
+   "tags": [
+    "mlx",
+    "safetensors",
+    "qwen3_moe",
+    "chat",
+    "text-generation",
+    "conversational",
+    "base_model:Goekdeniz-Guelmez/Josiefied-Qwen3-30B-A3B-abliterated-v2",
+    "base_model:quantized:Goekdeniz-Guelmez/Josiefied-Qwen3-30B-A3B-abliterated-v2",
+    "8-bit",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "6a44e36173fcaa86533ca20d",
+   "id": "arhamania/Qwen3-Coder-30B-A3B-Instruct-abliterated-GGUF",
+   "gated": false,
+   "lastModified": "2026-07-10T10:14:33.000Z",
+   "likes": 0,
+   "downloads": 90,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 32483933728,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "gguf",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "690d6f8e67ea25a1a33f7e03",
+   "id": "huihui-ai/Huihui-Qwen3-VL-30B-A3B-Thinking-abliterated",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "68dbb92dccfdaf8c81ebcecf",
+      "id": "Qwen/Qwen3-VL-30B-A3B-Thinking"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-12-15T07:49:32.000Z",
+   "likes": 16,
+   "downloads": 85,
+   "safetensors": {
+    "total": 31070754032
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3_vl_moe",
+    "image-text-to-text",
+    "abliterated",
+    "uncensored",
+    "trl",
+    "conversational",
+    "base_model:Qwen/Qwen3-VL-30B-A3B-Thinking",
+    "base_model:finetune:Qwen/Qwen3-VL-30B-A3B-Thinking",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "6845c49beadade8ad83797dc",
+   "id": "Goekdeniz-Guelmez/Josiefied-Qwen3-30B-A3B-abliterated-v2",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "680da7c9aa6c98cb395660ac",
+      "id": "Qwen/Qwen3-30B-A3B"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-08-11T15:22:46.000Z",
+   "likes": 23,
+   "downloads": 80,
+   "safetensors": {
+    "total": 30532122624
+   },
+   "tags": [
+    "safetensors",
+    "qwen3_moe",
+    "chat",
+    "text-generation",
+    "conversational",
+    "base_model:Qwen/Qwen3-30B-A3B",
+    "base_model:finetune:Qwen/Qwen3-30B-A3B",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "6a43cc003addf9851bda6410",
+   "id": "Bluerosesbutterfly/Huihui-Qwen3-30B-A3B-Instruct-2507-abliterated",
+   "gated": false,
+   "lastModified": "2026-06-30T14:07:20.000Z",
+   "likes": 0,
+   "downloads": 79,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 18556687008,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "gguf",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "681e47f927843ab32cb14853",
+   "id": "huihui-ai/Qwen3-30B-A3B-abliterated",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "680da7c9aa6c98cb395660ac",
+      "id": "Qwen/Qwen3-30B-A3B"
+     }
+    ]
+   },
+   "gated": "auto",
+   "lastModified": "2025-06-09T06:39:02.000Z",
+   "likes": 75,
+   "downloads": 77,
+   "safetensors": {
+    "total": 30532122624
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3_moe",
+    "text-generation",
+    "chat",
+    "abliterated",
+    "uncensored",
+    "conversational",
+    "base_model:Qwen/Qwen3-30B-A3B",
+    "base_model:finetune:Qwen/Qwen3-30B-A3B",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "68546e7f73a9cd8eaaf538ff",
+   "id": "mlx-community/Josiefied-Qwen3-30B-A3B-abliterated-v2-6bit",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "6845c49beadade8ad83797dc",
+      "id": "Goekdeniz-Guelmez/Josiefied-Qwen3-30B-A3B-abliterated-v2"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-06-19T20:17:07.000Z",
+   "likes": 0,
+   "downloads": 75,
+   "safetensors": {
+    "total": 30532122624
+   },
+   "tags": [
+    "mlx",
+    "safetensors",
+    "qwen3_moe",
+    "chat",
+    "text-generation",
+    "conversational",
+    "base_model:Goekdeniz-Guelmez/Josiefied-Qwen3-30B-A3B-abliterated-v2",
+    "base_model:quantized:Goekdeniz-Guelmez/Josiefied-Qwen3-30B-A3B-abliterated-v2",
+    "6-bit",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "69abaf3cc6a3d73d67aa8e66",
+   "id": "JinRiYao2001/Huihui-Qwen3-VL-30B-A3B-Instruct-abliterated-AWQ",
+   "gated": false,
+   "lastModified": "2026-03-08T17:28:22.000Z",
+   "likes": 3,
+   "downloads": 73,
+   "safetensors": {
+    "total": 5845198448
+   },
+   "tags": [
+    "safetensors",
+    "qwen3_vl_moe",
+    "compressed-tensors",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "6893a6cb23b59a71f92c0e84",
+   "id": "Gallardo994/Huihui-Qwen3-30B-A3B-Instruct-2507-abliterated",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "688c872c80f69c25c93071a1",
+      "id": "huihui-ai/Huihui-Qwen3-30B-A3B-Instruct-2507-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-08-07T11:16:13.000Z",
+   "likes": 0,
+   "downloads": 72,
+   "safetensors": {
+    "total": 30532122624
+   },
+   "tags": [
+    "mlx",
+    "safetensors",
+    "qwen3_moe",
+    "abliterated",
+    "uncensored",
+    "text-generation",
+    "conversational",
+    "en",
+    "base_model:huihui-ai/Huihui-Qwen3-30B-A3B-Instruct-2507-abliterated",
+    "base_model:finetune:huihui-ai/Huihui-Qwen3-30B-A3B-Instruct-2507-abliterated",
+    "license:apache-2.0",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "698c1ae73d85fc05fc18f4e2",
+   "id": "McG-221/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED-mlx-8Bit",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "698bf46eb9b8fbd45e1fc44e",
+      "id": "DavidAU/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-02-11T06:02:43.000Z",
+   "likes": 0,
+   "downloads": 72,
+   "safetensors": {
+    "total": 30532122624
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3_moe",
+    "text-generation",
+    "finetune",
+    "unsloth",
+    "abliterated",
+    "uncensored",
+    "specialized post tuning",
+    "claude-4.5-opus",
+    "reasoning",
+    "thinking",
+    "distill-fine-tune",
+    "moe",
+    "128 experts",
+    "256k context",
+    "mixture of experts",
+    "mlx",
+    "mlx-my-repo",
+    "conversational",
+    "en",
+    "dataset:TeichAI/gemini-3-pro-preview-high-reasoning-250x",
+    "base_model:DavidAU/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED",
+    "base_model:quantized:DavidAU/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "8-bit",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "68c21f817fe172387e91be8f",
+   "id": "nicoboss/Qwen3-30B-A3B-Thinking-2507-abliterated-CPT-SFT-sft",
+   "gated": false,
+   "lastModified": "2025-09-11T22:51:54.000Z",
+   "likes": 1,
+   "downloads": 68,
+   "safetensors": {
+    "total": 30532122624
+   },
+   "tags": [
+    "safetensors",
+    "qwen3_moe",
+    "region:us"
+   ]
+  }
+ ]
+}

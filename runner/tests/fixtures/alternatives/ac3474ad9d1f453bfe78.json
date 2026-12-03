@@ -1,0 +1,7 @@
+{
+ "url": "https://pirateface.co/api/torrents?repo=chenrm%2Fqwen3-30b-a3b-abliterated-lora",
+ "status": 404,
+ "body": {
+  "error": "not listed"
+ }
+}

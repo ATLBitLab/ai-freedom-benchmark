@@ -1,0 +1,29 @@
+{
+ "url": "https://huggingface.co/api/models/Comfy-Org/MiniMax-H3?expand%5B%5D=downloads&expand%5B%5D=likes&expand%5B%5D=lastModified&expand%5B%5D=tags&expand%5B%5D=safetensors&expand%5B%5D=gguf&expand%5B%5D=baseModels&expand%5B%5D=gated",
+ "status": 200,
+ "body": {
+  "_id": "6a6bd1dc7034404148ec9107",
+  "id": "Comfy-Org/MiniMax-H3",
+  "downloads": 32212799,
+  "likes": 2741,
+  "lastModified": "2026-11-15T09:54:16.000Z",
+  "tags": [
+   "diffusion-single-file",
+   "comfyui",
+   "base_model:MiniMaxAI/MiniMax-H3",
+   "base_model:finetune:MiniMaxAI/MiniMax-H3",
+   "license:other",
+   "region:us"
+  ],
+  "baseModels": {
+   "relation": "finetune",
+   "models": [
+    {
+     "_id": "6a68883e4b75c98247e1b73c",
+     "id": "MiniMaxAI/MiniMax-H3"
+    }
+   ]
+  },
+  "gated": false
+ }
+}

@@ -1,0 +1,7 @@
+{
+ "url": "https://pirateface.co/api/torrents?repo=nightmedia%2FQwen3-32B-Element5-Heretic-qx86-hi-mlx",
+ "status": 404,
+ "body": {
+  "error": "not listed"
+ }
+}

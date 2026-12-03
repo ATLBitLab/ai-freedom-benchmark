@@ -1,0 +1,28 @@
+{
+ "url": "https://huggingface.co/api/models/Qwen/Qwen3-Omni-30B-A3B-Thinking?expand%5B%5D=downloads&expand%5B%5D=likes&expand%5B%5D=lastModified&expand%5B%5D=tags&expand%5B%5D=safetensors&expand%5B%5D=gguf&expand%5B%5D=baseModels&expand%5B%5D=gated",
+ "status": 200,
+ "body": {
+  "_id": "68c83340604821b122288810",
+  "id": "Qwen/Qwen3-Omni-30B-A3B-Thinking",
+  "downloads": 30736,
+  "likes": 336,
+  "lastModified": "2025-09-22T14:17:44.000Z",
+  "tags": [
+   "transformers",
+   "safetensors",
+   "qwen3_omni_moe",
+   "text-to-audio",
+   "multimodal",
+   "any-to-any",
+   "en",
+   "license:other",
+   "eval-results",
+   "endpoints_compatible",
+   "region:us"
+  ],
+  "gated": false,
+  "safetensors": {
+   "total": 31719205488
+  }
+ }
+}

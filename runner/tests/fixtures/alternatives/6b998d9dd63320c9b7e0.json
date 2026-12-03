@@ -1,0 +1,7 @@
+{
+ "url": "https://pirateface.co/api/torrents?repo=gregfrank%2FQwen3-32B-ULRE-abliterated",
+ "status": 404,
+ "body": {
+  "error": "not listed"
+ }
+}

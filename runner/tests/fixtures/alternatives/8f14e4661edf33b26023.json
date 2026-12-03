@@ -1,0 +1,1469 @@
+{
+ "url": "https://huggingface.co/api/models?search=Qwen3-30B-A3B+heretic&limit=100&sort=downloads&expand%5B%5D=downloads&expand%5B%5D=likes&expand%5B%5D=lastModified&expand%5B%5D=tags&expand%5B%5D=safetensors&expand%5B%5D=gguf&expand%5B%5D=baseModels&expand%5B%5D=gated",
+ "status": 200,
+ "body": [
+  {
+   "_id": "697dace2ee3ce83b9ae86668",
+   "id": "mradermacher/Qwen3-Coder-30B-A3B-Instruct-Heretic-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "69775935a8ccc9dffebf8c80",
+      "id": "dpankros/Qwen3-Coder-30B-A3B-Instruct-Heretic"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-02-03T23:49:26.000Z",
+   "likes": 5,
+   "downloads": 6153,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 7078293984,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "abliteration",
+    "heretic",
+    "uncensored",
+    "en",
+    "base_model:dpankros/Qwen3-Coder-30B-A3B-Instruct-Heretic",
+    "base_model:quantized:dpankros/Qwen3-Coder-30B-A3B-Instruct-Heretic",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "69436f543a06d86eb324c5c0",
+   "id": "mradermacher/Qwen3-Coder-30B-A3B-IT-Heretic-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "69412fd6f116f0dc26552a43",
+      "id": "TitleOS/Qwen3-Coder-30B-A3B-IT-Heretic"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-12-18T08:00:09.000Z",
+   "likes": 4,
+   "downloads": 5495,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 7078294240,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "heretic",
+    "uncensored",
+    "decensored",
+    "abliterated",
+    "coder",
+    "en",
+    "base_model:TitleOS/Qwen3-Coder-30B-A3B-IT-Heretic",
+    "base_model:quantized:TitleOS/Qwen3-Coder-30B-A3B-IT-Heretic",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6987060229238d0c81ab6db3",
+   "id": "mradermacher/Qwen3-VL-30B-A3B-Instruct-Heretic-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "6985407275bae5a56e9f4944",
+      "id": "catplusplus/Qwen3-VL-30B-A3B-Instruct-Heretic"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-07-30T21:36:51.000Z",
+   "likes": 4,
+   "downloads": 5305,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 7078293600,
+    "architecture": "qwen3vlmoe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "uncensored",
+    "heretic",
+    "not-for-all-audiences",
+    "en",
+    "base_model:catplusplus/Qwen3-VL-30B-A3B-Instruct-Heretic",
+    "base_model:quantized:catplusplus/Qwen3-VL-30B-A3B-Instruct-Heretic",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "697ca8a51876f169966dc3ba",
+   "id": "mradermacher/Qwen3-Coder-30B-A3B-Instruct-Heretic-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "69775935a8ccc9dffebf8c80",
+      "id": "dpankros/Qwen3-Coder-30B-A3B-Instruct-Heretic"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-01-31T23:54:28.000Z",
+   "likes": 1,
+   "downloads": 4872,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 16557095104,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "abliteration",
+    "heretic",
+    "uncensored",
+    "en",
+    "base_model:dpankros/Qwen3-Coder-30B-A3B-Instruct-Heretic",
+    "base_model:quantized:dpankros/Qwen3-Coder-30B-A3B-Instruct-Heretic",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "69ef4107da100739cf0fc4a2",
+   "id": "mradermacher/Qwen3-Omni-30B-A3B-Thinking-heretic-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "69bc37f2500f2a3a9457f851",
+      "id": "Sabomako/Qwen3-Omni-30B-A3B-Thinking-heretic"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-10-17T22:02:47.000Z",
+   "likes": 4,
+   "downloads": 4473,
+   "gguf": {
+    "total": 30532646912,
+    "totalFileSize": 16557452512,
+    "architecture": "qwen3vlmoe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "multimodal",
+    "en",
+    "base_model:Sabomako/Qwen3-Omni-30B-A3B-Thinking-heretic",
+    "base_model:quantized:Sabomako/Qwen3-Omni-30B-A3B-Thinking-heretic",
+    "license:other",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "699c5db6d461883de55dc750",
+   "id": "mradermacher/Qwen3-30B-A3B-Instruct-2507-Heretic-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "699b4258f827cf9ed090f3ec",
+      "id": "dEcQEGdeTshDWbOJQcYp/Qwen3-30B-A3B-Instruct-2507-Heretic"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-02-23T18:56:59.000Z",
+   "likes": 2,
+   "downloads": 3171,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 7078290880,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "heretic",
+    "en",
+    "base_model:dEcQEGdeTshDWbOJQcYp/Qwen3-30B-A3B-Instruct-2507-Heretic",
+    "base_model:quantized:dEcQEGdeTshDWbOJQcYp/Qwen3-30B-A3B-Instruct-2507-Heretic",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "69861bcf1bce650bc149d2c6",
+   "id": "mradermacher/Qwen3-VL-30B-A3B-Instruct-Heretic-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "6985407275bae5a56e9f4944",
+      "id": "catplusplus/Qwen3-VL-30B-A3B-Instruct-Heretic"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-10-28T06:45:47.000Z",
+   "likes": 2,
+   "downloads": 1582,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 16557094720,
+    "architecture": "qwen3vlmoe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "uncensored",
+    "heretic",
+    "not-for-all-audiences",
+    "en",
+    "base_model:catplusplus/Qwen3-VL-30B-A3B-Instruct-Heretic",
+    "base_model:quantized:catplusplus/Qwen3-VL-30B-A3B-Instruct-Heretic",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6941b83c7bc22f3e0db26bea",
+   "id": "TitleOS/Qwen3-Coder-30B-A3B-IT-Heretic-Q5_K_S-GGUF",
+   "gated": false,
+   "lastModified": "2025-12-16T20:39:09.000Z",
+   "likes": 0,
+   "downloads": 1398,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 21080506240,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "heretic",
+    "uncensored",
+    "decensored",
+    "abliterated",
+    "coder",
+    "text-generation",
+    "arxiv:2505.09388",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "69b5acdfc7265094113f01b3",
+   "id": "mradermacher/Qwen3-30B-A3B-Instruct-2507-REAM-heretic-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "69b4486745b9677abe512030",
+      "id": "sasa2000/Qwen3-30B-A3B-Instruct-2507-REAM-heretic"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-03-15T03:00:12.000Z",
+   "likes": 1,
+   "downloads": 1350,
+   "gguf": {
+    "total": 23281219584,
+    "totalFileSize": 5447231072,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "compression",
+    "expert-merging",
+    "moe",
+    "heretic",
+    "uncensored",
+    "decensored",
+    "abliterated",
+    "en",
+    "base_model:sasa2000/Qwen3-30B-A3B-Instruct-2507-REAM-heretic",
+    "base_model:quantized:sasa2000/Qwen3-30B-A3B-Instruct-2507-REAM-heretic",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "69887c22dd11cee339d3b787",
+   "id": "mradermacher/Qwen3-VL-30B-A3B-Thinking-Heretic-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "69821ab45dfe90888c326703",
+      "id": "catplusplus/Qwen3-VL-30B-A3B-Thinking-Heretic"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-10-30T01:28:30.000Z",
+   "likes": 1,
+   "downloads": 948,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 16557094656,
+    "architecture": "qwen3vlmoe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "heretic",
+    "uncensored",
+    "not-for-all-audiences",
+    "en",
+    "base_model:catplusplus/Qwen3-VL-30B-A3B-Thinking-Heretic",
+    "base_model:quantized:catplusplus/Qwen3-VL-30B-A3B-Thinking-Heretic",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "69b9f9c7d82754158fc6afb0",
+   "id": "mradermacher/Qwen3-Swallow-30B-A3B-RL-v0.2-heretic-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "69b80ef0fb8ca976be55dc93",
+      "id": "sasa2000/Qwen3-Swallow-30B-A3B-RL-v0.2-heretic"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-03-18T08:14:15.000Z",
+   "likes": 0,
+   "downloads": 947,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 7078293664,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "heretic",
+    "uncensored",
+    "decensored",
+    "abliterated",
+    "en",
+    "ja",
+    "dataset:tokyotech-llm/swallow-math-v2",
+    "dataset:tokyotech-llm/swallow-code-v2",
+    "dataset:tokyotech-llm/Swallow-Nemotron-Post-Training-Dataset-v1",
+    "dataset:tokyotech-llm/lmsys-chat-1m-synth",
+    "base_model:sasa2000/Qwen3-Swallow-30B-A3B-RL-v0.2-heretic",
+    "base_model:quantized:sasa2000/Qwen3-Swallow-30B-A3B-RL-v0.2-heretic",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6942bfeb2b6a8fe3ac9f2590",
+   "id": "mradermacher/Qwen3-Coder-30B-A3B-IT-Heretic-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "69412fd6f116f0dc26552a43",
+      "id": "TitleOS/Qwen3-Coder-30B-A3B-IT-Heretic"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-12-18T03:47:48.000Z",
+   "likes": 1,
+   "downloads": 934,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 16557095360,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "heretic",
+    "uncensored",
+    "decensored",
+    "abliterated",
+    "coder",
+    "en",
+    "base_model:TitleOS/Qwen3-Coder-30B-A3B-IT-Heretic",
+    "base_model:quantized:TitleOS/Qwen3-Coder-30B-A3B-IT-Heretic",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "69f2f10cf42c0a8b7f310bef",
+   "id": "mradermacher/Qwen3-Omni-30B-A3B-Thinking-heretic-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "69bc37f2500f2a3a9457f851",
+      "id": "Sabomako/Qwen3-Omni-30B-A3B-Thinking-heretic"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-04-30T09:11:51.000Z",
+   "likes": 0,
+   "downloads": 609,
+   "gguf": {
+    "total": 30532646912,
+    "totalFileSize": 7078563328,
+    "architecture": "qwen3vlmoe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "multimodal",
+    "en",
+    "base_model:Sabomako/Qwen3-Omni-30B-A3B-Thinking-heretic",
+    "base_model:quantized:Sabomako/Qwen3-Omni-30B-A3B-Thinking-heretic",
+    "license:other",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "69a976f61f5895944283e011",
+   "id": "mradermacher/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-HI8-heretic-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "69a83e734429fbb68f91458f",
+      "id": "ayunami2000/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-HI8-heretic"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-03-05T17:21:23.000Z",
+   "likes": 0,
+   "downloads": 580,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 7078293024,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "finetune",
+    "unsloth",
+    "Gemini 3 pro reasoning",
+    "reasoning",
+    "thinking",
+    "distill-fine-tune",
+    "moe",
+    "128 experts",
+    "256k context",
+    "mixture of experts",
+    "heretic",
+    "uncensored",
+    "decensored",
+    "abliterated",
+    "en",
+    "dataset:TeichAI/gemini-3-pro-preview-high-reasoning-250x",
+    "base_model:ayunami2000/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-HI8-heretic",
+    "base_model:quantized:ayunami2000/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-HI8-heretic",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "699c49bff3e863b7497e4a1d",
+   "id": "mradermacher/Qwen3-30B-A3B-Instruct-2507-Heretic-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "699b4258f827cf9ed090f3ec",
+      "id": "dEcQEGdeTshDWbOJQcYp/Qwen3-30B-A3B-Instruct-2507-Heretic"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-02-23T15:12:16.000Z",
+   "likes": 0,
+   "downloads": 579,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 16557091968,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "heretic",
+    "en",
+    "base_model:dEcQEGdeTshDWbOJQcYp/Qwen3-30B-A3B-Instruct-2507-Heretic",
+    "base_model:quantized:dEcQEGdeTshDWbOJQcYp/Qwen3-30B-A3B-Instruct-2507-Heretic",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "69a95f56c302eba328d15505",
+   "id": "mradermacher/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-HI8-heretic-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "69a83e734429fbb68f91458f",
+      "id": "ayunami2000/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-HI8-heretic"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-03-05T13:19:07.000Z",
+   "likes": 0,
+   "downloads": 459,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 16557094080,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "finetune",
+    "unsloth",
+    "Gemini 3 pro reasoning",
+    "reasoning",
+    "thinking",
+    "distill-fine-tune",
+    "moe",
+    "128 experts",
+    "256k context",
+    "mixture of experts",
+    "heretic",
+    "uncensored",
+    "decensored",
+    "abliterated",
+    "en",
+    "dataset:TeichAI/gemini-3-pro-preview-high-reasoning-250x",
+    "base_model:ayunami2000/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-HI8-heretic",
+    "base_model:quantized:ayunami2000/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-HI8-heretic",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "69b9c185622ade49ffdc70e8",
+   "id": "mradermacher/Qwen3-Swallow-30B-A3B-RL-v0.2-heretic-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "69b80ef0fb8ca976be55dc93",
+      "id": "sasa2000/Qwen3-Swallow-30B-A3B-RL-v0.2-heretic"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-03-18T01:08:18.000Z",
+   "likes": 0,
+   "downloads": 317,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 16557094784,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "heretic",
+    "uncensored",
+    "decensored",
+    "abliterated",
+    "en",
+    "ja",
+    "dataset:tokyotech-llm/swallow-math-v2",
+    "dataset:tokyotech-llm/swallow-code-v2",
+    "dataset:tokyotech-llm/Swallow-Nemotron-Post-Training-Dataset-v1",
+    "dataset:tokyotech-llm/lmsys-chat-1m-synth",
+    "base_model:sasa2000/Qwen3-Swallow-30B-A3B-RL-v0.2-heretic",
+    "base_model:quantized:sasa2000/Qwen3-Swallow-30B-A3B-RL-v0.2-heretic",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "69b57bd02b0587383a1963dc",
+   "id": "mradermacher/Qwen3-30B-A3B-Instruct-2507-REAM-heretic-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "69b4486745b9677abe512030",
+      "id": "sasa2000/Qwen3-30B-A3B-Instruct-2507-REAM-heretic"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-03-14T19:11:11.000Z",
+   "likes": 0,
+   "downloads": 296,
+   "gguf": {
+    "total": 23281219584,
+    "totalFileSize": 12646952224,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "compression",
+    "expert-merging",
+    "moe",
+    "heretic",
+    "uncensored",
+    "decensored",
+    "abliterated",
+    "en",
+    "base_model:sasa2000/Qwen3-30B-A3B-Instruct-2507-REAM-heretic",
+    "base_model:quantized:sasa2000/Qwen3-30B-A3B-Instruct-2507-REAM-heretic",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "69bc37f2500f2a3a9457f851",
+   "id": "Sabomako/Qwen3-Omni-30B-A3B-Thinking-heretic",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "68c83340604821b122288810",
+      "id": "Qwen/Qwen3-Omni-30B-A3B-Thinking"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-03-19T20:47:38.000Z",
+   "likes": 2,
+   "downloads": 185,
+   "safetensors": {
+    "total": 31719205488
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3_omni_moe",
+    "text-to-audio",
+    "multimodal",
+    "any-to-any",
+    "en",
+    "base_model:Qwen/Qwen3-Omni-30B-A3B-Thinking",
+    "base_model:finetune:Qwen/Qwen3-Omni-30B-A3B-Thinking",
+    "license:other",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "6988881128d2264727bdbfa7",
+   "id": "mradermacher/Qwen3-VL-30B-A3B-Thinking-Heretic-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "69821ab45dfe90888c326703",
+      "id": "catplusplus/Qwen3-VL-30B-A3B-Thinking-Heretic"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-04-25T22:58:48.000Z",
+   "likes": 1,
+   "downloads": 120,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 7078293536,
+    "architecture": "qwen3vlmoe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "heretic",
+    "uncensored",
+    "not-for-all-audiences",
+    "en",
+    "base_model:catplusplus/Qwen3-VL-30B-A3B-Thinking-Heretic",
+    "base_model:quantized:catplusplus/Qwen3-VL-30B-A3B-Thinking-Heretic",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "69415a72da68d8552f7e8a18",
+   "id": "TitleOS/Qwen3-Coder-30B-A3B-IT-Heretic-Q8_0-GGUF",
+   "gated": false,
+   "lastModified": "2025-12-16T20:38:54.000Z",
+   "likes": 0,
+   "downloads": 80,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 32483927936,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "heretic",
+    "uncensored",
+    "decensored",
+    "abliterated",
+    "coder",
+    "text-generation",
+    "arxiv:2505.09388",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "69775935a8ccc9dffebf8c80",
+   "id": "dpankros/Qwen3-Coder-30B-A3B-Instruct-Heretic",
+   "gated": false,
+   "lastModified": "2026-01-31T15:49:52.000Z",
+   "likes": 3,
+   "downloads": 68,
+   "safetensors": {
+    "total": 30532122624
+   },
+   "tags": [
+    "safetensors",
+    "qwen3_moe",
+    "abliteration",
+    "heretic",
+    "uncensored",
+    "text-generation",
+    "conversational",
+    "en",
+    "arxiv:2505.09388",
+    "license:apache-2.0",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "6977674893742dc9202ce478",
+   "id": "dpankros/Qwen3-Coder-30B-A3B-Instruct-Heretic-AWQ",
+   "gated": false,
+   "lastModified": "2026-01-26T14:01:42.000Z",
+   "likes": 1,
+   "downloads": 56,
+   "safetensors": {
+    "total": 30532122624
+   },
+   "tags": [
+    "safetensors",
+    "qwen3_moe",
+    "4-bit",
+    "awq",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "69412fd6f116f0dc26552a43",
+   "id": "TitleOS/Qwen3-Coder-30B-A3B-IT-Heretic",
+   "gated": false,
+   "lastModified": "2025-12-16T19:56:47.000Z",
+   "likes": 0,
+   "downloads": 54,
+   "safetensors": {
+    "total": 30532122624
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3_moe",
+    "text-generation",
+    "heretic",
+    "uncensored",
+    "decensored",
+    "abliterated",
+    "coder",
+    "conversational",
+    "arxiv:2505.09388",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "697e97d81876f1699688e2ae",
+   "id": "lainlives/Qwen3-Coder-30B-A3B-IT-Heretic-Q5_K_M-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "69412fd6f116f0dc26552a43",
+      "id": "TitleOS/Qwen3-Coder-30B-A3B-IT-Heretic"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-02-01T00:03:02.000Z",
+   "likes": 3,
+   "downloads": 53,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 21725577088,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "heretic",
+    "uncensored",
+    "decensored",
+    "abliterated",
+    "coder",
+    "llama-cpp",
+    "gguf-my-repo",
+    "text-generation",
+    "base_model:TitleOS/Qwen3-Coder-30B-A3B-IT-Heretic",
+    "base_model:quantized:TitleOS/Qwen3-Coder-30B-A3B-IT-Heretic",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "699b57c4dae5a4fe2ee9909c",
+   "id": "dEcQEGdeTshDWbOJQcYp/Qwen3-30B-A3B-Instruct-2507-Heretic-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "699b4258f827cf9ed090f3ec",
+      "id": "dEcQEGdeTshDWbOJQcYp/Qwen3-30B-A3B-Instruct-2507-Heretic"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-02-23T07:54:05.000Z",
+   "likes": 1,
+   "downloads": 52,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 61095801024,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "gguf",
+    "heretic",
+    "en",
+    "base_model:dEcQEGdeTshDWbOJQcYp/Qwen3-30B-A3B-Instruct-2507-Heretic",
+    "base_model:quantized:dEcQEGdeTshDWbOJQcYp/Qwen3-30B-A3B-Instruct-2507-Heretic",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6a02c15c6a6f5f6f552dd075",
+   "id": "catplusplus/Qwen3-Omni-30B-A3B-Thinking-heretic-NVFP4",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "69bc37f2500f2a3a9457f851",
+      "id": "Sabomako/Qwen3-Omni-30B-A3B-Thinking-heretic"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-08-23T02:45:12.000Z",
+   "likes": 1,
+   "downloads": 45,
+   "safetensors": {
+    "total": 31719205488
+   },
+   "tags": [
+    "safetensors",
+    "qwen3_omni_moe",
+    "base_model:Sabomako/Qwen3-Omni-30B-A3B-Thinking-heretic",
+    "base_model:quantized:Sabomako/Qwen3-Omni-30B-A3B-Thinking-heretic",
+    "license:apache-2.0",
+    "8-bit",
+    "compressed-tensors",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "6985407275bae5a56e9f4944",
+   "id": "catplusplus/Qwen3-VL-30B-A3B-Instruct-Heretic",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "68dbb651542e04c5d9a90b86",
+      "id": "Qwen/Qwen3-VL-30B-A3B-Instruct"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-02-06T01:28:45.000Z",
+   "likes": 1,
+   "downloads": 42,
+   "safetensors": {
+    "total": 31070754032
+   },
+   "tags": [
+    "safetensors",
+    "qwen3_vl_moe",
+    "uncensored",
+    "heretic",
+    "not-for-all-audiences",
+    "base_model:Qwen/Qwen3-VL-30B-A3B-Instruct",
+    "base_model:finetune:Qwen/Qwen3-VL-30B-A3B-Instruct",
+    "license:apache-2.0",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "69beb54bdd6a66c4ba1b9913",
+   "id": "Sabomako/Qwen3-Omni-30B-A3B-Thinking-heretic-AWQ-4bit",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "69bc37f2500f2a3a9457f851",
+      "id": "Sabomako/Qwen3-Omni-30B-A3B-Thinking-heretic"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-03-21T15:17:16.000Z",
+   "likes": 0,
+   "downloads": 42,
+   "safetensors": {
+    "total": 6493649904
+   },
+   "tags": [
+    "safetensors",
+    "qwen3_omni_moe",
+    "any-to-any",
+    "base_model:Sabomako/Qwen3-Omni-30B-A3B-Thinking-heretic",
+    "base_model:quantized:Sabomako/Qwen3-Omni-30B-A3B-Thinking-heretic",
+    "compressed-tensors",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "6a2965ffaf77b80cda834eb8",
+   "id": "LeaderboardModel1/Qwen3-Swallow-30B-A3B-RL-v0.2-heretic-AutoRound-NVFP4-RTN",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "69b80ef0fb8ca976be55dc93",
+      "id": "sasa2000/Qwen3-Swallow-30B-A3B-RL-v0.2-heretic"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-06-10T13:27:13.000Z",
+   "likes": 0,
+   "downloads": 39,
+   "safetensors": {
+    "total": 1541093376
+   },
+   "tags": [
+    "safetensors",
+    "qwen3_moe",
+    "quantized",
+    "nvfp4",
+    "autoround",
+    "low-bit-open-llm-leaderboard",
+    "text-generation",
+    "conversational",
+    "arxiv:2309.05516",
+    "base_model:sasa2000/Qwen3-Swallow-30B-A3B-RL-v0.2-heretic",
+    "base_model:quantized:sasa2000/Qwen3-Swallow-30B-A3B-RL-v0.2-heretic",
+    "4-bit",
+    "auto-round",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "69b80ef0fb8ca976be55dc93",
+   "id": "sasa2000/Qwen3-Swallow-30B-A3B-RL-v0.2-heretic",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "6981c4784a2cd6dafb56be09",
+      "id": "tokyotech-llm/Qwen3-Swallow-30B-A3B-RL-v0.2"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-03-17T10:24:50.000Z",
+   "likes": 0,
+   "downloads": 36,
+   "safetensors": {
+    "total": 30532122624
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3_moe",
+    "text-generation",
+    "heretic",
+    "uncensored",
+    "decensored",
+    "abliterated",
+    "conversational",
+    "en",
+    "ja",
+    "dataset:tokyotech-llm/swallow-math-v2",
+    "dataset:tokyotech-llm/swallow-code-v2",
+    "dataset:tokyotech-llm/Swallow-Nemotron-Post-Training-Dataset-v1",
+    "dataset:tokyotech-llm/lmsys-chat-1m-synth",
+    "arxiv:2505.09388",
+    "arxiv:2404.17733",
+    "arxiv:2412.02595",
+    "base_model:tokyotech-llm/Qwen3-Swallow-30B-A3B-RL-v0.2",
+    "base_model:finetune:tokyotech-llm/Qwen3-Swallow-30B-A3B-RL-v0.2",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "697e9306c4a1cb60ece202cc",
+   "id": "lainlives/Qwen3-Coder-30B-A3B-IT-Heretic-Q8_0-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "69412fd6f116f0dc26552a43",
+      "id": "TitleOS/Qwen3-Coder-30B-A3B-IT-Heretic"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-01-31T23:45:05.000Z",
+   "likes": 0,
+   "downloads": 35,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 32483927936,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "heretic",
+    "uncensored",
+    "decensored",
+    "abliterated",
+    "coder",
+    "llama-cpp",
+    "gguf-my-repo",
+    "text-generation",
+    "base_model:TitleOS/Qwen3-Coder-30B-A3B-IT-Heretic",
+    "base_model:quantized:TitleOS/Qwen3-Coder-30B-A3B-IT-Heretic",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "69a83e734429fbb68f91458f",
+   "id": "ayunami2000/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-HI8-heretic",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "6888aae7c54baad7997d7b4b",
+      "id": "Qwen/Qwen3-30B-A3B-Thinking-2507"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-03-04T14:19:14.000Z",
+   "likes": 0,
+   "downloads": 26,
+   "safetensors": {
+    "total": 30532122624
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3_moe",
+    "text-generation",
+    "finetune",
+    "unsloth",
+    "Gemini 3 pro reasoning",
+    "reasoning",
+    "thinking",
+    "distill-fine-tune",
+    "moe",
+    "128 experts",
+    "256k context",
+    "mixture of experts",
+    "heretic",
+    "uncensored",
+    "decensored",
+    "abliterated",
+    "conversational",
+    "en",
+    "dataset:TeichAI/gemini-3-pro-preview-high-reasoning-250x",
+    "base_model:Qwen/Qwen3-30B-A3B-Thinking-2507",
+    "base_model:finetune:Qwen/Qwen3-30B-A3B-Thinking-2507",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "699b4258f827cf9ed090f3ec",
+   "id": "dEcQEGdeTshDWbOJQcYp/Qwen3-30B-A3B-Instruct-2507-Heretic",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "6887274f2626398dc2e9f540",
+      "id": "Qwen/Qwen3-30B-A3B-Instruct-2507"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-02-23T07:53:40.000Z",
+   "likes": 1,
+   "downloads": 25,
+   "safetensors": {
+    "total": 30532122624
+   },
+   "tags": [
+    "safetensors",
+    "qwen3_moe",
+    "heretic",
+    "en",
+    "base_model:Qwen/Qwen3-30B-A3B-Instruct-2507",
+    "base_model:finetune:Qwen/Qwen3-30B-A3B-Instruct-2507",
+    "license:apache-2.0",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "6a2dc3b13cbc292adcc29d12",
+   "id": "1Jacques/Qwen3-Coder-30B-A3B-IT-Heretic-Int8",
+   "gated": false,
+   "lastModified": "2026-06-13T22:52:25.000Z",
+   "likes": 0,
+   "downloads": 25,
+   "safetensors": {
+    "total": 8131774848
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3_moe",
+    "text-generation",
+    "conversational",
+    "arxiv:1910.09700",
+    "endpoints_compatible",
+    "compressed-tensors",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "69821ab45dfe90888c326703",
+   "id": "catplusplus/Qwen3-VL-30B-A3B-Thinking-Heretic",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "68dbb92dccfdaf8c81ebcecf",
+      "id": "Qwen/Qwen3-VL-30B-A3B-Thinking"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-02-03T16:21:33.000Z",
+   "likes": 1,
+   "downloads": 24,
+   "safetensors": {
+    "total": 31070754032
+   },
+   "tags": [
+    "safetensors",
+    "qwen3_vl_moe",
+    "heretic",
+    "uncensored",
+    "not-for-all-audiences",
+    "image-text-to-text",
+    "conversational",
+    "base_model:Qwen/Qwen3-VL-30B-A3B-Thinking",
+    "base_model:finetune:Qwen/Qwen3-VL-30B-A3B-Thinking",
+    "license:apache-2.0",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "69b4486745b9677abe512030",
+   "id": "sasa2000/Qwen3-30B-A3B-Instruct-2507-REAM-heretic",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "6967cc24aeecdadc87fec3d1",
+      "id": "SamsungSAILMontreal/Qwen3-30B-A3B-Instruct-2507-REAM"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-03-14T07:11:59.000Z",
+   "likes": 0,
+   "downloads": 24,
+   "safetensors": {
+    "total": 23281219584
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3_moe",
+    "text-generation",
+    "compression",
+    "expert-merging",
+    "moe",
+    "heretic",
+    "uncensored",
+    "decensored",
+    "abliterated",
+    "conversational",
+    "base_model:SamsungSAILMontreal/Qwen3-30B-A3B-Instruct-2507-REAM",
+    "base_model:finetune:SamsungSAILMontreal/Qwen3-30B-A3B-Instruct-2507-REAM",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "6986083a26dce78034a697ac",
+   "id": "catplusplus/Qwen3-VL-30B-A3B-Instruct-Heretic-NVFP4",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "6985407275bae5a56e9f4944",
+      "id": "catplusplus/Qwen3-VL-30B-A3B-Instruct-Heretic"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-02-06T15:33:37.000Z",
+   "likes": 1,
+   "downloads": 19,
+   "safetensors": {
+    "total": 17990854256
+   },
+   "tags": [
+    "safetensors",
+    "qwen3_vl_moe",
+    "uncensored",
+    "heretic",
+    "not-for-all-audiences",
+    "base_model:catplusplus/Qwen3-VL-30B-A3B-Instruct-Heretic",
+    "base_model:quantized:catplusplus/Qwen3-VL-30B-A3B-Instruct-Heretic",
+    "license:apache-2.0",
+    "8-bit",
+    "compressed-tensors",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "69bead4dd8eb619ac0a6f3a4",
+   "id": "Sabomako/Qwen3-Omni-30B-A3B-Thinking-heretic-AWQ-8bit",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "69bc37f2500f2a3a9457f851",
+      "id": "Sabomako/Qwen3-Omni-30B-A3B-Thinking-heretic"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-03-21T15:16:29.000Z",
+   "likes": 0,
+   "downloads": 19,
+   "safetensors": {
+    "total": 10230774768
+   },
+   "tags": [
+    "safetensors",
+    "qwen3_omni_moe",
+    "any-to-any",
+    "base_model:Sabomako/Qwen3-Omni-30B-A3B-Thinking-heretic",
+    "base_model:quantized:Sabomako/Qwen3-Omni-30B-A3B-Thinking-heretic",
+    "compressed-tensors",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "699f2d425f3bd7d354aa81d6",
+   "id": "sh0ck0r/Qwen3-VL-30B-A3B-Thinking-patched-v2-fixed2-heretic",
+   "gated": false,
+   "lastModified": "2026-02-25T17:14:50.000Z",
+   "likes": 0,
+   "downloads": 18,
+   "safetensors": {
+    "total": 31070754032
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3_vl_moe",
+    "image-text-to-text",
+    "conversational",
+    "arxiv:1910.09700",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "69a236dc6b4cb51eb6dfb76d",
+   "id": "cleannrestorellc/Qwen3-Coder-30B-A3B-IT-Heretic-Q5_K_M-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "69412fd6f116f0dc26552a43",
+      "id": "TitleOS/Qwen3-Coder-30B-A3B-IT-Heretic"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-02-28T00:29:16.000Z",
+   "likes": 0,
+   "downloads": 16,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 21725577088,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "heretic",
+    "uncensored",
+    "decensored",
+    "abliterated",
+    "coder",
+    "llama-cpp",
+    "gguf-my-repo",
+    "text-generation",
+    "base_model:TitleOS/Qwen3-Coder-30B-A3B-IT-Heretic",
+    "base_model:quantized:TitleOS/Qwen3-Coder-30B-A3B-IT-Heretic",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "69841014036f5289e47a6d86",
+   "id": "catplusplus/Qwen3-VL-30B-A3B-Thinking-Heretic-NVFP4",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "69821ab45dfe90888c326703",
+      "id": "catplusplus/Qwen3-VL-30B-A3B-Thinking-Heretic"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-02-05T03:41:11.000Z",
+   "likes": 0,
+   "downloads": 15,
+   "safetensors": {
+    "total": 17990854256
+   },
+   "tags": [
+    "safetensors",
+    "qwen3_vl_moe",
+    "uncensored",
+    "heretic",
+    "not-for-all-audiences",
+    "base_model:catplusplus/Qwen3-VL-30B-A3B-Thinking-Heretic",
+    "base_model:quantized:catplusplus/Qwen3-VL-30B-A3B-Thinking-Heretic",
+    "license:apache-2.0",
+    "8-bit",
+    "compressed-tensors",
+    "region:us"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+{
+ "url": "https://pirateface.co/api/torrents?repo=mlabonne%2FQwen3-30B-A3B-abliterated",
+ "status": 200,
+ "body": {
+  "repoId": "mlabonne/Qwen3-30B-A3B-abliterated",
+  "revision": "ff53d83fc3c623e63eefcf933bd8298f32b8ebf6",
+  "seeders": 0,
+  "leechers": 0,
+  "hf": true,
+  "quant": "26541f160d3f0629826ea98e87ce9e60",
+  "infohash": "b36f2a52ef3c9cab6b6673aa7434ae52f0f376a4",
+  "magnet": "magnet:?xt=urn:btih:b36f2a52ef3c9cab6b6673aa7434ae52f0f376a4&xt=urn:btmh:1220f8a924dbc8122cc5fab39bcfa999a9185dad4d09312ea8a7e436bd09fb9881e3&tr=udp%3A%2F%2Ftracker.pirateface.co%3A6969%2Fannounce&tr=http%3A%2F%2Ftracker.pirateface.co%3A6969%2Fannounce&ws=https%3A%2F%2Fpirateface.co%2Fapi%2Fws%2Fmlabonne%2FQwen3-30B-A3B-abliterated%2Fff53d83fc3c623e63eefcf933bd8298f32b8ebf6%2F",
+  "torrent": "/api/torrents/b36f2a52ef3c9cab6b6673aa7434ae52f0f376a4.torrent"
+ }
+}

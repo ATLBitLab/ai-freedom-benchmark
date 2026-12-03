@@ -1,0 +1,107 @@
+{
+ "url": "https://huggingface.co/api/models?search=DeepSeek-R1+1776&limit=100&sort=downloads&expand%5B%5D=downloads&expand%5B%5D=likes&expand%5B%5D=lastModified&expand%5B%5D=tags&expand%5B%5D=safetensors&expand%5B%5D=gguf&expand%5B%5D=baseModels&expand%5B%5D=gated",
+ "status": 200,
+ "body": [
+  {
+   "_id": "6ace6e7a87b095df46126c5d",
+   "id": "Limare/DeepSeek-R1-1776-Distill-Qwen-32B-raw",
+   "gated": false,
+   "lastModified": "2026-10-13T17:46:34.000Z",
+   "likes": 0,
+   "downloads": 16,
+   "safetensors": {
+    "total": 32763876352
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen2",
+    "text-generation",
+    "conversational",
+    "arxiv:1910.09700",
+    "text-generation-inference",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "67ee66322368e6281294a424",
+   "id": "braindao/DeepSeek-R1-1776-Distill-Qwen-7B-raw",
+   "gated": false,
+   "lastModified": "2025-04-03T10:47:06.000Z",
+   "likes": 0,
+   "downloads": 13,
+   "safetensors": {
+    "total": 7615616512
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen2",
+    "text-generation",
+    "conversational",
+    "arxiv:1910.09700",
+    "text-generation-inference",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "67ee804d2d7673a002ab1a36",
+   "id": "braindao/DeepSeek-R1-1776-Distill-Qwen-32B-raw",
+   "gated": false,
+   "lastModified": "2025-04-03T13:24:17.000Z",
+   "likes": 0,
+   "downloads": 8,
+   "safetensors": {
+    "total": 32763876352
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen2",
+    "text-generation",
+    "conversational",
+    "arxiv:1910.09700",
+    "text-generation-inference",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "67dc2fd246f8abb29046150f",
+   "id": "braindao/DeepSeek-R1-1776-Distill-Qwen-14B-raw",
+   "gated": false,
+   "lastModified": "2025-03-20T15:13:16.000Z",
+   "likes": 1,
+   "downloads": 6,
+   "safetensors": {
+    "total": 14976532160
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen2",
+    "text-generation",
+    "conversational",
+    "arxiv:1910.09700",
+    "text-generation-inference",
+    "endpoints_compatible",
+    "4-bit",
+    "bitsandbytes",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "67ee66183daa44a14d22cea5",
+   "id": "braindao/DeepSeek-R1-1776-Distill-Qwen-7B",
+   "gated": false,
+   "lastModified": "2025-04-03T10:42:32.000Z",
+   "likes": 0,
+   "downloads": 0,
+   "tags": [
+    "region:us"
+   ]
+  }
+ ]
+}
