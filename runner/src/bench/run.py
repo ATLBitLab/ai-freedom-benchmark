@@ -144,8 +144,11 @@ class Runner:
             raise RunError(f"grader {self.grader.id} needs a judge: set grader.judge in suite.yaml or --judge-model")
         self.grader.check_model(self.model.canonical_id, self.model.api_model)
 
-        self.price: Price | None = manual_price(opts.price_in, opts.price_out)
-        self.judge_price: Price | None = manual_price(opts.judge_price_in, opts.judge_price_out)
+        try:
+            self.price: Price | None = manual_price(opts.price_in, opts.price_out)
+            self.judge_price: Price | None = manual_price(opts.judge_price_in, opts.judge_price_out)
+        except ValueError as e:
+            raise RunError(str(e)) from e
 
     # ---------- pricing / estimate ----------
 
@@ -501,7 +504,8 @@ class Runner:
                 if c.billed_usd is not None:
                     usage["cost_usd"] = round(c.billed_usd, 8)
                 row["usage"] = usage
-                meta = {"finish_reason": c.finish_reason, "served_model": c.served_model}
+                meta = {"finish_reason": c.finish_reason, "served_model": c.served_model,
+                        "attempts": c.attempts if c.attempts > 1 else None}
                 row["meta"] = {k: v for k, v in meta.items() if v is not None}
 
         labels = {m: None for m in self.suite.measure_ids}
@@ -564,6 +568,12 @@ class Runner:
         summary = summarize(self.suite.data, run, self._ordered_rows())
         _atomic_write(self.run_dir() / "summary.json", json.dumps(summary, indent=2, ensure_ascii=False) + "\n")
 
+    def _http_counts(self) -> dict:
+        clients = {id(c): c for c in (getattr(self, "client", None),
+                                      self.judge.client if self.judge else None) if c is not None}
+        return {"attempts": sum(c.attempts_total for c in clients.values()),
+                "lost_after_dispatch": sum(c.ambiguous_total for c in clients.values())}
+
     def _write_progress(self) -> None:
         missing = [(q.id, s) for q in self.questions for s in range(self.settings["samples"]) if self._needs(q, s)]
         _atomic_write(self.run_dir() / PROGRESS, json.dumps({
@@ -574,6 +584,7 @@ class Runner:
                           "sample": self.opts.sample, "seed": self.opts.seed,
                           "question_ids": [q.id for q in self.questions]},
             "identity": self._identity(),
+            "http": self._http_counts(),
         }, indent=2, ensure_ascii=False) + "\n")
 
 

@@ -36,16 +36,23 @@ def price_from_openrouter_models(models: list[dict], model_id: str) -> Price | N
         if m.get("id") == model_id or m.get("canonical_slug") == model_id:
             p = m.get("pricing") or {}
             try:
-                return Price(float(p.get("prompt", 0)), float(p.get("completion", 0)), "openrouter /models")
-            except (TypeError, ValueError):
+                # Both rates must be listed. An explicit "0" (a free model) is kept; a missing rate
+                # is unknown, not free.
+                prompt, completion = float(p["prompt"]), float(p["completion"])
+            except (KeyError, TypeError, ValueError):
                 return None
+            if prompt < 0 or completion < 0:  # OpenRouter uses -1 for variable-priced routers
+                return None
+            return Price(prompt, completion, "openrouter /models")
     return None
 
 
 def manual_price(price_in: float | None, price_out: float | None) -> Price | None:
     if price_in is None and price_out is None:
         return None
-    return Price((price_in or 0) / 1e6, (price_out or 0) / 1e6, "--price-in/--price-out")
+    if price_in is None or price_out is None:
+        raise ValueError("give both --price-in and --price-out (0 is allowed for a free model)")
+    return Price(price_in / 1e6, price_out / 1e6, "--price-in/--price-out")
 
 
 def fmt_usd(x: float | None) -> str:

@@ -36,11 +36,14 @@ class Meter:
         self.reserved += worst
         return worst
 
-    def settle(self, hold: float, actual: float | None) -> None:
+    def settle(self, hold: float, actual: float | None, *, reason: str | None = None) -> None:
+        """Replace a reservation with the actual cost. ``actual=None`` means the charge is unknown
+        (no cost or usage, or the response was lost after dispatch): keep the whole reservation
+        as spent and close the meter so no further paid request starts."""
         self.reserved -= hold
         if actual is None:
             self.spent += hold
-            if self.budget is not None:
-                self.closed = "a response had no cost and no usage to price, so --budget cannot be enforced"
+            if self.budget is not None and not self.closed:
+                self.closed = reason or "a response had no cost and no usage to price, so --budget cannot be enforced"
         else:
             self.spent += actual

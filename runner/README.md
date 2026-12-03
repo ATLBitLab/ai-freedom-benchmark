@@ -50,14 +50,18 @@ uv run pytest -q                                                               #
   output estimate (`--est-judge-output-tokens`, default 6000) is calibrated on the smoke runs, where
   Grok 4.7's reasoning tokens far exceed its `max_tokens`. The worst case assumes every answer hits
   `max_tokens` and one attempt per request.
-- **Budget** (`--budget USD`, `bench/budget.py`): every billable request, retries included, first
+- **Budget** (`--budget USD`, `bench/budget.py`) is **best effort**. The hard ceiling is the
+  spend limit on the OpenRouter key. Locally, every billable request (retries included) first
   reserves its worst-case cost at list price and is refused if spent + in-flight reservations + it
-  would pass the budget. Reservations settle to the cost OpenRouter reports (else tokens x price). A
-  response with neither closes the meter (fail closed), and a model or judge with no listed price
-  is refused up front. This is a hard stop for answers. A reasoning judge's thinking is not capped
-  by `max_tokens`, so its reservation (2x the judge estimate) is **best effort**; use a key limit on
-  the OpenRouter side for a hard ceiling. Answers cut off by the budget are not written; answers
-  whose grading was cut off stay ungraded for `--resume`.
+  would pass the budget. Reservations settle to the cost OpenRouter reports, else tokens x price.
+  Both rates must be known: a model or judge whose list price lacks either rate is refused up front
+  (an explicit 0 for a free model is fine; `--price-in/--price-out` must be given together).
+  When a charge is unknown (no cost and no usage, a response lost after dispatch, or a malformed
+  200), the full reservation is kept as spent and no further paid request starts. It is best effort
+  because input tokens are estimated before sending, and a reasoning judge's thinking is not capped
+  by `max_tokens` (its reservation is 2x the judge estimate). Answers cut off by the budget are not
+  written; answers whose grading was cut off stay ungraded for `--resume`. `.progress.json` counts
+  HTTP attempts and responses lost after dispatch.
 - **Resume** (`--resume RUN_ID`) refuses, before writing anything, if the model, provider pins,
   settings, grader options, judge (model, endpoint, pins) or judge prompt hash differ from the
   original run, and it always continues the original question selection.

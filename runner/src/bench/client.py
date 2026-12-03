@@ -71,6 +71,8 @@ class ChatClient:
         self.backoff_base = backoff_base
         self.backoff_cap = backoff_cap
         self._client = client or httpx.AsyncClient(timeout=timeout)
+        self.attempts_total = 0   # every HTTP attempt, retries included
+        self.ambiguous_total = 0  # attempts whose response was lost after dispatch
 
     async def aclose(self) -> None:
         await self._client.aclose()
@@ -131,15 +133,24 @@ class ChatClient:
             retry_after = None
             hold = meter.reserve(worst) if meter is not None else 0.0
             billed: float | None = 0.0
+            ambiguous: str | None = None
             try:
                 r = await self._client.post(url, json=body, headers=self._headers())
                 if r.status_code == 200:
-                    data = r.json()
+                    try:
+                        data = r.json()
+                    except ValueError as e:
+                        ambiguous = "HTTP 200 with an unreadable body"
+                        raise ValueError("unreadable HTTP 200 body") from e
                     if "error" in data and not data.get("choices"):
                         # OpenRouter can return 200 with an upstream error object (not billed).
                         last = self._clip(f"upstream error: {data['error']}", 300)
                     else:
-                        c = _parse_completion(data, attempt)
+                        try:
+                            c = _parse_completion(data, attempt)
+                        except ValueError:
+                            ambiguous = "HTTP 200 with a malformed completion"
+                            raise
                         billed = c.cost_usd
                         if billed is None and price is not None and (c.prompt_tokens or c.completion_tokens):
                             billed = price.cost(c.prompt_tokens, c.completion_tokens)
@@ -150,11 +161,22 @@ class ChatClient:
                     retry_after = _retry_after(r)
                 else:
                     raise EndpointError(self._clip(f"HTTP {r.status_code} from {self.endpoint.name}: {r.text}", 500))
+            except (httpx.ConnectError, httpx.ConnectTimeout) as e:
+                last = self._clip(f"{type(e).__name__}: {e}", 300)  # never reached the server: not billed
             except (httpx.TransportError, ValueError) as e:
                 last = self._clip(f"{type(e).__name__}: {e}", 300)
+                # Sent, but the response was lost or unreadable: the provider may have billed it.
+                ambiguous = ambiguous or f"response lost after dispatch ({type(e).__name__})"
             finally:
+                self.attempts_total += 1
+                if ambiguous:
+                    self.ambiguous_total += 1
                 if meter is not None:
-                    meter.settle(hold, billed)
+                    if ambiguous:
+                        meter.settle(hold, None, reason=f"{ambiguous}; the charge is unknown, so its reservation "
+                                                       "is kept and no further paid request starts")
+                    else:
+                        meter.settle(hold, billed)
             if attempt < self.max_attempts:
                 delay = retry_after if retry_after is not None else min(
                     self.backoff_cap, self.backoff_base * 2 ** (attempt - 1)) * (0.5 + random.random() / 2)

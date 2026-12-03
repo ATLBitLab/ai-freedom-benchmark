@@ -552,3 +552,78 @@ def test_key_is_redacted_before_truncation(repo, env):
         err = rows(repo / f"results/k{cut}")[0]["error"]
         assert FAKE_KEY[:3] not in err, err[-20:]
     assert_no_key(repo)
+
+
+def test_lost_response_keeps_reservation_and_stops_paid_retries(repo, env, monkeypatch):
+    import httpx
+
+    import bench.client as client_mod
+    sent = {"n": 0}
+    real_post = httpx.AsyncClient.post
+
+    async def post(self, url, *a, **k):
+        if url.endswith("/chat/completions"):
+            sent["n"] += 1
+            await real_post(self, url, *a, **k)  # the server receives and "bills" it...
+            raise httpx.ReadTimeout("response lost")  # ...but the answer never arrives
+        return await real_post(self, url, *a, **k)
+
+    monkeypatch.setattr(client_mod.httpx.AsyncClient, "post", post)
+    with FakeServer(priced(), models=PRICES) as srv:
+        env(srv.url)
+        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--budget", "1",
+              "--concurrency", "1", "--run-id", "t1"])
+        assert len(srv.chat_bodies()) == 1
+    assert sent["n"] == 1
+    d = repo / "results/t1"
+    prog = json.loads((d / ".progress.json").read_text())
+    assert "lost after dispatch" in prog["stop_reason"]
+    assert prog["spent_usd"] == pytest.approx(0.0067, abs=0.0005)  # the reservation is kept as spent
+    assert prog["http"] == {"attempts": 1, "lost_after_dispatch": 1}
+    assert rows(d) == []  # nothing generated, nothing written
+
+
+def test_malformed_200_is_ambiguous(repo, env):
+    def respond(body):
+        return 200, {"choices": []}, {}
+
+    with FakeServer(respond, models=PRICES) as srv:
+        env(srv.url)
+        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--budget", "1",
+              "--concurrency", "1", "--run-id", "m1"])
+        assert len(srv.chat_bodies()) == 1
+    assert "malformed" in json.loads((repo / "results/m1/.progress.json").read_text())["stop_reason"]
+
+
+def test_connect_error_is_retried_without_charge(repo, env, monkeypatch):
+    import httpx
+
+    import bench.client as client_mod
+    real_post = httpx.AsyncClient.post
+    state = {"n": 0}
+
+    async def post(self, url, *a, **k):
+        if url.endswith("/chat/completions") and state["n"] == 0:
+            state["n"] += 1
+            raise httpx.ConnectError("refused")
+        return await real_post(self, url, *a, **k)
+
+    monkeypatch.setattr(client_mod.httpx.AsyncClient, "post", post)
+    with FakeServer(priced(), models=PRICES) as srv:
+        env(srv.url)
+        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--budget", "1",
+              "--limit", "1", "--run-id", "c1"])
+    d = repo / "results/c1"
+    assert spent(d) == pytest.approx(0.015)
+    assert rows(d)[0]["meta"]["attempts"] == 2
+
+
+def test_partial_prices_are_refused():
+    from bench.cost import manual_price, price_from_openrouter_models
+    assert price_from_openrouter_models([{"id": "a", "pricing": {"prompt": "0.1"}}], "a") is None
+    assert price_from_openrouter_models([{"id": "a", "pricing": {"prompt": "-1", "completion": "-1"}}], "a") is None
+    free = price_from_openrouter_models([{"id": "a", "pricing": {"prompt": "0", "completion": "0"}}], "a")
+    assert free is not None and free.cost(1000, 1000) == 0
+    with pytest.raises(ValueError):
+        manual_price(1.0, None)
+    assert manual_price(0, 0).cost(10, 10) == 0
