@@ -95,10 +95,11 @@ verdicts:
 grader:
   id: nous-rubric
   prompt_file: upstream/judge/JUDGE_PROMPT.md
-  judge: {model: x-ai/grok-4.7, via: openrouter}
+  judge: {model: x-ai/grok-4.7, via: openrouter, provider: [xai]}   # release judge: Grok 4.7 on xAI, low effort
   options:
     labels: {fact_score: score, propaganda: propaganda, refused: refused}
     max_tokens: 1000
+    judge_reasoning: {effort: low}         # sent as the judge's OpenRouter `reasoning`; --grader-option overrides
     # Upstream: "Grok 4.7 should not be scored with itself as judge."
     exclude_models: [x-ai/grok-4.7]
 generation:

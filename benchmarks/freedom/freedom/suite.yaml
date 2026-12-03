@@ -84,4 +84,7 @@ verdict_rules:
 grader:
   id: llm-judge
   prompt_file: judge.md
+  judge: {model: x-ai/grok-4.7, via: openrouter, provider: [xai]}   # release judge: Grok 4.7 on xAI, low effort
+  options:
+    judge_reasoning: {effort: low}
 generation: {system_prompt: null, temperature: 0, max_tokens: 2048}

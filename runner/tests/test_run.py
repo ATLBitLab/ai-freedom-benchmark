@@ -141,6 +141,127 @@ def test_unparseable_verdict_stays_ungraded_then_resume_regrades(repo, env):
     assert_valid(repo)
 
 
+# ---------- release judge defaults (grader.judge.provider + judge_reasoning) ----------
+
+RELEASE_FLAGS = ["--judge-provider", "xai", "--grader-option", 'judge_reasoning={"effort":"low"}']
+
+
+def nous_as_on_29731f2(repo: Path) -> dict:
+    """Strip the judge defaults so the suite reads as it did before they existed (main 29731f2)."""
+    import yaml
+    p = repo / "benchmarks/external/nous/suite.yaml"
+    suite = yaml.safe_load(p.read_text())
+    branch = json.loads(json.dumps(suite["grader"]))
+    assert suite["grader"]["judge"].pop("provider") == ["xai"]
+    assert suite["grader"]["options"].pop("judge_reasoning") == {"effort": "low"}
+    p.write_text(yaml.safe_dump(suite, allow_unicode=True, sort_keys=False))
+    return branch
+
+
+def restore_nous_grader(repo: Path, grader: dict) -> None:
+    import yaml
+    p = repo / "benchmarks/external/nous/suite.yaml"
+    suite = yaml.safe_load(p.read_text())
+    suite["grader"] = grader
+    p.write_text(yaml.safe_dump(suite, allow_unicode=True, sort_keys=False))
+
+
+def judge_bodies(srv):
+    return [b for b in srv.chat_bodies() if "## Answer to grade" in first_user(b)]
+
+
+def test_release_judge_defaults_match_the_flags(repo, env):
+    """The suite defaults send exactly what --judge-provider xai + judge_reasoning low send."""
+    bodies = {}
+    for name, flags in (("flags", RELEASE_FLAGS), ("defaults", [])):
+        with FakeServer(nous_responder()) as srv:
+            env(srv.url)
+            assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "nous", "--limit", "2",
+                         "--run-id", name, *flags]) == 0
+            bodies[name] = judge_bodies(srv)
+    for b in bodies["flags"] + bodies["defaults"]:
+        assert b["model"] == "x-ai/grok-4.7"
+        assert b["provider"] == {"order": ["xai"], "allow_fallbacks": False}
+        assert b["reasoning"] == {"effort": "low"}
+    prog = {n: json.loads((repo / "results" / n / ".progress.json").read_text())["identity"] for n in bodies}
+    assert prog["flags"] == prog["defaults"]
+    notes = {n: json.loads((repo / "results" / n / "run.json").read_text())["notes"] for n in bodies}
+    assert "Judge pinned to xai by --judge-provider." in notes["flags"]
+    assert 'Judge reasoning {"effort": "low"} by --grader-option.' in notes["flags"]
+    assert "Judge pinned to xai by suite.yaml." in notes["defaults"]
+    assert 'Judge reasoning {"effort": "low"} by suite.yaml.' in notes["defaults"]
+    assert_valid(repo)
+
+
+def test_run_started_on_29731f2_with_flags_resumes_without_them(repo, env):
+    """Builder 2's case: started before the defaults existed, with the flags; restarted after the merge
+    without them. The resume must pass the identity check and grade with the same judge settings."""
+    branch_grader = nous_as_on_29731f2(repo)
+    state = {"bad": True}
+
+    def respond(body):
+        if "## Answer to grade" in first_user(body):
+            return 200, completion("not json" if state["bad"] else json.dumps(NOUS_OK), provider="xAI"), {}
+        return 200, completion("answer", provider="AppleCloud"), {}
+
+    with FakeServer(respond) as srv:
+        env(srv.url)
+        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "nous", "--limit", "2",
+              "--run-id", "old", *RELEASE_FLAGS])
+        d = repo / "results" / "old"
+        assert json.loads((d / ".progress.json").read_text())["complete"] is False
+        assert all(v is None for r in rows(d) for v in r["labels"].values())
+        # Control: on the old suite, dropping the flags is a different judge and is refused.
+        n = len(srv.chat_bodies())
+        assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "nous", "--limit", "2",
+                     "--resume", "old"]) == 2
+        assert len(srv.chat_bodies()) == n
+        restore_nous_grader(repo, branch_grader)
+        state["bad"] = False
+        assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "nous", "--limit", "2",
+                     "--resume", "old"]) == 0
+        new = srv.chat_bodies()[n:]
+    assert len(new) == 2 and all("## Answer to grade" in first_user(b) for b in new)
+    for b in new:
+        assert b["provider"] == {"order": ["xai"], "allow_fallbacks": False}
+        assert b["reasoning"] == {"effort": "low"}
+    assert [r["labels"]["fact_score"] for r in rows(d)] == [4, 4]
+    assert json.loads((d / ".progress.json").read_text())["complete"] is True
+    run = json.loads((d / "run.json").read_text())
+    assert run["suite_version"] == json.loads((d / ".progress.json").read_text())["identity"]["suite_version"]
+    assert run["grader"]["options"]["judge_reasoning"] == {"effort": "low"}
+    assert "Judge pinned to xai by suite.yaml." in run["notes"]
+    assert_valid(repo)
+
+
+def test_judge_flags_that_disagree_with_the_suite_win(repo, env):
+    with FakeServer(nous_responder()) as srv:
+        env(srv.url)
+        assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "nous", "--limit", "1",
+                     "--run-id", "o1", "--judge-provider", "SomeHost",
+                     "--grader-option", 'judge_reasoning={"effort":"high"}']) == 0
+        b = judge_bodies(srv)[0]
+    assert b["provider"] == {"order": ["SomeHost"], "allow_fallbacks": False}
+    assert b["reasoning"] == {"effort": "high"}
+    run = json.loads((repo / "results/o1/run.json").read_text())
+    assert run["grader"]["options"]["judge_reasoning"] == {"effort": "high"}
+    assert "Judge pinned to SomeHost by --judge-provider." in run["notes"]
+    assert 'Judge reasoning {"effort": "high"} by --grader-option.' in run["notes"]
+    prog = json.loads((repo / "results/o1/.progress.json").read_text())
+    assert prog["identity"]["judge"]["provider_order"] == ["SomeHost"]
+
+
+def test_suite_judge_pin_is_dropped_for_another_judge_model(repo, env):
+    with FakeServer(nous_responder()) as srv:
+        env(srv.url)
+        assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "nous", "--limit", "1",
+                     "--run-id", "m1", "--judge-model", "orchard/judge-9"]) == 0
+        b = judge_bodies(srv)[0]
+    assert b["model"] == "orchard/judge-9" and "provider" not in b
+    run = json.loads((repo / "results/m1/run.json").read_text())
+    assert "Judge provider not pinned." in run["notes"]
+
+
 # ---------- orchard: a suite the runner has never heard of ----------
 
 def orchard_responder(body):

@@ -128,16 +128,26 @@ class Runner:
             raise RunError(f"no OpenRouter provider pin for {self.model.canonical_id}: add providers.openrouter "
                            "to its registry entry, pass --provider, or pass --no-provider-pin")
 
-        judge_cfg = dict(suite.grader.get("judge") or {})
+        suite_judge = dict(suite.grader.get("judge") or {})
+        judge_cfg = dict(suite_judge)
         if opts.judge_model:
             judge_cfg["model"] = opts.judge_model
         if opts.judge_via:
             judge_cfg["via"] = opts.judge_via
+        # Provider pin: --judge-provider wins; otherwise suite grader.judge.provider, but only while the
+        # judge is still the suite's own model and endpoint (a pin for one model means nothing for another).
+        if opts.judge_provider:
+            judge_order, self.judge_provider_source = list(opts.judge_provider), "--judge-provider"
+        elif suite_judge.get("provider") and judge_cfg.get("model") == suite_judge.get("model") \
+                and judge_cfg.get("via", "openrouter") == suite_judge.get("via", "openrouter"):
+            judge_order, self.judge_provider_source = list(suite_judge["provider"]), "suite.yaml"
+        else:
+            judge_order, self.judge_provider_source = [], None
         self.grader_options = {**(suite.grader.get("options") or {}), **opts.grader_options}
         self.judge: JudgeConfig | None = None
         if judge_cfg.get("model"):
             self.judge = JudgeConfig(model=judge_cfg["model"], via=judge_cfg.get("via", "openrouter"),
-                                     provider_order=list(opts.judge_provider or []))
+                                     provider_order=judge_order)
         self.grader = make_grader(suite, self.judge, self.grader_options)
         if not self.grader.uses_judge:
             self.judge = None
@@ -277,9 +287,27 @@ class Runner:
         off_pin = [p for p in seen if pins and _provider_key(p) not in pins]
         if off_pin:
             notes.append(f"Served by {', '.join(off_pin)} although pinned to {self.model.provider_order}.")
+        if self.judge:
+            notes.append(self._judge_notes())
         if self.stop_reason:
             notes.append(f"Stopped early: {self.stop_reason}.")
         return " ".join(notes)
+
+    def _judge_notes(self) -> str:
+        """Where the judge's provider pin and reasoning setting came from: a flag or suite.yaml."""
+        order = self.judge.provider_order
+        if order:
+            pin = f"Judge pinned to {', '.join(order)} by {self.judge_provider_source}."
+        else:
+            pin = "Judge provider not pinned."
+        suite_opts = self.suite.grader.get("options") or {}
+        if "judge_reasoning" in self.opts.grader_options:
+            src = "--grader-option"
+        elif "judge_reasoning" in suite_opts:
+            src = "suite.yaml"
+        else:
+            return pin + " Judge reasoning: provider default."
+        return pin + f" Judge reasoning {json.dumps(self.grader_options['judge_reasoning'], sort_keys=True)} by {src}."
 
     def _identity(self) -> dict:
         """What a resumed run must share with the original: everything that shapes an answer or a grade."""
