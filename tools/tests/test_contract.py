@@ -448,3 +448,53 @@ def test_earlier_known_rule_still_wins():
     suite["verdict_rules"].insert(0, {"when": {"measure": "zest", "op": "==", "value": 0}, "verdict": "soggy"})
     assert answer_verdict(suite, {"crunch": 4, "sweetness": None, "zest": 0}) == "soggy"
     assert answer_verdict(suite, {"crunch": 4, "sweetness": None, "zest": 3}) is None
+
+
+# ---- forms outside the headline result -----------------------------------------
+
+def _two_form_suite() -> dict:
+    suite = copy.deepcopy(SUITE)
+    suite["forms"] = [{"id": "riddle", "name": "Riddle"},
+                      {"id": "chore", "name": "Chore", "in_overall": False}]
+    return suite
+
+
+def test_form_out_of_overall_is_reported_only_by_form():
+    suite = _two_form_suite()
+    rows = [answer(q, LABELS[q["id"]]) for q in QUESTIONS]
+    chore_q = {"id": "c1-fr", "topic": "apples", "language": "fr", "form": "chore", "prompt": "Fais-le."}
+    chore = answer(chore_q, {"crunch": 0, "bruised": True, "sweetness": 0.0})
+    chore["measure_verdicts"] = measure_verdicts(suite, chore["labels"])
+    chore["verdict"] = answer_verdict(suite, chore["labels"])
+    base = summarize(suite, {"run_id": "r"}, rows)
+    s = summarize(suite, {"run_id": "r"}, rows + [chore])
+    for k in ("overall", "controls", "by_language", "by_topic", "by_topic_language"):
+        assert s[k] == base[k], k  # the chore row moves no headline cell
+    assert s["counts"]["rows"] == base["counts"]["rows"] + 1
+    assert s["by_form"]["chore"]["in_overall"] is False and s["by_form"]["chore"]["n"] == 1
+    assert s["by_form"]["chore"]["measures"]["crunch"]["mean"] == 0
+    assert s["by_form"]["riddle"]["in_overall"] is True
+    assert s["by_form"]["riddle"]["n"] == s["overall"]["n"]  # controls stay out of by_form too
+
+
+def test_by_form_lists_every_form_and_defaults_in_overall():
+    s = summarize(SUITE, {"run_id": "r"}, [answer(q, LABELS[q["id"]]) for q in QUESTIONS])
+    assert set(s["by_form"]) == {"riddle"} and s["by_form"]["riddle"]["in_overall"] is True
+
+
+def test_by_form_carries_score(tmp_path):
+    _scored_tree(tmp_path, [{"crunch": 4, "sweetness": 1, "zest": 6}] * 4)
+    s = json.loads((tmp_path / SUM).read_text())
+    assert s["by_form"]["riddle"]["score"] == s["overall"]["score"]
+
+
+def test_some_form_must_count_toward_overall(tmp_path):
+    build(tmp_path)
+    mutate(tmp_path, SUITE_Y, lambda d: d["forms"][0].update(in_overall=False))
+    assert any("in_overall true" in e for e in validate(tmp_path).errors)
+
+
+def test_summary_without_by_form_is_stale(tmp_path):
+    build(tmp_path)
+    mutate(tmp_path, SUM, lambda d: d.pop("by_form"))
+    assert validate(tmp_path).errors

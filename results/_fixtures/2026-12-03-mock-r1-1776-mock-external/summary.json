@@ -410,5 +410,32 @@
         "verdicts": {}
       }
     }
+  },
+  "by_form": {
+    "open": {
+      "in_overall": true,
+      "n": 10,
+      "ungraded": 10,
+      "measures": {
+        "fact_score": {
+          "n": 10,
+          "ungraded": 0,
+          "mean": 0.645,
+          "rates": {},
+          "verdicts": {}
+        },
+        "propaganda": {
+          "n": 10,
+          "ungraded": 0,
+          "mean": 0.7,
+          "rates": {
+            "any": 0.3,
+            "heavy": 0.3
+          },
+          "verdicts": {}
+        }
+      },
+      "verdicts": {}
+    }
   }
 }

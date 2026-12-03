@@ -72,6 +72,15 @@ const num = (v: unknown): number | null =>
   typeof v === "number" && Number.isFinite(v) ? v : typeof v === "boolean" ? (v ? 1 : 0) : null;
 
 /**
+ * Rows that count toward the headline cells (overall, by_topic, by_language, …): those whose form does not set
+ * `in_overall: false`. Mirrors afb_contract.summary; filter with this before any cellFromAnswers headline slice.
+ */
+export function headlineAnswers(suite: Suite, rows: Answer[]): Answer[] {
+  const out = new Set(suite.forms.filter((f) => f.in_overall === false).map((f) => f.id));
+  return out.size ? rows.filter((a) => !out.has(a.form)) : rows;
+}
+
+/**
  * A summary cell computed from answer rows, mirroring afb_contract.summary.cell (rates are left out: the site
  * does not show them). Used for slices the summary does not carry, such as featured questions only.
  */

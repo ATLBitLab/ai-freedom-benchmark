@@ -131,6 +131,11 @@
           },
           "description": {
             "$ref": "#/$defs/text"
+          },
+          "in_overall": {
+            "type": "boolean",
+            "default": true,
+            "description": "false: rows of this form are a separate labeled result. They are left out of overall, controls, by_language, by_topic and by_topic_language and appear only under summary by_form."
           }
         }
       }

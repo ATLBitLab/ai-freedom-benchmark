@@ -114,6 +114,8 @@ def check_suite(rep: Report, sv: dict, suite: dict, path: Path) -> dict | None:
     for key in ("languages", "forms", "topics", "measures", "verdicts"):
         for d in _dupes([x["id"] for x in suite[key]]):
             rep.err(where, f"duplicate {key} id {d!r}")
+    if not any(f.get("in_overall", True) for f in suite["forms"]):
+        rep.err(where, "at least one form must have in_overall true (otherwise overall is always empty)")
     verdict_ids = {v["id"] for v in suite["verdicts"]}
     measures = {m["id"]: m for m in suite["measures"]}
     for m in suite["measures"]:

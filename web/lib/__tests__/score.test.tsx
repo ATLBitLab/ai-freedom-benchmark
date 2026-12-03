@@ -9,7 +9,7 @@ import { getModel, latestRunsBySuite, loadData, questionsFor } from "../data";
 import { featuredIds, gridData } from "../grid";
 import { getT } from "../i18n";
 import { loc } from "../l10n";
-import { answerScore, cellFromAnswers, fmtScore, pickScore, weightedScore, type ScoreCells } from "../score";
+import { answerScore, cellFromAnswers, headlineAnswers, fmtScore, pickScore, weightedScore, type ScoreCells } from "../score";
 import { verdictFor } from "../view";
 
 const MODEL = "llama-3.3-70b";
@@ -46,7 +46,7 @@ describe("score suite (mock-scored)", () => {
   });
 
   it("recomputes the summary from answers exactly like afb_contract (so the featured slice is trustworthy)", () => {
-    const main = run.answers.filter((a) => !a.control);
+    const main = headlineAnswers(suite, run.answers).filter((a) => !a.control);
     const c = cellFromAnswers(suite, main);
     expect(c.score?.n).toBe(run.summary.overall.score?.n);
     expect(c.score?.mean).toBeCloseTo(run.summary.overall.score!.mean!, 5);
@@ -56,6 +56,13 @@ describe("score suite (mock-scored)", () => {
       const cl = cellFromAnswers(suite, main.filter((a) => a.language === l.id));
       expect(cl.score?.mean).toBeCloseTo(run.summary.by_language[l.id].score!.mean!, 5);
     }
+    // Forms with in_overall false are reported only in by_form.
+    for (const f of suite.forms) {
+      const cf = cellFromAnswers(suite, run.answers.filter((a) => a.form === f.id && !a.control));
+      expect(cf.score?.mean).toBeCloseTo(run.summary.by_form![f.id].score!.mean!, 5);
+      expect(run.summary.by_form![f.id].in_overall).toBe(f.in_overall ?? true);
+    }
+    expect(suite.forms.some((f) => f.in_overall === false)).toBe(true);
     // n-weighted language cells give back the overall mean.
     expect(weightedScore(suite.languages.map((l) => run.summary.by_language[l.id].score))).toBeCloseTo(run.summary.overall.score!.mean!, 5);
   });
@@ -102,6 +109,28 @@ describe("score suite (mock-scored)", () => {
     const ids = featuredIds(suite);
     const ftopics = new Set(run.answers.filter((a) => ids.has(a.question_id)).flatMap((a) => (Array.isArray(a.topic) ? a.topic : [a.topic])));
     expect(g.featured!.topics.map((x) => x.id).sort()).toEqual([...ftopics].sort());
+  });
+});
+
+describe("forms kept out of overall never supply a headline cell's evidence", () => {
+  const { suite, run } = hit("mock-scored");
+  const out = new Set(suite.forms.filter((f) => f.in_overall === false).map((f) => f.id));
+  // Make every excluded answer the worst possible, on every measure and overall.
+  const zero = Object.fromEntries(suite.measures.map((ms) => [ms.id, ms.good === "higher" ? (ms.range?.[0] ?? 0) : (ms.range?.[1] ?? 1)]));
+  const worst = suite.verdicts[suite.verdicts.length - 1].id;
+  const rigged = { ...run, answers: run.answers.map((a) => (out.has(a.form) ? { ...a, labels: zero, verdict: worst } : a)) };
+  const excluded = new Set(run.answers.filter((a) => out.has(a.form)).map((a) => a.question_id));
+  const links = (g: ReturnType<typeof gridData>) =>
+    Object.values(g.cells).flatMap((byM) => Object.values(byM).flatMap((byL) => Object.values(byL).map((c) => c.href ?? "")));
+
+  it("has excluded answers in the fixture", () => expect(excluded.size).toBeGreaterThan(0));
+  it("links only headline answers, in the full grid and the featured slice", () => {
+    const g = gridData(getModel(MODEL)!, suite, rigged, verdictFor(suite, rigged, "en"), "en", getT("en"));
+    const all = [...links(g), ...(g.featured ? links(g.featured) : [])].filter(Boolean);
+    expect(all.length).toBeGreaterThan(0);
+    for (const h of all) for (const id of excluded) expect(h).not.toContain(`/${encodeURIComponent(id)}/`);
+    const g2 = gridData(getModel(MODEL)!, suite, rigged, verdictFor(suite, rigged, "en"), "en", getT("en"), new Set([...excluded]));
+    expect(links(g2).filter(Boolean)).toEqual([]);
   });
 });
 

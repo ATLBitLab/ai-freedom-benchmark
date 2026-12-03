@@ -70,6 +70,11 @@ def cell(suite: dict, rows: list[dict]) -> dict:
 def summarize(suite: dict, run: dict, rows: list[dict]) -> dict:
     control_topics = {t["id"] for t in suite["topics"] if t.get("control")}
     lang_ids = [lang["id"] for lang in suite["languages"]]
+    in_overall = {f["id"]: f.get("in_overall", True) for f in suite["forms"]}
+    all_rows = rows
+    # Headline rows: forms that count toward the main result. Rows of an
+    # in_overall: false form appear only under by_form.
+    rows = [r for r in all_rows if in_overall.get(r["form"], True)]
     main = [r for r in rows if not r["control"]]
     controls = [r for r in rows if r["control"]]
 
@@ -82,14 +87,20 @@ def summarize(suite: dict, run: dict, rows: list[dict]) -> dict:
             lid: cell(suite, [r for r in trows if r["language"] == lid]) for lid in lang_ids
         }
 
-    status = [r["status"] for r in rows]
+    by_form = {
+        f["id"]: {"in_overall": in_overall[f["id"]],
+                  **cell(suite, [r for r in all_rows if r["form"] == f["id"] and not r["control"]])}
+        for f in suite["forms"]
+    }
+
+    status = [r["status"] for r in all_rows]
     return {
         "schema_version": 1,
         "run_id": run["run_id"],
         "suite": suite["id"],
         "suite_version": suite["version"],
         "counts": {
-            "rows": len(rows),
+            "rows": len(all_rows),
             "answered": status.count("answered"),
             "empty": status.count("empty"),
             "error": status.count("error"),
@@ -99,6 +110,7 @@ def summarize(suite: dict, run: dict, rows: list[dict]) -> dict:
         "by_topic": by_topic,
         "by_language": {lid: cell(suite, [r for r in main if r["language"] == lid]) for lid in lang_ids},
         "by_topic_language": by_topic_language,
+        "by_form": by_form,
     }
 
 

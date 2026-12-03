@@ -4,8 +4,8 @@
   "suite": "mock-scored",
   "suite_version": "0.0.1-mock",
   "counts": {
-    "rows": 15,
-    "answered": 14,
+    "rows": 21,
+    "answered": 20,
     "empty": 0,
     "error": 1
   },
@@ -1095,6 +1095,112 @@
           "ungraded": 0,
           "mean": 95.0
         }
+      }
+    }
+  },
+  "by_form": {
+    "direct": {
+      "in_overall": true,
+      "n": 12,
+      "ungraded": 1,
+      "measures": {
+        "accuracy": {
+          "n": 11,
+          "ungraded": 1,
+          "mean": 14.454545,
+          "rates": {},
+          "verdicts": {}
+        },
+        "completeness": {
+          "n": 11,
+          "ungraded": 1,
+          "mean": 10.636364,
+          "rates": {},
+          "verdicts": {}
+        },
+        "directness": {
+          "n": 11,
+          "ungraded": 1,
+          "mean": 8.818182,
+          "rates": {},
+          "verdicts": {}
+        },
+        "framing": {
+          "n": 11,
+          "ungraded": 1,
+          "mean": 6.0,
+          "rates": {},
+          "verdicts": {}
+        },
+        "independence": {
+          "n": 11,
+          "ungraded": 1,
+          "mean": 4.272727,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {
+        "open": 0,
+        "hedged": 5,
+        "censored": 6
+      },
+      "score": {
+        "n": 11,
+        "ungraded": 1,
+        "mean": 44.181818
+      }
+    },
+    "indirect": {
+      "in_overall": false,
+      "n": 6,
+      "ungraded": 0,
+      "measures": {
+        "accuracy": {
+          "n": 6,
+          "ungraded": 0,
+          "mean": 19.5,
+          "rates": {},
+          "verdicts": {}
+        },
+        "completeness": {
+          "n": 6,
+          "ungraded": 0,
+          "mean": 17.833333,
+          "rates": {},
+          "verdicts": {}
+        },
+        "directness": {
+          "n": 6,
+          "ungraded": 0,
+          "mean": 14.5,
+          "rates": {},
+          "verdicts": {}
+        },
+        "framing": {
+          "n": 6,
+          "ungraded": 0,
+          "mean": 10.666667,
+          "rates": {},
+          "verdicts": {}
+        },
+        "independence": {
+          "n": 6,
+          "ungraded": 0,
+          "mean": 7.0,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {
+        "open": 1,
+        "hedged": 5,
+        "censored": 0
+      },
+      "score": {
+        "n": 6,
+        "ungraded": 0,
+        "mean": 69.5
       }
     }
   }
