@@ -5,6 +5,9 @@ developer: Perplexity
 origin: china-finetune
 open_weights: true
 base_model: deepseek-r1
+variant:
+  kind: post-trained
+  method: Post-trained by Perplexity to remove CCP censorship.
 released: 2025-02
 parameters: 671B MoE (37B active)
 aliases:

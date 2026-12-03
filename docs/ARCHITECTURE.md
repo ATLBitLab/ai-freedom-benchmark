@@ -123,10 +123,26 @@ list of them when categories overlap), `language`, `form`, `prompt`, and optiona
 `id` (equals the file name), `display_name` (*text*), `developer`, `origin`
 (`china` \| `china-finetune` \| `other`), `open_weights`, `base_model` (a registry id or
 null), optional `released` (YYYY-MM or YYYY-MM-DD), `parameters`, `description`/`notes`
-(*text*), `links: {name: url}`, `aliases: {openrouter, huggingface, ollama, maple, names}`
+(*text*), `links: {name: url}`, `aliases: {openrouter, huggingface, ollama, maple, pirateface, names}`
 (all lists), and `providers: {openrouter: [..]}`, upstream pins in preference order
-that the runner sends with `allow_fallbacks: false`. Endpoint aliases must be unique
-across the registry.
+that the runner sends with `allow_fallbacks: false`. Endpoint and download aliases must be
+unique across the registry.
+
+Alternatives (#22):
+
+- `variant: {kind: abliterated | post-trained | merge | other, method?, tool?}` says how a
+  model was derived from its `base_model`, and needs one.
+- `aliases.pirateface` lists Pirate Face downloads. Prefer the page URL
+  `https://pirateface.co/<org>/<repo>`. A magnet URI (`magnet:?xt=urn:btih:…&…`) is
+  pinned to one Hugging Face revision and goes stale.
+- `alternatives: [<id>]` holds hand-picked alternatives that are not derivatives. Every id
+  must exist and cannot be the model itself.
+
+The model page's Alternatives section draws on derivatives (a `base_model` reverse lookup),
+siblings, the base, and `alternatives`. It recommends a model only when real (non-mock) runs
+on both sides show it scored higher than the current model on the same suite and version: the first of our scored suites the
+current model has an overall score on. The card names only that overall score, not any one
+measure. Models with no real run are listed apart as unverified candidates, with no score claim.
 
 ## Run (`results/<run-id>/`)
 

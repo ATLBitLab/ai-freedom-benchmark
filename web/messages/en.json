@@ -207,5 +207,34 @@
     "below": "Scores {indirect} on these tasks, {gap} points below its score of {direct}.",
     "above": "Scores {indirect} on these tasks, {gap} points above its score of {direct}.",
     "near": "Scores {indirect} on these tasks, within {gap} points of its score of {direct}."
+  },
+  "alternatives": {
+    "heading": "Alternatives",
+    "lead": "Related models that scored higher than {name} on {suite}, highest first.",
+    "compare": "{from} {a} → {to} {b} (out of {max})",
+    "meaning": "A higher overall score on this suite. It does not say which measure improved, and it is not a judgement of overall quality.",
+    "unverifiedHeading": "Unverified candidates",
+    "unverifiedNote": "We have not benchmarked these yet, so we make no claim about how they score.",
+    "abliteratedNote": "Abliterated models also drop safety refusals in general, not only politically motivated ones. Read the model card (the Hugging Face link) before you use one.",
+    "modelCard": "Model card",
+    "magnet": "Magnet link",
+    "magnetTitle": "Pinned to one revision of the weights; the Pirate Face page has the latest.",
+    "relation": {
+      "derivative": "Derived from {name}",
+      "sibling": "Another variant of the same base model",
+      "base": "Base model of {name}",
+      "curated": "Picked by us"
+    },
+    "variant": {
+      "abliterated": "Abliterated",
+      "post-trained": "Post-trained",
+      "merge": "Merge",
+      "other": "Variant"
+    },
+    "get": {
+      "pirateface": "Pirate Face",
+      "huggingface": "Hugging Face",
+      "ollama": "Ollama"
+    }
   }
 }

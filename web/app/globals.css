@@ -239,3 +239,12 @@ table.ext th, table.ext td:not(:first-child) { white-space: nowrap; }
 .chart-score { max-width: 720px; }
 .chart-score .bars li { grid-template-columns: minmax(96px, 10em) 1fr 6.5em; }
 .answer-score { font-size: 16px; margin: 12px 0 0; }
+
+/* #22 Alternatives */
+.alternatives { margin: 32px 0; }
+.alt-list { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 12px; }
+.alt-card { border: 1px solid var(--rule); padding: 12px 16px; }
+.alt-card h3, .alt-card h4 { margin: 0 0 4px; }
+.alt-kind { margin: 4px 0; color: var(--ink-2); }
+.alt-compare { margin: 8px 0 4px; font-family: var(--font-mono); font-size: 18px; }
+.alt-links { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; }

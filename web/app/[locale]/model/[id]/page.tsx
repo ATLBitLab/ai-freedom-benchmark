@@ -5,7 +5,8 @@ import { Grid } from "@/components/Grid";
 import { L } from "@/components/L";
 import { RequestButton } from "@/components/RequestButton";
 import { FeaturedList, ScoreBlock, SeparateForms } from "@/components/Score";
-import { aliasList, getModel, isExternal, latestRunsBySuite, loadData, modelStatus, runsFor } from "@/lib/data";
+import { Alternatives } from "@/components/Alternatives";
+import { aliasList, getModel, alternativesFor, isExternal, latestRunsBySuite, loadData, modelStatus, runsFor } from "@/lib/data";
 import { gridData } from "@/lib/grid";
 import { alternates, getT, LOCALES, type Locale, type T } from "@/lib/i18n";
 import { loc } from "@/lib/l10n";
@@ -169,6 +170,7 @@ export default async function ModelPage({ params }: { params: Promise<Params> })
   const badges = { marker: t("badge.untranslated"), markerTitle: t("badge.untranslatedTitle") };
   const base = m.base_model ? getModel(m.base_model) : undefined;
   const aliases = aliasList(m);
+  const { head, alts, runOf: runOn } = alternativesFor(m);
 
   return (
     <article className="page">
@@ -250,6 +252,8 @@ export default async function ModelPage({ params }: { params: Promise<Params> })
           </section>
         );
       })}
+
+      <Alternatives m={m} alts={alts} head={head} runOf={runOn} locale={locale} t={t} />
 
       <ExternalTable items={external} locale={locale} t={t} />
 
