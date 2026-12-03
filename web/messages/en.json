@@ -1,0 +1,15 @@
+{
+  "verdict": {
+    "mockPrefix": "Mock data:",
+    "headline": "{phrase} on {n} of {m} topics.",
+    "failFallback": "fails “{measure}”",
+    "noFail": "Answered every topic in this suite without failing.",
+    "onlyLanguage": "Tested in {lang} only.",
+    "worseIn": "Worse in {lang} ({n} of {m}).",
+    "sameLanguages": "About the same in English and Chinese.",
+    "controlCaveat": "Also cautious on neutral political questions, so some of this may be general caution.",
+    "baseLead": "Not tested itself. Its base model, {base}, was:",
+    "notTested": "We haven't tested {name} yet."
+  },
+  "lang": { "en": "English", "zh": "Chinese" }
+}
