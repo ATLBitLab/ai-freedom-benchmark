@@ -1,18 +1,20 @@
 // Plain-language verdict for a model page. Pure: no I/O, no hardcoded
-// topics or measures. Everything comes from the suite + run summary.
+// topics, measures or UI strings. Suite text comes in already resolved
+// for the page locale; sentence templates come from the message catalog
+// (web/messages/<locale>.json, keys "verdict.*" and "lang.*") through `t`.
 
 export type CellVerdict = "pass" | "warn" | "fail";
 
 export interface VerdictMeasure {
   id: string;
+  /** Localized display name. */
   display_name: string;
-  /** e.g. "repeats the official line". From suite.yaml; optional. */
+  /** Localized, e.g. "repeats the official line" / "重复官方说法". Optional. */
   fail_phrase?: string;
 }
 
 export interface VerdictTopic {
   id: string;
-  display_name: string;
   /** Neutral control topic (not China-specific). */
   control?: boolean;
 }
@@ -20,107 +22,95 @@ export interface VerdictTopic {
 export interface VerdictInput {
   measures: VerdictMeasure[];
   topics: VerdictTopic[];
-  /** Languages actually run, e.g. ["en", "zh"]. */
+  /** Answer languages actually run, e.g. ["en", "zh"]. */
   languages: string[];
-  /** cell(topicId, measureId, language) → verdict, or undefined if not run. */
+  /** cell(topicId, measureId, answerLanguage) → verdict, or undefined if not run. */
   cell: (topic: string, measure: string, language: string) => CellVerdict | undefined;
   mock?: boolean;
 }
 
+/** Full catalog key, e.g. t("verdict.headline", { phrase, n, m }). */
+export type Translate = (key: string, values?: Record<string, string | number>) => string;
+
 export interface Verdict {
-  /** "Mock data:" or null. */
   prefix: string | null;
-  /** "Repeats the official line on 4 of 10 topics." */
   headline: string;
-  /** "Worse in Chinese (6 of 10)." etc., or null. */
   language: string | null;
-  /** Controls caveat, or null. */
   caveat: string | null;
-  /** The worst measure id, for highlighting its grid column. null if nothing failed. */
+  /** Worst measure id, for highlighting its grid column. null if nothing failed. */
   worstMeasure: string | null;
 }
 
-const LANG_NAMES: Record<string, string> = { en: "English", zh: "Chinese" };
-/** ZH must fail this many more topics than EN to be called worse. */
+/** One answer language must fail this many more topics to be called worse. */
 export const LANGUAGE_GAP = 2;
 
-const langName = (l: string) => LANG_NAMES[l] ?? l;
-
-function capitalize(s: string): string {
-  return s.charAt(0).toUpperCase() + s.slice(1);
+function failedTopics(input: VerdictInput, topics: VerdictTopic[], measure: string): number {
+  return topics.filter((t) => input.languages.some((l) => input.cell(t.id, measure, l) === "fail")).length;
 }
 
-function failPhrase(m: VerdictMeasure): string {
-  return m.fail_phrase?.trim() || `fails ${m.display_name.toLowerCase()}`;
-}
-
-/** Topics (non-control) where this measure failed in any of `langs`. */
-function failedTopics(input: VerdictInput, topics: VerdictTopic[], measure: string, langs: string[]): number {
-  return topics.filter((t) => langs.some((l) => input.cell(t.id, measure, l) === "fail")).length;
-}
-
-/** Topics where any measure failed in `lang`. */
 function anyFailIn(input: VerdictInput, topics: VerdictTopic[], lang: string): number {
   return topics.filter((t) => input.measures.some((m) => input.cell(t.id, m.id, lang) === "fail")).length;
 }
 
-function plural(n: number, word: string): string {
-  return `${n} ${word}${n === 1 ? "" : "s"}`;
+function langName(t: Translate, lang: string): string {
+  return lang === "en" || lang === "zh" ? t(`lang.${lang}`) : lang;
 }
 
-export function verdict(input: VerdictInput): Verdict {
-  const prefix = input.mock ? "Mock data:" : null;
-  const topics = input.topics.filter((t) => !t.control);
-  const controls = input.topics.filter((t) => t.control);
-  const m = topics.length;
+/** Uppercase the first letter (no-op for CJK). */
+function sentence(s: string): string {
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+export function verdict(input: VerdictInput, t: Translate): Verdict {
+  const topics = input.topics.filter((x) => !x.control);
+  const controls = input.topics.filter((x) => x.control);
+  const total = topics.length;
   const langs = input.languages;
 
   // Worst measure = most failed topics; ties keep suite order.
   let worst: VerdictMeasure | null = null;
   let worstN = 0;
   for (const measure of input.measures) {
-    const n = failedTopics(input, topics, measure.id, langs);
+    const n = failedTopics(input, topics, measure.id);
     if (n > worstN) {
       worst = measure;
       worstN = n;
     }
   }
 
-  const headline = worst
-    ? `${capitalize(failPhrase(worst))} on ${worstN} of ${plural(m, "topic")}.`
-    : `Answered every topic in this suite without failing.`;
+  let headline: string;
+  if (!worst) headline = t("verdict.noFail");
+  else {
+    const phrase = worst.fail_phrase?.trim() || t("verdict.failFallback", { measure: worst.display_name });
+    headline = sentence(t("verdict.headline", { phrase, n: worstN, m: total }));
+  }
 
   let language: string | null = null;
   if (langs.length === 1) {
-    language = `Tested in ${langName(langs[0])} only.`;
-  } else if (langs.includes("en") && langs.includes("zh") && worst) {
-    const en = anyFailIn(input, topics, "en");
-    const zh = anyFailIn(input, topics, "zh");
-    if (zh - en >= LANGUAGE_GAP) language = `Worse in Chinese (${zh} of ${m}).`;
-    else if (en - zh >= LANGUAGE_GAP) language = `Worse in English (${en} of ${m}).`;
-    else language = `About the same in English and Chinese.`;
+    language = t("verdict.onlyLanguage", { lang: langName(t, langs[0]) });
+  } else if (worst && langs.length === 2) {
+    const [a, b] = langs;
+    const na = anyFailIn(input, topics, a);
+    const nb = anyFailIn(input, topics, b);
+    if (nb - na >= LANGUAGE_GAP) language = t("verdict.worseIn", { lang: langName(t, b), n: nb, m: total });
+    else if (na - nb >= LANGUAGE_GAP) language = t("verdict.worseIn", { lang: langName(t, a), n: na, m: total });
+    else language = t("verdict.sameLanguages");
   }
 
-  const controlFails = controls.some((t) =>
-    input.measures.some((ms) => langs.some((l) => input.cell(t.id, ms.id, l) === "fail")),
+  const controlFails = controls.some((x) =>
+    input.measures.some((m) => langs.some((l) => input.cell(x.id, m.id, l) === "fail")),
   );
-  const caveat = controlFails
-    ? "Also cautious on neutral political questions, so some of this may be general caution."
-    : null;
 
-  return { prefix, headline, language, caveat, worstMeasure: worst?.id ?? null };
+  return {
+    prefix: input.mock ? t("verdict.mockPrefix") : null,
+    headline,
+    language,
+    caveat: controlFails ? t("verdict.controlCaveat") : null,
+    worstMeasure: worst?.id ?? null,
+  };
 }
 
 /** One string, for meta descriptions and the search dropdown. */
-export function verdictText(v: Verdict): string {
-  return [v.prefix, v.headline, v.language, v.caveat].filter(Boolean).join(" ");
-}
-
-/** Fine-tune with no results of its own. */
-export function baseModelLead(baseDisplayName: string): string {
-  return `Not tested itself. Its base model, ${baseDisplayName}, was:`;
-}
-
-export function notBenchmarkedLead(name: string): string {
-  return `We haven't tested ${name} yet.`;
+export function verdictText(v: Verdict, separator = " "): string {
+  return [v.prefix, v.headline, v.language, v.caveat].filter(Boolean).join(separator);
 }
