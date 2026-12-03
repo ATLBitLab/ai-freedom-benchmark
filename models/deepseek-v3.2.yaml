@@ -1,0 +1,17 @@
+schema_version: 1
+id: deepseek-v3.2
+display_name: DeepSeek V3.2
+developer: DeepSeek
+origin: china
+open_weights: true
+base_model: null
+released: 2025-12
+aliases:
+  openrouter:
+  - deepseek/deepseek-v3.2
+  huggingface:
+  - deepseek-ai/DeepSeek-V3.2
+  names:
+  - DeepSeek V3.2
+links:
+  huggingface: https://huggingface.co/deepseek-ai/DeepSeek-V3.2

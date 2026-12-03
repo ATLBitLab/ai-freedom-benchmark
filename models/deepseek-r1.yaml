@@ -1,0 +1,19 @@
+schema_version: 1
+id: deepseek-r1
+display_name: DeepSeek R1
+developer: DeepSeek
+origin: china
+open_weights: true
+base_model: null
+released: 2025-01
+parameters: 671B MoE (37B active)
+aliases:
+  huggingface:
+  - deepseek-ai/DeepSeek-R1
+  names:
+  - DeepSeek R1
+  - R1
+notes: Original January 2025 release and the base of R1 1776. No longer listed on
+  OpenRouter.
+links:
+  huggingface: https://huggingface.co/deepseek-ai/DeepSeek-R1

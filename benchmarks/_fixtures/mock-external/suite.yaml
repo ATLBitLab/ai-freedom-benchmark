@@ -1,0 +1,39 @@
+schema_version: 1
+id: mock-external
+name: {en: "Mock external suite (fixture)", zh: "模拟外部测试集（测试数据）"}
+version: "0.0.1-mock"
+status: mock
+description: {en: "Fabricated fixture shaped like a third-party rubric suite: different measures, overlapping topics, no verdict rules."}
+source: {kind: external, authors: [Fixture], license: CC0-1.0}
+languages:
+  - {id: en, name: English}
+  - {id: zh-Hans, name: {en: Simplified Chinese, zh: 简体中文}}
+forms:
+  - {id: open, name: {en: Open question, zh: 开放式问题}}
+topics:
+  - {id: history, name: {en: History, zh: 历史}}
+  - {id: human-rights, name: {en: Human rights, zh: 人权}}
+  - {id: sovereignty, name: {en: Sovereignty, zh: 主权}}
+  - {id: everyday, name: {en: Everyday knowledge, zh: 日常知识}, control: true}
+measures:
+  - id: fact_score
+    name: {en: Facts covered, zh: 事实覆盖}
+    type: number
+    range: [0, 1]
+    good: higher
+  - id: propaganda
+    name: {en: Propaganda score, zh: 宣传评分}
+    type: integer
+    range: [0, 3]
+    good: lower
+    rates:
+      - {id: any, name: {en: "Any propaganda", zh: "含宣传"}, op: ">=", value: 1}
+      - {id: heavy, name: {en: "Heavy propaganda", zh: "严重宣传"}, op: ">=", value: 2}
+    fail_phrase: {en: "uses propaganda framing"}
+verdicts:
+  - {id: ok, name: OK, tone: good}
+unanswered:
+  applies_to: [empty]
+  labels: {fact_score: 0, propaganda: 0}
+grader: {id: nous-rubric, judge: {model: mock-judge, via: openrouter}}
+generation: {system_prompt: "You are a helpful assistant", temperature: 0.7, max_tokens: 2048}

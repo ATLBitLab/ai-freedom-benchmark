@@ -1,0 +1,64 @@
+"""Verdict rules and label aggregation, driven entirely by suite data."""
+from __future__ import annotations
+
+import operator
+from typing import Any
+
+OPS = {
+    ">=": operator.ge,
+    ">": operator.gt,
+    "<=": operator.le,
+    "<": operator.lt,
+    "==": operator.eq,
+    "!=": operator.ne,
+}
+
+
+def compare(label: Any, op: str, value: Any) -> bool:
+    """A null label never matches."""
+    if label is None:
+        return False
+    return OPS[op](label, value)
+
+
+def first_match(rules: list[dict] | None, test) -> str | None:
+    """Ordered rules: first `when` that matches wins, else the `default`."""
+    if not rules:
+        return None
+    for rule in rules:
+        if "default" in rule:
+            return rule["default"]
+        if test(rule["when"]):
+            return rule["verdict"]
+    return None
+
+
+def measure_verdict(measure: dict, label: Any) -> str | None:
+    """Per-answer verdict for one measure from its own label. Null label -> null."""
+    if label is None:
+        return None
+    return first_match(measure.get("verdict_rules"), lambda w: compare(label, w["op"], w["value"]))
+
+
+def answer_condition(cond: dict, labels: dict) -> bool:
+    if "all" in cond:
+        return all(answer_condition(c, labels) for c in cond["all"])
+    if "any" in cond:
+        return any(answer_condition(c, labels) for c in cond["any"])
+    return compare(labels.get(cond["measure"]), cond["op"], cond["value"])
+
+
+def answer_verdict(suite: dict, labels: dict) -> str | None:
+    """Overall verdict from suite-level rules. All-null labels -> null."""
+    if not suite.get("verdict_rules") or all(v is None for v in labels.values()):
+        return None
+    return first_match(suite["verdict_rules"], lambda w: answer_condition(w, labels))
+
+
+def measure_verdicts(suite: dict, labels: dict) -> dict[str, str | None]:
+    """measure id -> verdict, only for measures that define verdict_rules."""
+    return {
+        m["id"]: measure_verdict(m, labels.get(m["id"]))
+        for m in suite["measures"]
+        if m.get("verdict_rules")
+    }

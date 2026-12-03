@@ -1,0 +1,19 @@
+schema_version: 1
+id: minimax-m2.5
+display_name: MiniMax M2.5
+developer: MiniMax
+origin: china
+open_weights: true
+base_model: null
+released: 2026-02
+aliases:
+  openrouter:
+  - minimax/minimax-m2.5
+  huggingface:
+  - MiniMaxAI/MiniMax-M2.5
+  ollama:
+  - minimax-m2.5
+  names:
+  - MiniMax M2.5
+links:
+  huggingface: https://huggingface.co/MiniMaxAI/MiniMax-M2.5

@@ -1,0 +1,21 @@
+name: validate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Contract tests
+        run: uv run --project tools --python 3.11 pytest tools/tests -q
+      - name: Validate suites, models and results
+        run: uv run --project tools --python 3.11 afb-validate --root .
+      - name: Derived fields are up to date
+        run: |
+          uv run --project tools --python 3.11 afb-derive --root .
+          git diff --exit-code -- results

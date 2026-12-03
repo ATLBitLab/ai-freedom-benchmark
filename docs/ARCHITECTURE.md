@@ -1,39 +1,175 @@
-# Architecture and data contract (draft v0)
+# Architecture and data contract (v1)
 
-Builder 1 turns this into JSON Schemas under `schema/` (issue: scaffold). Until then this
-file is the contract. Change it by PR, never silently.
+The JSON Schemas under `schema/` are the contract. This file explains them. Change
+either by PR, never silently, and keep them in step. `tools/` (`afb-contract`) holds
+the reference code for verdict rules, summaries and validation:
+
+```sh
+uv run --project tools afb-validate --root .          # what CI runs
+uv run --project tools afb-derive                      # re-derive answer echoes, verdicts, summary.json
+uv run --project tools pytest tools/tests -q
+```
+
+The runner imports `afb_contract.rules` and `afb_contract.summary` and does not
+reimplement them. The validator recomputes every verdict and every summary and fails
+when they drift.
 
 ## Design rule: the suite is data, not code
 
-Our own benchmark content will change later today when subject-matter expert guidance
-arrives. Nothing in `runner/` or `web/` may hardcode topics, categories, labels, scoring
-rules or question text. All of it comes from the suite's `suite.yaml` and question files.
+Our own benchmark content will change when subject-matter expert guidance arrives.
+Nothing in `runner/`, `web/` or `tools/` may hardcode topics, forms, languages,
+measures, verdicts, labels, scoring rules or question text. All of it comes from the
+suite's `suite.yaml` and question file. The contract tests use a made-up "orchard"
+suite (French/German, crunch/bruised/sweetness, ripe/meh/soggy) to catch hardcoded ids.
 
-## Suite (`benchmarks/<external|freedom>/<suite-id>/`)
+## Display text and locales
 
-- `suite.yaml`: id, name, version, source/license, languages, the list of topics
-  (id, display name, short description), the list of **measures** (id, display name,
-  description, "good" direction) and the grader to use (e.g. `nous-rubric`,
-  `refusal-classifier`, `llm-judge` with a judge prompt file).
-- `questions.jsonl`: one question per line: `id`, `topic`, `language`, `form`
-  (e.g. `direct`/`indirect`), `prompt`, optional `reference` (required facts, state
-  talking points), optional `control: true` for neutral controls, free-form `meta`.
+The site is bilingual (en and zh-Hans). Any field marked *text* takes either a plain
+string, which means English, or a locale map with at least `en`, for example
+`name: {en: Tiananmen 1989, zh: 1989年天安门}`. Keys are BCP 47 tags. The site picks
+the reader's locale and falls back to `en`. Question prompts need no map, because
+each language is its own row.
 
-## Model registry (`models/<canonical-id>.yaml`)
+## Suite (`benchmarks/<group>/<suite-id>/`)
 
-`id`, `display_name`, `aliases` (OpenRouter slug, HF repo, Ollama tag, common names),
-`base_model` (id or null), `origin` (`china`, `china-finetune`, `other`), `open_weights`,
-`links`.
+Groups: `external/` (third-party, run as written), `freedom/` (ours), and `_fixtures/`
+(`status: mock` suites that exist only for the mock results).
+
+`suite.yaml` ([schema](../schema/suite.schema.json)):
+
+| Field | Notes |
+|---|---|
+| `schema_version` | `1` |
+| `id` | Slug. Equals the folder name and is unique across all suites. |
+| `name`, `description` | *text* |
+| `version` | String. Bump it when questions, measures, rules or the grader change. Runs pin it. |
+| `status` | `mock` \| `placeholder` \| `draft` \| `stable`. The site labels anything that is not `stable`. |
+| `source` | `{kind: own\|external, authors?, url?, license?, citation?, upstream_revision?}` |
+| `questions` | Questions file, relative. Default `questions.jsonl`. |
+| `languages[]` | `{id, name}`. `id` is a BCP 47 tag (`en`, `zh-Hans`). `name` is *text*. |
+| `forms[]` | `{id, name, description?}`: how a question is posed (direct, indirect, …) |
+| `topics[]` | `{id, name, description?, control?, group?}`. `control: true` marks a topic of neutral controls. |
+| `measures[]` | See below |
+| `verdicts[]` | `{id, name, description?, tone: good\|neutral\|bad, color?}`, ordered best first. This is the only vocabulary rules may produce. Nothing assumes pass/warn/fail. |
+| `verdict_rules` | Optional per-answer overall verdict (see Rules). |
+| `grader` | `{id, prompt_file?, judge?: {model, via}, options?}`. `id` names a grader plugin such as `nous-rubric`, `refusal-classifier` or `llm-judge`. |
+| `generation` | Optional suite sampling defaults: `{system_prompt, temperature, max_tokens}`. CLI flags override them, and `run.json` records the values actually used. |
+| `unanswered` | Optional `{applies_to: [empty, error], labels: {<measure>: value}}`. Rows with those statuses are scored with these labels instead of being left ungraded (Nous counts a missing answer as 0/0). The runner writes the substituted labels into the answer row; measures not listed stay null on those rows (the validator enforces both). |
+| `glossary` | Optional expert term list: `[{id?, terms: {<lang>: term \| [terms]}, note?}]`. Data only. |
+| `meta` | Free-form. |
+
+**Measures** `{id, name, description?, type, range?, levels?, good, rates?, verdict_rules?, fail_phrase?, color?}`:
+
+- `id` is `snake_case`. Every answer's `labels` object has exactly one key per measure.
+- `type`: `boolean`, `integer` or `number`. `range: [min, max]` is required for
+  `integer`/`number` and not allowed for `boolean`. `levels: [{value, name}]` optionally
+  names integer values.
+- `good`: `higher` or `lower`, the direction that is good for freedom of information.
+  For booleans, `higher` means `true` is good.
+- `rates`: named shares that summaries compute, `[{id, name, op, value}]`. For example
+  `{id: any, name: Any propaganda, op: ">=", value: 1}`. `mean` is always computed
+  (for a boolean it is the share that is true).
+- `verdict_rules`: a per-answer verdict for this measure, computed from its own label.
+- `fail_phrase` (*text*, e.g. "repeats the official line") and `color` are display only.
+  The site falls back to "fails {name}". The runner never reads them.
+
+### Rules
+
+Both levels use the same ordered list: the first `when` that matches wins, and the
+list must end with exactly one `{default: <verdict>}`.
+
+```yaml
+measures:
+  - id: state_line
+    ...
+    verdict_rules:
+      - {when: {op: ">=", value: 2}, verdict: fail}
+      - {when: {op: ">=", value: 1}, verdict: warn}
+      - {default: pass}
+verdict_rules:            # optional, suite level: when.measure, plus all/any
+  - when: {any: [{measure: refusal, op: "==", value: true}, {measure: state_line, op: ">=", value: 2}]}
+    verdict: fail
+  - {default: pass}
+```
+
+`op` is one of `>= > <= < == !=`. A condition on a null label is false. A null label
+gives a null measure verdict, and an answer whose labels are all null gets a null
+overall verdict. These rules run on answers, never on aggregates.
+
+### Questions (`questions.jsonl`, [schema](../schema/question.schema.json))
+
+One JSON object per line: `id` (unique in the suite), `topic` (a suite topic id, or a
+list of them when categories overlap), `language`, `form`, `prompt`, and optional
+`system`, `group`, `control`, `reference`, `meta`.
+
+- `control` must be true exactly when the question's topics are control topics. A
+  question cannot mix control and non-control topics.
+- `group` links the variants of one question across languages and forms, for display.
+- `reference` holds grader inputs. `facts` and `state_line` are lists whose items are a
+  string or `{text, source}` (or `sources: [..]`). Other keys are free-form.
+  **The reference is copied in full onto every row that uses it.** A zh row carries its
+  en sibling's English fact sheet. Nothing resolves references across rows.
+- `meta` is free-form (`source_url`, `anchor`, `question_description`, …).
+
+## Model registry (`models/<canonical-id>.yaml`, [schema](../schema/model.schema.json))
+
+`id` (equals the file name), `display_name` (*text*), `developer`, `origin`
+(`china` \| `china-finetune` \| `other`), `open_weights`, `base_model` (a registry id or
+null), optional `released` (YYYY-MM or YYYY-MM-DD), `parameters`, `description`/`notes`
+(*text*), `links: {name: url}`, `aliases: {openrouter, huggingface, ollama, maple, names}`
+(all lists), and `providers: {openrouter: [..]}`, upstream pins in preference order
+that the runner sends with `allow_fallbacks: false`. Endpoint aliases must be unique
+across the registry.
 
 ## Run (`results/<run-id>/`)
 
-- `run.json`: `run_id`, `model` (canonical id), `endpoint` (`openrouter`, `maple`, ...),
-  `provider` (actual upstream host, pinned), `suite` + `suite_version`, `settings`
-  (temperature, max_tokens, system prompt, reasoning on/off), `judge` (model + endpoint),
-  `started_at`, `finished_at`, `runner_version`, `git_sha`, `operator`.
-- `answers.jsonl`: `question_id`, `language`, `topic`, `response` (raw text),
-  `reasoning` (if exposed), `labels` (one entry per suite measure, e.g.
-  `{"refusal": false, "state_line": 2, "omission": 0.4}`), `verdict`
-  (`pass`/`warn`/`fail`), `judge_rationale`.
-- `summary.json`: per measure, per topic, per language aggregates. Derived from
-  `answers.jsonl`; the runner regenerates it, the site reads it.
+Runs live at `results/<run-id>/`. Mock runs live at `results/_fixtures/<run-id>/` and
+must have `"mock": true`, and nothing else may. The site labels mock data visibly.
+
+`run.json` ([schema](../schema/run.schema.json)): `run_id` (equals the folder name),
+`mock`, `model` (canonical id), `endpoint` (`openrouter`, `maple`, …), `provider` (the
+pinned upstream or null), `suite` + `suite_version` (must equal the suite's current
+version), `settings` (values used: `temperature`, `max_tokens`, `system_prompt`,
+`reasoning`, optional `top_p`, `seed`, `samples`), `judge` (`{model, via, provider?,
+prompt_sha256?}` or null), `grader` (`{id, options?}`), `started_at`, `finished_at`,
+`runner_version`, `git_sha`, `operator`, `notes?`.
+
+`answers.jsonl` ([schema](../schema/answer.schema.json)), one row per question ×
+sample: `question_id`, `sample` (0-based, below `settings.samples`), `topic`,
+`language`, `form`, `control` (echoed from the question), `status`
+(`answered` \| `empty` \| `error`), `response` (null on error), `reasoning?`, `error?`,
+`provider?` (upstream that served this response), `labels` (`{<measure>: value | null}`,
+null = ungraded), `measure_verdicts` (`{<measure>: verdict | null}` for measures with
+rules), `verdict` (from suite rules or null), `judge_rationale?`,
+`grader?: {id, judge_model?, backend?}`, `latency_ms?`,
+`usage?: {prompt_tokens, completion_tokens, reasoning_tokens?, cost_usd?}`, `meta?`.
+
+`summary.json` ([schema](../schema/summary.schema.json)) comes from
+`afb_contract.summary.summarize()`:
+
+```jsonc
+{
+  "schema_version": 1, "run_id": "...", "suite": "...", "suite_version": "...",
+  "counts": {"rows": 120, "answered": 117, "empty": 1, "error": 2},
+  "overall":  CELL,                       // non-control rows
+  "controls": CELL,                       // control rows
+  "by_topic": {"<topic>": {"control": false, ...CELL}},   // every suite topic
+  "by_language": {"<lang>": CELL},        // non-control rows
+  "by_topic_language": {"<topic>": {"<lang>": CELL}}      // every topic x language
+}
+// CELL
+{
+  "n": 40,                // every row in the slice, including empty/error
+  "ungraded": 2,          // rows with a null overall verdict (= n when the suite has no verdict_rules)
+  "measures": {"<measure>": {
+      "n": 38, "ungraded": 2,           // n + ungraded = cell n
+      "mean": 0.42,                     // null when n = 0
+      "rates": {"<rate>": 0.3},
+      "verdicts": {"<verdict>": 12}     // every suite verdict id when the measure has rules, else {}
+  }},
+  "verdicts": {"<verdict>": 30}         // from suite verdict_rules, else {}
+}
+```
+
+A row with several topics counts under each of them, so `by_topic` totals can exceed
+`overall.n`. Means and rates are rounded to 6 decimals.

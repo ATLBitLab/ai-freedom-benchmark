@@ -17,6 +17,7 @@ Open source freedom technology from ATL BitLab.
 | `models/` | Model registry: canonical ids, aliases, base model, origin |
 | `results/` | One folder per run, committed by pull request |
 | `schema/` | JSON Schemas for suites, models and results: the contract between runner and site |
+| `tools/` | `afb-contract`: validator, verdict rules and summary code shared by runner and CI |
 | `web/` | Next.js static site, reads `results/` + `models/` at build time |
 | `finetune/`, `notes-harness/` | Later |
 

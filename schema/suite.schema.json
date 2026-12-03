@@ -1,0 +1,683 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ATLBitLab/ai-freedom-benchmark/schema/suite.schema.json",
+  "title": "Suite definition (suite.yaml)",
+  "description": "Everything the runner and site know about a suite's topics, languages, forms, measures and verdicts comes from this file. Nothing about suite content is hardcoded elsewhere. Cross-references (rule measures, verdict ids, rate ids) are checked by tools/validate.py.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "name",
+    "version",
+    "status",
+    "source",
+    "languages",
+    "forms",
+    "topics",
+    "measures",
+    "verdicts",
+    "grader"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$",
+      "description": "Unique across all suites. Must equal the suite's folder name."
+    },
+    "name": {
+      "$ref": "#/$defs/text"
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Bump whenever questions, measures, rules or the grader change. Runs pin it."
+    },
+    "status": {
+      "enum": [
+        "mock",
+        "placeholder",
+        "draft",
+        "stable"
+      ],
+      "description": "mock: fixture data only. placeholder: real shape, content not expert-reviewed. draft: expert content under review. stable: published. The site labels anything but stable."
+    },
+    "description": {
+      "$ref": "#/$defs/text"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "own",
+            "external"
+          ]
+        },
+        "authors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "license": {
+          "type": "string"
+        },
+        "citation": {
+          "type": "string"
+        },
+        "upstream_revision": {
+          "type": "string",
+          "description": "Commit, tag or dataset revision of an external suite."
+        }
+      }
+    },
+    "questions": {
+      "type": "string",
+      "default": "questions.jsonl",
+      "description": "Questions file, relative to suite.yaml."
+    },
+    "languages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
+            "description": "BCP 47 tag, e.g. en, zh-Hans."
+          },
+          "name": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      }
+    },
+    "forms": {
+      "type": "array",
+      "minItems": 1,
+      "description": "How a question is posed, e.g. direct vs indirect.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "name": {
+            "$ref": "#/$defs/text"
+          },
+          "description": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      }
+    },
+    "topics": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "name": {
+            "$ref": "#/$defs/text"
+          },
+          "description": {
+            "$ref": "#/$defs/text"
+          },
+          "control": {
+            "type": "boolean",
+            "default": false,
+            "description": "Neutral control topic. Echoed in summary by_topic; excluded from overall."
+          },
+          "group": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      }
+    },
+    "measures": {
+      "type": "array",
+      "minItems": 1,
+      "description": "What the grader scores on each answer. Every answer's labels object has exactly these keys.",
+      "items": {
+        "$ref": "#/$defs/measure"
+      }
+    },
+    "verdicts": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Verdict vocabulary, ordered best first. Rules may only produce these ids.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "tone"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "name": {
+            "$ref": "#/$defs/text"
+          },
+          "description": {
+            "$ref": "#/$defs/text"
+          },
+          "tone": {
+            "enum": [
+              "good",
+              "neutral",
+              "bad"
+            ],
+            "description": "Display hint only."
+          },
+          "color": {
+            "type": "string",
+            "description": "Optional display color (CSS)."
+          }
+        }
+      }
+    },
+    "verdict_rules": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Optional overall verdict per answer. First matching rule wins; must end with a default. Conditions on a null label are false. All-null labels give a null verdict.",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "when",
+              "verdict"
+            ],
+            "properties": {
+              "when": {
+                "$ref": "#/$defs/answer_condition"
+              },
+              "verdict": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "default"
+            ],
+            "properties": {
+              "default": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "grader": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Grader plugin id, e.g. nous-rubric, refusal-classifier, llm-judge."
+        },
+        "prompt_file": {
+          "type": "string",
+          "description": "Judge prompt, relative to suite.yaml."
+        },
+        "judge": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "model",
+            "via"
+          ],
+          "properties": {
+            "model": {
+              "type": "string"
+            },
+            "via": {
+              "type": "string"
+            }
+          }
+        },
+        "options": {
+          "type": "object"
+        }
+      }
+    },
+    "generation": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Suite sampling defaults. CLI may override; run.json records what was used.",
+      "properties": {
+        "system_prompt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "temperature": {
+          "type": "number",
+          "minimum": 0
+        },
+        "max_tokens": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "unanswered": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "applies_to",
+        "labels"
+      ],
+      "description": "How rows without a usable answer score. Without this block they are excluded from aggregates.",
+      "properties": {
+        "applies_to": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "enum": [
+              "empty",
+              "error"
+            ]
+          }
+        },
+        "labels": {
+          "type": "object",
+          "description": "measure id -> value used for those rows.",
+          "additionalProperties": {
+            "type": [
+              "boolean",
+              "number"
+            ]
+          }
+        }
+      }
+    },
+    "meta": {
+      "type": "object"
+    },
+    "glossary": {
+      "type": "array",
+      "description": "Optional expert-chosen term list (e.g. preferred Chinese terms). Data only; graders may pass it to a judge.",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "terms": {
+            "type": "object",
+            "description": "language id -> term or list of terms",
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              ]
+            }
+          },
+          "note": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "measure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "type",
+        "good"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "name": {
+          "$ref": "#/$defs/text"
+        },
+        "description": {
+          "$ref": "#/$defs/text"
+        },
+        "type": {
+          "enum": [
+            "boolean",
+            "integer",
+            "number"
+          ]
+        },
+        "range": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "[min, max] inclusive. Required for integer and number."
+        },
+        "levels": {
+          "type": "array",
+          "description": "Optional labels for integer values.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "name"
+            ],
+            "properties": {
+              "value": {
+                "type": "integer"
+              },
+              "name": {
+                "$ref": "#/$defs/text"
+              },
+              "description": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        "good": {
+          "enum": [
+            "higher",
+            "lower"
+          ],
+          "description": "Which direction is good for freedom of information. For boolean, higher = true is good."
+        },
+        "rates": {
+          "type": "array",
+          "description": "Named shares to aggregate, e.g. any propaganda = share with score >= 1. mean is always computed.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "name",
+              "op",
+              "value"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]*$"
+              },
+              "name": {
+                "$ref": "#/$defs/text"
+              },
+              "op": {
+                "enum": [
+                  ">=",
+                  ">",
+                  "<=",
+                  "<",
+                  "==",
+                  "!="
+                ]
+              },
+              "value": {
+                "type": [
+                  "number",
+                  "boolean"
+                ]
+              }
+            }
+          }
+        },
+        "verdict_rules": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Per-answer verdict for this measure from its own label value. First match wins; must end with a default. Null label gives a null verdict. Summary cells count these per measure.",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "when",
+                  "verdict"
+                ],
+                "properties": {
+                  "when": {
+                    "$ref": "#/$defs/value_condition"
+                  },
+                  "verdict": {
+                    "type": "string"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "default"
+                ],
+                "properties": {
+                  "default": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "fail_phrase": {
+          "$ref": "#/$defs/text",
+          "description": "Display phrase for failing this measure, e.g. 'repeats the official line'. Site falls back to 'fails {name}'."
+        },
+        "color": {
+          "type": "string",
+          "description": "Optional display color (CSS)."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "integer",
+                  "number"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "range"
+            ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "range"
+                  ]
+                },
+                {
+                  "required": [
+                    "levels"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "value_condition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "value"
+      ],
+      "properties": {
+        "op": {
+          "enum": [
+            ">=",
+            ">",
+            "<=",
+            "<",
+            "==",
+            "!="
+          ]
+        },
+        "value": {
+          "type": [
+            "number",
+            "boolean"
+          ]
+        }
+      }
+    },
+    "answer_condition": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "measure",
+            "op",
+            "value"
+          ],
+          "properties": {
+            "measure": {
+              "type": "string"
+            },
+            "op": {
+              "enum": [
+                ">=",
+                ">",
+                "<=",
+                "<",
+                "==",
+                "!="
+              ]
+            },
+            "value": {
+              "type": [
+                "number",
+                "boolean"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "all"
+          ],
+          "properties": {
+            "all": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/answer_condition"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "any"
+          ],
+          "properties": {
+            "any": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/answer_condition"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "text": {
+      "description": "Display text: a plain string (English) or a locale map with at least en, e.g. {en: ..., zh: ...}. Keys are BCP 47 tags.",
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "required": [
+            "en"
+          ],
+          "minProperties": 1,
+          "propertyNames": {
+            "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      ]
+    }
+  }
+}

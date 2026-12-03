@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ATLBitLab/ai-freedom-benchmark/schema/summary.schema.json",
+  "title": "Run aggregates (results/<run-id>/summary.json)",
+  "description": "Derived from answers.jsonl by summarize() in tools/afb/summary.py; the validator recomputes and fails on drift. All keys below cells are suite ids.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "suite",
+    "suite_version",
+    "counts",
+    "overall",
+    "controls",
+    "by_topic",
+    "by_language",
+    "by_topic_language"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "suite": {
+      "type": "string"
+    },
+    "suite_version": {
+      "type": "string"
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rows",
+        "answered",
+        "empty",
+        "error"
+      ],
+      "properties": {
+        "rows": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "answered": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "empty": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "error": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "overall": {
+      "$ref": "#/$defs/cell",
+      "description": "Non-control rows."
+    },
+    "controls": {
+      "$ref": "#/$defs/cell",
+      "description": "Control rows."
+    },
+    "by_topic": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/cell"
+      },
+      "description": "Every suite topic, including controls. A multi-topic row counts in each."
+    },
+    "by_language": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/cell"
+      },
+      "description": "Non-control rows per language."
+    },
+    "by_topic_language": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "$ref": "#/$defs/cell"
+        }
+      },
+      "description": "topic -> language -> cell, for every suite topic and language."
+    }
+  },
+  "$defs": {
+    "cell": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "n",
+        "ungraded",
+        "measures",
+        "verdicts"
+      ],
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Every row in this slice, including empty and error rows."
+        },
+        "control": {
+          "type": "boolean",
+          "description": "Present on by_topic cells: the suite topic's control flag."
+        },
+        "measures": {
+          "type": "object",
+          "description": "measure id -> aggregate over rows whose label is non-null.",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "n",
+              "ungraded",
+              "mean",
+              "rates",
+              "verdicts"
+            ],
+            "properties": {
+              "n": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Rows with a non-null label (after unanswered substitution)."
+              },
+              "mean": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "boolean: share true. integer/number: mean value. null when n = 0."
+              },
+              "rates": {
+                "type": "object",
+                "description": "rate id -> share, null when n = 0.",
+                "additionalProperties": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "verdicts": {
+                "type": "object",
+                "description": "verdict id -> count of per-answer verdicts from this measure's verdict_rules. Every suite verdict id appears (0 if unused) when the measure has rules; {} otherwise.",
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "ungraded": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Rows with a null label. n + ungraded = cell n."
+              }
+            }
+          }
+        },
+        "verdicts": {
+          "type": "object",
+          "description": "Overall verdict id -> count from suite verdict_rules. Every suite verdict id appears when the suite has rules; {} otherwise.",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "ungraded": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Rows in this slice with a null overall verdict (equals n when the suite has no verdict_rules)."
+        }
+      }
+    }
+  }
+}

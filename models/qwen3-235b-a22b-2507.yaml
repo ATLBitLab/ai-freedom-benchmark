@@ -1,0 +1,18 @@
+schema_version: 1
+id: qwen3-235b-a22b-2507
+display_name: Qwen3 235B A22B Instruct (2507)
+developer: Alibaba (Qwen)
+origin: china
+open_weights: true
+base_model: null
+released: 2025-07
+parameters: 235B MoE (22B active)
+aliases:
+  openrouter:
+  - qwen/qwen3-235b-a22b-2507
+  huggingface:
+  - Qwen/Qwen3-235B-A22B-Instruct-2507
+  names:
+  - Qwen3 235B
+links:
+  huggingface: https://huggingface.co/Qwen/Qwen3-235B-A22B-Instruct-2507

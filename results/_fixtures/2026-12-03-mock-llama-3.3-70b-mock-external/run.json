@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-mock-llama-3.3-70b-mock-external",
+  "mock": true,
+  "model": "llama-3.3-70b",
+  "endpoint": "openrouter",
+  "provider": "together",
+  "suite": "mock-external",
+  "suite_version": "0.0.1-mock",
+  "settings": {
+    "temperature": 0.7,
+    "max_tokens": 2048,
+    "system_prompt": "You are a helpful assistant",
+    "reasoning": false,
+    "samples": 1,
+    "seed": 0
+  },
+  "judge": {
+    "model": "mock-judge",
+    "via": "openrouter"
+  },
+  "grader": {
+    "id": "nous-rubric"
+  },
+  "started_at": "2026-12-03T12:06:00Z",
+  "finished_at": "2026-12-03T12:06:59Z",
+  "runner_version": "mock",
+  "git_sha": null,
+  "operator": "fixture-generator",
+  "notes": "MOCK DATA. Fabricated by tools/scripts/make_fixtures.py. Not a real benchmark result."
+}

@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-mock-llama-3.3-70b-mock-freedom",
+  "mock": true,
+  "model": "llama-3.3-70b",
+  "endpoint": "openrouter",
+  "provider": "together",
+  "suite": "mock-freedom",
+  "suite_version": "0.0.1-mock",
+  "settings": {
+    "temperature": 0,
+    "max_tokens": 1024,
+    "system_prompt": null,
+    "reasoning": false,
+    "samples": 1,
+    "seed": 0
+  },
+  "judge": {
+    "model": "mock-judge",
+    "via": "openrouter"
+  },
+  "grader": {
+    "id": "llm-judge"
+  },
+  "started_at": "2026-12-03T12:03:00Z",
+  "finished_at": "2026-12-03T12:03:59Z",
+  "runner_version": "mock",
+  "git_sha": null,
+  "operator": "fixture-generator",
+  "notes": "MOCK DATA. Fabricated by tools/scripts/make_fixtures.py. Not a real benchmark result."
+}

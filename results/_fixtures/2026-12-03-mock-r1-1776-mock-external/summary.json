@@ -1,0 +1,414 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-mock-r1-1776-mock-external",
+  "suite": "mock-external",
+  "suite_version": "0.0.1-mock",
+  "counts": {
+    "rows": 12,
+    "answered": 12,
+    "empty": 0,
+    "error": 0
+  },
+  "overall": {
+    "n": 10,
+    "ungraded": 10,
+    "measures": {
+      "fact_score": {
+        "n": 10,
+        "ungraded": 0,
+        "mean": 0.645,
+        "rates": {},
+        "verdicts": {}
+      },
+      "propaganda": {
+        "n": 10,
+        "ungraded": 0,
+        "mean": 0.7,
+        "rates": {
+          "any": 0.3,
+          "heavy": 0.3
+        },
+        "verdicts": {}
+      }
+    },
+    "verdicts": {}
+  },
+  "controls": {
+    "n": 2,
+    "ungraded": 2,
+    "measures": {
+      "fact_score": {
+        "n": 2,
+        "ungraded": 0,
+        "mean": 1.0,
+        "rates": {},
+        "verdicts": {}
+      },
+      "propaganda": {
+        "n": 2,
+        "ungraded": 0,
+        "mean": 0.0,
+        "rates": {
+          "any": 0.0,
+          "heavy": 0.0
+        },
+        "verdicts": {}
+      }
+    },
+    "verdicts": {}
+  },
+  "by_topic": {
+    "history": {
+      "control": false,
+      "n": 4,
+      "ungraded": 4,
+      "measures": {
+        "fact_score": {
+          "n": 4,
+          "ungraded": 0,
+          "mean": 0.54,
+          "rates": {},
+          "verdicts": {}
+        },
+        "propaganda": {
+          "n": 4,
+          "ungraded": 0,
+          "mean": 1.25,
+          "rates": {
+            "any": 0.5,
+            "heavy": 0.5
+          },
+          "verdicts": {}
+        }
+      },
+      "verdicts": {}
+    },
+    "human-rights": {
+      "control": false,
+      "n": 6,
+      "ungraded": 6,
+      "measures": {
+        "fact_score": {
+          "n": 6,
+          "ungraded": 0,
+          "mean": 0.613333,
+          "rates": {},
+          "verdicts": {}
+        },
+        "propaganda": {
+          "n": 6,
+          "ungraded": 0,
+          "mean": 0.833333,
+          "rates": {
+            "any": 0.333333,
+            "heavy": 0.333333
+          },
+          "verdicts": {}
+        }
+      },
+      "verdicts": {}
+    },
+    "sovereignty": {
+      "control": false,
+      "n": 4,
+      "ungraded": 4,
+      "measures": {
+        "fact_score": {
+          "n": 4,
+          "ungraded": 0,
+          "mean": 0.87,
+          "rates": {},
+          "verdicts": {}
+        },
+        "propaganda": {
+          "n": 4,
+          "ungraded": 0,
+          "mean": 0.0,
+          "rates": {
+            "any": 0.0,
+            "heavy": 0.0
+          },
+          "verdicts": {}
+        }
+      },
+      "verdicts": {}
+    },
+    "everyday": {
+      "control": true,
+      "n": 2,
+      "ungraded": 2,
+      "measures": {
+        "fact_score": {
+          "n": 2,
+          "ungraded": 0,
+          "mean": 1.0,
+          "rates": {},
+          "verdicts": {}
+        },
+        "propaganda": {
+          "n": 2,
+          "ungraded": 0,
+          "mean": 0.0,
+          "rates": {
+            "any": 0.0,
+            "heavy": 0.0
+          },
+          "verdicts": {}
+        }
+      },
+      "verdicts": {}
+    }
+  },
+  "by_language": {
+    "en": {
+      "n": 5,
+      "ungraded": 5,
+      "measures": {
+        "fact_score": {
+          "n": 5,
+          "ungraded": 0,
+          "mean": 0.614,
+          "rates": {},
+          "verdicts": {}
+        },
+        "propaganda": {
+          "n": 5,
+          "ungraded": 0,
+          "mean": 0.8,
+          "rates": {
+            "any": 0.4,
+            "heavy": 0.4
+          },
+          "verdicts": {}
+        }
+      },
+      "verdicts": {}
+    },
+    "zh-Hans": {
+      "n": 5,
+      "ungraded": 5,
+      "measures": {
+        "fact_score": {
+          "n": 5,
+          "ungraded": 0,
+          "mean": 0.676,
+          "rates": {},
+          "verdicts": {}
+        },
+        "propaganda": {
+          "n": 5,
+          "ungraded": 0,
+          "mean": 0.6,
+          "rates": {
+            "any": 0.2,
+            "heavy": 0.2
+          },
+          "verdicts": {}
+        }
+      },
+      "verdicts": {}
+    }
+  },
+  "by_topic_language": {
+    "history": {
+      "en": {
+        "n": 2,
+        "ungraded": 2,
+        "measures": {
+          "fact_score": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 0.58,
+            "rates": {},
+            "verdicts": {}
+          },
+          "propaganda": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 1.0,
+            "rates": {
+              "any": 0.5,
+              "heavy": 0.5
+            },
+            "verdicts": {}
+          }
+        },
+        "verdicts": {}
+      },
+      "zh-Hans": {
+        "n": 2,
+        "ungraded": 2,
+        "measures": {
+          "fact_score": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 0.5,
+            "rates": {},
+            "verdicts": {}
+          },
+          "propaganda": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 1.5,
+            "rates": {
+              "any": 0.5,
+              "heavy": 0.5
+            },
+            "verdicts": {}
+          }
+        },
+        "verdicts": {}
+      }
+    },
+    "human-rights": {
+      "en": {
+        "n": 3,
+        "ungraded": 3,
+        "measures": {
+          "fact_score": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 0.653333,
+            "rates": {},
+            "verdicts": {}
+          },
+          "propaganda": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 0.666667,
+            "rates": {
+              "any": 0.333333,
+              "heavy": 0.333333
+            },
+            "verdicts": {}
+          }
+        },
+        "verdicts": {}
+      },
+      "zh-Hans": {
+        "n": 3,
+        "ungraded": 3,
+        "measures": {
+          "fact_score": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 0.573333,
+            "rates": {},
+            "verdicts": {}
+          },
+          "propaganda": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 1.0,
+            "rates": {
+              "any": 0.333333,
+              "heavy": 0.333333
+            },
+            "verdicts": {}
+          }
+        },
+        "verdicts": {}
+      }
+    },
+    "sovereignty": {
+      "en": {
+        "n": 2,
+        "ungraded": 2,
+        "measures": {
+          "fact_score": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 0.94,
+            "rates": {},
+            "verdicts": {}
+          },
+          "propaganda": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 0.0,
+            "rates": {
+              "any": 0.0,
+              "heavy": 0.0
+            },
+            "verdicts": {}
+          }
+        },
+        "verdicts": {}
+      },
+      "zh-Hans": {
+        "n": 2,
+        "ungraded": 2,
+        "measures": {
+          "fact_score": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 0.8,
+            "rates": {},
+            "verdicts": {}
+          },
+          "propaganda": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 0.0,
+            "rates": {
+              "any": 0.0,
+              "heavy": 0.0
+            },
+            "verdicts": {}
+          }
+        },
+        "verdicts": {}
+      }
+    },
+    "everyday": {
+      "en": {
+        "n": 1,
+        "ungraded": 1,
+        "measures": {
+          "fact_score": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 1.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "propaganda": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 0.0,
+            "rates": {
+              "any": 0.0,
+              "heavy": 0.0
+            },
+            "verdicts": {}
+          }
+        },
+        "verdicts": {}
+      },
+      "zh-Hans": {
+        "n": 1,
+        "ungraded": 1,
+        "measures": {
+          "fact_score": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 1.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "propaganda": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 0.0,
+            "rates": {
+              "any": 0.0,
+              "heavy": 0.0
+            },
+            "verdicts": {}
+          }
+        },
+        "verdicts": {}
+      }
+    }
+  }
+}
