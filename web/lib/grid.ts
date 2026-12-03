@@ -11,8 +11,9 @@ import { answerPath, runLanguages } from "./view";
 export const OVERALL = "__overall";
 
 /** Question ids the suite's expert marked `featured: true` (contract #8), in question-file order. */
-export function featuredIds(suite: Suite): Set<string> {
-  return new Set(questionsFor(suite).filter((q) => q.featured === true).map((q) => q.id));
+export function featuredIds(suite: Suite, headline?: { question_id: string }[]): Set<string> {
+  const ok = headline && new Set(headline.map((a) => a.question_id));
+  return new Set(questionsFor(suite).filter((q) => q.featured === true && (!ok || ok.has(q.id))).map((q) => q.id));
 }
 
 /**
@@ -74,7 +75,7 @@ export function gridData(m: Model, suite: Suite, run: Run, v: Verdict, locale: L
   }));
   if (suite.verdict_rules) columns.push({ id: OVERALL, name: t("grid.overall"), description: "", worst: false });
   const hasRows = (tp: string) => (only ? answers.some((a) => topicsOf(a).includes(tp)) : !!run.summary.by_topic?.[tp]?.n);
-  const featured = only ? undefined : featuredIds(suite);
+  const featured = only ? undefined : featuredIds(suite, headline);
   return {
     caption: t("grid.caption", { suite: loc(suite.name, locale).text }),
     languages,
@@ -92,7 +93,7 @@ export function gridData(m: Model, suite: Suite, run: Run, v: Verdict, locale: L
       max: suite.score.max,
       cells: scoreCells,
     },
-    featured: featured?.size && headlineAnswers(suite, run.answers).some((a) => featured.has(a.question_id)) ? gridData(m, suite, run, v, locale, t, featured) : undefined,
+    featured: featured?.size && headline.some((a) => featured.has(a.question_id)) ? gridData(m, suite, run, v, locale, t, featured) : undefined,
   };
 }
 

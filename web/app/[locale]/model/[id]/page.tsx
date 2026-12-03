@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Grid } from "@/components/Grid";
 import { L } from "@/components/L";
 import { RequestButton } from "@/components/RequestButton";
-import { FeaturedList, ScoreBlock } from "@/components/Score";
+import { FeaturedList, ScoreBlock, SeparateForms } from "@/components/Score";
 import { aliasList, getModel, isExternal, latestRunsBySuite, loadData, modelStatus, runsFor } from "@/lib/data";
 import { gridData } from "@/lib/grid";
 import { alternates, getT, LOCALES, type Locale, type T } from "@/lib/i18n";
@@ -244,6 +244,7 @@ export default async function ModelPage({ params }: { params: Promise<Params> })
             {suite.score && <h3>{t("score.byTopic")}</h3>}
             <Grid data={gridData(m, suite, run, v, locale, t)} s={gridStrings(t)} legend={legend} />
             <FeaturedList m={m} suite={suite} run={run} locale={locale} t={t} />
+            <SeparateForms m={m} suite={suite} run={run} locale={locale} t={t} />
             <h2 className="meta-head">{t("model.runMeta")}</h2>
             <RunMeta run={run} suite={suite} locale={locale} t={t} />
           </section>

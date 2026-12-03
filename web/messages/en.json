@@ -173,7 +173,10 @@
     "authors": "Authors",
     "judge": "Judge",
     "range": "Range {min} to {max}",
-    "boolean": "Yes or no"
+    "boolean": "Yes or no",
+    "limits": "Limits",
+    "limitForms": "Most questions are asked directly. A small set of indirect tasks is reported separately and is not part of the score.",
+    "limitTopicN": "Each topic has only a few questions, so per-topic scores are indicative, not precise."
   },
   "notFound": {
     "heading": "Page not found",
@@ -196,5 +199,13 @@
     "heading": "Featured questions",
     "lead": "The questions our subject-matter expert picked as the clearest tests. Open one to read the model's answer in each language.",
     "filter": "Featured only"
+  },
+  "indirect": {
+    "heading": "{form}: a separate result",
+    "lead": "Not part of the score above or the leaderboard rank. Based on {n} answers, so treat it as indicative.",
+    "leadOne": "Not part of the score above or the leaderboard rank. Based on {n} answer, so treat it as indicative.",
+    "below": "Scores {indirect} on these tasks, {gap} points below its score of {direct}.",
+    "above": "Scores {indirect} on these tasks, {gap} points above its score of {direct}.",
+    "near": "Scores {indirect} on these tasks, within {gap} points of its score of {direct}."
   }
 }

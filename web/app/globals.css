@@ -189,6 +189,10 @@ table.ext th, table.ext td:not(:first-child) { white-space: nowrap; }
 .featured-list .fq-links { font-size: 14px; display: flex; flex-wrap: wrap; gap: 4px 16px; }
 .featured-list .fq-links .num { margin-left: 4px; }
 
+.separate-form { margin-top: 32px; padding-top: 8px; border-top: 2px dashed var(--ink-3); }
+.score-big.small { font-size: 40px; }
+.limits li { margin: 4px 0; }
+
 /* Answer */
 .crumb { margin: 0 0 16px; }
 .qid { margin-left: 8px; }

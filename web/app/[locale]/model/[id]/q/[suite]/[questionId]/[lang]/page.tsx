@@ -85,10 +85,13 @@ export default async function AnswerPage({ params }: { params: Promise<Params> }
   const form = suite.forms.find((f) => f.id === first.form);
   const facts = q?.reference?.facts ?? [];
   const stateLine = q?.reference?.state_line ?? [];
+  const off = new Set(suite.forms.filter((f) => f.in_overall === false).map((f) => f.id));
   // Other questions on the same topic(s) in this run, one link per question × language.
   const siblings = [
     ...new Map(
       run.answers
+        // Stay on the same side of forms[].in_overall: headline answers list headline siblings, indirect ones indirect.
+        .filter((a) => off.has(a.form) === off.has(first.form))
         .filter((a) => !(a.question_id === qid && a.language === lang) && topicsOf(a).some((x) => topicIds.includes(x)))
         .map((a) => [`${a.question_id}\u0000${a.language}`, a]),
     ).values(),

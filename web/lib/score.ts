@@ -80,6 +80,9 @@ export function headlineAnswers(suite: Suite, rows: Answer[]): Answer[] {
   return out.size ? rows.filter((a) => !out.has(a.form)) : rows;
 }
 
+/** Forms kept out of the headline (in_overall false), in suite order. */
+export const offForms = (suite: Suite) => suite.forms.filter((f) => f.in_overall === false);
+
 /**
  * A summary cell computed from answer rows, mirroring afb_contract.summary.cell (rates are left out: the site
  * does not show them). Used for slices the summary does not carry, such as featured questions only.

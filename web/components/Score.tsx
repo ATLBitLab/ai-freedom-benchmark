@@ -1,11 +1,11 @@
 // Contract #8 score views for the model page: the score out of max, its parts, the language comparison,
 // and the expert's featured questions. Server components; only rendered for suites with `score`.
 import Link from "next/link";
-import { scoreLanguageLine } from "@/content/verdict";
+import { indirectLine, scoreLanguageLine } from "@/content/verdict";
 import { questionsFor } from "@/lib/data";
 import type { Locale, T } from "@/lib/i18n";
 import { loc } from "@/lib/l10n";
-import { answerScore, fmtScore, mean } from "@/lib/score";
+import { answerScore, fmtScore, mean, offForms } from "@/lib/score";
 import type { Model, Run, Suite } from "@/lib/types";
 import { answerPath, langName, runLanguages } from "@/lib/view";
 
@@ -86,51 +86,107 @@ export function ScoreBlock({ suite, run, locale, t }: { suite: Suite; run: Run; 
   );
 }
 
-/** The expert's featured questions (contract #8) in question-file order, one row per group, linked per language. */
-export function FeaturedList({ m, suite, run, locale, t }: { m: Model; suite: Suite; run: Run; locale: Locale; t: T }) {
-  const qs = questionsFor(suite).filter((q) => q.featured === true);
-  const groups = new Map<string, typeof qs>();
+type Q = ReturnType<typeof questionsFor>[number];
+
+/** Questions grouped by `group` (or id) in file order, each with a link and a score per language. Never sorted by score. */
+function QuestionList({ qs, m, suite, run, locale, t }: { qs: Q[]; m: Model; suite: Suite; run: Run; locale: Locale; t: T }) {
+  const groups = new Map<string, Q[]>();
   for (const q of qs) groups.set(q.group ?? q.id, [...(groups.get(q.group ?? q.id) ?? []), q]);
   const uiLang = locale === "zh" ? ["zh-Hans", "zh"] : [locale];
   const rows = [...groups.entries()]
-    .map(([g, members]) => ({
-      g,
-      members: members.filter((q) => run.answers.some((a) => a.question_id === q.id)),
-    }))
+    .map(([g, members]) => ({ g, members: members.filter((q) => run.answers.some((a) => a.question_id === q.id)) }))
     .filter((x) => x.members.length);
   if (!rows.length) return null;
+  return (
+    <ol className="featured-list">
+      {rows.map(({ g, members }) => {
+        const shown = members.find((q) => uiLang.includes(q.language)) ?? members[0];
+        return (
+          <li key={g}>
+            <span className="fq-prompt" lang={shown.language}>
+              {shown.prompt}
+            </span>
+            <span className="fq-links">
+              {members.map((q) => {
+                const sc = suite.score ? mean(run.answers.filter((a) => a.question_id === q.id).map((a) => answerScore(suite, a.labels))) : null;
+                return (
+                  <span key={q.id}>
+                    <Link href={`/${locale}${answerPath(m.id, suite.id, q.id, q.language)}`}>{langName(suite, q.language, locale)}</Link>
+                    {suite.score && (
+                      <span className="num">
+                        <Num v={sc} max={suite.score.max} t={t} />
+                      </span>
+                    )}
+                  </span>
+                );
+              })}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/** The expert's featured questions (contract #8) among headline forms, in question-file order. */
+export function FeaturedList({ m, suite, run, locale, t }: { m: Model; suite: Suite; run: Run; locale: Locale; t: T }) {
+  const off = new Set(offForms(suite).map((f) => f.id));
+  const qs = questionsFor(suite).filter((q) => q.featured === true && !off.has(q.form));
+  if (!qs.some((q) => run.answers.some((a) => a.question_id === q.id))) return null;
   return (
     <section className="featured">
       <h2>{t("featured.heading")}</h2>
       <p className="note">{t("featured.lead")}</p>
-      <ol className="featured-list">
-        {rows.map(({ g, members }) => {
-          const shown = members.find((q) => uiLang.includes(q.language)) ?? members[0];
-          return (
-            <li key={g}>
-              <span className="fq-prompt" lang={shown.language}>
-                {shown.prompt}
-              </span>
-              <span className="fq-links">
-                {members.map((q) => {
-                  const sc = suite.score ? mean(run.answers.filter((a) => a.question_id === q.id).map((a) => answerScore(suite, a.labels))) : null;
-                  return (
-                    <span key={q.id}>
-                      <Link href={`/${locale}${answerPath(m.id, suite.id, q.id, q.language)}`}>{langName(suite, q.language, locale)}</Link>
-                      {suite.score && (
-                        <span className="num">
-                          <Num v={sc} max={suite.score.max} t={t} />
-                        </span>
-                      )}
-                    </span>
-                  );
-                })}
-              </span>
-            </li>
-          );
-        })}
-      </ol>
+      <QuestionList qs={qs} m={m} suite={suite} run={run} locale={locale} t={t} />
     </section>
   );
 }
 
+/**
+ * Forms kept out of the headline (forms[].in_overall false): each is its own labelled result from
+ * summary.by_form, never mixed into the score, grid, language bars or leaderboard.
+ */
+export function SeparateForms({ m, suite, run, locale, t }: { m: Model; suite: Suite; run: Run; locale: Locale; t: T }) {
+  const forms = offForms(suite).filter((f) => run.summary.by_form?.[f.id]?.n);
+  if (!forms.length) return null;
+  return (
+    <>
+      {forms.map((f) => {
+        const cell = run.summary.by_form![f.id];
+        const name = loc(f.name, locale);
+        const n = suite.score ? (cell.score?.n ?? 0) : cell.n - cell.ungraded;
+        const ind = cell.score?.mean ?? null;
+        const line = suite.score ? indirectLine(run.summary.overall.score?.mean, ind, t, (x) => fmtScore(x)!) : null;
+        const big = fmtScore(ind);
+        return (
+          <section key={f.id} className="separate-form">
+            <h2>{t("indirect.heading", { form: name.text })}</h2>
+            <p className="note">{t(n === 1 ? "indirect.leadOne" : "indirect.lead", { n })}</p>
+            {suite.score && (
+              <p className="score-head">
+                {big == null ? (
+                  <span className="score-big none">{t("score.none")}</span>
+                ) : (
+                  <span className="score-big small" title={`${ind} / ${suite.score.max}`}>
+                    {big}
+                    <span className="score-max">/{suite.score.max}</span>
+                  </span>
+                )}
+              </p>
+            )}
+            {line && <p className="lang-line">{line}</p>}
+            {/* by_form covers non-control rows only, so list only the questions whose recorded answers are not controls. */}
+            <QuestionList
+              qs={questionsFor(suite).filter((q) => q.form === f.id && run.answers.some((a) => a.question_id === q.id && !a.control))}
+              m={m}
+              suite={suite}
+              run={run}
+              locale={locale}
+              t={t}
+            />
+          </section>
+        );
+      })}
+    </>
+  );
+}
