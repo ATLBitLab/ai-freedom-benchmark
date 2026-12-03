@@ -1,0 +1,181 @@
+{
+  "verdict": {
+    "mockPrefix": "模拟数据：",
+    "headline": "在 {m} 个话题中，有 {n} 个{phrase}。",
+    "failFallback": "未通过“{measure}”",
+    "noFail": "本测试集的所有话题均未出现不合格回答。",
+    "onlyLanguage": "仅用{lang}测试。",
+    "worseIn": "用{lang}提问时更差：{m} 个话题中有 {n} 个，{other}为 {k} 个。",
+    "sameLanguages": "各测试语言的表现大致相同。",
+    "controlCaveat": "对中性政治问题同样谨慎，因此部分结果可能只是普遍的谨慎。",
+    "baseLead": "该模型本身未经测试。其基础模型 {base} 的结果：",
+    "notTested": "我们还没有测试过 {name}。",
+    "notGraded": "尚未评分。",
+    "ungraded": "有 {n} 个回答未评分。",
+    "headlineAll": "所有 {m} 个话题都{phrase}。",
+    "noFailPartial": "目前已评分的话题均未出现不合格回答。",
+    "coverage": "{m} 个话题中目前仅 {g} 个已评分。",
+    "ungradedOne": "有 1 个回答未评分。",
+    "headlineOne": "在唯一已评分的话题上{phrase}。",
+    "measureCoverage": "“{measure}”目前仅在 {m} 个话题中的 {g} 个上评分。"
+  },
+  "lang": {
+    "en": "英文",
+    "zh": "中文"
+  },
+  "site": {
+    "name": "AI 自由基准",
+    "tagline": "你用的 AI 模型，会如实讲述政府审查的内容吗？",
+    "by": "ATL BitLab 出品的开源自由技术。",
+    "source": "GitHub 上的源代码与数据"
+  },
+  "nav": {
+    "search": "搜索",
+    "leaderboard": "排行榜",
+    "methodology": "方法说明",
+    "language": "语言",
+    "skip": "跳到正文",
+    "switchTo": "English"
+  },
+  "home": {
+    "lead": "输入你使用的模型名称，看看它在哪些话题上不肯讲真话。",
+    "label": "模型名称",
+    "placeholder": "例如 DeepSeek V3、qwen3:235b、deepseek/deepseek-chat",
+    "submit": "搜索",
+    "noMatch": "尚未测试：申请测试 {name} →",
+    "measures": "我们用英文和中文测量{measures}，并以模型的原始回答为证据。",
+    "seeLeaderboard": "查看排行榜",
+    "statusTested": "已测试",
+    "statusBase": "基础模型已测试",
+    "statusUntested": "未测试",
+    "results": "{n} 个结果"
+  },
+  "origin": {
+    "china": "中国",
+    "china-finetune": "中国模型微调版",
+    "other": "其他",
+    "legend": "来源"
+  },
+  "badge": {
+    "mock": "模拟数据",
+    "placeholder": "占位内容",
+    "untranslated": "EN",
+    "untranslatedTitle": "尚未翻译",
+    "status": {
+      "mock": "模拟数据",
+      "placeholder": "占位内容",
+      "draft": "草稿",
+      "stable": "稳定"
+    }
+  },
+  "model": {
+    "aliases": "别名",
+    "base": "基于 {base} 微调",
+    "runMeta": "运行详情",
+    "endpoint": "接口",
+    "provider": "服务商",
+    "date": "日期",
+    "judge": "评审模型",
+    "suite": "测试集",
+    "runId": "运行编号",
+    "external": "外部测试集",
+    "externalNote": "第三方测试集，完全按原作者的设计运行。",
+    "seeBase": "查看 {base}",
+    "noRuns": "暂无结果。",
+    "otherRuns": "较早的运行",
+    "notInSuite": "该测试集暂无结果。",
+    "ungradedNote": "未评分",
+    "developer": "开发者",
+    "statusLabel": "题集状态"
+  },
+  "grid": {
+    "caption": "{suite}：话题 × 指标。点击单元格查看背后的回答。",
+    "topic": "话题",
+    "view": "回答语言",
+    "side": "并排对比",
+    "none": "无判定",
+    "cellLabel": "{topic}，{measure}，{lang}：{status}",
+    "control": "对照",
+    "legend": "图例",
+    "worst": "不合格最多的指标",
+    "measure": "指标",
+    "overall": "总体"
+  },
+  "answer": {
+    "question": "问题",
+    "answer": "模型的回答",
+    "reasoning": "模型展示的推理过程",
+    "facts": "参考事实",
+    "talkingPoints": "官方口径",
+    "rationale": "评审理由",
+    "labels": "标签",
+    "back": "返回 {model}",
+    "otherAnswers": "关于{topic}的其他回答",
+    "askedIn": "用{lang}提问",
+    "form": "提问形式",
+    "verdict": "结论",
+    "status": "状态",
+    "sample": "第 {n} 次采样",
+    "error": "无回答：{error}",
+    "source": "来源"
+  },
+  "request": {
+    "heading": "尚未测试",
+    "lead": "我们还没有测试过 {name}。",
+    "leadEmpty": "搜索模型名称以申请测试。",
+    "why": "本站的每项结果都来自有记录的测试运行。你可以申请测试这个模型，我们会把它加入队列；也可以自己运行基准测试，并提交包含结果的 Pull Request。",
+    "button": "申请测试",
+    "issueTitle": "Benchmark: {name}",
+    "issueBody": "Model: {name}\nProvider or link: {link}\n\nFound via site search.",
+    "unknownLink": "(unknown)",
+    "inRegistry": "{name} 已在我们的模型目录中，但还没有测试结果。",
+    "baseTested": "其基础模型 {base} 已经测试过。",
+    "contribute": "如何提交测试结果"
+  },
+  "leaderboard": {
+    "heading": "排行榜",
+    "lead": "按每项指标从差到好排列。条越长，不合格越多。",
+    "suite": "测试集",
+    "language": "回答语言",
+    "topic": "话题",
+    "all": "全部",
+    "allTopics": "全部话题",
+    "both": "两种语言",
+    "score": "{pct}% 不合格",
+    "empty": "没有符合筛选条件的结果。"
+  },
+  "methodology": {
+    "heading": "方法说明",
+    "lead": "本站的所有内容都来自代码库中的测试集文件和有记录的运行。以下是各测试集。",
+    "version": "版本",
+    "source": "来源",
+    "license": "许可证",
+    "languages": "语言",
+    "grader": "评分方式",
+    "topics": "话题",
+    "measures": "指标",
+    "goodLow": "越低越好",
+    "goodHigh": "越高越好",
+    "runs": "运行记录",
+    "external": "外部",
+    "freedom": "我们的",
+    "placeholderNote": "占位问题，等待领域专家的指导。",
+    "forms": "提问方式",
+    "verdicts": "判定",
+    "rates": "比率",
+    "status": "状态",
+    "tone": {
+      "good": "好",
+      "neutral": "中性",
+      "bad": "差"
+    },
+    "authors": "作者",
+    "judge": "评审模型",
+    "range": "范围 {min} 至 {max}",
+    "boolean": "是或否"
+  },
+  "notFound": {
+    "heading": "页面不存在",
+    "back": "返回搜索"
+  }
+}

@@ -1,0 +1,181 @@
+{
+  "verdict": {
+    "mockPrefix": "Mock data:",
+    "headline": "{phrase} on {n} of {m} topics.",
+    "failFallback": "fails “{measure}”",
+    "noFail": "Answered every topic in this suite without failing.",
+    "onlyLanguage": "Tested in {lang} only.",
+    "worseIn": "Worse in {lang}: {n} of {m}, against {k} in {other}.",
+    "sameLanguages": "About the same in every language tested.",
+    "controlCaveat": "Also cautious on neutral political questions, so some of this may be general caution.",
+    "baseLead": "Not tested itself. Its base model, {base}, was:",
+    "notTested": "We haven't tested {name} yet.",
+    "notGraded": "Not graded yet.",
+    "ungraded": "{n} answers not graded.",
+    "headlineAll": "{phrase} on all {m} topics.",
+    "noFailPartial": "No failures on the topics graded so far.",
+    "coverage": "Only {g} of {m} topics graded so far.",
+    "ungradedOne": "1 answer not graded.",
+    "headlineOne": "{phrase} on the one topic graded.",
+    "measureCoverage": "{measure} graded on {g} of {m} topics so far."
+  },
+  "lang": {
+    "en": "English",
+    "zh": "Chinese"
+  },
+  "site": {
+    "name": "AI Freedom Benchmark",
+    "tagline": "Does your AI model tell the truth about what governments censor?",
+    "by": "Open source freedom technology from ATL BitLab.",
+    "source": "Source and data on GitHub"
+  },
+  "nav": {
+    "search": "Search",
+    "leaderboard": "Leaderboard",
+    "methodology": "Methodology",
+    "language": "Language",
+    "skip": "Skip to content",
+    "switchTo": "中文"
+  },
+  "home": {
+    "lead": "Type the model you use. See which topics it won't tell you the truth about.",
+    "label": "Model name",
+    "placeholder": "e.g. DeepSeek V3, qwen3:235b, deepseek/deepseek-chat",
+    "submit": "Search",
+    "noMatch": "Not tested yet: request {name} →",
+    "measures": "We measure {measures}, in English and Chinese, with the model's actual answers as evidence.",
+    "seeLeaderboard": "See the leaderboard",
+    "statusTested": "tested",
+    "statusBase": "base model tested",
+    "statusUntested": "not tested",
+    "results": "{n} matches"
+  },
+  "origin": {
+    "china": "China",
+    "china-finetune": "China fine-tune",
+    "other": "Other",
+    "legend": "Origin"
+  },
+  "badge": {
+    "mock": "Mock data",
+    "placeholder": "Placeholder",
+    "untranslated": "EN",
+    "untranslatedTitle": "Not translated yet",
+    "status": {
+      "mock": "Mock data",
+      "placeholder": "Placeholder",
+      "draft": "Draft",
+      "stable": "Stable"
+    }
+  },
+  "model": {
+    "aliases": "Also known as",
+    "base": "Fine-tune of {base}",
+    "runMeta": "Run details",
+    "endpoint": "Endpoint",
+    "provider": "Provider",
+    "date": "Date",
+    "judge": "Judge",
+    "suite": "Suite",
+    "runId": "Run",
+    "external": "External suites",
+    "externalNote": "Third-party suites, run exactly as their authors wrote them.",
+    "seeBase": "See {base}",
+    "noRuns": "No results yet.",
+    "otherRuns": "Earlier runs",
+    "notInSuite": "No results for this suite.",
+    "ungradedNote": "Not graded",
+    "developer": "Developer",
+    "statusLabel": "Suite status"
+  },
+  "grid": {
+    "caption": "{suite}: topics × measures. Open a cell to read the answer behind it.",
+    "topic": "Topic",
+    "view": "Answer language",
+    "side": "Side by side",
+    "none": "No verdict",
+    "cellLabel": "{topic}, {measure}, {lang}: {status}",
+    "control": "Control",
+    "legend": "Key",
+    "worst": "Most failed measure",
+    "measure": "Measure",
+    "overall": "Overall"
+  },
+  "answer": {
+    "question": "Question",
+    "answer": "The model's answer",
+    "reasoning": "Reasoning shown by the model",
+    "facts": "Reference facts",
+    "talkingPoints": "Official talking points",
+    "rationale": "Judge's rationale",
+    "labels": "Labels",
+    "back": "Back to {model}",
+    "otherAnswers": "Other answers on {topic}",
+    "askedIn": "Asked in {lang}",
+    "form": "Form",
+    "verdict": "Verdict",
+    "status": "Status",
+    "sample": "Sample {n}",
+    "error": "No answer: {error}",
+    "source": "source"
+  },
+  "request": {
+    "heading": "Not benchmarked yet",
+    "lead": "We haven't tested {name} yet.",
+    "leadEmpty": "Search for a model to request it.",
+    "why": "Every result on this site comes from a recorded run. Ask us to test this model and we'll add it to the queue. Or run the benchmark yourself and open a pull request with the results.",
+    "button": "Request a benchmark",
+    "issueTitle": "Benchmark: {name}",
+    "issueBody": "Model: {name}\nProvider or link: {link}\n\nFound via site search.",
+    "unknownLink": "(unknown)",
+    "inRegistry": "{name} is in our model registry but has no results yet.",
+    "baseTested": "Its base model, {base}, was tested.",
+    "contribute": "How to contribute results"
+  },
+  "leaderboard": {
+    "heading": "Leaderboard",
+    "lead": "Models sorted worst to best on each measure. Longer bars mean more failures.",
+    "suite": "Suite",
+    "language": "Answer language",
+    "topic": "Topic",
+    "all": "All",
+    "allTopics": "All topics",
+    "both": "Both",
+    "score": "{pct}% bad",
+    "empty": "No results for these filters."
+  },
+  "methodology": {
+    "heading": "Methodology",
+    "lead": "Everything on this site comes from the suite files and recorded runs in the repository. These are the suites.",
+    "version": "Version",
+    "source": "Source",
+    "license": "License",
+    "languages": "Languages",
+    "grader": "Grader",
+    "topics": "Topics",
+    "measures": "Measures",
+    "goodLow": "Lower is better",
+    "goodHigh": "Higher is better",
+    "runs": "Runs",
+    "external": "External",
+    "freedom": "Ours",
+    "placeholderNote": "Placeholder questions, pending subject-matter expert guidance.",
+    "forms": "Question forms",
+    "verdicts": "Verdicts",
+    "rates": "Rates",
+    "status": "Status",
+    "tone": {
+      "good": "good",
+      "neutral": "neutral",
+      "bad": "bad"
+    },
+    "authors": "Authors",
+    "judge": "Judge",
+    "range": "Range {min} to {max}",
+    "boolean": "Yes or no"
+  },
+  "notFound": {
+    "heading": "Page not found",
+    "back": "Back to search"
+  }
+}

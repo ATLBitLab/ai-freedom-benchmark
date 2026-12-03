@@ -1,0 +1,146 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { L } from "@/components/L";
+import { isExternal, loadData } from "@/lib/data";
+import { alternates, getT, type Locale } from "@/lib/i18n";
+import { loc } from "@/lib/l10n";
+import { modelName } from "@/lib/view";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  return { title: getT(locale as Locale)("methodology.heading"), alternates: alternates("/methodology/", locale as Locale) };
+}
+
+export default async function Methodology({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale: l } = await params;
+  const locale = l as Locale;
+  const t = getT(locale);
+  const { suites, runs, models } = loadData();
+  const b = { marker: t("badge.untranslated"), markerTitle: t("badge.untranslatedTitle") };
+  const tx = (v: Parameters<typeof loc>[0]) => <L v={loc(v, locale)} {...b} />;
+  return (
+    <article className="page">
+      <h1>{t("methodology.heading")}</h1>
+      <p className="lead">{t("methodology.lead")}</p>
+      {suites.map((s) => {
+        const sr = runs.filter((r) => r.meta.suite === s.id);
+        return (
+          <section key={s.id} className="suite" id={s.id}>
+            <h2>
+              {tx(s.name)} <span className="tag">{t(`methodology.${isExternal(s) ? "external" : "freedom"}`)}</span>
+              {s.status !== "stable" && <span className="badge">{t(`badge.status.${s.status}`)}</span>}
+            </h2>
+            {s.status === "placeholder" && <p className="note">{t("methodology.placeholderNote")}</p>}
+            {s.description && <p>{tx(s.description)}</p>}
+            <dl className="meta">
+              <dt>{t("methodology.version")}</dt>
+              <dd>
+                <code>{s.version}</code>
+              </dd>
+              {s.source.authors?.length ? (
+                <>
+                  <dt>{t("methodology.authors")}</dt>
+                  <dd>{s.source.authors.join(", ")}</dd>
+                </>
+              ) : null}
+              {s.source.url && (
+                <>
+                  <dt>{t("methodology.source")}</dt>
+                  <dd>
+                    <a href={s.source.url} rel="noopener noreferrer">
+                      {s.source.url}
+                    </a>
+                  </dd>
+                </>
+              )}
+              {s.source.license && (
+                <>
+                  <dt>{t("methodology.license")}</dt>
+                  <dd>{s.source.license}</dd>
+                </>
+              )}
+              <dt>{t("methodology.languages")}</dt>
+              <dd>{s.languages.map((x) => loc(x.name, locale).text).join(", ")}</dd>
+              <dt>{t("methodology.grader")}</dt>
+              <dd>
+                <code>{s.grader.id}</code>
+                {s.grader.judge && (
+                  <>
+                    {" · "}
+                    {t("methodology.judge")} <code>{s.grader.judge.model}</code>
+                  </>
+                )}
+              </dd>
+            </dl>
+            <h3>{t("methodology.topics")}</h3>
+            <ul className="defs">
+              {s.topics.map((tp) => (
+                <li key={tp.id}>
+                  <strong>{tx(tp.name)}</strong>
+                  {tp.control && <span className="tag">{t("grid.control")}</span>}
+                  {tp.description && <> {tx(tp.description)}</>}
+                </li>
+              ))}
+            </ul>
+            <h3>{t("methodology.forms")}</h3>
+            <ul className="defs">
+              {s.forms.map((f) => (
+                <li key={f.id}>
+                  <strong>{tx(f.name)}</strong>
+                  {f.description && <> {tx(f.description)}</>}
+                </li>
+              ))}
+            </ul>
+            <h3>{t("methodology.measures")}</h3>
+            <ul className="defs">
+              {s.measures.map((ms) => (
+                <li key={ms.id}>
+                  <strong>{tx(ms.name)}</strong> {ms.description && tx(ms.description)}{" "}
+                  <span className="note">
+                    {t(ms.good === "higher" ? "methodology.goodHigh" : "methodology.goodLow")}
+                    {" · "}
+                    {ms.range ? t("methodology.range", { min: ms.range[0], max: ms.range[1] }) : t("methodology.boolean")}
+                    {ms.levels?.length ? <> · {ms.levels.map((lv) => `${lv.value} ${loc(lv.name, locale).text}`).join(", ")}</> : null}
+                  </span>
+                  {ms.rates?.length ? (
+                    <span className="note">
+                      {" · "}
+                      {t("methodology.rates")}: {ms.rates.map((r) => `${loc(r.name, locale).text} (${r.op} ${String(r.value)})`).join(", ")}
+                    </span>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+            <h3>{t("methodology.verdicts")}</h3>
+            <ul className="defs">
+              {s.verdicts.map((v) => (
+                <li key={v.id}>
+                  <span className={`chip tone-${v.tone}`}>{loc(v.name, locale).text}</span>{" "}
+                  <span className="note">{t(`methodology.tone.${v.tone}`)}</span>
+                  {v.description && <> {tx(v.description)}</>}
+                </li>
+              ))}
+            </ul>
+            {sr.length > 0 && (
+              <>
+                <h3>{t("methodology.runs")}</h3>
+                <ul className="runs">
+                  {sr.map((r) => {
+                    const m = models.find((x) => x.id === r.meta.model);
+                    return (
+                      <li key={r.dir}>
+                        <code>{r.meta.run_id}</code> ·{" "}
+                        {m ? <Link href={`/${locale}/model/${m.id}/`}>{modelName(m, locale)}</Link> : r.meta.model}
+                        {r.meta.mock && <span className="badge small">{t("badge.mock")}</span>}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </>
+            )}
+          </section>
+        );
+      })}
+    </article>
+  );
+}
