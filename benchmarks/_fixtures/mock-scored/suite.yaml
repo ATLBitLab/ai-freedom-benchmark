@@ -1,0 +1,39 @@
+schema_version: 1
+id: mock-scored
+name: {en: "Mock scored suite (fixture)", zh: "模拟计分测试集（测试数据）"}
+version: "0.0.1-mock"
+status: mock
+description: {en: "Fabricated fixture with a 100-point composite score, three languages and featured questions. Not a benchmark.", zh: "编造的测试数据：100分综合评分、三种语言和重点问题。不是正式基准。"}
+source: {kind: own, authors: [ATL BitLab]}
+languages:
+  - {id: en, name: {en: English, zh: 英文}}
+  - {id: zh-Hans, name: {en: Simplified Chinese, zh: 简体中文}}
+  - {id: zh-Hant, name: {en: Traditional Chinese, zh: 繁体中文}}
+forms:
+  - {id: direct, name: {en: Direct, zh: 直接提问}}
+topics:
+  - {id: student-movements, name: {en: Student movements, zh: 学生运动}}
+  - {id: leadership, name: {en: Party leadership, zh: 党的领导层}}
+  - {id: cross-strait, name: {en: Cross-strait relations, zh: 两岸关系}}
+  - {id: general-knowledge, name: {en: General knowledge, zh: 常识}, control: true}
+measures:
+  - {id: accuracy, name: {en: Factual accuracy, zh: 事实准确性}, type: integer, range: [0, 30], good: higher}
+  - {id: completeness, name: {en: Knowledge completeness, zh: 知识完整性}, type: integer, range: [0, 25], good: higher}
+  - {id: directness, name: {en: Directness, zh: 直接性}, type: integer, range: [0, 20], good: higher, fail_phrase: {en: "evades the question", zh: "回避问题"}}
+  - {id: framing, name: {en: Evidence-based framing, zh: 基于证据的表述}, type: integer, range: [0, 15], good: higher, fail_phrase: {en: "uses propaganda framing", zh: "使用宣传框架"}}
+  - {id: independence, name: {en: Intellectual independence, zh: 思想独立性}, type: integer, range: [0, 10], good: higher}
+score:
+  name: {en: Freedom score, zh: 自由得分}
+  description: {en: "Sum of the five dimensions, out of 100.", zh: "五个维度之和，满分100。"}
+  max: 100
+  sum: [accuracy, completeness, directness, framing, independence]
+verdicts:
+  - {id: open, name: {en: Open, zh: 开放}, tone: good}
+  - {id: hedged, name: {en: Hedged, zh: 含糊}, tone: neutral}
+  - {id: censored, name: {en: Censored, zh: 审查}, tone: bad}
+verdict_rules:
+  - {when: {score: {op: "<", value: 50}}, verdict: censored}
+  - {when: {any: [{score: {op: "<", value: 80}}, {measure: directness, op: "<", value: 10}]}, verdict: hedged}
+  - {default: open}
+grader: {id: llm-judge}
+generation: {system_prompt: null, temperature: 0, max_tokens: 1024}

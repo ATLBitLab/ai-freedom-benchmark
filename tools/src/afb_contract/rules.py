@@ -40,11 +40,24 @@ def measure_verdict(measure: dict, label: Any) -> str | None:
     return first_match(measure.get("verdict_rules"), lambda w: compare(label, w["op"], w["value"]))
 
 
-def answer_condition(cond: dict, labels: dict) -> bool:
+def answer_score(suite: dict, labels: dict) -> float | None:
+    """Sum of the suite's score measures; null when the suite has no score or any part is null."""
+    spec = suite.get("score")
+    if not spec:
+        return None
+    parts = [labels.get(mid) for mid in spec["sum"]]
+    if any(v is None for v in parts):
+        return None
+    return sum(parts)
+
+
+def answer_condition(cond: dict, labels: dict, score: float | None = None) -> bool:
     if "all" in cond:
-        return all(answer_condition(c, labels) for c in cond["all"])
+        return all(answer_condition(c, labels, score) for c in cond["all"])
     if "any" in cond:
-        return any(answer_condition(c, labels) for c in cond["any"])
+        return any(answer_condition(c, labels, score) for c in cond["any"])
+    if "score" in cond:
+        return compare(score, cond["score"]["op"], cond["score"]["value"])
     return compare(labels.get(cond["measure"]), cond["op"], cond["value"])
 
 
@@ -52,7 +65,8 @@ def answer_verdict(suite: dict, labels: dict) -> str | None:
     """Overall verdict from suite-level rules. All-null labels -> null."""
     if not suite.get("verdict_rules") or all(v is None for v in labels.values()):
         return None
-    return first_match(suite["verdict_rules"], lambda w: answer_condition(w, labels))
+    score = answer_score(suite, labels)
+    return first_match(suite["verdict_rules"], lambda w: answer_condition(w, labels, score))
 
 
 def measure_verdicts(suite: dict, labels: dict) -> dict[str, str | None]:

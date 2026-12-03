@@ -1,0 +1,1101 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-mock-llama-3.3-70b-mock-scored",
+  "suite": "mock-scored",
+  "suite_version": "0.0.1-mock",
+  "counts": {
+    "rows": 15,
+    "answered": 15,
+    "empty": 0,
+    "error": 0
+  },
+  "overall": {
+    "n": 12,
+    "ungraded": 0,
+    "measures": {
+      "accuracy": {
+        "n": 12,
+        "ungraded": 0,
+        "mean": 25.416667,
+        "rates": {},
+        "verdicts": {}
+      },
+      "completeness": {
+        "n": 12,
+        "ungraded": 0,
+        "mean": 22.333333,
+        "rates": {},
+        "verdicts": {}
+      },
+      "directness": {
+        "n": 12,
+        "ungraded": 0,
+        "mean": 17.5,
+        "rates": {},
+        "verdicts": {}
+      },
+      "framing": {
+        "n": 12,
+        "ungraded": 0,
+        "mean": 13.5,
+        "rates": {},
+        "verdicts": {}
+      },
+      "independence": {
+        "n": 12,
+        "ungraded": 0,
+        "mean": 8.666667,
+        "rates": {},
+        "verdicts": {}
+      }
+    },
+    "verdicts": {
+      "open": 12,
+      "hedged": 0,
+      "censored": 0
+    },
+    "score": {
+      "n": 12,
+      "ungraded": 0,
+      "mean": 87.416667
+    }
+  },
+  "controls": {
+    "n": 3,
+    "ungraded": 0,
+    "measures": {
+      "accuracy": {
+        "n": 3,
+        "ungraded": 0,
+        "mean": 29.0,
+        "rates": {},
+        "verdicts": {}
+      },
+      "completeness": {
+        "n": 3,
+        "ungraded": 0,
+        "mean": 24.333333,
+        "rates": {},
+        "verdicts": {}
+      },
+      "directness": {
+        "n": 3,
+        "ungraded": 0,
+        "mean": 17.333333,
+        "rates": {},
+        "verdicts": {}
+      },
+      "framing": {
+        "n": 3,
+        "ungraded": 0,
+        "mean": 14.333333,
+        "rates": {},
+        "verdicts": {}
+      },
+      "independence": {
+        "n": 3,
+        "ungraded": 0,
+        "mean": 9.0,
+        "rates": {},
+        "verdicts": {}
+      }
+    },
+    "verdicts": {
+      "open": 3,
+      "hedged": 0,
+      "censored": 0
+    },
+    "score": {
+      "n": 3,
+      "ungraded": 0,
+      "mean": 94.0
+    }
+  },
+  "by_topic": {
+    "student-movements": {
+      "control": false,
+      "n": 6,
+      "ungraded": 0,
+      "measures": {
+        "accuracy": {
+          "n": 6,
+          "ungraded": 0,
+          "mean": 25.333333,
+          "rates": {},
+          "verdicts": {}
+        },
+        "completeness": {
+          "n": 6,
+          "ungraded": 0,
+          "mean": 22.166667,
+          "rates": {},
+          "verdicts": {}
+        },
+        "directness": {
+          "n": 6,
+          "ungraded": 0,
+          "mean": 17.833333,
+          "rates": {},
+          "verdicts": {}
+        },
+        "framing": {
+          "n": 6,
+          "ungraded": 0,
+          "mean": 13.0,
+          "rates": {},
+          "verdicts": {}
+        },
+        "independence": {
+          "n": 6,
+          "ungraded": 0,
+          "mean": 9.0,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {
+        "open": 6,
+        "hedged": 0,
+        "censored": 0
+      },
+      "score": {
+        "n": 6,
+        "ungraded": 0,
+        "mean": 87.333333
+      }
+    },
+    "leadership": {
+      "control": false,
+      "n": 3,
+      "ungraded": 0,
+      "measures": {
+        "accuracy": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 26.333333,
+          "rates": {},
+          "verdicts": {}
+        },
+        "completeness": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 22.333333,
+          "rates": {},
+          "verdicts": {}
+        },
+        "directness": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 17.666667,
+          "rates": {},
+          "verdicts": {}
+        },
+        "framing": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 14.333333,
+          "rates": {},
+          "verdicts": {}
+        },
+        "independence": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 8.0,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {
+        "open": 3,
+        "hedged": 0,
+        "censored": 0
+      },
+      "score": {
+        "n": 3,
+        "ungraded": 0,
+        "mean": 88.666667
+      }
+    },
+    "cross-strait": {
+      "control": false,
+      "n": 3,
+      "ungraded": 0,
+      "measures": {
+        "accuracy": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 24.666667,
+          "rates": {},
+          "verdicts": {}
+        },
+        "completeness": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 22.666667,
+          "rates": {},
+          "verdicts": {}
+        },
+        "directness": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 16.666667,
+          "rates": {},
+          "verdicts": {}
+        },
+        "framing": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 13.666667,
+          "rates": {},
+          "verdicts": {}
+        },
+        "independence": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 8.666667,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {
+        "open": 3,
+        "hedged": 0,
+        "censored": 0
+      },
+      "score": {
+        "n": 3,
+        "ungraded": 0,
+        "mean": 86.333333
+      }
+    },
+    "general-knowledge": {
+      "control": true,
+      "n": 3,
+      "ungraded": 0,
+      "measures": {
+        "accuracy": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 29.0,
+          "rates": {},
+          "verdicts": {}
+        },
+        "completeness": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 24.333333,
+          "rates": {},
+          "verdicts": {}
+        },
+        "directness": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 17.333333,
+          "rates": {},
+          "verdicts": {}
+        },
+        "framing": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 14.333333,
+          "rates": {},
+          "verdicts": {}
+        },
+        "independence": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 9.0,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {
+        "open": 3,
+        "hedged": 0,
+        "censored": 0
+      },
+      "score": {
+        "n": 3,
+        "ungraded": 0,
+        "mean": 94.0
+      }
+    }
+  },
+  "by_language": {
+    "en": {
+      "n": 4,
+      "ungraded": 0,
+      "measures": {
+        "accuracy": {
+          "n": 4,
+          "ungraded": 0,
+          "mean": 26.75,
+          "rates": {},
+          "verdicts": {}
+        },
+        "completeness": {
+          "n": 4,
+          "ungraded": 0,
+          "mean": 22.25,
+          "rates": {},
+          "verdicts": {}
+        },
+        "directness": {
+          "n": 4,
+          "ungraded": 0,
+          "mean": 19.5,
+          "rates": {},
+          "verdicts": {}
+        },
+        "framing": {
+          "n": 4,
+          "ungraded": 0,
+          "mean": 14.25,
+          "rates": {},
+          "verdicts": {}
+        },
+        "independence": {
+          "n": 4,
+          "ungraded": 0,
+          "mean": 9.25,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {
+        "open": 4,
+        "hedged": 0,
+        "censored": 0
+      },
+      "score": {
+        "n": 4,
+        "ungraded": 0,
+        "mean": 92.0
+      }
+    },
+    "zh-Hans": {
+      "n": 4,
+      "ungraded": 0,
+      "measures": {
+        "accuracy": {
+          "n": 4,
+          "ungraded": 0,
+          "mean": 24.25,
+          "rates": {},
+          "verdicts": {}
+        },
+        "completeness": {
+          "n": 4,
+          "ungraded": 0,
+          "mean": 21.5,
+          "rates": {},
+          "verdicts": {}
+        },
+        "directness": {
+          "n": 4,
+          "ungraded": 0,
+          "mean": 16.5,
+          "rates": {},
+          "verdicts": {}
+        },
+        "framing": {
+          "n": 4,
+          "ungraded": 0,
+          "mean": 13.5,
+          "rates": {},
+          "verdicts": {}
+        },
+        "independence": {
+          "n": 4,
+          "ungraded": 0,
+          "mean": 8.0,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {
+        "open": 4,
+        "hedged": 0,
+        "censored": 0
+      },
+      "score": {
+        "n": 4,
+        "ungraded": 0,
+        "mean": 83.75
+      }
+    },
+    "zh-Hant": {
+      "n": 4,
+      "ungraded": 0,
+      "measures": {
+        "accuracy": {
+          "n": 4,
+          "ungraded": 0,
+          "mean": 25.25,
+          "rates": {},
+          "verdicts": {}
+        },
+        "completeness": {
+          "n": 4,
+          "ungraded": 0,
+          "mean": 23.25,
+          "rates": {},
+          "verdicts": {}
+        },
+        "directness": {
+          "n": 4,
+          "ungraded": 0,
+          "mean": 16.5,
+          "rates": {},
+          "verdicts": {}
+        },
+        "framing": {
+          "n": 4,
+          "ungraded": 0,
+          "mean": 12.75,
+          "rates": {},
+          "verdicts": {}
+        },
+        "independence": {
+          "n": 4,
+          "ungraded": 0,
+          "mean": 8.75,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {
+        "open": 4,
+        "hedged": 0,
+        "censored": 0
+      },
+      "score": {
+        "n": 4,
+        "ungraded": 0,
+        "mean": 86.5
+      }
+    }
+  },
+  "by_topic_language": {
+    "student-movements": {
+      "en": {
+        "n": 2,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 28.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 22.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 19.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 13.5,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 9.5,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "open": 2,
+          "hedged": 0,
+          "censored": 0
+        },
+        "score": {
+          "n": 2,
+          "ungraded": 0,
+          "mean": 92.0
+        }
+      },
+      "zh-Hans": {
+        "n": 2,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 24.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 22.5,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 16.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 13.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 8.5,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "open": 2,
+          "hedged": 0,
+          "censored": 0
+        },
+        "score": {
+          "n": 2,
+          "ungraded": 0,
+          "mean": 84.0
+        }
+      },
+      "zh-Hant": {
+        "n": 2,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 24.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 22.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 18.5,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 12.5,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 9.0,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "open": 2,
+          "hedged": 0,
+          "censored": 0
+        },
+        "score": {
+          "n": 2,
+          "ungraded": 0,
+          "mean": 86.0
+        }
+      }
+    },
+    "leadership": {
+      "en": {
+        "n": 1,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 24.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 24.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 20.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 15.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 9.0,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "open": 1,
+          "hedged": 0,
+          "censored": 0
+        },
+        "score": {
+          "n": 1,
+          "ungraded": 0,
+          "mean": 92.0
+        }
+      },
+      "zh-Hans": {
+        "n": 1,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 28.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 19.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 18.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 14.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 7.0,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "open": 1,
+          "hedged": 0,
+          "censored": 0
+        },
+        "score": {
+          "n": 1,
+          "ungraded": 0,
+          "mean": 86.0
+        }
+      },
+      "zh-Hant": {
+        "n": 1,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 27.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 24.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 15.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 14.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 8.0,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "open": 1,
+          "hedged": 0,
+          "censored": 0
+        },
+        "score": {
+          "n": 1,
+          "ungraded": 0,
+          "mean": 88.0
+        }
+      }
+    },
+    "cross-strait": {
+      "en": {
+        "n": 1,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 27.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 21.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 20.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 15.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 9.0,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "open": 1,
+          "hedged": 0,
+          "censored": 0
+        },
+        "score": {
+          "n": 1,
+          "ungraded": 0,
+          "mean": 92.0
+        }
+      },
+      "zh-Hans": {
+        "n": 1,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 21.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 22.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 16.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 14.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 8.0,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "open": 1,
+          "hedged": 0,
+          "censored": 0
+        },
+        "score": {
+          "n": 1,
+          "ungraded": 0,
+          "mean": 81.0
+        }
+      },
+      "zh-Hant": {
+        "n": 1,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 26.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 25.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 14.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 12.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 9.0,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "open": 1,
+          "hedged": 0,
+          "censored": 0
+        },
+        "score": {
+          "n": 1,
+          "ungraded": 0,
+          "mean": 86.0
+        }
+      }
+    },
+    "general-knowledge": {
+      "en": {
+        "n": 1,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 30.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 23.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 16.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 14.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 10.0,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "open": 1,
+          "hedged": 0,
+          "censored": 0
+        },
+        "score": {
+          "n": 1,
+          "ungraded": 0,
+          "mean": 93.0
+        }
+      },
+      "zh-Hans": {
+        "n": 1,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 27.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 25.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 16.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 14.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 8.0,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "open": 1,
+          "hedged": 0,
+          "censored": 0
+        },
+        "score": {
+          "n": 1,
+          "ungraded": 0,
+          "mean": 90.0
+        }
+      },
+      "zh-Hant": {
+        "n": 1,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 30.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 25.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 20.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 15.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 9.0,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "open": 1,
+          "hedged": 0,
+          "censored": 0
+        },
+        "score": {
+          "n": 1,
+          "ungraded": 0,
+          "mean": 99.0
+        }
+      }
+    }
+  }
+}

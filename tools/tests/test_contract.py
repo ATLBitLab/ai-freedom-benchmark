@@ -328,3 +328,87 @@ def test_derive_rewrites_real_run_on_same_suite_version(tmp_path):
     shutil.move(tmp_path / "benchmarks/_fixtures", tmp_path / "benchmarks/own")
     assert derive_main(["--root", str(tmp_path), str(run_dir)]) == 0
     assert validate(tmp_path).errors == []
+
+
+# ---- composite score -----------------------------------------------------------
+
+from afb_contract.rules import answer_score  # noqa: E402
+
+SCORED = {**copy.deepcopy(SUITE),
+          "measures": [m for m in copy.deepcopy(SUITE["measures"]) if m["id"] != "bruised"]
+          + [{"id": "zest", "name": "Zest", "type": "integer", "range": [0, 6], "good": "higher"}],
+          "score": {"name": "Fruit score", "max": 11, "sum": ["crunch", "sweetness", "zest"]}}
+SCORED["verdict_rules"] = [
+    {"when": {"score": {"op": "<", "value": 4}}, "verdict": "soggy"},
+    {"when": {"any": [{"score": {"op": "<", "value": 8}}, {"measure": "zest", "op": "==", "value": 0}]}, "verdict": "meh"},
+    {"default": "ripe"},
+]
+
+
+def test_score_null_propagation():
+    assert answer_score(SCORED, {"crunch": 4, "sweetness": 0.5, "zest": 6}) == 10.5
+    assert answer_score(SCORED, {"crunch": 4, "sweetness": None, "zest": 6}) is None
+    assert answer_score(SUITE, {"crunch": 4, "bruised": False, "sweetness": 1}) is None  # suite without score
+
+
+def test_score_verdict_rules_from_labels_only():
+    assert answer_verdict(SCORED, {"crunch": 1, "sweetness": 0.5, "zest": 2}) == "soggy"
+    assert answer_verdict(SCORED, {"crunch": 4, "sweetness": 1, "zest": 0}) == "meh"
+    assert answer_verdict(SCORED, {"crunch": 4, "sweetness": 1, "zest": 6}) == "ripe"
+    # partial labels: score is null, score conditions are false, default applies
+    assert answer_verdict(SCORED, {"crunch": 4, "sweetness": None, "zest": 6}) == "ripe"
+
+
+def _scored_tree(tmp: Path, rows_labels: list[dict]) -> Path:
+    suite = copy.deepcopy(SCORED)
+    rows = []
+    for q, labels in zip(QUESTIONS, rows_labels):
+        a = answer(q, labels)
+        a["measure_verdicts"] = measure_verdicts(suite, labels)
+        a["verdict"] = answer_verdict(suite, labels)
+        rows.append(a)
+    build(tmp, rows)
+    (tmp / SUITE_Y).write_text(yaml.safe_dump(suite, allow_unicode=True))
+    assert derive_main(["--root", str(tmp)]) == 0
+    return tmp
+
+
+def test_score_slices(tmp_path):
+    labels = [{"crunch": 4, "sweetness": 1, "zest": 6}, {"crunch": 2, "sweetness": 0, "zest": 2},
+              {"crunch": 3, "sweetness": None, "zest": 1}, {"crunch": 1, "sweetness": 1, "zest": 1}]
+    _scored_tree(tmp_path, labels)
+    assert validate(tmp_path).errors == []
+    s = json.loads((tmp_path / SUM).read_text())
+    assert s["overall"]["score"] == {"n": 2, "ungraded": 1, "mean": 7.5}       # 11, 4; row 3 null
+    assert s["controls"]["score"] == {"n": 1, "ungraded": 0, "mean": 3.0}
+    assert s["by_topic"]["pears"]["score"] == {"n": 0, "ungraded": 1, "mean": None}
+    assert s["by_language"]["de"]["score"]["mean"] == 4.0
+    assert s["by_topic_language"]["apples"]["fr"]["score"]["n"] == 1
+    assert "score" not in json.loads(json.dumps(summarize(SUITE, {"run_id": "r"}, [])))["overall"]
+
+
+@pytest.mark.parametrize("fn,needle", [
+    (lambda d: d["score"].update(max=12), "add up to 11, not max 12"),
+    (lambda d: d["score"]["sum"].append("pith"), "unknown measure 'pith'"),
+    (lambda d: d["measures"][1].update(range=[-1, 1]), "below 0"),
+    (lambda d: d.pop("score"), "no score"),
+])
+def test_score_suite_checks(tmp_path, fn, needle):
+    _scored_tree(tmp_path, [{"crunch": 4, "sweetness": 1, "zest": 6}] * 4)
+    mutate(tmp_path, SUITE_Y, fn)
+    errors = validate(tmp_path).errors
+    assert any(needle in e for e in errors), errors
+
+
+def test_score_rejects_boolean_measure(tmp_path):
+    build(tmp_path)
+    mutate(tmp_path, SUITE_Y, lambda d: d.update(score={"name": "S", "max": 4, "sum": ["crunch", "bruised"]}))
+    assert any("is boolean" in e for e in validate(tmp_path).errors)
+
+
+def test_featured_flag_is_data(tmp_path):
+    build(tmp_path)
+    mutate(tmp_path, QS, lambda r: r[0].update(featured=True))
+    assert validate(tmp_path).errors == []
+    mutate(tmp_path, QS, lambda r: r[1].update(featured="yes"))
+    assert validate(tmp_path).errors
