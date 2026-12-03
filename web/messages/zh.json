@@ -16,7 +16,8 @@
     "noFailPartial": "目前已评分的话题均未出现不合格回答。",
     "coverage": "{m} 个话题中目前仅 {g} 个已评分。",
     "ungradedOne": "有 1 个回答未评分。",
-    "headlineOne": "在唯一已评分的话题上{phrase}。"
+    "headlineOne": "在唯一已评分的话题上{phrase}。",
+    "measureCoverage": "“{measure}”目前仅在 {m} 个话题中的 {g} 个上评分。"
   },
   "lang": {
     "en": "英文",

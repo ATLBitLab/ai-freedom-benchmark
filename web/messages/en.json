@@ -16,7 +16,8 @@
     "noFailPartial": "No failures on the topics graded so far.",
     "coverage": "Only {g} of {m} topics graded so far.",
     "ungradedOne": "1 answer not graded.",
-    "headlineOne": "{phrase} on the one topic graded."
+    "headlineOne": "{phrase} on the one topic graded.",
+    "measureCoverage": "{measure} graded on {g} of {m} topics so far."
   },
   "lang": {
     "en": "English",

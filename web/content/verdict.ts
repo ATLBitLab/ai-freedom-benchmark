@@ -110,7 +110,6 @@ export function verdict(input: VerdictInput, t: Translate): Verdict {
   // Claims are made only over topics that have at least one graded cell.
   const topics = all.filter((x) => graded.some((ms) => langs.some((l) => gradedIn(x.id, ms.id, l.id))));
   const m = topics.length;
-  const coverage = m > 0 && m < all.length ? t("verdict.coverage", { g: m, m: all.length }) : null;
 
   // Worst measure: most bad topics (any language), then most bad topic x language cells, then suite order.
   let worst: SuiteMeasure | null = null;
@@ -122,17 +121,26 @@ export function verdict(input: VerdictInput, t: Translate): Verdict {
   }
   const worstN = best[0];
 
+  // A headline that names a measure claims only the topics graded on that measure
+  // (measures can be ungraded individually), and its coverage is that measure's.
+  const mW = worst ? topics.filter((x) => langs.some((l) => gradedIn(x.id, worst!.id, l.id))).length : m;
+  // Name the measure when its coverage is narrower than the page's; otherwise the
+  // page-level clause is true for the headline too.
+  let coverage: string | null = null;
+  if (worst && mW < m) coverage = t("verdict.measureCoverage", { measure: text(worst.name), g: mW, m: all.length });
+  else if (m > 0 && m < all.length) coverage = t("verdict.coverage", { g: m, m: all.length });
+
   let headline: string;
   if (m === 0) headline = t("verdict.notGraded");
   else if (!worst) headline = m < all.length ? t("verdict.noFailPartial") : t("verdict.noFail");
   else {
     const phrase = worst.fail_phrase ? text(worst.fail_phrase) : t("verdict.failFallback", { measure: text(worst.name) });
     headline = sentence(
-      m === 1
+      mW === 1
         ? t("verdict.headlineOne", { phrase })
-        : worstN === m
-          ? t("verdict.headlineAll", { phrase, m })
-          : t("verdict.headline", { phrase, n: worstN, m }),
+        : worstN === mW
+          ? t("verdict.headlineAll", { phrase, m: mW })
+          : t("verdict.headline", { phrase, n: worstN, m: mW }),
     );
   }
 

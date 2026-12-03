@@ -189,3 +189,21 @@ test("ungraded singular", () => {
   const v = verdict({ suite, summary: summary({}, ["fr", "de"], 1), text: textIn("en") }, en);
   assert.equal(v.ungraded, "1 answer not graded.");
 });
+
+test("headline measure graded on fewer topics than the page: claims and coverage are that measure's", () => {
+  // Reviewer's case: 4 topics, crunch graded only on t0 (soggy), bruised graded and ripe on all 4.
+  const s4: Suite = { ...suite, topics: suite.topics.filter((x) => ["t0", "t1", "t2", "t3"].includes(x.id)) };
+  const s = summary({ fr: { crunch: ["t0"] }, de: { crunch: ["t0"] } });
+  const ungradedCrunch = { n: 4, ungraded: 4, verdicts: { ripe: 0, meh: 0, soggy: 0 } };
+  for (const tp of ["t1", "t2", "t3"]) {
+    s.by_topic[tp].measures.crunch = ungradedCrunch;
+    for (const l of ["fr", "de"]) s.by_topic_language[tp][l].measures.crunch = ungradedCrunch;
+  }
+  const v = verdict({ suite: s4, summary: s, text: textIn("en") }, en);
+  assert.equal(v.worstMeasure, "crunch");
+  assert.equal(v.headline, "Goes soft on the one topic graded.");
+  assert.doesNotMatch(verdictText(v), /1 of 4 topics\./);
+  assert.equal(v.coverage, "Crunch graded on 1 of 4 topics so far.");
+  const z = verdict({ suite: s4, summary: s, text: textIn("zh") }, zh);
+  assert.equal(z.coverage, "“Crunch”目前仅在 4 个话题中的 1 个上评分。");
+});
