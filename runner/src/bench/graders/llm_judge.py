@@ -104,8 +104,8 @@ class LLMJudge(Grader):
         for attempt in range(self.attempts):
             try:
                 c = await self._judge_call(prompt, temperature=float(self.options.get("temperature", 0)))
-                cost += c.cost_usd or 0.0
-                missing = missing or c.cost_usd is None
+                cost += c.billed_usd or 0.0
+                missing = missing or c.billed_usd is None
                 ptok += c.prompt_tokens or 0
                 ctok += c.completion_tokens or 0
                 provider = c.provider or provider

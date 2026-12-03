@@ -48,8 +48,21 @@ uv run pytest -q                                                               #
   continues where a run stopped and regrades answers whose verdict never parsed.
 - **Cost**: `--dry-run` estimates tokens and cost from OpenRouter's public price list. The judge
   output estimate (`--est-judge-output-tokens`, default 6000) is calibrated on the smoke runs, where
-  Grok 4.7's reasoning tokens far exceed its `max_tokens`. `--budget` stops starting new questions
-  once the reported spend, plus the expected cost of in-flight work, reaches the limit.
+  Grok 4.7's reasoning tokens far exceed its `max_tokens`. The worst case assumes every answer hits
+  `max_tokens` and one attempt per request.
+- **Budget** (`--budget USD`, `bench/budget.py`): every billable request, retries included, first
+  reserves its worst-case cost at list price and is refused if spent + in-flight reservations + it
+  would pass the budget. Reservations settle to the cost OpenRouter reports (else tokens x price). A
+  response with neither closes the meter (fail closed), and a model or judge with no listed price
+  is refused up front. This is a hard stop for answers. A reasoning judge's thinking is not capped
+  by `max_tokens`, so its reservation (2x the judge estimate) is **best effort**; use a key limit on
+  the OpenRouter side for a hard ceiling. Answers cut off by the budget are not written; answers
+  whose grading was cut off stay ungraded for `--resume`.
+- **Resume** (`--resume RUN_ID`) refuses, before writing anything, if the model, provider pins,
+  settings, grader options, judge (model, endpoint, pins) or judge prompt hash differ from the
+  original run, and it always continues the original question selection.
+- **Regrade** (`--regrade-from RUN_DIR`) takes its selection from the source rows and refuses, before
+  any request, if a selected answer is missing or an error row, so it never generates an answer.
 
 ## External suites
 

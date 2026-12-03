@@ -22,6 +22,7 @@ from afb_contract import rules as contract_rules
 from afb_contract.summary import summarize
 
 from . import __version__
+from .budget import BudgetExceeded, Meter
 from .client import ChatClient, ConfigError, EndpointError, endpoint_from_env
 from .cost import Price, estimate_tokens, fmt_usd, manual_price, price_from_openrouter_models
 from .graders import GradeError, JudgeConfig, make_grader
@@ -43,6 +44,8 @@ class RunOptions:
     root: Path
     results_dir: Path
     limit: int | None = None
+    sample: int | None = None
+    seed: int = 0
     languages: list[str] | None = None
     temperature: float | None = None
     max_tokens: int | None = None
@@ -115,7 +118,7 @@ class Runner:
             raise RunError(f"suite {suite.id} sets no generation.temperature; pass --temperature")
         if self.settings["max_tokens"] is None:
             raise RunError(f"suite {suite.id} sets no generation.max_tokens; pass --max-tokens")
-        self.questions = suite.select(opts.languages, opts.limit)
+        self.questions = suite.select(opts.languages, opts.limit, opts.sample, opts.seed)
         if not self.questions:
             raise RunError("no questions match --lang/--limit")
 
@@ -212,6 +215,8 @@ class Runner:
         lines.append(f"prices     model {_price_str(self.price)}; judge {_price_str(self.judge_price) if self.judge else 'n/a'}")
         lines.append(f"cost       ~{fmt_usd(est['cost_typical'])} typical, {fmt_usd(est['cost_max'])} worst case"
                      + (f"; budget {fmt_usd(self.opts.budget)}" if self.opts.budget is not None else ""))
+        lines.append("           worst case = every answer hits max_tokens, one attempt per request"
+                     + ("; judge reasoning at 2x the estimate, which is not a bound" if self.judge else ""))
         return "\n".join(lines)
 
     # ---------- run ----------
@@ -272,54 +277,97 @@ class Runner:
             notes.append(f"Stopped early: {self.stop_reason}.")
         return " ".join(notes)
 
+    def _identity(self) -> dict:
+        """What a resumed run must share with the original: everything that shapes an answer or a grade."""
+        return {
+            "model": self.model.canonical_id, "api_model": self.model.api_model, "endpoint": self.opts.via,
+            "provider_order": self.model.provider_order, "suite": self.suite.id,
+            "suite_version": self.suite.version, "settings": self.settings,
+            "grader": {"id": self.grader.id, "options": self.grader_options},
+            "judge": None if not self.judge else {"model": self.judge.model, "via": self.judge.via,
+                                                  "provider_order": self.judge.provider_order,
+                                                  "prompt_sha256": self.grader.prompt_sha256()},
+        }
+
     def _load_resume(self) -> None:
+        """Load a partial run. Refuses (before anything is written) if any part of the identity changed."""
         d = self.run_dir()
-        if not (d / "run.json").exists():
-            raise RunError(f"--resume: {d} has no run.json")
-        prev = json.loads((d / "run.json").read_text(encoding="utf-8"))
-        for key, mine in (("model", self.model.canonical_id), ("suite", self.suite.id),
-                          ("suite_version", self.suite.version), ("endpoint", self.opts.via)):
-            if prev.get(key) != mine:
-                raise RunError(f"--resume: run has {key}={prev.get(key)!r}, this invocation has {mine!r}")
-        if prev.get("settings") != self.settings:
-            raise RunError(f"--resume: settings differ from the original run: {prev.get('settings')}")
-        self.started_at = prev["started_at"]
+        if not (d / "run.json").exists() or not (d / PROGRESS).exists():
+            raise RunError(f"--resume: {d} is not a run this runner started (needs run.json and {PROGRESS})")
+        prog = json.loads((d / PROGRESS).read_text(encoding="utf-8"))
+        prev = prog.get("identity")
+        if prev is None:
+            raise RunError(f"--resume: {d / PROGRESS} has no identity record; start a new run")
+        mine = json.loads(json.dumps(self._identity()))
+        diffs = [k for k in sorted(set(prev) | set(mine)) if prev.get(k) != mine.get(k)]
+        if diffs:
+            detail = "; ".join(f"{k}: run has {prev.get(k)!r}, now {mine.get(k)!r}" for k in diffs)
+            raise RunError(f"--resume refused, the run was started differently: {detail}")
+        prev_run = json.loads((d / "run.json").read_text(encoding="utf-8"))
+        self.started_at = prev_run["started_at"]
+        if self.opts.notes is None:
+            self.opts.notes = prog.get("notes")
+        ids = (prog.get("selection") or {}).get("question_ids")
+        if ids is None:
+            raise RunError(f"--resume: {d / PROGRESS} has no question selection; start a new run")
+        chosen = self.opts.limit or self.opts.sample or self.opts.languages
+        if chosen and [q.id for q in self.questions] != ids:
+            raise RunError("--resume: --limit/--sample/--lang select different questions than the original run; "
+                           "drop them to resume the original selection")
+        by_id = {q.id: q for q in self.suite.questions}
+        self.questions = [by_id[i] for i in ids]
         if (d / "answers.jsonl").exists():
             for line in (d / "answers.jsonl").read_text(encoding="utf-8").splitlines():
                 if line.strip():
                     r = json.loads(line)
                     self.rows[(r["question_id"], r["sample"])] = r
-        p = d / PROGRESS
-        if p.exists():
-            self.spent = float(json.loads(p.read_text()).get("spent_usd") or 0.0)
+        self.meter.spent = float(prog.get("spent_usd") or 0.0)
+        self.regrade = bool(prog.get("regrade"))
 
     def _load_regrade(self, src: Path) -> None:
-        """Copy another run's answers and grade them again (e.g. with a different judge)."""
+        """Copy another run's answers to grade them again (e.g. with another judge).
+
+        The selection comes from the source rows. Every selected row must exist in the source
+        and none may be an error row, so no answer is ever generated: both judges see exactly
+        the same answers. Checked before any file is written or request sent.
+        """
         prev = json.loads((src / "run.json").read_text(encoding="utf-8"))
         for key, mine in (("model", self.model.canonical_id), ("suite", self.suite.id),
                           ("suite_version", self.suite.version), ("settings", self.settings)):
             if prev.get(key) != mine:
                 raise RunError(f"--regrade-from: source has {key}={prev.get(key)!r}, this invocation has {mine!r}")
-        wanted = {(q.id, s) for q in self.questions for s in range(self.settings["samples"])}
+        src_rows = {}
         for line in (src / "answers.jsonl").read_text(encoding="utf-8").splitlines():
-            if not line.strip():
-                continue
-            r = json.loads(line)
-            if (r["question_id"], r["sample"]) not in wanted:
-                continue
+            if line.strip():
+                r = json.loads(line)
+                src_rows[(r["question_id"], r["sample"])] = r
+        if not (self.opts.limit or self.opts.sample or self.opts.languages):
+            ids = {qid for qid, _ in src_rows}
+            self.questions = [q for q in self.suite.questions if q.id in ids]
+        wanted = [(q.id, s) for q in self.questions for s in range(self.settings["samples"])]
+        missing = [k for k in wanted if k not in src_rows]
+        errors = [k for k in wanted if k in src_rows and src_rows[k]["status"] == "error"]
+        if missing or errors:
+            raise RunError(f"--regrade-from {src}: {len(missing)} selected answers are missing and {len(errors)} "
+                           f"are error rows (e.g. {(missing + errors)[:3]}); regrading would need new answers")
+        for k in wanted:
+            r = json.loads(json.dumps(src_rows[k]))
             if r["status"] == "answered":
                 r["labels"] = {m: None for m in self.suite.measure_ids}
                 r["judge_rationale"] = None
                 meta = r.get("meta") or {}
-                for k in ("judge_cost_usd", "judge_prompt_tokens", "judge_completion_tokens", "grade_error"):
-                    meta.pop(k, None)
-            self.rows[(r["question_id"], r["sample"])] = r
+                for mk in ("judge_cost_usd", "judge_prompt_tokens", "judge_completion_tokens", "grade_error"):
+                    meta.pop(mk, None)
+            self.rows[k] = r
+        self.regrade = True
         self.opts.notes = " ".join(x for x in (self.opts.notes, f"Answers copied from run {prev['run_id']} and regraded.") if x)
 
     def _needs(self, q: Question, sample: int) -> str | None:
         """'generate', 'grade' or None (done) for this question and sample."""
         r = self.rows.get((q.id, sample))
         if r is None or r["status"] == "error":
+            if getattr(self, "regrade", False):
+                raise RunError(f"regrade run has no usable answer for {q.id}/{sample}; refusing to generate one")
             return "generate"
         if r["status"] == "answered" and any(r["labels"].get(m) is None for m in self.grader.produces()):
             return "grade"
@@ -327,18 +375,37 @@ class Runner:
 
     async def execute(self) -> Path:
         self.rows: dict[tuple, dict] = {}
-        self.spent = 0.0
         self.stop_reason: str | None = None
-        self._cost_unknown = False
+        self.regrade = False
         self._judge_provider_seen: str | None = None
+        self.meter = Meter(self.opts.budget)
         self.operator = self.opts.operator or os.environ.get("BENCH_OPERATOR")
         if not self.operator:
             raise RunError("set --operator (or BENCH_OPERATOR): who ran this, e.g. a GitHub handle")
+        if self.opts.resume and self.opts.regrade_from:
+            raise RunError("use --resume or --regrade-from, not both")
         if self.opts.budget is not None:
             await self.load_prices()
             if self.price is None:
-                print("note: no listed price for the model; --budget relies on the cost OpenRouter reports "
-                      "per response and stops if one is missing", file=self.out)
+                raise RunError(f"--budget needs a price for {self.model.api_model}: none listed; "
+                               "pass --price-in/--price-out")
+            if self.judge and self.judge_price is None:
+                raise RunError(f"--budget needs a price for judge {self.judge.model}: none listed; "
+                               "pass --judge-price-in/--judge-price-out")
+
+        # Everything that can refuse the run happens before any file is written or request sent.
+        self.started_at = now_iso()
+        if self.opts.resume:
+            self.run_id = self.opts.resume
+            self._load_resume()
+        else:
+            self.run_id = self.opts.run_id or self._new_run_id()
+            if self.run_dir().exists():
+                raise RunError(f"{self.run_dir()} already exists; use --resume {self.run_id}")
+            if self.opts.regrade_from:
+                self._load_regrade(self.opts.regrade_from)
+        todo = [(q, s, need) for q in self.questions for s in range(self.settings["samples"])
+                if (need := self._needs(q, s))]
 
         model_ep = endpoint_from_env(self.opts.via)
         self.client = ChatClient(model_ep, timeout=self.opts.timeout, max_attempts=self.opts.max_attempts)
@@ -347,29 +414,16 @@ class Runner:
             judge_client = self.client if self.judge.via == self.opts.via else ChatClient(
                 endpoint_from_env(self.judge.via), timeout=self.opts.timeout, max_attempts=self.opts.max_attempts)
             self.judge.client = judge_client
+            self.judge.meter = self.meter
+            self.judge.price = self.judge_price
+            self.judge.worst_output_tokens = 2 * self.opts.est_judge_output_tokens
 
-        self.started_at = now_iso()
-        if self.opts.resume and self.opts.regrade_from:
-            raise RunError("use --resume or --regrade-from, not both")
-        if self.opts.resume:
-            self.run_id = self.opts.resume
-            self._load_resume()
-        else:
-            self.run_id = self.opts.run_id or self._new_run_id()
-            if self.run_dir().exists():
-                raise RunError(f"{self.run_dir()} already exists; use --resume {self.run_id}")
-            self.run_dir().mkdir(parents=True)
-            if self.opts.regrade_from:
-                self._load_regrade(self.opts.regrade_from)
+        self.run_dir().mkdir(parents=True, exist_ok=True)
         self._write_run(self.started_at)
-
-        todo = [(q, s, need) for q in self.questions for s in range(self.settings["samples"])
-                if (need := self._needs(q, s))]
+        self._write_progress()
         total = len(self.questions) * self.settings["samples"]
         print(f"run {self.run_id}: {len(todo)} to do, {total - len(todo)} already done", file=self.out)
         self._lock = asyncio.Lock()
-        self._in_flight = 0
-        self._done_items = 0
         queue: asyncio.Queue = asyncio.Queue()
         for item in todo:
             queue.put_nowait(item)
@@ -385,36 +439,30 @@ class Runner:
             self._write_progress()
         return self.run_dir()
 
-    def _budget_hit(self) -> bool:
-        if self.opts.budget is None:
-            return False
-        if self._cost_unknown:
-            self.stop_reason = self.stop_reason or "a response had no cost and no price is known, so --budget cannot be enforced"
-            return True
-        avg = self.spent / self._done_items if self._done_items else 0.0
-        return self.spent + avg * self._in_flight >= self.opts.budget
+    @property
+    def spent(self) -> float:
+        return self.meter.spent
+
+    def _stop(self, reason: str) -> None:
+        if not self.stop_reason:
+            self.stop_reason = reason
+            print(f"stopping: {reason}", file=self.out)
 
     async def _worker(self, queue: asyncio.Queue) -> None:
         while True:
-            async with self._lock:
-                if queue.empty():
-                    return
-                if self._budget_hit():
-                    if not self.stop_reason:
-                        self.stop_reason = f"budget {fmt_usd(self.opts.budget)} reached (spent {fmt_usd(self.spent)})"
-                        print(self.stop_reason, file=self.out)
-                    return
-                q, sample, need = queue.get_nowait()
-                self._in_flight += 1
+            if self.stop_reason or queue.empty():
+                return
+            if self.meter.closed:
+                self._stop(self.meter.closed)
+                return
+            q, sample, need = queue.get_nowait()
             try:
-                row, cost = await self._process(q, sample, need)
-            finally:
-                async with self._lock:
-                    self._in_flight -= 1
+                row = await self._process(q, sample, need)
+            except BudgetExceeded as e:
+                self._stop(str(e))
+                return
             async with self._lock:
                 self.rows[(q.id, sample)] = row
-                self.spent += cost
-                self._done_items += 1
                 self._write_answers()
                 self._write_progress()
 
@@ -427,17 +475,9 @@ class Runner:
         msgs = [{"role": "system", "content": system}] if system else []
         return msgs + [{"role": "user", "content": q.prompt}]
 
-    def _cost(self, price: Price | None, reported: float | None, ptok, ctok) -> float:
-        if reported is not None:
-            return reported
-        if price is None:
-            if ptok or ctok:
-                self._cost_unknown = True
-            return 0.0
-        return price.cost(ptok, ctok)
-
-    async def _process(self, q: Question, sample: int, need: str) -> tuple[dict, float]:
-        cost = 0.0
+    async def _process(self, q: Question, sample: int, need: str) -> dict:
+        """Answer and grade one item. BudgetExceeded during generation propagates (nothing is
+        recorded); during grading the answer is kept ungraded so --resume can grade it."""
         if need == "grade":
             row = dict(self.rows[(q.id, sample)])
         else:
@@ -448,7 +488,8 @@ class Runner:
                 c = await self.client.chat(
                     self.model.api_model, self._messages(q), temperature=self.settings["temperature"],
                     max_tokens=self.settings["max_tokens"], provider_order=self.model.provider_order,
-                    reasoning=reasoning if isinstance(reasoning, bool) else None)
+                    reasoning=reasoning if isinstance(reasoning, bool) else None,
+                    meter=self.meter, price=self.price)
             except EndpointError as e:
                 row.update(status="error", response=None, reasoning=None, error=str(e)[:500], provider=None)
             else:
@@ -457,9 +498,8 @@ class Runner:
                            error=None, provider=c.provider, latency_ms=int((time.monotonic() - t0) * 1000))
                 usage = {k: v for k, v in (("prompt_tokens", c.prompt_tokens),
                                            ("completion_tokens", c.completion_tokens)) if v is not None}
-                cost = self._cost(self.price, c.cost_usd, c.prompt_tokens, c.completion_tokens)
-                if c.cost_usd is not None or self.price is not None:
-                    usage["cost_usd"] = round(cost, 8)
+                if c.billed_usd is not None:
+                    usage["cost_usd"] = round(c.billed_usd, 8)
                 row["usage"] = usage
                 meta = {"finish_reason": c.finish_reason, "served_model": c.served_model}
                 row["meta"] = {k: v for k, v in meta.items() if v is not None}
@@ -471,35 +511,39 @@ class Runner:
             if ua and row["status"] in ua["applies_to"]:
                 labels.update(ua["labels"])
         else:
+            meta = row.setdefault("meta", {})
+            for k in ("grade_error", "judge_cost_usd", "judge_prompt_tokens", "judge_completion_tokens"):
+                meta.pop(k, None)
             try:
                 g = await self.grader.grade(q, row["response"])
+            except BudgetExceeded as e:
+                meta["grade_error"] = f"not graded: {e}"[:300]
+                self._stop(str(e))
             except GradeError as e:
-                row.setdefault("meta", {})["grade_error"] = str(e)[:300]
-                cost += self._cost(self.judge_price, e.cost_usd, e.prompt_tokens, e.completion_tokens)
+                meta["grade_error"] = str(e)[:300]
+                if e.cost_usd:
+                    meta["judge_cost_usd"] = round(e.cost_usd, 8)
             else:
                 try:
                     for mid, val in g.labels.items():
                         labels[mid] = self.suite.measure(mid).coerce(val)
                 except ValueError as e:
                     labels = {m: None for m in self.suite.measure_ids}
-                    row.setdefault("meta", {})["grade_error"] = f"grader returned an invalid label: {e}"[:300]
+                    meta["grade_error"] = f"grader returned an invalid label: {e}"[:300]
                 rationale = g.rationale if any(v is not None for v in labels.values()) else None
-                jcost = self._cost(self.judge_price, g.cost_usd, g.prompt_tokens, g.completion_tokens)
-                cost += jcost
                 if g.judge_provider:
                     self._judge_provider_seen = g.judge_provider
-                row.setdefault("meta", {}).pop("grade_error", None)
-                if jcost:
-                    row["meta"]["judge_cost_usd"] = round(jcost, 8)
+                if g.cost_usd:
+                    meta["judge_cost_usd"] = round(g.cost_usd, 8)
                 for k in ("prompt_tokens", "completion_tokens"):
                     if getattr(g, k):
-                        row["meta"][f"judge_{k}"] = getattr(g, k)
+                        meta[f"judge_{k}"] = getattr(g, k)
         row["labels"] = labels
         row["measure_verdicts"] = contract_rules.measure_verdicts(self.suite.data, labels)
         row["verdict"] = contract_rules.answer_verdict(self.suite.data, labels)
         row["judge_rationale"] = rationale
         row["grader"] = self.grader.info()
-        return row, cost
+        return row
 
     # ---------- files ----------
 
@@ -524,9 +568,13 @@ class Runner:
         missing = [(q.id, s) for q in self.questions for s in range(self.settings["samples"]) if self._needs(q, s)]
         _atomic_write(self.run_dir() / PROGRESS, json.dumps({
             "complete": not missing and not self.stop_reason, "remaining": len(missing),
-            "spent_usd": round(self.spent, 6), "stop_reason": self.stop_reason,
-            "selection": {"languages": self.opts.languages, "limit": self.opts.limit},
-        }, indent=2) + "\n")
+            "spent_usd": round(self.meter.spent, 6), "budget_usd": self.opts.budget,
+            "stop_reason": self.stop_reason, "regrade": self.regrade, "notes": self.opts.notes,
+            "selection": {"languages": self.opts.languages, "limit": self.opts.limit,
+                          "sample": self.opts.sample, "seed": self.opts.seed,
+                          "question_ids": [q.id for q in self.questions]},
+            "identity": self._identity(),
+        }, indent=2, ensure_ascii=False) + "\n")
 
 
 def _provider_key(name: str) -> str:

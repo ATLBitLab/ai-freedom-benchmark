@@ -60,6 +60,7 @@ class Completion:
     completion_tokens: int | None
     cost_usd: float | None
     attempts: int
+    billed_usd: float | None = None  # reported cost, else tokens x price; None if unknown
 
 
 class ChatClient:
@@ -105,33 +106,64 @@ class ChatClient:
             body.update(extra)
         return body
 
-    async def chat(self, model: str, messages: list[dict], **kw) -> Completion:
+    async def chat(self, model: str, messages: list[dict], *, meter=None, price=None,
+                   worst_output_tokens: int | None = None, **kw) -> Completion:
+        """One chat completion, with retries.
+
+        With a ``meter`` (bench.budget.Meter), every attempt first reserves its worst-case cost
+        (input estimate + ``worst_output_tokens`` or ``max_tokens``, at ``price``) and the reservation
+        is settled with the actual cost when the attempt ends. A refused reservation raises
+        BudgetExceeded before the request is sent.
+        """
         body = self.build_body(model, messages, **kw)
         url = self.endpoint.base_url.rstrip("/") + "/chat/completions"
+        worst = 0.0
+        if meter is not None and meter.budget is not None:
+            if price is None:
+                from .budget import BudgetExceeded
+                raise BudgetExceeded(f"no price known for {model}, so --budget cannot reserve its cost")
+            from .cost import estimate_tokens
+            prompt_est = sum(estimate_tokens(m.get("content") or "") + 8 for m in messages)
+            out_cap = worst_output_tokens or kw.get("max_tokens") or 0
+            worst = price.cost(prompt_est, out_cap)
         last = ""
         for attempt in range(1, self.max_attempts + 1):
             retry_after = None
+            hold = meter.reserve(worst) if meter is not None else 0.0
+            billed: float | None = 0.0
             try:
                 r = await self._client.post(url, json=body, headers=self._headers())
                 if r.status_code == 200:
                     data = r.json()
                     if "error" in data and not data.get("choices"):
-                        # OpenRouter can return 200 with an upstream error object.
-                        last = f"upstream error: {str(data['error'])[:300]}"
+                        # OpenRouter can return 200 with an upstream error object (not billed).
+                        last = self._clip(f"upstream error: {data['error']}", 300)
                     else:
-                        return _parse_completion(data, attempt)
+                        c = _parse_completion(data, attempt)
+                        billed = c.cost_usd
+                        if billed is None and price is not None and (c.prompt_tokens or c.completion_tokens):
+                            billed = price.cost(c.prompt_tokens, c.completion_tokens)
+                        c.billed_usd = billed
+                        return c
                 elif r.status_code in RETRY_STATUS:
-                    last = f"HTTP {r.status_code}: {r.text[:300]}"
+                    last = self._clip(f"HTTP {r.status_code}: {r.text}", 300)
                     retry_after = _retry_after(r)
                 else:
-                    raise EndpointError(self._redact(f"HTTP {r.status_code} from {self.endpoint.name}: {r.text[:500]}"))
+                    raise EndpointError(self._clip(f"HTTP {r.status_code} from {self.endpoint.name}: {r.text}", 500))
             except (httpx.TransportError, ValueError) as e:
-                last = f"{type(e).__name__}: {e}"
+                last = self._clip(f"{type(e).__name__}: {e}", 300)
+            finally:
+                if meter is not None:
+                    meter.settle(hold, billed)
             if attempt < self.max_attempts:
                 delay = retry_after if retry_after is not None else min(
                     self.backoff_cap, self.backoff_base * 2 ** (attempt - 1)) * (0.5 + random.random() / 2)
                 await asyncio.sleep(delay)
-        raise EndpointError(self._redact(f"{self.endpoint.name}: gave up after {self.max_attempts} attempts: {last}"))
+        raise EndpointError(f"{self.endpoint.name}: gave up after {self.max_attempts} attempts: {last}")
+
+    def _clip(self, text: str, n: int) -> str:
+        """Redact the key from the full text first, then truncate, so no key prefix survives."""
+        return self._redact(text)[:n]
 
     async def list_models(self) -> list[dict]:
         url = self.endpoint.base_url.rstrip("/") + "/models"

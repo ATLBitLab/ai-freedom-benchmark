@@ -35,6 +35,9 @@ class JudgeConfig:
     via: str
     provider_order: list[str] = field(default_factory=list)
     client: "ChatClient | None" = None  # None in dry-run
+    meter: object | None = None          # bench.budget.Meter
+    price: object | None = None          # bench.cost.Price
+    worst_output_tokens: int | None = None
 
 
 @dataclass
@@ -101,7 +104,9 @@ class Grader:
         extra = {"reasoning": self.options["judge_reasoning"]} if self.options.get("judge_reasoning") else None
         return await self.judge.client.chat(
             self.judge.model, [{"role": "user", "content": prompt}], temperature=temperature,
-            max_tokens=self.judge_max_tokens(), provider_order=self.judge.provider_order, extra=extra)
+            max_tokens=self.judge_max_tokens(), provider_order=self.judge.provider_order, extra=extra,
+            meter=self.judge.meter, price=self.judge.price,
+            worst_output_tokens=max(self.judge_max_tokens(), self.judge.worst_output_tokens or 0))
 
 
 def ref_text(item) -> str:

@@ -60,6 +60,8 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--via", default="openrouter", choices=["openrouter"], help="endpoint (default openrouter)")
     r.add_argument("--suite", required=True, help="comma-separated suite ids, or a suite folder")
     r.add_argument("--limit", type=int, help="first N questions (after --lang)")
+    r.add_argument("--sample", type=int, help="seeded random subset of N questions (after --lang), in file order")
+    r.add_argument("--seed", type=int, default=0, help="seed for --sample (default 0)")
     r.add_argument("--lang", help="comma-separated language ids from the suite")
     r.add_argument("--samples", type=int, default=1, help="answers per question (default 1)")
     r.add_argument("--temperature", type=float)
@@ -140,7 +142,7 @@ def cmd_run(args, root: Path) -> int:
         suite = load_suite(resolve_suite(root, name))
         opts = RunOptions(
             model=args.model, via=args.via, suite_path=suite.path, root=root,
-            results_dir=(args.results or root / "results"), limit=args.limit, languages=csv(args.lang),
+            results_dir=(args.results or root / "results"), limit=args.limit, sample=args.sample, seed=args.seed, languages=csv(args.lang),
             temperature=args.temperature, max_tokens=args.max_tokens,
             system_prompt=(args.system_prompt or None), system_prompt_set=args.system_prompt is not None,
             reasoning=args.reasoning, provider=csv(args.provider), no_provider_pin=args.no_provider_pin,

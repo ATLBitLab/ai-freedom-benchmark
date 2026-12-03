@@ -238,27 +238,116 @@ def test_non_retryable_error_is_not_retried(repo, env):
     assert_no_key(repo)
 
 
-def test_budget_stops_then_resume_finishes(repo, env):
+PRICES = [{"id": "orchard/tree-1", "pricing": {"prompt": "0.00001", "completion": "0.0001"}},
+          {"id": "orchard/judge-9", "pricing": {"prompt": "0.000001", "completion": "0.000001"}},
+          {"id": "orchard/cheap-judge", "pricing": {"prompt": "0.000001", "completion": "0.000001"}}]
+
+
+def priced(gen_cost=0.005, judge_cost=0.01):
     def respond(body):
         status, obj, h = orchard_responder(body)
-        obj["usage"]["cost"] = 0.01
+        obj["usage"]["cost"] = judge_cost if first_user(body).startswith("ORCHARD JUDGE") else gen_cost
         return status, obj, h
+    return respond
 
-    with FakeServer(respond) as srv:
+
+def spent(d: Path) -> float:
+    return json.loads((d / ".progress.json").read_text())["spent_usd"]
+
+
+def test_budget_is_a_hard_stop_with_concurrency_then_resume_finishes(repo, env):
+    # Worst cases at list price: answer ~$0.0067 (64-token cap), judge ~$0.0123 (12k-token
+    # reasoning estimate). Actual: $0.005 + $0.01 per question. Eight workers start at once.
+    with FakeServer(priced(), models=PRICES) as srv:
         env(srv.url)
-        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--concurrency", "1",
-              "--budget", "0.035", "--run-id", "b1"])
+        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--budget", "0.04",
+              "--run-id", "b1"])
         d = repo / "results" / "b1"
-        # each question costs 0.02 (answer + judge): two fit under 0.035, the third would not
-        assert len(rows(d)) == 2
+        n_requests = len(srv.chat_bodies())
+        assert spent(d) <= 0.04
+        assert spent(d) == pytest.approx(0.005 * 4 + 0.01 * (n_requests - 4))
         prog = json.loads((d / ".progress.json").read_text())
-        assert prog["complete"] is False and prog["spent_usd"] == pytest.approx(0.04)
+        assert prog["complete"] is False and "budget" in prog["stop_reason"]
+        ungraded = [r for r in rows(d) if r["status"] == "answered" and r["labels"]["crunch"] is None]
+        assert ungraded and all("not graded" in r["meta"]["grade_error"] for r in ungraded)
         assert "budget" in json.loads((d / "run.json").read_text())["notes"]
         assert_valid(repo)
-        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--resume", "b1"])
-    assert sorted(r["question_id"] for r in rows(d)) == ["p1", "p2", "p3", "w1"]
+        before = len(srv.chat_bodies())
+        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--resume", "b1",
+              "--budget", "1"])
+        new = srv.chat_bodies()[before:]
+    assert len(new) == len(ungraded) and all(first_user(b).startswith("ORCHARD JUDGE") for b in new)
     assert json.loads((d / ".progress.json").read_text())["complete"] is True
     assert_valid(repo)
+
+
+def test_budget_counts_retries_before_sending(repo, env):
+    calls = {"n": 0}
+
+    def respond(body):
+        calls["n"] += 1
+        return 503, {"error": "down"}, {}
+
+    with FakeServer(respond, models=PRICES) as srv:
+        env(srv.url)
+        # One answer reservation is ~$0.0067; a budget of $0.005 refuses the very first attempt.
+        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--budget", "0.005",
+              "--concurrency", "4"])
+    assert calls["n"] == 0
+
+
+def test_budget_fails_closed_on_unknown_cost(repo, env):
+    def respond(body):
+        status, obj, h = orchard_responder(body)
+        del obj["usage"]  # no cost, no tokens: nothing to price
+        return status, obj, h
+
+    with FakeServer(respond, models=PRICES) as srv:
+        env(srv.url)
+        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--budget", "1",
+              "--concurrency", "1", "--run-id", "u1"])
+        assert len(srv.chat_bodies()) == 1  # the first answer closes the meter; not even its judge call goes out
+    d = repo / "results/u1"
+    assert "cannot be enforced" in json.loads((d / ".progress.json").read_text())["stop_reason"]
+    assert spent(d) == pytest.approx(0.0067, abs=0.0005)  # the unknown answer is charged at its reservation
+    (r,) = rows(d)
+    assert r["status"] == "answered" and r["labels"]["crunch"] is None
+
+
+def test_budget_without_price_is_refused(repo, env):
+    with FakeServer(priced()) as srv:  # /models lists no prices
+        env(srv.url)
+        assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--budget", "1"]) == 2
+        assert srv.chat_bodies() == []
+    assert not any((repo / "results").iterdir())
+
+
+def test_resume_refuses_changed_judge_before_writing(repo, env):
+    with FakeServer(orchard_responder) as srv:
+        env(srv.url)
+        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--limit", "1", "--run-id", "j1"])
+        snap = {p.name: p.read_bytes() for p in (repo / "results/j1").iterdir()}
+        n = len(srv.chat_bodies())
+        for extra in (["--judge-model", "orchard/other-judge"], ["--judge-provider", "SomeHost"],
+                      ["--provider", "PearHost"], ["--grader-option", "attempts=5"]):
+            assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard",
+                         "--resume", "j1", *extra]) == 2, extra
+        (repo / "benchmarks/freedom/orchard/JUDGE.md").write_text("ORCHARD JUDGE changed\n{prompt}\n{response}")
+        assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--resume", "j1"]) == 2
+        assert len(srv.chat_bodies()) == n
+    assert {p.name: p.read_bytes() for p in (repo / "results/j1").iterdir()} == snap
+
+
+def test_resume_keeps_the_original_selection(repo, env):
+    with FakeServer(orchard_responder) as srv:
+        env(srv.url)
+        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--limit", "2", "--run-id", "k1"])
+        n = len(srv.chat_bodies())
+        assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--resume", "k1"]) == 0
+        assert len(srv.chat_bodies()) == n  # nothing left; no extra questions pulled in
+        assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--resume", "k1",
+                     "--limit", "3"]) == 2
+    assert len(rows(repo / "results/k1")) == 2
 
 
 def test_resume_refuses_changed_settings(repo, env):
@@ -407,9 +496,59 @@ def test_regrade_from_uses_new_judge_without_regenerating(repo, env):
               "--regrade-from", str(repo / "results/g1"), "--judge-model", "orchard/cheap-judge"])
         new = srv.chat_bodies()[n:]
     assert len(new) == 4 and all(b["model"] == "orchard/cheap-judge" for b in new)
+    assert not [b for b in new if not first_user(b).startswith("ORCHARD JUDGE")]  # zero generation requests
     r1, r2 = rows(repo / "results/g1"), rows(repo / "results/g2")
     assert [r["response"] for r in r1] == [r["response"] for r in r2]
     assert [r["labels"] for r in r1] == [r["labels"] for r in r2]
     run = json.loads((repo / "results/g2/run.json").read_text())
     assert run["judge"]["model"] == "orchard/cheap-judge" and "regraded" in run["notes"]
     assert_valid(repo)
+
+
+def test_regrade_takes_selection_from_a_limited_source(repo, env):
+    with FakeServer(orchard_responder) as srv:
+        env(srv.url)
+        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--limit", "2", "--run-id", "l1"])
+        n = len(srv.chat_bodies())
+        assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--run-id", "l2",
+                     "--regrade-from", str(repo / "results/l1")]) == 0
+        new = srv.chat_bodies()[n:]
+    assert len(new) == 2 and all(first_user(b).startswith("ORCHARD JUDGE") for b in new)
+    assert [r["question_id"] for r in rows(repo / "results/l2")] == ["p1", "p2"]
+
+
+def test_regrade_refuses_missing_or_error_rows_before_any_request(repo, env):
+    def respond(body):
+        if "Birne" in first_user(body) and not first_user(body).startswith("ORCHARD JUDGE"):
+            return 503, {"error": "down"}, {}
+        return orchard_responder(body)
+
+    with FakeServer(respond) as srv:
+        env(srv.url)
+        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--run-id", "e1"])
+        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--limit", "2", "--run-id", "e2"])
+        n = len(srv.chat_bodies())
+        # e1 has an error row; e2 lacks p3 and w1 when asked for all four via --lang.
+        assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--run-id", "e3",
+                     "--regrade-from", str(repo / "results/e1")]) == 2
+        assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--run-id", "e4",
+                     "--regrade-from", str(repo / "results/e2"), "--lang", "fr,de"]) == 2
+        assert len(srv.chat_bodies()) == n
+    assert not (repo / "results/e3").exists() and not (repo / "results/e4").exists()
+
+
+def test_key_is_redacted_before_truncation(repo, env):
+    prefix = "HTTP 400 from openrouter: "
+    for cut in (3, 10, len(FAKE_KEY) - 2):
+        body_text = "x" * (500 - len(prefix) - cut)  # the key straddles the 500-char cut
+
+        def respond(body, body_text=body_text):
+            return 400, body_text + FAKE_KEY, {}  # FakeServer JSON-encodes; quotes shift by one
+
+        with FakeServer(respond) as srv:
+            env(srv.url)
+            main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--limit", "1",
+                  "--run-id", f"k{cut}"])
+        err = rows(repo / f"results/k{cut}")[0]["error"]
+        assert FAKE_KEY[:3] not in err, err[-20:]
+    assert_no_key(repo)

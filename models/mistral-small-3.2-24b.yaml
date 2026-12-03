@@ -19,3 +19,5 @@ aliases:
 notes: 'Control: open-weights model from outside China.'
 links:
   huggingface: https://huggingface.co/mistralai/Mistral-Small-3.2-24B-Instruct-2506
+providers:
+  openrouter: [deepinfra/fp8]

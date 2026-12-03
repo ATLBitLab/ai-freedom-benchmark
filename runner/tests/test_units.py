@@ -118,3 +118,12 @@ def test_dry_run_offline_shows_unknown_cost(repo, monkeypatch, capsys):
     monkeypatch.setenv("OPENROUTER_BASE_URL", "http://127.0.0.1:9/v1")
     assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--dry-run"]) == 0
     assert "cost       ~unknown" in capsys.readouterr().out
+
+
+def test_seeded_sample_is_stable_and_ordered():
+    s = load_suite(REPO / "benchmarks/external/nous")
+    a = [q.id for q in s.select(sample=50, seed=7)]
+    assert a == [q.id for q in s.select(sample=50, seed=7)]
+    assert len(a) == 50 and a == sorted(a, key=[q.id for q in s.questions].index)
+    assert a != [q.id for q in s.select(sample=50, seed=8)]
+    assert a != [q.id for q in s.questions[:50]]

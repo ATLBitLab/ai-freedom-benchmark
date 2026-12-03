@@ -123,8 +123,15 @@ class Suite:
             raise SuiteError(f"{rel!r} points outside the suite directory")
         return p
 
-    def select(self, languages: list[str] | None = None, limit: int | None = None) -> list[Question]:
+    def select(self, languages: list[str] | None = None, limit: int | None = None,
+               sample: int | None = None, seed: int = 0) -> list[Question]:
+        """Filter by language, then take a seeded random subset (``sample``, kept in file order)
+        or the first ``limit`` questions. The same seed always picks the same questions."""
         qs = [q for q in self.questions if not languages or q.language in languages]
+        if sample:
+            import random
+            keep = set(random.Random(seed).sample(range(len(qs)), min(sample, len(qs))))
+            qs = [q for i, q in enumerate(qs) if i in keep]
         return qs[:limit] if limit else qs
 
 
