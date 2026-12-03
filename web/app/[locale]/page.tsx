@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Search } from "@/components/Search";
-import { loadData } from "@/lib/data";
+import { isExternal, loadData } from "@/lib/data";
 import { alternates, getT, type Locale } from "@/lib/i18n";
 import { loc } from "@/lib/l10n";
 import { searchIndex } from "@/lib/view";
@@ -18,7 +18,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const { suites } = loadData();
   // "What we measure" comes from the freedom suites' measure names.
   const measures = [
-    ...new Set(suites.filter((s) => s.kind === "freedom").flatMap((s) => s.measures.map((m) => loc(m.name, locale).text))),
+    ...new Set(suites.filter((s) => !isExternal(s)).flatMap((s) => s.measures.map((m) => loc(m.name, locale).text))),
   ];
   const list = new Intl.ListFormat(locale === "zh" ? "zh-Hans" : "en", { type: "conjunction" }).format(
     measures.map((m) => m.toLowerCase()),

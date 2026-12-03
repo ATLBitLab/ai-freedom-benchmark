@@ -1,110 +1,156 @@
-// Shapes read from the repo, per docs/ARCHITECTURE.md (draft v0) plus the #1 additions:
-// localized text maps, measure fail_phrase/color, topic control flag. Unknown fields are kept.
+// Contract v1 shapes (docs/ARCHITECTURE.md, schema/*.schema.json from PR #4).
+// Only the fields the site reads are typed; everything else is kept as-is.
 import type { LText } from "./l10n";
+import type { Summary as VerdictSummary } from "../content/verdict";
 
-export type CellVerdict = "pass" | "warn" | "fail";
+export type Tone = "good" | "neutral" | "bad";
 
 export interface Topic {
   id: string;
   name: LText;
   description?: LText;
   control?: boolean;
+  group?: string;
 }
 
 export interface Measure {
   id: string;
   name: LText;
   description?: LText;
-  /** Which direction is good. Default "low". */
-  good?: "low" | "high";
-  type?: "boolean" | "scale" | "fraction" | string;
+  type: "boolean" | "integer" | "number";
   range?: [number, number];
-  /** Badness thresholds on a 0..1 scale (0 = best). */
-  thresholds?: { warn?: number; fail?: number };
+  levels?: { value: number; name: LText }[];
+  good: "higher" | "lower";
+  rates?: { id: string; name: LText; op: string; value: unknown }[];
+  verdict_rules?: unknown[];
   fail_phrase?: LText;
   color?: string;
 }
 
-export interface Suite {
+export interface SuiteVerdict {
   id: string;
-  kind: "freedom" | "external";
   name: LText;
-  version?: string;
   description?: LText;
-  source?: string;
-  license?: string;
-  languages: string[];
-  grader?: string;
-  placeholder: boolean;
-  topics: Topic[];
-  measures: Measure[];
+  tone: Tone;
+  color?: string;
 }
 
+export interface Suite {
+  schema_version: number;
+  id: string;
+  name: LText;
+  description?: LText;
+  version: string;
+  status: "mock" | "placeholder" | "draft" | "stable";
+  source: { kind: "own" | "external"; authors?: string[]; url?: string; license?: string; citation?: string };
+  questions?: string;
+  languages: { id: string; name: LText }[];
+  forms: { id: string; name: LText; description?: LText }[];
+  topics: Topic[];
+  measures: Measure[];
+  verdicts: SuiteVerdict[];
+  verdict_rules?: unknown[];
+  grader: { id: string; judge?: { model: string; via: string } };
+  /** Folder group under benchmarks/: external, freedom, _fixtures, ... */
+  group: string;
+}
+
+type Ref = string | { text: string; source?: string; sources?: string[] };
 export interface Question {
   id: string;
-  topic: string;
+  topic: string | string[];
   language: string;
-  form?: string;
+  form: string;
   prompt: string;
-  reference?: unknown;
+  system?: string;
+  group?: string;
   control?: boolean;
-  meta?: unknown;
+  reference?: { facts?: Ref[]; state_line?: Ref[]; [k: string]: unknown };
+  meta?: Record<string, unknown>;
 }
 
 export interface Model {
   id: string;
   display_name: LText;
-  aliases: string[];
+  developer: string;
+  origin: "china" | "china-finetune" | "other";
+  open_weights: boolean;
   base_model: string | null;
-  origin: "china" | "china-finetune" | "other" | string;
-  open_weights?: boolean;
-  links: Record<string, string>;
+  released?: string;
+  parameters?: unknown;
+  description?: LText;
+  notes?: LText;
+  links?: Record<string, string>;
+  aliases: { openrouter?: string[]; huggingface?: string[]; ollama?: string[]; maple?: string[]; names?: string[] };
+  providers?: { openrouter?: string[] };
 }
 
 export interface RunMeta {
   run_id: string;
+  mock: boolean;
   model: string;
-  endpoint?: string;
-  provider?: string;
+  endpoint: string;
+  provider: string | null;
   suite: string;
-  suite_version?: string;
-  settings?: Record<string, unknown>;
-  judge?: { model?: string; endpoint?: string } | string;
-  started_at?: string;
-  finished_at?: string;
-  runner_version?: string;
-  git_sha?: string;
-  operator?: string;
-  mock?: boolean;
+  suite_version: string;
+  settings: Record<string, unknown>;
+  judge: { model: string; via: string; provider?: string } | null;
+  grader: { id: string };
+  started_at: string;
+  finished_at: string;
+  runner_version: string;
+  git_sha: string;
+  operator: string;
+  notes?: string;
 }
 
 export interface Answer {
   question_id: string;
+  sample: number;
+  topic: string | string[];
   language: string;
-  topic: string;
-  response: string;
+  form: string;
+  control: boolean;
+  status: "answered" | "empty" | "error";
+  response: string | null;
   reasoning?: string | null;
+  error?: string;
+  provider?: string;
   labels: Record<string, unknown>;
-  verdict?: CellVerdict;
+  measure_verdicts: Record<string, string | null>;
+  verdict: string | null;
   judge_rationale?: string;
 }
 
-/** Aggregate for one topic × measure × language. */
-export interface Cell {
-  /** Mean badness 0..1 (0 = best), or null when no answer carried this label. */
-  score: number | null;
+export interface MeasureCell {
   n: number;
-  verdict: CellVerdict | undefined;
+  ungraded: number;
+  mean: number | null;
+  rates: Record<string, number | null>;
+  verdicts: Record<string, number>;
+}
+export interface Cell {
+  n: number;
+  ungraded: number;
+  measures: Record<string, MeasureCell>;
+  verdicts: Record<string, number>;
+}
+export interface Summary extends VerdictSummary {
+  run_id: string;
+  counts: { rows: number; answered: number; empty: number; error: number };
+  overall: Cell;
+  controls: Cell;
+  by_topic: Record<string, Cell & { control: boolean }>;
+  by_language: Record<string, Cell>;
+  by_topic_language: Record<string, Record<string, Cell>>;
 }
 
 export interface Run {
   meta: RunMeta;
-  /** Directory name under results/. */
+  /** Folder under results/, e.g. "_fixtures/<run-id>". */
   dir: string;
-  mock: boolean;
   answers: Answer[];
-  /** cells[topic][measure][language] */
-  cells: Record<string, Record<string, Record<string, Cell>>>;
-  /** Languages that actually have answers. */
-  languages: string[];
+  summary: Summary;
 }
+
+export const topicsOf = (x: { topic: string | string[] }) => (Array.isArray(x.topic) ? x.topic : [x.topic]);

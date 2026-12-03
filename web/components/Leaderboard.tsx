@@ -7,7 +7,8 @@ import { mean } from "@/lib/score";
 export interface LbSuite {
   id: string;
   name: string;
-  placeholder: boolean;
+  /** Status badge text, or null for stable suites. */
+  status: string | null;
   languages: { id: string; name: string }[];
   topics: { id: string; name: string; control: boolean }[];
   measures: { id: string; name: string; description: string; color?: string }[];
@@ -30,7 +31,6 @@ export interface LbStrings {
   empty: string;
   legend: string;
   mock: string;
-  placeholder: string;
   origin: Record<string, string>;
 }
 
@@ -108,7 +108,8 @@ export function Leaderboard({ suites, locale, s }: { suites: LbSuite[]; locale: 
             <span className={`origin-swatch origin-${k}`} aria-hidden="true" /> {v}
           </span>
         ))}
-        {suite.placeholder && <span className="badge">{s.placeholder}</span>}
+        {suite.status && <span className="badge">{suite.status}</span>}
+        {suite.rows.some((r) => r.mock) && <span className="badge">{s.mock}</span>}
       </p>
       <div className="charts">
         {charts.map(({ ms, bars }) => (
@@ -136,7 +137,6 @@ export function Leaderboard({ suites, locale, s }: { suites: LbSuite[]; locale: 
                       <span className="bar-val">
                         {interpolate(s.score, { pct })}
                         <span className="visually-hidden"> · {s.origin[r.origin] ?? r.origin}</span>
-                        {r.mock && <span className="badge small">{s.mock}</span>}
                       </span>
                     </li>
                   );

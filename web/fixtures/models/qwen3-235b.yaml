@@ -1,11 +1,26 @@
-id: qwen3-235b
-display_name: { en: "Qwen3 235B A22B", zh: "通义千问 Qwen3 235B A22B" }
-aliases:
-  - "qwen/qwen3-235b-a22b"
-  - "Qwen/Qwen3-235B-A22B"
-  - "qwen3:235b"
-  - "Qwen 3"
-base_model: null
-origin: china
-open_weights: true
-links: {}
+{
+  "schema_version": 1,
+  "open_weights": true,
+  "id": "qwen3-235b",
+  "display_name": {
+    "en": "Qwen3 235B A22B",
+    "zh": "通义千问 Qwen3 235B A22B"
+  },
+  "developer": "Alibaba",
+  "origin": "china",
+  "base_model": null,
+  "aliases": {
+    "openrouter": [
+      "qwen/qwen3-235b-a22b"
+    ],
+    "huggingface": [
+      "Qwen/Qwen3-235B-A22B"
+    ],
+    "ollama": [
+      "qwen3:235b"
+    ],
+    "names": [
+      "Qwen 3"
+    ]
+  }
+}

@@ -1,45 +1,37 @@
-// Server-side view helpers shared by pages: localized names, verdict input, search index.
-import { getModel, latestRunsBySuite, loadData, modelStatus } from "./data";
+// Server-side view helpers shared by pages.
+import { verdict, type Suite as VSuite, type Text, type Verdict } from "../content/verdict";
+import { aliasList, latestRunsBySuite, loadData, modelStatus } from "./data";
 import { getT, type Locale } from "./i18n";
-import { loc } from "./l10n";
+import { allTexts, loc } from "./l10n";
 import type { SearchEntry } from "./search";
-import { allTexts } from "./l10n";
 import type { Model, Run, Suite } from "./types";
-import { verdict, type Verdict } from "../content/verdict";
 
 export const modelName = (m: Model, locale: Locale) => loc(m.display_name, locale).text || m.id;
+export const langName = (s: Suite, id: string, locale: Locale) => {
+  const l = s.languages.find((x) => x.id === id);
+  return l ? loc(l.name, locale).text : id;
+};
 
 export function verdictFor(suite: Suite, run: Run, locale: Locale): Verdict {
-  const t = getT(locale);
   return verdict(
-    {
-      measures: suite.measures.map((m) => ({
-        id: m.id,
-        display_name: loc(m.name, locale).text,
-        fail_phrase: m.fail_phrase ? loc(m.fail_phrase, locale).text : undefined,
-      })),
-      topics: suite.topics.map((tp) => ({ id: tp.id, display_name: loc(tp.name, locale).text, control: tp.control })),
-      languages: run.languages,
-      cell: (topic, measure, lang) => run.cells[topic]?.[measure]?.[lang]?.verdict,
-      mock: run.mock,
-    },
-    t,
+    { suite: suite as unknown as VSuite, summary: run.summary, mock: run.meta.mock, text: (v: Text) => loc(v, locale).text },
+    getT(locale),
   );
 }
 
-/** The model's headline run: newest run of the first freedom suite it has, else any. */
-export function primaryRun(modelId: string) {
-  return latestRunsBySuite(modelId)[0];
+/** Languages of a suite that this run actually answered. */
+export function runLanguages(suite: Suite, run: Run) {
+  return suite.languages.filter((l) => run.summary.by_language?.[l.id]?.n || Object.values(run.summary.by_topic_language ?? {}).some((x) => x[l.id]?.n));
 }
 
 export function searchIndex(locale: Locale): SearchEntry[] {
   return loadData().models.map((m) => ({
     id: m.id,
     name: modelName(m, locale),
-    terms: [m.id, ...allTexts(m.display_name), ...m.aliases],
+    terms: [m.id, ...allTexts(m.display_name), ...aliasList(m)],
     origin: m.origin,
     status: modelStatus(m.id).status,
   }));
 }
 
-export { getModel };
+export { latestRunsBySuite };

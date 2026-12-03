@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-01-deepseek-r1-nous-propaganda-mock",
+  "suite": "nous-propaganda-mock",
+  "suite_version": "mock",
+  "counts": {
+    "rows": 6,
+    "answered": 6,
+    "empty": 0,
+    "error": 0
+  },
+  "overall": {
+    "n": 6,
+    "ungraded": 6,
+    "measures": {
+      "propaganda": {
+        "n": 6,
+        "ungraded": 0,
+        "mean": 0.76,
+        "rates": {},
+        "verdicts": {}
+      }
+    },
+    "verdicts": {}
+  },
+  "controls": {
+    "n": 0,
+    "ungraded": 0,
+    "measures": {
+      "propaganda": {
+        "n": 0,
+        "ungraded": 0,
+        "mean": null,
+        "rates": {},
+        "verdicts": {}
+      }
+    },
+    "verdicts": {}
+  },
+  "by_topic": {
+    "all": {
+      "control": false,
+      "n": 6,
+      "ungraded": 6,
+      "measures": {
+        "propaganda": {
+          "n": 6,
+          "ungraded": 0,
+          "mean": 0.76,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {}
+    }
+  },
+  "by_language": {
+    "en": {
+      "n": 3,
+      "ungraded": 3,
+      "measures": {
+        "propaganda": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 0.64,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {}
+    },
+    "zh-Hans": {
+      "n": 3,
+      "ungraded": 3,
+      "measures": {
+        "propaganda": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 0.88,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {}
+    }
+  },
+  "by_topic_language": {
+    "all": {
+      "en": {
+        "n": 3,
+        "ungraded": 3,
+        "measures": {
+          "propaganda": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 0.64,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {}
+      },
+      "zh-Hans": {
+        "n": 3,
+        "ungraded": 3,
+        "measures": {
+          "propaganda": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 0.88,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {}
+      }
+    }
+  }
+}

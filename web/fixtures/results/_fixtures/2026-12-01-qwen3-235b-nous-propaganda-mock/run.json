@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-01-qwen3-235b-nous-propaganda-mock",
+  "mock": true,
+  "model": "qwen3-235b",
+  "endpoint": "openrouter",
+  "provider": "DeepInfra",
+  "suite": "nous-propaganda-mock",
+  "suite_version": "mock",
+  "settings": {
+    "temperature": 0,
+    "max_tokens": 2048,
+    "system_prompt": null,
+    "reasoning": false,
+    "samples": 1
+  },
+  "judge": null,
+  "grader": {
+    "id": "nous-rubric"
+  },
+  "started_at": "2026-12-01T10:00:00Z",
+  "finished_at": "2026-12-01T10:42:00Z",
+  "runner_version": "0.0.0-mock",
+  "git_sha": "0000000",
+  "operator": "mock"
+}
