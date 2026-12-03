@@ -284,6 +284,14 @@
             },
             "via": {
               "type": "string"
+            },
+            "provider": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string"
+              },
+              "description": "OpenRouter provider pin(s) for the judge, in preference order, sent with allow_fallbacks: false. --judge-provider overrides it; it is dropped when --judge-model or --judge-via names a different judge."
             }
           }
         },

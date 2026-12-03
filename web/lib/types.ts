@@ -51,7 +51,7 @@ export interface Suite {
   measures: Measure[];
   verdicts: SuiteVerdict[];
   verdict_rules?: unknown[];
-  grader: { id: string; judge?: { model: string; via: string } };
+  grader: { id: string; judge?: { model: string; via: string; provider?: string[] } };
   /** Contract #8: an answer's score is the sum of labels[id] over `sum`, out of `max`. Absent on unscored suites. */
   score?: SuiteScore;
   /** Folder group under benchmarks/: external, freedom, _fixtures, ... */

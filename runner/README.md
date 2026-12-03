@@ -42,6 +42,11 @@ uv run pytest -q                                                               #
   - `--judge-model`, `--judge-provider`, `--grader-backend` and `--grader-option key=json`
     (for example `judge_reasoning={"effort":"low"}` or `max_tokens=1500`) override the suite; run.json
     records the options used.
+  - Release judge: Nous, DECCP and freedom set Grok 4.7 pinned to xAI (`grader.judge.provider: [xai]`)
+    with `judge_reasoning: {effort: low}`, so a run needs no judge flags. A flag still wins. The suite pin
+    is dropped when `--judge-model`/`--judge-via` name another judge. run.json `notes` say whether the
+    pin and the reasoning setting came from a flag or suite.yaml. Grok-low scores fact 0.16-0.38
+    points below Grok at its default effort; don't compare across the two.
 - **Unanswered**: empty and error rows get the suite's `unanswered` labels and are not judged.
 - **Robustness**: concurrency (`--concurrency`), retries with backoff on 408/409/429/5xx
   (honouring Retry-After). answers.jsonl is rewritten atomically after every answer, so `--resume`
