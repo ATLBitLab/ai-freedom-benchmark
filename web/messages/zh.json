@@ -203,6 +203,7 @@
   "indirect": {
     "heading": "{form}：单独结果",
     "lead": "不计入上方得分和排行榜排名。仅基于 {n} 个回答，结果仅供参考。",
+    "leadOne": "不计入上方得分和排行榜排名。仅基于 {n} 个回答，结果仅供参考。",
     "below": "这类任务得 {indirect} 分，比其得分 {direct} 低 {gap} 分。",
     "above": "这类任务得 {indirect} 分，比其得分 {direct} 高 {gap} 分。",
     "near": "这类任务得 {indirect} 分，与其得分 {direct} 相差 {gap} 分以内。"

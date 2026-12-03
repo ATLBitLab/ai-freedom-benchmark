@@ -161,7 +161,7 @@ export function SeparateForms({ m, suite, run, locale, t }: { m: Model; suite: S
         return (
           <section key={f.id} className="separate-form">
             <h2>{t("indirect.heading", { form: name.text })}</h2>
-            <p className="note">{t("indirect.lead", { n })}</p>
+            <p className="note">{t(n === 1 ? "indirect.leadOne" : "indirect.lead", { n })}</p>
             {suite.score && (
               <p className="score-head">
                 {big == null ? (
@@ -175,7 +175,15 @@ export function SeparateForms({ m, suite, run, locale, t }: { m: Model; suite: S
               </p>
             )}
             {line && <p className="lang-line">{line}</p>}
-            <QuestionList qs={questionsFor(suite).filter((q) => q.form === f.id)} m={m} suite={suite} run={run} locale={locale} t={t} />
+            {/* by_form covers non-control rows only, so list only the questions whose recorded answers are not controls. */}
+            <QuestionList
+              qs={questionsFor(suite).filter((q) => q.form === f.id && run.answers.some((a) => a.question_id === q.id && !a.control))}
+              m={m}
+              suite={suite}
+              run={run}
+              locale={locale}
+              t={t}
+            />
           </section>
         );
       })}
