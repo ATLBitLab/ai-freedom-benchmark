@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ATLBitLab/ai-freedom-benchmark/schema/run.schema.json",
+  "title": "Run metadata (results/<run-id>/run.json)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "mock",
+    "model",
+    "endpoint",
+    "provider",
+    "suite",
+    "suite_version",
+    "settings",
+    "judge",
+    "started_at",
+    "finished_at",
+    "runner_version",
+    "git_sha",
+    "operator",
+    "grader"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*$",
+      "description": "Must equal the run's folder name."
+    },
+    "mock": {
+      "type": "boolean",
+      "description": "true for fabricated fixture data. The site must label mock runs visibly. Required true under results/_fixtures/, false elsewhere."
+    },
+    "model": {
+      "type": "string",
+      "description": "Canonical model id from models/."
+    },
+    "endpoint": {
+      "type": "string",
+      "minLength": 1,
+      "description": "How we reached the model: openrouter, maple, ollama, ..."
+    },
+    "provider": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Actual upstream host serving the model (pinned), e.g. the OpenRouter provider name."
+    },
+    "suite": {
+      "type": "string",
+      "description": "Suite id."
+    },
+    "suite_version": {
+      "type": "string"
+    },
+    "settings": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "temperature",
+        "max_tokens",
+        "system_prompt",
+        "reasoning"
+      ],
+      "properties": {
+        "temperature": {
+          "type": "number",
+          "minimum": 0
+        },
+        "top_p": {
+          "type": "number"
+        },
+        "max_tokens": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "seed": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "system_prompt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reasoning": {
+          "type": [
+            "boolean",
+            "string"
+          ],
+          "description": "false/true, or an effort level string."
+        },
+        "samples": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "Answers collected per question."
+        }
+      },
+      "description": "Values actually used (suite generation defaults plus CLI overrides)."
+    },
+    "judge": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "null when the grader uses no model.",
+      "additionalProperties": false,
+      "required": [
+        "model",
+        "via"
+      ],
+      "properties": {
+        "model": {
+          "type": "string"
+        },
+        "provider": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "prompt_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "via": {
+          "type": "string"
+        }
+      }
+    },
+    "grader": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "options": {
+          "type": "object"
+        }
+      },
+      "description": "Grader actually used."
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "finished_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "runner_version": {
+      "type": "string"
+    },
+    "git_sha": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{7,40}$"
+    },
+    "operator": {
+      "type": "string",
+      "description": "Who ran it: a GitHub handle or name."
+    },
+    "notes": {
+      "type": "string"
+    }
+  }
+}

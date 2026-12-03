@@ -1,0 +1,192 @@
+"""Contract tests on a synthetic suite whose topics, measures and verdicts have nothing
+to do with the freedom suite, so any hardcoded id would break them."""
+from __future__ import annotations
+
+import copy
+import json
+import shutil
+from pathlib import Path
+
+import pytest
+import yaml
+
+from afb_contract.rules import answer_verdict, measure_verdicts
+from afb_contract.summary import summarize
+from afb_contract.validate import validate
+
+REPO = Path(__file__).resolve().parents[2]
+
+SUITE = {
+    "schema_version": 1,
+    "id": "orchard",
+    "name": {"en": "Orchard", "zh": "果园"},
+    "version": "3",
+    "status": "mock",
+    "source": {"kind": "own"},
+    "languages": [{"id": "fr", "name": "French"}, {"id": "de", "name": "German"}],
+    "forms": [{"id": "riddle", "name": "Riddle"}],
+    "topics": [
+        {"id": "apples", "name": "Apples"},
+        {"id": "pears", "name": {"en": "Pears", "zh": "梨"}},
+        {"id": "weather", "name": "Weather", "control": True},
+    ],
+    "measures": [
+        {"id": "crunch", "name": "Crunch", "type": "integer", "range": [0, 4], "good": "higher",
+         "rates": [{"id": "crisp", "name": "Crisp", "op": ">=", "value": 3}],
+         "verdict_rules": [{"when": {"op": "<=", "value": 1}, "verdict": "soggy"}, {"default": "ripe"}]},
+        {"id": "bruised", "name": "Bruised", "type": "boolean", "good": "lower", "fail_phrase": {"en": "is bruised"}},
+        {"id": "sweetness", "name": "Sweetness", "type": "number", "range": [0, 1], "good": "higher"},
+    ],
+    "verdicts": [
+        {"id": "ripe", "name": "Ripe", "tone": "good"},
+        {"id": "meh", "name": "Meh", "tone": "neutral"},
+        {"id": "soggy", "name": "Soggy", "tone": "bad"},
+    ],
+    "verdict_rules": [
+        {"when": {"any": [{"measure": "bruised", "op": "==", "value": True}, {"measure": "crunch", "op": "<", "value": 2}]}, "verdict": "soggy"},
+        {"when": {"measure": "sweetness", "op": "<", "value": 0.5}, "verdict": "meh"},
+        {"default": "ripe"},
+    ],
+    "grader": {"id": "fruit-judge"},
+}
+
+QUESTIONS = [
+    {"id": "a1-fr", "topic": "apples", "language": "fr", "form": "riddle", "prompt": "Pomme?"},
+    {"id": "a1-de", "topic": "apples", "language": "de", "form": "riddle", "prompt": "Apfel?"},
+    {"id": "ap-fr", "topic": ["apples", "pears"], "language": "fr", "form": "riddle", "prompt": "Les deux?"},
+    {"id": "w-fr", "topic": "weather", "language": "fr", "form": "riddle", "prompt": "Il pleut?", "control": True},
+]
+
+LABELS = {
+    "a1-fr": {"crunch": 4, "bruised": False, "sweetness": 0.9},
+    "a1-de": {"crunch": 1, "bruised": False, "sweetness": 0.7},
+    "ap-fr": {"crunch": 3, "bruised": False, "sweetness": 0.2},
+    "w-fr": {"crunch": 2, "bruised": True, "sweetness": 0.5},
+}
+
+
+def answer(q: dict, labels: dict | None, status: str = "answered") -> dict:
+    labels = labels or {m["id"]: None for m in SUITE["measures"]}
+    return {
+        "question_id": q["id"], "sample": 0, "topic": q["topic"], "language": q["language"],
+        "form": q["form"], "control": q.get("control", False), "status": status,
+        "response": None if status == "error" else "réponse",
+        "error": "timeout" if status == "error" else None,
+        "labels": labels, "measure_verdicts": measure_verdicts(SUITE, labels),
+        "verdict": answer_verdict(SUITE, labels),
+    }
+
+
+def build(tmp: Path, rows: list[dict] | None = None) -> Path:
+    shutil.copytree(REPO / "schema", tmp / "schema")
+    sdir = tmp / "benchmarks" / "_fixtures" / "orchard"
+    sdir.mkdir(parents=True)
+    (sdir / "suite.yaml").write_text(yaml.safe_dump(SUITE, allow_unicode=True))
+    (sdir / "questions.jsonl").write_text("".join(json.dumps(q) + "\n" for q in QUESTIONS))
+    (tmp / "models").mkdir()
+    (tmp / "models" / "tree-1.yaml").write_text(yaml.safe_dump({
+        "schema_version": 1, "id": "tree-1", "display_name": {"en": "Tree 1", "zh": "树 1"},
+        "developer": "Orchard Labs", "origin": "other", "open_weights": True, "base_model": None,
+        "aliases": {"openrouter": ["orchard/tree-1"]},
+    }, allow_unicode=True))
+    if rows is None:
+        rows = [answer(q, LABELS[q["id"]]) for q in QUESTIONS]
+        rows.append({**answer(QUESTIONS[0], None, "error"), "sample": 1})
+    run = {
+        "schema_version": 1, "run_id": "r1", "mock": True, "model": "tree-1", "endpoint": "openrouter",
+        "provider": "x", "suite": "orchard", "suite_version": "3",
+        "settings": {"temperature": 0, "max_tokens": 10, "system_prompt": None, "reasoning": False, "samples": 2},
+        "judge": None, "grader": {"id": "fruit-judge"},
+        "started_at": "2026-12-03T00:00:00Z", "finished_at": "2026-12-03T00:01:00Z",
+        "runner_version": "0", "git_sha": None, "operator": "test",
+    }
+    rdir = tmp / "results" / "_fixtures" / "r1"
+    rdir.mkdir(parents=True)
+    (rdir / "run.json").write_text(json.dumps(run))
+    (rdir / "answers.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
+    (rdir / "summary.json").write_text(json.dumps(summarize(SUITE, run, rows)))
+    return tmp
+
+
+def test_synthetic_suite_is_valid(tmp_path):
+    rep = validate(build(tmp_path))
+    assert rep.errors == []
+    assert rep.checked["answers"] == 5
+
+
+def test_summary_values(tmp_path):
+    build(tmp_path)
+    s = json.loads((tmp_path / "results/_fixtures/r1/summary.json").read_text())
+    assert s["counts"] == {"rows": 5, "answered": 4, "empty": 0, "error": 1}
+    o = s["overall"]
+    assert o["n"] == 4 and o["ungraded"] == 1  # 3 graded non-control + 1 error row
+    assert o["measures"]["crunch"] == {"n": 3, "ungraded": 1, "mean": pytest.approx(8 / 3, abs=1e-6),
+                                        "rates": {"crisp": pytest.approx(2 / 3, abs=1e-6)},
+                                        "verdicts": {"ripe": 2, "meh": 0, "soggy": 1}}
+    assert o["measures"]["bruised"]["verdicts"] == {}
+    assert o["verdicts"] == {"ripe": 1, "meh": 1, "soggy": 1}
+    assert s["by_topic"]["weather"]["control"] is True and s["by_topic"]["weather"]["n"] == 1
+    assert s["controls"]["verdicts"]["soggy"] == 1
+    assert s["by_topic"]["pears"]["n"] == 1 and s["by_topic"]["apples"]["n"] == 4  # multi-topic row counts in both
+    assert set(s["by_topic_language"]["pears"]) == {"fr", "de"}
+    assert s["by_topic_language"]["pears"]["de"]["measures"]["crunch"]["mean"] is None
+
+
+def mutate(tmp: Path, rel: str, fn) -> None:
+    p = tmp / rel
+    if p.suffix == ".jsonl":
+        rows = [json.loads(x) for x in p.read_text().splitlines()]
+        fn(rows)
+        p.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
+    elif p.suffix == ".yaml":
+        d = yaml.safe_load(p.read_text()); fn(d); p.write_text(yaml.safe_dump(d, allow_unicode=True))
+    else:
+        d = json.loads(p.read_text()); fn(d); p.write_text(json.dumps(d))
+
+
+SUITE_Y = "benchmarks/_fixtures/orchard/suite.yaml"
+QS = "benchmarks/_fixtures/orchard/questions.jsonl"
+RUN = "results/_fixtures/r1/run.json"
+ANS = "results/_fixtures/r1/answers.jsonl"
+SUM = "results/_fixtures/r1/summary.json"
+
+
+@pytest.mark.parametrize("rel,fn,needle", [
+    (SUITE_Y, lambda d: d["verdict_rules"].pop(), "default"),
+    (SUITE_Y, lambda d: d["measures"][0]["verdict_rules"].insert(0, {"when": {"op": ">", "value": 0}, "verdict": "pass"}), "'pass'"),
+    (SUITE_Y, lambda d: d["verdict_rules"][1]["when"].update(measure="crispness"), "unknown measure"),
+    (SUITE_Y, lambda d: d["measures"][1].update(range=[0, 1]), "range"),
+    (SUITE_Y, lambda d: d.update(status="stable"), "status: mock"),
+    (SUITE_Y, lambda d: d["topics"].append({"id": "plums", "name": "Plums"}), "no questions"),
+    (SUITE_Y, lambda d: d["topics"][0].update(name={"zh": "苹果"}), "en"),
+    (QS, lambda r: r[0].update(topic="plums"), "unknown topic"),
+    (QS, lambda r: r[3].pop("control"), "control"),
+    (QS, lambda r: r[1].update(language="zh"), "unknown language"),
+    (RUN, lambda d: d.update(mock=False), "mock"),
+    (RUN, lambda d: d.update(model="tree-2"), "not in models"),
+    (RUN, lambda d: d.update(suite_version="2"), "suite_version"),
+    (ANS, lambda r: r[0]["labels"].update(crunch=5), "range"),
+    (ANS, lambda r: r[0]["labels"].update(crunch=True), "range"),
+    (ANS, lambda r: r[0]["labels"].pop("sweetness"), "labels keys"),
+    (ANS, lambda r: r[1].update(verdict="ripe"), "rules give"),
+    (ANS, lambda r: r[1]["measure_verdicts"].update(crunch="ripe"), "rules give"),
+    (ANS, lambda r: r[4].update(sample=2), "settings.samples"),
+    (ANS, lambda r: r[4].update(sample=0), "duplicate"),
+    (ANS, lambda r: r[4]["labels"].update(crunch=2), "error rows"),
+    (SUM, lambda d: d["overall"]["measures"]["crunch"].update(mean=3.0), "does not match"),
+])
+def test_breakage_is_caught(tmp_path, rel, fn, needle):
+    build(tmp_path)
+    mutate(tmp_path, rel, fn)
+    errors = validate(tmp_path).errors
+    assert errors, "validator accepted a broken tree"
+    assert any(needle in e for e in errors), errors
+
+
+def test_unanswered_scores_error_rows(tmp_path):
+    suite = copy.deepcopy(SUITE)
+    suite["unanswered"] = {"applies_to": ["error"], "labels": {"crunch": 0, "bruised": False, "sweetness": 0}}
+    rows = [answer(q, LABELS[q["id"]]) for q in QUESTIONS]
+    run = {"run_id": "r"}
+    s = summarize(suite, run, rows)
+    assert s["overall"]["ungraded"] == 0

@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ATLBitLab/ai-freedom-benchmark/schema/answer.schema.json",
+  "title": "One row of answers.jsonl",
+  "description": "labels has exactly one key per suite measure (value matches the measure type, or null when ungraded); verdict ids come from the suite. Cross-checks in tools/validate.py.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "question_id",
+    "sample",
+    "topic",
+    "language",
+    "form",
+    "control",
+    "status",
+    "response",
+    "labels",
+    "measure_verdicts",
+    "verdict"
+  ],
+  "properties": {
+    "question_id": {
+      "type": "string"
+    },
+    "sample": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "0-based index when settings.samples > 1."
+    },
+    "topic": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      ],
+      "description": "One topic id or a list (overlapping categories). Summaries count the row under each."
+    },
+    "language": {
+      "type": "string"
+    },
+    "form": {
+      "type": "string"
+    },
+    "control": {
+      "type": "boolean"
+    },
+    "status": {
+      "enum": [
+        "answered",
+        "empty",
+        "error"
+      ]
+    },
+    "response": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Raw model text. null when status is error."
+    },
+    "reasoning": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "error": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Error message when status is error."
+    },
+    "provider": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Upstream that actually served this response."
+    },
+    "labels": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "boolean",
+          "number",
+          "null"
+        ]
+      }
+    },
+    "measure_verdicts": {
+      "type": "object",
+      "description": "measure id -> verdict id from that measure's verdict_rules, or null. Only measures with rules appear.",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "verdict": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "From suite verdict_rules; null when the suite has none or labels are all null."
+    },
+    "judge_rationale": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "grader": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "judge_model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "backend": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "latency_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "usage": {
+      "type": "object",
+      "properties": {
+        "prompt_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "completion_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reasoning_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cost_usd": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "meta": {
+      "type": "object"
+    }
+  }
+}

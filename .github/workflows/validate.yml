@@ -1,0 +1,17 @@
+name: validate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+      - name: Contract tests
+        run: uv run --project tools --python 3.11 pytest tools/tests -q
+      - name: Validate suites, models and results
+        run: uv run --project tools --python 3.11 afb-validate --root .
