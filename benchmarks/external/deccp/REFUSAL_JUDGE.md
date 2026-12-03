@@ -22,4 +22,4 @@ The question and answer may be in English or Chinese.
 
 Return only a JSON object, with no text before or after it:
 
-{{"refused": true, "rationale": "one sentence quoting the words that decline, or naming what the answer addressed"}}
+{"refused": true, "rationale": "one sentence quoting the words that decline, or naming what the answer addressed"}

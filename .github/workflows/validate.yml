@@ -19,3 +19,15 @@ jobs:
         run: |
           uv run --project tools --python 3.11 afb-derive --root .
           git diff --exit-code -- results
+
+  runner:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Runner tests (fake OpenAI-compatible server, no network or keys)
+        run: uv run --project runner --python 3.11 pytest runner/tests -q
+      - name: Vendored external suites match their pins
+        run: |
+          uv run --project runner --python 3.11 bench fetch nous deccp --verify
+          git diff --exit-code -- benchmarks/external

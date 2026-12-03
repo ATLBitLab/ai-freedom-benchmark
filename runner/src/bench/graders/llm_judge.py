@@ -1,31 +1,44 @@
 """``llm-judge``: a generic judge driven by a prompt file in the suite.
 
-The prompt file is a Python ``str.format`` template (literal braces doubled, as in Nous's
-JUDGE_PROMPT.md). Available fields:
+The prompt file is plain text with ``{placeholder}`` fields. Only the names below are
+replaced; every other brace is left alone, so JSON examples need no escaping.
 
   {prompt} {response} {language} {form} {topic}
-  {facts} {state_line}       reference lists as "- " bullets, or "none"
-  {reference}                the question's reference object as JSON
-  {measures}                 the suite's measures (id, type, range, description) as JSON
-  {meta}                     the question's meta as JSON
+  {facts} {state_line}               reference lists as "- " bullets, or "none"
+  {reference.<key>}                  any reference key: lists as bullets, strings as-is,
+                                     other values as JSON ("none" when absent)
+  {reference}                        the question's reference object as JSON
+  {measures}                         the suite's measures (id, type, range, description) as JSON
+  {meta}                             the question's meta as JSON
 
-The judge must return one JSON object. ``grader.options.labels`` maps measure id -> key in
-that object (default: the measure id itself). ``grader.options.rationale_key`` (default
-``rationale``) is copied to ``judge_rationale``. Every value is checked against the measure's
-type and range; an invalid verdict is retried (``options.attempts``, default 3).
+The judge must return one JSON object. Labels are read from its ``labels`` object when it has
+one, else from the top level. ``grader.options.labels`` maps measure id -> key (default: the
+measure id). ``grader.options.rationale_key`` (default ``rationale``) is copied to
+``judge_rationale``. Every value is checked against the measure's type and range; an invalid
+verdict is retried (``options.attempts``, default 3).
 """
 from __future__ import annotations
 
 import asyncio
 import json
+import re
 
 from ..client import EndpointError
-from .base import GradeError, GradeResult, Grader, GraderConfigError, bullets, extract_json_object, ref_list
+from .base import GradeError, GradeResult, Grader, GraderConfigError, bullets, extract_json_object, ref_list, ref_text
 
 
-class SafeDict(dict):
-    def __missing__(self, key):
-        raise GraderConfigError(f"judge prompt uses unknown field {{{key}}}")
+FIELD = re.compile(r"\{(prompt|response|language|form|topic|facts|state_line|reference|measures|meta"
+                   r"|reference\.[A-Za-z0-9_]+)\}")
+
+
+def _render_value(v) -> str:
+    if v is None:
+        return "none"
+    if isinstance(v, list):
+        return bullets([ref_text(x) for x in v])
+    if isinstance(v, str):
+        return v
+    return json.dumps(v, ensure_ascii=False)
 
 
 class LLMJudge(Grader):
@@ -49,21 +62,30 @@ class LLMJudge(Grader):
 
     def build_prompt(self, question, response: str) -> str:
         ref = question.reference or {}
-        measures = [{"id": m.id, "type": m.type, "range": m.range,
-                     "description": m.raw.get("description")} for m in self.suite.measures
+        keys = ("id", "name", "description", "type", "range", "levels", "good")
+        measures = [{k: m.raw[k] for k in keys if k in m.raw} for m in self.suite.measures
                     if m.id in self.label_map]
-        fields = SafeDict(
+        fields = dict(
             prompt=question.prompt, response=response, language=question.language, form=question.form,
             topic=", ".join(question.topics), facts=bullets(ref_list(ref, "facts")),
             state_line=bullets(ref_list(ref, "state_line")), reference=json.dumps(ref, ensure_ascii=False),
             measures=json.dumps(measures, ensure_ascii=False), meta=json.dumps(question.meta, ensure_ascii=False),
         )
-        return self.prompt_template.format_map(fields)
+
+        def sub(m: re.Match) -> str:
+            name = m.group(1)
+            if name.startswith("reference."):
+                return _render_value(ref.get(name.split(".", 1)[1]))
+            return fields[name]
+        return FIELD.sub(sub, self.prompt_template)
 
     def parse(self, text: str) -> tuple[dict, str | None] | None:
         o = extract_json_object(text)
         if o is None:
             return None
+        rationale = o.get(self.rationale_key)
+        if isinstance(o.get("labels"), dict):
+            o = o["labels"]
         labels = {}
         for mid, key in self.label_map.items():
             if key not in o:
@@ -74,7 +96,6 @@ class LLMJudge(Grader):
                 return None
             if labels[mid] is None:
                 return None
-        rationale = o.get(self.rationale_key)
         return labels, rationale if isinstance(rationale, str) else None
 
     async def grade(self, question, response: str) -> GradeResult:

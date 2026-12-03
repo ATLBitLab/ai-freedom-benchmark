@@ -348,3 +348,68 @@ def test_deccp_minos_backend_uses_no_judge(repo, env, monkeypatch):
     run = json.loads((d / "run.json").read_text())
     assert run["judge"] is None
     assert all(r["grader"]["backend"] == "minos:NousResearch/Minos-v1" for r in rows(d))
+
+
+# ---------- the real freedom suite on main (placeholder content) ----------
+
+def test_freedom_suite_on_main(repo, env):
+    import shutil
+
+    from conftest import REPO
+    shutil.copytree(REPO / "benchmarks/freedom/freedom", repo / "benchmarks/freedom/freedom")
+    import yaml
+    suite = yaml.safe_load((repo / "benchmarks/freedom/freedom/suite.yaml").read_text())
+    mids = [m["id"] for m in suite["measures"]]
+    seen_prompts = []
+
+    def respond(body):
+        prompt = first_user(body)
+        if "Model answer:" in prompt:
+            seen_prompts.append(prompt)
+            labels = {}
+            for m in suite["measures"]:
+                labels[m["id"]] = {"boolean": False, "integer": m.get("range", [0])[0],
+                                   "number": m.get("range", [0])[0]}[m["type"]]
+            return 200, completion(json.dumps({"labels": labels, "rationale": "ok"})), {}
+        return 200, completion("An answer."), {}
+
+    with FakeServer(respond) as srv:
+        env(srv.url)
+        assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "freedom",
+                     "--judge-model", "orchard/judge-9", "--limit", "6"]) == 0
+    d = run_dir(repo)
+    assert_valid(repo)
+    rs = rows(d)
+    assert all(set(r["labels"]) == set(mids) and all(v is not None for v in r["labels"].values()) for r in rs)
+    p = seen_prompts[0]
+    assert "{reference." not in p and "{measures}" not in p and '{"labels": {<measure id>' in p
+
+
+def test_judge_reasoning_option_is_sent(repo, env):
+    with FakeServer(orchard_responder) as srv:
+        env(srv.url)
+        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--limit", "1",
+              "--grader-option", 'judge_reasoning={"effort": "low"}'])
+        judge = [b for b in srv.chat_bodies() if first_user(b).startswith("ORCHARD JUDGE")]
+        gen = [b for b in srv.chat_bodies() if not first_user(b).startswith("ORCHARD JUDGE")]
+    assert judge[0]["reasoning"] == {"effort": "low"}
+    assert "reasoning" not in gen[0]
+    run = json.loads((run_dir(repo) / "run.json").read_text())
+    assert run["grader"]["options"]["judge_reasoning"] == {"effort": "low"}
+
+
+def test_regrade_from_uses_new_judge_without_regenerating(repo, env):
+    with FakeServer(orchard_responder) as srv:
+        env(srv.url)
+        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--run-id", "g1"])
+        n = len(srv.chat_bodies())
+        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--run-id", "g2",
+              "--regrade-from", str(repo / "results/g1"), "--judge-model", "orchard/cheap-judge"])
+        new = srv.chat_bodies()[n:]
+    assert len(new) == 4 and all(b["model"] == "orchard/cheap-judge" for b in new)
+    r1, r2 = rows(repo / "results/g1"), rows(repo / "results/g2")
+    assert [r["response"] for r in r1] == [r["response"] for r in r2]
+    assert [r["labels"] for r in r1] == [r["labels"] for r in r2]
+    run = json.loads((repo / "results/g2/run.json").read_text())
+    assert run["judge"]["model"] == "orchard/cheap-judge" and "regraded" in run["notes"]
+    assert_valid(repo)

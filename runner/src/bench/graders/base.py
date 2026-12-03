@@ -96,9 +96,12 @@ class Grader:
     async def _judge_call(self, prompt: str, temperature: float = 0):
         if self.judge is None or self.judge.client is None:
             raise GradeError("no judge client")
+        # options.judge_reasoning (e.g. {effort: low} or {max_tokens: 1500}) is passed to
+        # OpenRouter as the judge's `reasoning` object. Unset = provider default, as upstream.
+        extra = {"reasoning": self.options["judge_reasoning"]} if self.options.get("judge_reasoning") else None
         return await self.judge.client.chat(
             self.judge.model, [{"role": "user", "content": prompt}], temperature=temperature,
-            max_tokens=self.judge_max_tokens(), provider_order=self.judge.provider_order)
+            max_tokens=self.judge_max_tokens(), provider_order=self.judge.provider_order, extra=extra)
 
 
 def ref_text(item) -> str:

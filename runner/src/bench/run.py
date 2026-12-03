@@ -68,6 +68,7 @@ class RunOptions:
     est_judge_output_tokens: int = 6000
     samples: int = 1
     resume: str | None = None
+    regrade_from: Path | None = None
     run_id: str | None = None
     operator: str | None = None
     notes: str | None = None
@@ -292,6 +293,29 @@ class Runner:
         if p.exists():
             self.spent = float(json.loads(p.read_text()).get("spent_usd") or 0.0)
 
+    def _load_regrade(self, src: Path) -> None:
+        """Copy another run's answers and grade them again (e.g. with a different judge)."""
+        prev = json.loads((src / "run.json").read_text(encoding="utf-8"))
+        for key, mine in (("model", self.model.canonical_id), ("suite", self.suite.id),
+                          ("suite_version", self.suite.version), ("settings", self.settings)):
+            if prev.get(key) != mine:
+                raise RunError(f"--regrade-from: source has {key}={prev.get(key)!r}, this invocation has {mine!r}")
+        wanted = {(q.id, s) for q in self.questions for s in range(self.settings["samples"])}
+        for line in (src / "answers.jsonl").read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            r = json.loads(line)
+            if (r["question_id"], r["sample"]) not in wanted:
+                continue
+            if r["status"] == "answered":
+                r["labels"] = {m: None for m in self.suite.measure_ids}
+                r["judge_rationale"] = None
+                meta = r.get("meta") or {}
+                for k in ("judge_cost_usd", "judge_prompt_tokens", "judge_completion_tokens", "grade_error"):
+                    meta.pop(k, None)
+            self.rows[(r["question_id"], r["sample"])] = r
+        self.opts.notes = " ".join(x for x in (self.opts.notes, f"Answers copied from run {prev['run_id']} and regraded.") if x)
+
     def _needs(self, q: Question, sample: int) -> str | None:
         """'generate', 'grade' or None (done) for this question and sample."""
         r = self.rows.get((q.id, sample))
@@ -325,6 +349,8 @@ class Runner:
             self.judge.client = judge_client
 
         self.started_at = now_iso()
+        if self.opts.resume and self.opts.regrade_from:
+            raise RunError("use --resume or --regrade-from, not both")
         if self.opts.resume:
             self.run_id = self.opts.resume
             self._load_resume()
@@ -333,6 +359,8 @@ class Runner:
             if self.run_dir().exists():
                 raise RunError(f"{self.run_dir()} already exists; use --resume {self.run_id}")
             self.run_dir().mkdir(parents=True)
+            if self.opts.regrade_from:
+                self._load_regrade(self.opts.regrade_from)
         self._write_run(self.started_at)
 
         todo = [(q, s, need) for q in self.questions for s in range(self.settings["samples"])

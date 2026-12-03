@@ -53,7 +53,7 @@ Facts:
 {facts}
 Measures: {measures}
 Answer: {response}
-Reply as JSON: {{"crunch": bool, "bruises": int, "sweetness": float, "why": str}}
+Reply as JSON: {"crunch": bool, "bruises": int, "sweetness": float, "why": str}
 """
 
 ORCHARD_QUESTIONS = [
