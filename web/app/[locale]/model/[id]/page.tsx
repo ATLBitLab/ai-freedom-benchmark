@@ -1,20 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Grid, type GridCell, type GridData } from "@/components/Grid";
+import { Grid } from "@/components/Grid";
 import { L } from "@/components/L";
 import { RequestButton } from "@/components/RequestButton";
+import { FeaturedList, ScoreBlock } from "@/components/Score";
 import { aliasList, getModel, isExternal, latestRunsBySuite, loadData, modelStatus, runsFor } from "@/lib/data";
+import { gridData } from "@/lib/grid";
 import { alternates, getT, LOCALES, type Locale, type T } from "@/lib/i18n";
 import { loc } from "@/lib/l10n";
-import { badness, toneOf, worstAnswer } from "@/lib/score";
+import { badness, toneOf } from "@/lib/score";
 import { gridStrings, requestStrings } from "@/lib/strings";
-import { topicsOf, type Model, type Run, type Suite } from "@/lib/types";
-import { answerPath, modelName, runLanguages, verdictFor } from "@/lib/view";
+import type { Run, Suite } from "@/lib/types";
+import { modelName, runLanguages, verdictFor } from "@/lib/view";
 import { verdictText, type Verdict } from "@/content/verdict";
 
 type Params = { locale: string; id: string };
-const OVERALL = "__overall";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -56,67 +57,6 @@ function StatusBadges({ suite, run, t }: { suite: Suite; run: Run; t: T }) {
       {suite.status !== "stable" && suite.status !== "mock" && <span className="badge">{t(`badge.status.${suite.status}`)}</span>}
     </>
   );
-}
-
-function gridData(m: Model, suite: Suite, run: Run, v: Verdict, locale: Locale, t: T): GridData {
-  const languages = runLanguages(suite, run).map((l) => ({ id: l.id, name: loc(l.name, locale).text }));
-  const vname = (x: { name: unknown } | null) => (x ? loc(x.name as string, locale).text : null);
-  const href = (qid: string, lang: string) => `/${locale}${answerPath(m.id, suite.id, qid, lang)}`;
-  const cells: GridData["cells"] = {};
-  const btl = run.summary.by_topic_language ?? {};
-  for (const tp of suite.topics) {
-    for (const lg of languages) {
-      const cell = btl[tp.id]?.[lg.id];
-      if (!cell?.n) continue;
-      const rows = run.answers.filter((a) => a.language === lg.id && topicsOf(a).includes(tp.id));
-      for (const ms of suite.measures) {
-        const mc = cell.measures[ms.id];
-        if (!mc) continue;
-        const { tone, verdict } = toneOf(mc, suite.verdicts);
-        const ev = worstAnswer(suite, ms, rows);
-        const c: GridCell = {
-          tone,
-          label: vname(verdict),
-          color: verdict?.color,
-          score: badness(ms, mc.mean),
-          href: ev ? href(ev.question_id, lg.id) : undefined,
-        };
-        ((cells[tp.id] ??= {})[ms.id] ??= {})[lg.id] = c;
-      }
-      if (suite.verdict_rules) {
-        const { tone, verdict } = toneOf(cell, suite.verdicts);
-        const rank = (id: string | null) => ({ good: 0, neutral: 1, bad: 2 })[suite.verdicts.find((x) => x.id === id)?.tone ?? "good"] ?? -1;
-        const ev = [...rows].sort((a, b) => rank(b.verdict) - rank(a.verdict))[0];
-        ((cells[tp.id] ??= {})[OVERALL] ??= {})[lg.id] = {
-          tone,
-          label: vname(verdict),
-          color: verdict?.color,
-          score: null,
-          href: ev ? href(ev.question_id, lg.id) : undefined,
-        };
-      }
-    }
-  }
-  const columns: GridData["columns"] = suite.measures.map((ms) => ({
-    id: ms.id,
-    name: loc(ms.name, locale).text,
-    description: loc(ms.description, locale).text,
-    color: ms.color,
-    worst: v.worstMeasure === ms.id,
-  }));
-  if (suite.verdict_rules) columns.push({ id: OVERALL, name: t("grid.overall"), description: "", worst: false });
-  return {
-    caption: t("grid.caption", { suite: loc(suite.name, locale).text }),
-    languages,
-    columns,
-    topics: suite.topics
-      .filter((tp) => run.summary.by_topic?.[tp.id]?.n)
-      .map((tp) => {
-        const n = loc(tp.name, locale);
-        return { id: tp.id, name: n.text, control: !!tp.control, untranslated: n.fallback };
-      }),
-    cells,
-  };
 }
 
 function RunMeta({ run, suite, locale, t }: { run: Run; suite: Suite; locale: Locale; t: T }) {
@@ -297,11 +237,13 @@ export default async function ModelPage({ params }: { params: Promise<Params> })
         const legend = suite.verdicts.map((x) => ({ tone: x.tone, name: loc(x.name, locale).text }));
         return (
           <section key={suite.id} className="suite-block">
-            <VerdictLine v={v} t={t} />
+            {suite.score ? <ScoreBlock suite={suite} run={run} locale={locale} t={t} /> : <VerdictLine v={v} t={t} />}
             <p className="badges">
               <StatusBadges suite={suite} run={run} t={t} />
             </p>
+            {suite.score && <h3>{t("score.byTopic")}</h3>}
             <Grid data={gridData(m, suite, run, v, locale, t)} s={gridStrings(t)} legend={legend} />
+            <FeaturedList m={m} suite={suite} run={run} locale={locale} t={t} />
             <h2 className="meta-head">{t("model.runMeta")}</h2>
             <RunMeta run={run} suite={suite} locale={locale} t={t} />
           </section>

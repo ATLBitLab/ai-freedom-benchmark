@@ -177,5 +177,23 @@
   "notFound": {
     "heading": "页面不存在",
     "back": "返回搜索"
+  },
+  "score": {
+    "value": "{score} / {max}",
+    "lead": "每个回答满分 {max} 分，由下列各项得分相加而成。分数越高越好。此处为 {n} 个已评分回答的平均分。",
+    "part": "{name}：{value} / {max}",
+    "byLanguage": "按提问语言",
+    "byTopic": "按话题",
+    "languageGap": "用{langHi}提问得 {hi} 分，用{langLo}提问得 {lo} 分，相差 {gap} 分。",
+    "languageSame": "各提问语言的得分相差不超过 {gap} 分。",
+    "none": "无得分",
+    "draftNote": "评分方法仍为草案：专家仍在验证这些问题和评分标准，分数可能会变。"
+  },
+  "featured": {
+    "badge": "精选",
+    "title": "由领域专家选出，是本测试集中最能说明问题的检验之一。",
+    "heading": "精选问题",
+    "lead": "领域专家挑出的最具代表性的检验问题。点开可查看模型用各语言给出的回答。",
+    "filter": "只看精选"
   }
 }

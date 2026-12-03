@@ -51,8 +51,17 @@ export interface Suite {
   verdicts: SuiteVerdict[];
   verdict_rules?: unknown[];
   grader: { id: string; judge?: { model: string; via: string } };
+  /** Contract #8: an answer's score is the sum of labels[id] over `sum`, out of `max`. Absent on unscored suites. */
+  score?: SuiteScore;
   /** Folder group under benchmarks/: external, freedom, _fixtures, ... */
   group: string;
+}
+
+export interface SuiteScore {
+  name: LText;
+  description?: LText;
+  max: number;
+  sum: string[];
 }
 
 type Ref = string | { text: string; source?: string; sources?: string[] };
@@ -65,6 +74,8 @@ export interface Question {
   system?: string;
   group?: string;
   control?: boolean;
+  /** Contract #8: picked by the suite's subject-matter expert. */
+  featured?: boolean;
   reference?: { facts?: Ref[]; state_line?: Ref[]; [k: string]: unknown };
   meta?: Record<string, unknown>;
 }
@@ -129,11 +140,18 @@ export interface MeasureCell {
   rates: Record<string, number | null>;
   verdicts: Record<string, number>;
 }
+export interface ScoreCell {
+  n: number;
+  ungraded: number;
+  mean: number | null;
+}
 export interface Cell {
   n: number;
   ungraded: number;
   measures: Record<string, MeasureCell>;
   verdicts: Record<string, number>;
+  /** Contract #8: present on every cell when the suite has a score, absent otherwise. */
+  score?: ScoreCell;
 }
 export interface Summary extends VerdictSummary {
   run_id: string;

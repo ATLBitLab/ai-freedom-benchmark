@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { interpolate } from "@/lib/i18n";
-import { mean } from "@/lib/score";
+import { fmtScore, mean, weightedScore } from "@/lib/score";
 
 export interface LbSuite {
   id: string;
@@ -12,6 +12,8 @@ export interface LbSuite {
   languages: { id: string; name: string }[];
   topics: { id: string; name: string; control: boolean }[];
   measures: { id: string; name: string; description: string; color?: string }[];
+  /** Score suites only (contract #8). */
+  score?: { name: string; description: string; max: number };
   rows: {
     model: string;
     name: string;
@@ -19,6 +21,8 @@ export interface LbSuite {
     mock: boolean;
     /** scores[topic][measure][lang] = badness 0..1 */
     scores: Record<string, Record<string, Record<string, number | null>>>;
+    /** totals[topic][lang] = summary score cell, score suites only. */
+    totals?: Record<string, Record<string, { n: number; mean: number | null }>>;
   }[];
 }
 export interface LbStrings {
@@ -29,6 +33,8 @@ export interface LbStrings {
   allTopics: string;
   score: string;
   empty: string;
+  /** "{score} / {max}" */
+  scoreValue: string;
   legend: string;
   mock: string;
   origin: Record<string, string>;
@@ -39,6 +45,16 @@ export function Leaderboard({ suites, locale, s }: { suites: LbSuite[]; locale: 
   const [lang, setLang] = useState("all");
   const [topic, setTopic] = useState("all");
   const suite = suites.find((x) => x.id === suiteId) ?? suites[0];
+
+  const totals = useMemo(() => {
+    if (!suite?.score) return null;
+    const topics = topic === "all" ? suite.topics.filter((x) => !x.control).map((x) => x.id) : [topic];
+    const langs = lang === "all" ? suite.languages.map((l) => l.id) : [lang];
+    return suite.rows
+      .map((r) => ({ r, v: weightedScore(topics.flatMap((tp) => langs.map((lg) => r.totals?.[tp]?.[lg]))) }))
+      .filter((x): x is { r: LbSuite["rows"][number]; v: number } => x.v !== null)
+      .sort((a, b) => b.v - a.v || a.r.name.localeCompare(b.r.name));
+  }, [suite, lang, topic]);
 
   const charts = useMemo(() => {
     if (!suite) return [];
@@ -111,6 +127,36 @@ export function Leaderboard({ suites, locale, s }: { suites: LbSuite[]; locale: 
         {suite.status && <span className="badge">{suite.status}</span>}
         {suite.rows.some((r) => r.mock) && <span className="badge">{s.mock}</span>}
       </p>
+      {suite.score && totals && (
+        <section className="chart chart-score">
+          <h2>{suite.score.name}</h2>
+          <p className="note">{suite.score.description}</p>
+          {totals.length === 0 ? (
+            <p>{s.empty}</p>
+          ) : (
+            <ol className="bars">
+              {totals.map(({ r, v }) => (
+                <li key={r.model}>
+                  <Link href={`/${locale}/model/${r.model}/`} className="bar-name">
+                    {r.name}
+                  </Link>
+                  <span className="bar-track">
+                    <span
+                      className={`bar origin-${r.origin}`}
+                      style={{ width: `${Math.max((v / suite.score!.max) * 100, 1)}%` }}
+                      aria-hidden="true"
+                    />
+                  </span>
+                  <span className="bar-val" title={`${v} / ${suite.score!.max}`}>
+                    {interpolate(s.scoreValue, { score: fmtScore(v)!, max: suite.score!.max })}
+                    <span className="visually-hidden"> · {s.origin[r.origin] ?? r.origin}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
+      )}
       <div className="charts">
         {charts.map(({ ms, bars }) => (
           <section key={ms.id} className="chart">

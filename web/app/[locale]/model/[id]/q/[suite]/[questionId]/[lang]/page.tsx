@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { getModel, latestRunsBySuite, loadData, questionsFor } from "@/lib/data";
 import { alternates, getT, LOCALES, type Locale } from "@/lib/i18n";
 import { loc } from "@/lib/l10n";
-import { badness, verdictById } from "@/lib/score";
+import { answerScore, badness, fmtScore, verdictById } from "@/lib/score";
 import { topicsOf, type Answer, type Question, type Run, type Suite } from "@/lib/types";
 import { answerPath, findAnswers, langName, modelName } from "@/lib/view";
 
@@ -76,7 +76,9 @@ export default async function AnswerPage({ params }: { params: Promise<Params> }
   const hit = m && findAnswers(id, dec(suiteId), qid, lang);
   if (!m || !hit) notFound();
   const { suite, run, answers } = hit;
-  const q = questionsFor(suite).find((x) => x.id === qid);
+  const qs = questionsFor(suite);
+  const q = qs.find((x) => x.id === qid);
+  const featuredQ = new Set(qs.filter((x) => x.featured === true).map((x) => x.id));
   const first = answers[0];
   const topicIds = topicsOf(first);
   const topicName = topicIds.map((tid) => loc(suite.topics.find((x) => x.id === tid)?.name ?? tid, locale).text).join(" · ");
@@ -113,6 +115,11 @@ export default async function AnswerPage({ params }: { params: Promise<Params> }
           </>
         )}
         {run.meta.mock && <span className="badge">{t("badge.mock")}</span>}
+        {q?.featured === true && (
+          <span className="badge featured" title={t("featured.title")}>
+            {t("featured.badge")}
+          </span>
+        )}
       </p>
 
       <section>
@@ -149,6 +156,23 @@ export default async function AnswerPage({ params }: { params: Promise<Params> }
               </div>
             </details>
           )}
+          {suite.score &&
+            (() => {
+              const sc = answerScore(suite, a.labels);
+              const f = fmtScore(sc);
+              return (
+                <p className="answer-score">
+                  {loc(suite.score.name, locale).text}:{" "}
+                  {f == null ? (
+                    <span className="note">{t("score.none")}</span>
+                  ) : (
+                    <strong className="num" title={`${sc} / ${suite.score.max}`}>
+                      {t("score.value", { score: f, max: suite.score.max })}
+                    </strong>
+                  )}
+                </p>
+              );
+            })()}
           <h3>{t("answer.labels")}</h3>
           <dl className="meta">
             {suite.measures.map((ms) => {
@@ -200,6 +224,11 @@ export default async function AnswerPage({ params }: { params: Promise<Params> }
                   <code>{a.question_id}</code>
                 </Link>{" "}
                 · {langName(suite, a.language, locale)} {vName(a.verdict)}
+                {featuredQ.has(a.question_id) && (
+                  <span className="badge small featured" title={t("featured.title")}>
+                    {t("featured.badge")}
+                  </span>
+                )}
               </li>
             ))}
           </ul>

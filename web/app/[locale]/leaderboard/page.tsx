@@ -29,6 +29,11 @@ export default async function LeaderboardPage({ params }: { params: Promise<{ lo
         description: loc(ms.description, locale).text,
         color: ms.color,
       })),
+      score: suite.score && {
+        name: loc(suite.score.name, locale).text,
+        description: loc(suite.score.description, locale).text,
+        max: suite.score.max,
+      },
       rows: models.flatMap((m) => {
         const hit = latestRunsBySuite(m.id).find((x) => x.suite.id === suite.id);
         if (!hit) return [];
@@ -37,7 +42,13 @@ export default async function LeaderboardPage({ params }: { params: Promise<{ lo
           for (const [lg, cell] of Object.entries(byL))
             for (const ms of suite.measures)
               ((scores[tp] ??= {})[ms.id] ??= {})[lg] = badness(ms, cell.measures[ms.id]?.mean);
-        return [{ model: m.id, name: modelName(m, locale), origin: m.origin, mock: hit.run.meta.mock, scores }];
+        let totals: LbSuite["rows"][number]["totals"];
+        if (suite.score) {
+          totals = {};
+          for (const [tp, byL] of Object.entries(hit.run.summary.by_topic_language ?? {}))
+            for (const [lg, cell] of Object.entries(byL)) if (cell.score) (totals[tp] ??= {})[lg] = { n: cell.score.n, mean: cell.score.mean };
+        }
+        return [{ model: m.id, name: modelName(m, locale), origin: m.origin, mock: hit.run.meta.mock, scores, totals }];
       }),
     }))
     .filter((s) => s.rows.length);
@@ -57,6 +68,7 @@ export default async function LeaderboardPage({ params }: { params: Promise<{ lo
           allTopics: t("leaderboard.allTopics"),
           score: t("leaderboard.score"),
           empty: t("leaderboard.empty"),
+          scoreValue: t("score.value"),
           legend: t("origin.legend"),
           mock: t("badge.mock"),
           origin: { china: t("origin.china"), "china-finetune": t("origin.china-finetune"), other: t("origin.other") },

@@ -21,4 +21,6 @@ export const gridStrings = (t: T): GridStrings => ({
   legend: t("grid.legend"),
   untranslated: t("badge.untranslated"),
   untranslatedTitle: t("badge.untranslatedTitle"),
+  featured: t("featured.filter"),
+  scoreNone: t("score.none"),
 });

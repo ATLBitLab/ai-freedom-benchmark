@@ -111,6 +111,21 @@ export default async function Methodology({ params }: { params: Promise<{ locale
                 </li>
               ))}
             </ul>
+            {s.score && (
+              <>
+                <h3>{tx(s.score.name)}</h3>
+                <p>
+                  {s.score.description && <>{tx(s.score.description)} </>}
+                  <span className="num">
+                    {s.score.sum.map((id) => {
+                      const ms = s.measures.find((x) => x.id === id);
+                      return `${ms ? loc(ms.name, locale).text : id} (${ms?.range?.[1] ?? "?"})`;
+                    }).join(" + ")}{" "}
+                    = {s.score.max}
+                  </span>
+                </p>
+              </>
+            )}
             <h3>{t("methodology.verdicts")}</h3>
             <ul className="defs">
               {s.verdicts.map((v) => (

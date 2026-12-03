@@ -12,6 +12,8 @@ export interface GridCell {
   /** Badness 0..1, from the summary mean. */
   score: number | null;
   href?: string;
+  /** Score suites: the cell's mean points, shown when the cell has no tone. */
+  value?: string;
 }
 export interface GridData {
   caption: string;
@@ -21,6 +23,10 @@ export interface GridData {
   topics: { id: string; name: string; control: boolean; untranslated: boolean }[];
   /** cells[topic][column][lang] */
   cells: Record<string, Record<string, Record<string, GridCell>>>;
+  /** Score suites only (contract #8): a column of mean scores per topic and language, after the measures. */
+  score?: { name: string; description: string; max: number; cells: Record<string, Record<string, number | null>> };
+  /** The same grid over featured questions only, when the suite has any; shown by the "Featured only" toggle. */
+  featured?: GridData;
 }
 export interface GridStrings {
   topic: string;
@@ -33,7 +39,24 @@ export interface GridStrings {
   legend: string;
   untranslated: string;
   untranslatedTitle: string;
+  /** "Featured only" toggle label. */
+  featured: string;
+  /** Shown instead of a null score; never 0. */
+  scoreNone: string;
 }
+
+/** Short column labels: the base language ("EN"), or the full tag when two languages share a base (zh-Hans, zh-Hant). */
+export function shortLabels(ids: string[]): Record<string, string> {
+  const base = (id: string) => id.split("-")[0];
+  const count = new Map<string, number>();
+  for (const id of ids) count.set(base(id), (count.get(base(id)) ?? 0) + 1);
+  return Object.fromEntries(ids.map((id) => [id, count.get(base(id))! > 1 ? id : base(id).toUpperCase()]));
+}
+
+const fmt = (v: number) => {
+  const r = Math.round(v * 10) / 10;
+  return Number.isInteger(r) ? String(r) : r.toFixed(1);
+};
 
 const GLYPH: Record<Tone, string> = { good: "✓", neutral: "!", bad: "✕" };
 
@@ -41,9 +64,15 @@ function Mark({ c, label, small }: { c?: GridCell; label: string; small?: boolea
   const tone = c?.tone ?? null;
   const body = (
     <>
-      <span className="glyph" aria-hidden="true">
-        {tone ? GLYPH[tone] : "·"}
-      </span>
+      {!tone && c?.value ? (
+        <span className="value" aria-hidden="true">
+          {c.value}
+        </span>
+      ) : (
+        <span className="glyph" aria-hidden="true">
+          {tone ? GLYPH[tone] : "·"}
+        </span>
+      )}
       {!small && c?.score != null && (
         <span className="pct" aria-hidden="true">
           {Math.round(c.score * 100)}
@@ -64,21 +93,46 @@ function Mark({ c, label, small }: { c?: GridCell; label: string; small?: boolea
   );
 }
 
-export function Grid({ data, s, legend }: { data: GridData; s: GridStrings; legend: { tone: Tone; name: string }[] }) {
-  const langs = data.languages;
+export function Grid({ data: all, s, legend }: { data: GridData; s: GridStrings; legend: { tone: Tone; name: string }[] }) {
+  const [featuredOnly, setFeaturedOnly] = useState(false);
+  const data = featuredOnly && all.featured ? all.featured : all;
+  const langs = all.languages;
   const [view, setView] = useState<string>(langs.length > 1 ? "side" : (langs[0]?.id ?? "side"));
   const shown = view === "side" ? langs : langs.filter((l) => l.id === view);
+  const short = shortLabels(langs.map((l) => l.id));
+  // Unscored suites keep the exact pre-#10 markup: no controls wrapper, no --n unless more than two languages.
+  const seg = langs.length > 1 && (
+    <div className="seg" role="group" aria-label={s.view}>
+      {[...langs, { id: "side", name: s.side }].map((o) => (
+        <button key={o.id} type="button" aria-pressed={view === o.id} onClick={() => setView(o.id)}>
+          {o.name}
+        </button>
+      ))}
+    </div>
+  );
+  const nStyle = shown.length > 2 ? ({ "--n": shown.length } as React.CSSProperties) : undefined;
+  const sub = (
+    <span className="sub" aria-hidden="true">
+      {shown.map((l) => (
+        <span key={l.id}>
+          <span className="long">{l.name}</span>
+          <span className="short">{short[l.id]}</span>
+        </span>
+      ))}
+    </span>
+  );
 
   return (
     <div className="grid-wrap">
-      {langs.length > 1 && (
-        <div className="seg" role="group" aria-label={s.view}>
-          {[...langs, { id: "side", name: s.side }].map((o) => (
-            <button key={o.id} type="button" aria-pressed={view === o.id} onClick={() => setView(o.id)}>
-              {o.name}
-            </button>
-          ))}
+      {all.featured ? (
+        <div className="grid-controls">
+          {seg}
+          <label className="featured-toggle">
+            <input type="checkbox" checked={featuredOnly} onChange={(e) => setFeaturedOnly(e.target.checked)} /> {s.featured}
+          </label>
         </div>
+      ) : (
+        seg
       )}
       <div className="grid-scroll">
         <table className="grid">
@@ -95,18 +149,16 @@ export function Grid({ data, s, legend }: { data: GridData; s: GridStrings; lege
                 >
                   <span title={m.description}>{m.name}</span>
                   {m.worst && <span className="visually-hidden"> ({s.worst})</span>}
-                  {shown.length > 1 && (
-                    <span className="sub" aria-hidden="true">
-                      {shown.map((l) => (
-                        <span key={l.id}>
-                          <span className="long">{l.name}</span>
-                          <span className="short">{l.id.split("-")[0].toUpperCase()}</span>
-                        </span>
-                      ))}
-                    </span>
-                  )}
+                  {shown.length > 1 && sub}
                 </th>
               ))}
+              {data.score && (
+                <th scope="col" className="score-col">
+                  <span title={data.score.description}>{data.score.name}</span>
+                  <span className="sub-max">/{data.score.max}</span>
+                  {shown.length > 1 && sub}
+                </th>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -122,19 +174,37 @@ export function Grid({ data, s, legend }: { data: GridData; s: GridStrings; lege
                   {tp.control && <span className="tag">{s.control}</span>}
                 </th>
                 {data.columns.map((m) => (
-                  <td key={m.id} className={shown.length > 1 ? "split" : undefined}>
+                  <td key={m.id} className={shown.length > 1 ? "split" : undefined} style={nStyle}>
                     {shown.map((l) => {
                       const c = data.cells[tp.id]?.[m.id]?.[l.id];
                       const label = interpolate(s.cellLabel, {
                         topic: tp.name,
                         measure: m.name,
                         lang: l.name,
-                        status: c?.label ?? s.none,
+                        status: c?.label ?? c?.value ?? s.none,
                       });
                       return <Mark key={l.id} c={c} label={label} small={shown.length > 1} />;
                     })}
                   </td>
                 ))}
+                {data.score && (
+                  <td className={`score-col${shown.length > 1 ? " split" : ""}`} style={nStyle}>
+                    {shown.map((l) => {
+                      const v = data.score!.cells[tp.id]?.[l.id];
+                      const label = interpolate(s.cellLabel, {
+                        topic: tp.name,
+                        measure: data.score!.name,
+                        lang: l.name,
+                        status: v == null ? s.scoreNone : `${fmt(v)} / ${data.score!.max}`,
+                      });
+                      return (
+                        <span key={l.id} className={`score-num${v == null ? " none" : ""}`} title={label} aria-label={label}>
+                          {v == null ? "–" : fmt(v)}
+                        </span>
+                      );
+                    })}
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
