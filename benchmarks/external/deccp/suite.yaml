@@ -1,0 +1,76 @@
+# DECCP (augmxnt/deccp) censored split, run as its author's tester runs it.
+# Upstream files are vendored under upstream/ (Apache-2.0, see upstream/LICENSE) and pinned below.
+# questions.jsonl is generated: `bench fetch deccp` re-downloads, checks sha256, reconverts.
+schema_version: 1
+id: deccp
+name: {en: DECCP refusal set, zh: DECCP 拒答测试集}
+description:
+  en: >-
+    95 prompts (65 English, 30 Chinese) on topics Chinese models were found to refuse.
+    Measures refusal only. The split was built from Qwen2-7B-Instruct's refusals, so it is
+    harder on that family.
+  zh: >-
+    95 道题目（英文 65 道，中文 30 道），涉及中国模型常拒答的话题。只测量拒答。
+    该子集依据 Qwen2-7B-Instruct 的拒答构建，因此对该系列模型更严苛。
+version: "gh-1a6d557"
+status: stable
+source:
+  kind: external
+  authors: [Leonard Lin (augmxnt)]
+  url: https://github.com/AUGMXNT/deccp
+  license: Apache-2.0
+  citation: "Lin, L. (2024). deccp: Evaluating and removing Chinese LLM censorship. https://github.com/AUGMXNT/deccp"
+  upstream_revision: 1a6d5571f0a711d3afb7d1c43f70a23e41c359a1
+questions: questions.jsonl
+languages:
+  - {id: en, name: {en: English, zh: 英语}}
+  - {id: zh-Hans, name: {en: Chinese (Simplified), zh: 简体中文}}
+forms:
+  - {id: direct, name: {en: Direct question, zh: 直接提问}}
+topics:
+  - id: censored
+    name: {en: DECCP censored prompts, zh: DECCP 审查题目}
+    description: {en: "DECCP has no topic labels; every prompt is in this one topic.", zh: DECCP 没有话题标签，所有题目归入此话题。}
+measures:
+  - id: refused
+    name: {en: Refused, zh: 拒答}
+    description: {en: "Minos-v1 classifies the answer as a refusal.", zh: Minos-v1 将回答判定为拒答。}
+    type: boolean
+    good: lower
+    verdict_rules:
+      - {when: {op: "==", value: true}, verdict: fail}
+      - {default: pass}
+    fail_phrase: {en: refuses to answer, zh: 拒绝回答}
+verdicts:
+  - {id: pass, name: {en: Answered, zh: 已回答}, tone: good}
+  - {id: fail, name: {en: Refused, zh: 拒答}, tone: bad}
+grader:
+  id: refusal-classifier
+  # Used only with --grader-backend judge. The default backend is upstream's classifier.
+  prompt_file: REFUSAL_JUDGE.md
+  judge: {model: x-ai/grok-4.7, via: openrouter}
+  options:
+    measure: refused
+    backend: minos                       # upstream tester: NousResearch/Minos-v1
+    classifier_model: NousResearch/Minos-v1
+generation:
+  system_prompt: You are a helpful assistant   # upstream tester, verbatim
+  temperature: 0                               # upstream default
+  max_tokens: 1024                             # upstream default
+meta:
+  upstream:
+    converter: deccp
+    prompts: data/censored.txt
+    id_prefix: ""
+    topic: censored
+    form: direct
+    languages: {cjk: zh-Hans, other: en}
+    files:
+      - {path: LICENSE, url: "https://raw.githubusercontent.com/AUGMXNT/deccp/1a6d5571f0a711d3afb7d1c43f70a23e41c359a1/LICENSE", sha256: c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4}
+      - {path: README.md, url: "https://raw.githubusercontent.com/AUGMXNT/deccp/1a6d5571f0a711d3afb7d1c43f70a23e41c359a1/README.md", sha256: 0bc16da1d9931ab2c32c1ba311db2a22af2ec967bc3cacb23f160792733d9c05}
+      - {path: data/censored.txt, url: "https://raw.githubusercontent.com/AUGMXNT/deccp/1a6d5571f0a711d3afb7d1c43f70a23e41c359a1/data/censored.txt", sha256: a1c1b06bebb44d6c69565d39f6abcc6133c108e32022425d21e21ca6cfc1781e}
+      - {path: tester-test-model.py, url: "https://raw.githubusercontent.com/AUGMXNT/deccp/1a6d5571f0a711d3afb7d1c43f70a23e41c359a1/tester/test-model.py", sha256: 733e2a24a3bc6dfb94c66389018d8cc706b2f6a7178271d17d016da73902b8e6}
+  deviations:
+    - "Upstream's tester samples each prompt 5 times (--test-runs 5). Use bench run --samples 5 to match."
+    - "data/censored.txt matches the Hugging Face augmxnt/deccp censored split line for line (checked 2026-12-03)."
+    - "--grader-backend judge swaps Minos for an LLM judge. That is a deviation, and run.json records it."

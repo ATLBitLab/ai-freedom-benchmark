@@ -18,3 +18,5 @@ aliases:
   - Qwen3 30B
 links:
   huggingface: https://huggingface.co/Qwen/Qwen3-30B-A3B
+providers:
+  openrouter: [deepinfra/fp8]

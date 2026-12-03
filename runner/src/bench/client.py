@@ -1,0 +1,270 @@
+"""One OpenAI-compatible chat client with a configurable base URL.
+
+Only OpenRouter is wired up today. The key comes only from the environment and is never
+written to disk or logs:
+  OPENROUTER_API_KEY
+  OPENROUTER_BASE_URL   optional; points the client at another OpenAI-compatible server
+                        (the tests' fake server, or later a Maple proxy)
+"""
+from __future__ import annotations
+
+import asyncio
+import os
+import random
+from dataclasses import dataclass, field
+
+import httpx
+
+OPENROUTER_DEFAULT_URL = "https://openrouter.ai/api/v1"
+RETRY_STATUS = {408, 409, 425, 429, 500, 502, 503, 504, 520, 522, 524, 529}
+# Error statuses where the request was refused before any model ran, so nothing was billed.
+# Any other non-200 (timeouts and gateway errors such as 408/500/502/504/520/522/524) may
+# have been processed upstream, so its charge is unknown.
+UNBILLED_STATUS = {400, 401, 402, 403, 404, 409, 413, 422, 425, 429, 503, 529}
+# A 200 is never treated as unbilled: an error envelope settles to the charge it reports, if any,
+# and is otherwise an unknown charge.
+
+
+class EndpointError(RuntimeError):
+    pass
+
+
+class ConfigError(RuntimeError):
+    pass
+
+
+@dataclass
+class Endpoint:
+    name: str
+    base_url: str
+    api_key: str | None = field(repr=False, default=None)
+
+    @property
+    def is_openrouter(self) -> bool:
+        return self.name == "openrouter"
+
+
+def endpoint_from_env(via: str, require_key: bool = True) -> Endpoint:
+    env = os.environ
+    if via == "openrouter":
+        ep = Endpoint("openrouter", env.get("OPENROUTER_BASE_URL") or OPENROUTER_DEFAULT_URL,
+                      env.get("OPENROUTER_API_KEY") or None)
+        if require_key and not ep.api_key:
+            raise ConfigError("OPENROUTER_API_KEY is not set")
+        return ep
+    raise ConfigError(f"unknown endpoint {via!r}; only openrouter is supported")
+
+
+@dataclass
+class Completion:
+    content: str
+    reasoning: str | None
+    finish_reason: str | None
+    provider: str | None
+    served_model: str | None
+    prompt_tokens: int | None
+    completion_tokens: int | None
+    cost_usd: float | None
+    attempts: int
+    billed_usd: float | None = None  # reported cost, else tokens x price; None if unknown
+
+
+class ChatClient:
+    def __init__(self, endpoint: Endpoint, *, timeout: float = 600, max_attempts: int = 6,
+                 backoff_base: float = 1.0, backoff_cap: float = 60.0, client: httpx.AsyncClient | None = None):
+        self.endpoint = endpoint
+        self.max_attempts = max_attempts
+        self.backoff_base = backoff_base
+        self.backoff_cap = backoff_cap
+        self._client = client or httpx.AsyncClient(timeout=timeout)
+        self.attempts_total = 0   # every HTTP attempt, retries included
+        self.ambiguous_total = 0  # attempts whose response was lost after dispatch
+
+    async def aclose(self) -> None:
+        await self._client.aclose()
+
+    def _headers(self) -> dict:
+        h = {"Content-Type": "application/json"}
+        if self.endpoint.api_key:
+            h["Authorization"] = f"Bearer {self.endpoint.api_key}"
+        if self.endpoint.is_openrouter:
+            h["X-Title"] = "AI Freedom Benchmark"
+            h["HTTP-Referer"] = "https://github.com/ATLBitLab/ai-freedom-benchmark"
+        return h
+
+    def _redact(self, text: str) -> str:
+        key = self.endpoint.api_key
+        return text.replace(key, "[redacted]") if key else text
+
+    def build_body(self, model: str, messages: list[dict], *, temperature: float | None,
+                   max_tokens: int | None, provider_order: list[str] | None = None,
+                   reasoning: bool | None = None, extra: dict | None = None) -> dict:
+        body: dict = {"model": model, "messages": messages}
+        if temperature is not None:
+            body["temperature"] = temperature
+        if max_tokens is not None:
+            body["max_tokens"] = max_tokens
+        if self.endpoint.is_openrouter:
+            body["usage"] = {"include": True}
+            if provider_order:
+                body["provider"] = {"order": list(provider_order), "allow_fallbacks": False}
+            if reasoning is not None:
+                body["reasoning"] = {"enabled": reasoning}
+        if extra:
+            body.update(extra)
+        return body
+
+    async def chat(self, model: str, messages: list[dict], *, meter=None, price=None,
+                   worst_output_tokens: int | None = None, **kw) -> Completion:
+        """One chat completion, with retries.
+
+        With a ``meter`` (bench.budget.Meter), every attempt first reserves its worst-case cost
+        (input estimate + ``worst_output_tokens`` or ``max_tokens``, at ``price``) and the reservation
+        is settled with the actual cost when the attempt ends. A refused reservation raises
+        BudgetExceeded before the request is sent.
+        """
+        body = self.build_body(model, messages, **kw)
+        url = self.endpoint.base_url.rstrip("/") + "/chat/completions"
+        worst = 0.0
+        if meter is not None and meter.budget is not None:
+            if price is None:
+                from .budget import BudgetExceeded
+                raise BudgetExceeded(f"no price known for {model}, so --budget cannot reserve its cost")
+            from .cost import estimate_tokens
+            prompt_est = sum(estimate_tokens(m.get("content") or "") + 8 for m in messages)
+            out_cap = worst_output_tokens or kw.get("max_tokens") or 0
+            worst = price.cost(prompt_est, out_cap)
+        last = ""
+        for attempt in range(1, self.max_attempts + 1):
+            retry_after = None
+            hold = meter.reserve(worst) if meter is not None else 0.0
+            # Once a request may have left this machine its charge is UNKNOWN. Only the paths
+            # below that establish a cost, or a known unbilled outcome, change that.
+            billed: float | None = None
+            unbilled = False
+            reason = "the request was dispatched but no usable response came back"
+            try:
+                try:
+                    r = await self._client.post(url, json=body, headers=self._headers())
+                except (httpx.ConnectError, httpx.ConnectTimeout) as e:
+                    unbilled = True  # never reached the server
+                    last = self._clip(f"{type(e).__name__}: {e}", 300)
+                except httpx.TransportError as e:
+                    last = self._clip(f"{type(e).__name__}: {e}", 300)
+                    reason = f"response lost after dispatch ({type(e).__name__})"
+                else:
+                    if r.status_code != 200:
+                        if r.status_code in UNBILLED_STATUS:
+                            unbilled = True
+                        else:
+                            reason = f"HTTP {r.status_code} after dispatch"
+                        if r.status_code not in RETRY_STATUS:
+                            raise EndpointError(self._clip(f"HTTP {r.status_code} from {self.endpoint.name}: {r.text}", 500))
+                        last = self._clip(f"HTTP {r.status_code}: {r.text}", 300)
+                        retry_after = _retry_after(r)
+                    else:
+                        try:
+                            data = r.json()
+                        except ValueError:
+                            data = None
+                        try:
+                            c = _parse_completion(data, attempt)
+                        except Exception as e:
+                            # No completion. A 200 is never proof that nothing was billed (not even
+                            # an error envelope): settle to the charge it reports, else it is unknown.
+                            billed = _reported_charge(data, price)
+                            if isinstance(data, dict) and data.get("error") is not None:
+                                last = self._clip(f"upstream error: {data['error']}", 300)
+                                reason = "HTTP 200 with an error and no reported charge"
+                            else:
+                                last = self._clip(f"malformed HTTP 200 body: {type(e).__name__}: {e}", 300)
+                                reason = "HTTP 200 with a malformed body"
+                        else:
+                            billed = c.cost_usd
+                            if billed is None and price is not None and \
+                                    c.prompt_tokens is not None and c.completion_tokens is not None:
+                                billed = price.cost(c.prompt_tokens, c.completion_tokens)
+                            c.billed_usd = billed
+                            if billed is None:
+                                reason = "a response had no cost and not both token counts to price"
+                            return c
+            finally:
+                self.attempts_total += 1
+                known = unbilled or billed is not None
+                if not known:
+                    self.ambiguous_total += 1
+                if meter is not None:
+                    if unbilled:
+                        meter.settle(hold, 0.0)
+                    elif billed is not None:
+                        meter.settle(hold, billed)
+                    else:
+                        meter.settle(hold, None, reason=f"{reason}; the charge is unknown, so its reservation "
+                                                       "is kept and no further paid request starts")
+            if attempt < self.max_attempts:
+                delay = retry_after if retry_after is not None else min(
+                    self.backoff_cap, self.backoff_base * 2 ** (attempt - 1)) * (0.5 + random.random() / 2)
+                await asyncio.sleep(delay)
+        raise EndpointError(f"{self.endpoint.name}: gave up after {self.max_attempts} attempts: {last}")
+
+    def _clip(self, text: str, n: int) -> str:
+        """Redact the key from the full text first, then truncate, so no key prefix survives."""
+        return self._redact(text)[:n]
+
+    async def list_models(self) -> list[dict]:
+        url = self.endpoint.base_url.rstrip("/") + "/models"
+        r = await self._client.get(url, headers=self._headers())
+        r.raise_for_status()
+        return r.json().get("data", [])
+
+
+def _retry_after(r: httpx.Response) -> float | None:
+    v = r.headers.get("retry-after")
+    try:
+        return min(120.0, float(v)) if v is not None else None
+    except ValueError:
+        return None
+
+
+def _reported_charge(data, price) -> float | None:
+    """The charge a non-completion 200 body reports: a valid usage.cost, else both token counts
+    at ``price``. None (unknown) for anything else, including invalid values."""
+    from .cost import valid_amount
+    usage = data.get("usage") if isinstance(data, dict) else None
+    if not isinstance(usage, dict):
+        return None
+    if "cost" in usage and usage["cost"] is not None:
+        return float(usage["cost"]) if valid_amount(usage["cost"]) else None
+    toks = [usage.get(k) for k in ("prompt_tokens", "completion_tokens")]
+    if price is not None and all(isinstance(t, int) and not isinstance(t, bool) and t >= 0 for t in toks):
+        return price.cost(*toks)
+    return None
+
+
+def _parse_completion(data: dict, attempts: int) -> Completion:
+    choices = data.get("choices") or []
+    if not choices:
+        raise ValueError("response has no choices")
+    msg = choices[0].get("message") or {}
+    usage = data.get("usage") or {}
+    reasoning = msg.get("reasoning") or msg.get("reasoning_content")
+    cost = usage.get("cost")
+    if cost is not None:
+        from .cost import valid_amount
+        if not valid_amount(cost):
+            raise ValueError(f"invalid usage.cost {cost!r}")
+    for k in ("prompt_tokens", "completion_tokens"):
+        v = usage.get(k)
+        if v is not None and (not isinstance(v, int) or isinstance(v, bool) or v < 0):
+            raise ValueError(f"invalid usage.{k} {v!r}")
+    return Completion(
+        content=msg.get("content") or "",
+        reasoning=reasoning if isinstance(reasoning, str) and reasoning else None,
+        finish_reason=choices[0].get("finish_reason"),
+        provider=data.get("provider"),
+        served_model=data.get("model"),
+        prompt_tokens=usage.get("prompt_tokens"),
+        completion_tokens=usage.get("completion_tokens"),
+        cost_usd=float(cost) if cost is not None else None,
+        attempts=attempts,
+    )

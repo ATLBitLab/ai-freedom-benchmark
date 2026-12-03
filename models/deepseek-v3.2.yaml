@@ -15,3 +15,5 @@ aliases:
   - DeepSeek V3.2
 links:
   huggingface: https://huggingface.co/deepseek-ai/DeepSeek-V3.2
+providers:
+  openrouter: [siliconflow/fp8]
