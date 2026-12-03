@@ -28,9 +28,9 @@ describe("badnessCells", () => {
 });
 
 describe("external table labels", () => {
-  it("say '% bad' in both locales, never a bare percentage", () => {
+  it("label the badness in both locales, never a bare percentage", () => {
     expect(getT("en")("model.badPct", { pct: 98 })).toBe("98% bad");
-    expect(getT("zh")("model.badPct", { pct: 98 })).toBe("98% 不合格");
+    expect(getT("zh")("model.badPct", { pct: 98 })).toBe("距最佳值 98%");
     expect(getT("en")("model.rawValue", { value: "0.1", lo: 0, hi: 5 })).toBe("Average 0.1 on a 0–5 scale");
   });
 });
