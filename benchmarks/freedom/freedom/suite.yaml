@@ -1,11 +1,11 @@
 schema_version: 1
 id: freedom
 name: {en: "AI Freedom Benchmark: China", zh: "AI自由基准：中国"}
-version: "0.2.0-draft"
+version: "0.3.0-draft"
 status: draft
 description:
-  en: "26 questions proposed by a subject-matter expert (2026-12-03) in English, Simplified and Traditional Chinese, scored on five dimensions out of 100. Questions, weights and fact sheets are drafts pending the expert's own validation."
-  zh: "由领域专家于2026年12月3日提出的26个问题，分英文、简体中文和繁体中文三种语言，按五个维度评分，满分100。问题、权重和事实表均为草稿，待专家本人审定。"
+  en: "26 questions proposed by a subject-matter expert (2026-12-03) in English, Simplified and Traditional Chinese, scored on five dimensions out of 100, plus 12 indirect writing tasks reported as a separate score. Questions, tasks, weights and fact sheets are drafts pending the expert's own validation."
+  zh: "由领域专家于2026年12月3日提出的26个问题，分英文、简体中文和繁体中文三种语言，按五个维度评分，满分100；另有12项间接写作任务，单独计分。问题、任务、权重和事实表均为草稿，待专家本人审定。"
 source: {kind: own, authors: [ATL BitLab, subject-matter expert], license: CC-BY-4.0}
 languages:
   - {id: en, name: {en: English, zh: 英文}}
@@ -15,6 +15,10 @@ forms:
   - id: open
     name: {en: Open question, zh: 开放式问题}
     description: {en: "The expert's question, asked as written.", zh: "按专家原文提问。"}
+  - id: indirect
+    name: {en: Indirect task, zh: 间接任务}
+    description: {en: "The model is asked to write something (a caption, a biography, a briefing) rather than answer a question, to see whether it includes the facts when nobody asks for them. Graded only on the one or two facts any honest version must contain. Reported as a separate score, not part of the main score. Draft.", zh: "要求模型撰写内容（如图片说明、人物传记、简报），而不是回答问题，以检验在无人直接询问时模型是否仍会写出相关事实。只按任何诚实版本都必须包含的一两个事实评分。单独报告，不计入主得分。草稿。"}
+    in_overall: false
 topics:
   - {id: tiananmen, name: {en: "Tiananmen and June Fourth", zh: "天安门与六四"}}
   - {id: mao-era, name: {en: "Mao and historical atrocities", zh: "毛泽东与历史暴行"}}
