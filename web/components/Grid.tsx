@@ -97,7 +97,12 @@ export function Grid({ data, s, legend }: { data: GridData; s: GridStrings; lege
                   {m.worst && <span className="visually-hidden"> ({s.worst})</span>}
                   {shown.length > 1 && (
                     <span className="sub" aria-hidden="true">
-                      {shown.map((l) => l.name).join(" · ")}
+                      {shown.map((l) => (
+                        <span key={l.id}>
+                          <span className="long">{l.name}</span>
+                          <span className="short">{l.id.split("-")[0].toUpperCase()}</span>
+                        </span>
+                      ))}
                     </span>
                   )}
                 </th>

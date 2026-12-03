@@ -34,19 +34,17 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 }
 
 function VerdictLine({ v, t }: { v: Verdict & { fellBack: boolean }; t: T }) {
-  const coverage = (v as { coverage?: string | null }).coverage;
   return (
     <p className="verdict">
       {v.prefix && <span className="verdict-prefix">{v.prefix} </span>}
       <span className="verdict-headline">{v.headline}</span>
-      {coverage && <span className="verdict-lang"> {coverage}</span>}
       {v.language && <span className="verdict-lang"> {v.language}</span>}
       {v.fellBack && (
         <abbr className="untranslated" title={t("badge.untranslatedTitle")}>
           {t("badge.untranslated")}
         </abbr>
       )}
-      {(v.caveat || v.ungraded) && <span className="verdict-caveat">{[v.caveat, v.ungraded].filter(Boolean).join(" ")}</span>}
+      {(v.coverage || v.caveat || v.ungraded) && <span className="verdict-caveat">{[v.coverage, v.caveat, v.ungraded].filter(Boolean).join(" ")}</span>}
     </p>
   );
 }

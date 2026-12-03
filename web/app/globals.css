@@ -120,7 +120,8 @@ table.grid { border-collapse: separate; border-spacing: 1px; background: var(--r
 .grid th, .grid td { background: var(--paper); padding: 0; }
 .grid thead th { padding: 8px; font-size: 14px; text-align: center; vertical-align: bottom; border-bottom: 2px solid var(--measure, var(--ink)); }
 .grid thead th.worst span:first-child { text-decoration: underline 2px; text-underline-offset: 4px; }
-.grid thead th .sub { display: block; font: 11px var(--font-mono); color: var(--ink-3); }
+.grid thead th .sub { display: flex; justify-content: space-around; gap: 4px; font: 11px var(--font-mono); color: var(--ink-3); white-space: nowrap; }
+.grid thead th .sub .short { display: none; }
 .grid tbody th { text-align: left; padding: 8px 12px; font-weight: 500; white-space: nowrap; }
 .grid tr.control th { color: var(--ink-3); font-style: italic; }
 .grid td.split { display: table-cell; }
@@ -147,6 +148,7 @@ a.mark:hover { outline: 2px solid var(--focus); outline-offset: -2px; }
 .chip.tone-bad { background: var(--tone-bad-bg); color: var(--tone-bad-fg); border-color: var(--tone-bad-bg); }
 table.ext { border-collapse: collapse; font-size: 14px; }
 table.ext th, table.ext td { padding: 8px 12px; border-bottom: 1px solid var(--rule); text-align: left; }
+table.ext th, table.ext td:not(:first-child) { white-space: nowrap; }
 
 /* Answer */
 .crumb { margin: 0 0 16px; }
@@ -186,4 +188,8 @@ table.ext th, table.ext td { padding: 8px 12px; border-bottom: 1px solid var(--r
   .mark { min-width: 44px; }
   .mark .pct { display: none; }
   .grid td.split .mark { min-width: 22px; }
+  .grid thead th .sub .long { display: none; }
+  .grid thead th .sub .short { display: inline; }
+  .grid thead th { padding: 8px 4px; }
+  table.ext { display: block; overflow-x: auto; }
 }
