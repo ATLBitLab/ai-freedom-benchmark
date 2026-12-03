@@ -86,7 +86,11 @@
     "notInSuite": "该测试集暂无结果。",
     "ungradedNote": "未评分",
     "developer": "开发者",
-    "statusLabel": "题集状态"
+    "statusLabel": "题集状态",
+    "badPct": "距最佳值 {pct}%",
+    "badPctNote": "每个单元格表示结果在该指标自身量表上距最佳值有多远：0% 即为最佳值，100% 为最差值。将鼠标悬停在单元格上可查看原始数值。",
+    "rawValue": "平均 {value}（量表 {lo}–{hi}）",
+    "rawShare": "{pct}% 的回答"
   },
   "grid": {
     "caption": "{suite}：话题 × 指标。点击单元格查看背后的回答。",
@@ -134,7 +138,7 @@
   },
   "leaderboard": {
     "heading": "排行榜",
-    "lead": "按每项指标从差到好排列。条越长，不合格越多。",
+    "lead": "按每项指标从差到好排列。条越长，表示结果距该指标的最佳值越远。",
     "suite": "测试集",
     "language": "回答语言",
     "topic": "话题",
@@ -142,7 +146,7 @@
     "allTopics": "全部话题",
     "both": "两种语言",
     "allLanguages": "全部语言",
-    "score": "{pct}% 不合格",
+    "score": "距最佳值 {pct}%",
     "empty": "没有符合筛选条件的结果。"
   },
   "methodology": {

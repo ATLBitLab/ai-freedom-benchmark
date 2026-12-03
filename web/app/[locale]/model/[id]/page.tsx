@@ -10,7 +10,7 @@ import { aliasList, getModel, alternativesFor, isExternal, latestRunsBySuite, lo
 import { gridData } from "@/lib/grid";
 import { alternates, getT, LOCALES, type Locale, type T } from "@/lib/i18n";
 import { loc } from "@/lib/l10n";
-import { badness, toneOf } from "@/lib/score";
+import { badness, fmtScore, toneOf } from "@/lib/score";
 import { gridStrings, requestStrings } from "@/lib/strings";
 import type { Run, Suite } from "@/lib/types";
 import { modelName, runLanguages, verdictFor } from "@/lib/view";
@@ -93,6 +93,14 @@ function RunMeta({ run, suite, locale, t }: { run: Run; suite: Suite; locale: Lo
   );
 }
 
+/** The measure's own value behind a "% bad" chip: "0.1 of 0–5" or, for booleans, "19% of answers". */
+function rawValue(ms: Suite["measures"][number], v: number | null | undefined, t: T): string | undefined {
+  if (v == null) return undefined;
+  if (ms.type === "boolean") return t("model.rawShare", { pct: Math.round(v * 100) });
+  const [lo, hi] = ms.range ?? [0, 1];
+  return t("model.rawValue", { value: fmtScore(v)!, lo, hi });
+}
+
 /** External suites: one row per suite × measure, one column per language, from by_language. */
 function ExternalTable({ items, locale, t }: { items: { suite: Suite; run: Run }[]; locale: Locale; t: T }) {
   if (!items.length) return null;
@@ -102,6 +110,7 @@ function ExternalTable({ items, locale, t }: { items: { suite: Suite; run: Run }
     <section>
       <h2>{t("model.external")}</h2>
       <p className="note">{t("model.externalNote")}</p>
+      <p className="note">{t("model.badPctNote")}</p>
       <div className="grid-scroll">
         <table className="ext">
           <thead>
@@ -136,8 +145,9 @@ function ExternalTable({ items, locale, t }: { items: { suite: Suite; run: Run }
                     return (
                       <td key={l} className="num">
                         {b != null ? (
-                          <span className={`chip tone-${tone ?? "none"}`}>
-                            {Math.round(b * 100)}%{verdict && <> · {loc(verdict.name, locale).text}</>}
+                          <span className={`chip tone-${tone ?? "none"}`} title={rawValue(ms, mc?.mean, t)}>
+                            {t("model.badPct", { pct: Math.round(b * 100) })}
+                            {verdict && <> · {loc(verdict.name, locale).text}</>}
                           </span>
                         ) : (
                           "–"
