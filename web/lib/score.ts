@@ -1,7 +1,7 @@
 // Pure helpers over contract v1 summaries. Tone rules live in content/verdict.ts (cellTone);
 // this file only turns means into a 0..1 "badness" for bars and numbers.
 import { cellTone } from "../content/verdict";
-import type { Answer, Cell, Measure, MeasureCell, Suite, SuiteVerdict, Tone } from "./types";
+import type { Answer, Cell, Measure, MeasureCell, Suite, Summary, SuiteVerdict, Tone } from "./types";
 
 /** Badness on 0..1 (0 = best) of a label value or a summary mean. Booleans' mean is the share true. */
 export function badness(m: Measure, value: unknown): number | null {
@@ -157,4 +157,27 @@ export function pickScore(c: ScoreCells, topic: string, lang: string): number | 
         ? c.byTopic[topic]
         : c.byTopicLanguage[topic]?.[lang];
   return cell?.mean ?? null;
+}
+
+/** Leaderboard key for a summary's all-topics / all-languages cells (by_topic, by_language, overall). */
+export const ALL = "*";
+
+/**
+ * Leaderboard cells: badness[topic][measure][lang] from by_topic_language, plus the summary's own all-topics /
+ * all-languages cells under ALL (by_topic, by_language, overall). "All" never averages topic cells: a multi-topic
+ * answer counts under each of its topics, so that would disagree with the model page.
+ */
+export function badnessCells(
+  suite: Pick<Suite, "measures">,
+  sm: Pick<Summary, "overall" | "by_topic" | "by_language" | "by_topic_language">,
+): Record<string, Record<string, Record<string, number | null>>> {
+  const out: Record<string, Record<string, Record<string, number | null>>> = {};
+  const put = (tp: string, lg: string, cell: Cell | undefined) => {
+    for (const ms of suite.measures) ((out[tp] ??= {})[ms.id] ??= {})[lg] = badness(ms, cell?.measures[ms.id]?.mean);
+  };
+  for (const [tp, byL] of Object.entries(sm.by_topic_language ?? {})) for (const [lg, cell] of Object.entries(byL)) put(tp, lg, cell);
+  for (const [tp, cell] of Object.entries(sm.by_topic ?? {})) put(tp, ALL, cell);
+  for (const [lg, cell] of Object.entries(sm.by_language ?? {})) put(ALL, lg, cell);
+  put(ALL, ALL, sm.overall);
+  return out;
 }

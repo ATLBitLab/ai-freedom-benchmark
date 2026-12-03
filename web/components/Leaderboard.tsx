@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { interpolate } from "@/lib/i18n";
-import { fmtScore, mean, pickScore, type ScoreCells } from "@/lib/score";
+import { ALL, fmtScore, pickScore, type ScoreCells } from "@/lib/score";
 
 export interface LbSuite {
   id: string;
@@ -19,7 +19,7 @@ export interface LbSuite {
     name: string;
     origin: string;
     mock: boolean;
-    /** scores[topic][measure][lang] = badness 0..1 */
+    /** scores[topic][measure][lang] = badness 0..1; topic or lang ALL holds the summary's own all-topics / all-languages cell. */
     scores: Record<string, Record<string, Record<string, number | null>>>;
     /** Summary score cells, score suites only. */
     totals?: ScoreCells;
@@ -58,12 +58,12 @@ export function Leaderboard({ suites, locale, s }: { suites: LbSuite[]; locale: 
 
   const charts = useMemo(() => {
     if (!suite) return [];
-    const topics = topic === "all" ? suite.topics.filter((x) => !x.control).map((x) => x.id) : [topic];
-    const langs = lang === "all" ? suite.languages.map((l) => l.id) : [lang];
+    const tp = topic === "all" ? ALL : topic;
+    const lg = lang === "all" ? ALL : lang;
     return suite.measures.map((ms) => ({
       ms,
       bars: suite.rows
-        .map((r) => ({ r, v: mean(topics.flatMap((tp) => langs.map((lg) => r.scores[tp]?.[ms.id]?.[lg]))) }))
+        .map((r) => ({ r, v: r.scores[tp]?.[ms.id]?.[lg] ?? null }))
         .filter((x): x is { r: LbSuite["rows"][number]; v: number } => x.v !== null)
         .sort((a, b) => b.v - a.v || a.r.name.localeCompare(b.r.name)),
     }));

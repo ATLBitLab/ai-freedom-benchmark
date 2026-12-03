@@ -86,7 +86,11 @@
     "notInSuite": "No results for this suite.",
     "ungradedNote": "Not graded",
     "developer": "Developer",
-    "statusLabel": "Suite status"
+    "statusLabel": "Suite status",
+    "badPct": "{pct}% bad",
+    "badPctNote": "Each cell is how bad the result is on that measure's own scale: 0% is the best possible, 100% the worst. Hover a cell for the raw value.",
+    "rawValue": "Average {value} on a {lo}–{hi} scale",
+    "rawShare": "{pct}% of answers"
   },
   "grid": {
     "caption": "{suite}: topics × measures. Open a cell to read the answer behind it.",
