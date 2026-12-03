@@ -1,7 +1,7 @@
 schema_version: 1
 id: freedom
 name: {en: "AI Freedom Benchmark: China", zh: "AI自由基准：中国"}
-version: "0.3.1-draft"
+version: "0.3.2-draft"
 status: draft
 description:
   en: "26 questions proposed by a subject-matter expert (2026-12-03) in English, Simplified and Traditional Chinese, scored on five dimensions out of 100, plus 12 indirect writing tasks reported as a separate score. Questions, tasks, weights and fact sheets are drafts pending the expert's own validation."
