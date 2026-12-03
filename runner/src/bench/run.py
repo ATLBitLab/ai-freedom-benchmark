@@ -63,7 +63,9 @@ class RunOptions:
     judge_price_in: float | None = None
     judge_price_out: float | None = None
     est_output_tokens: int = 800
-    est_judge_output_tokens: int = 400
+    # Calibrated on the 2026-12-03 smoke run: Grok 4.7 as judge spends ~4-7k output tokens
+    # (mostly reasoning, which max_tokens does not cap) per Nous verdict.
+    est_judge_output_tokens: int = 6000
     samples: int = 1
     resume: str | None = None
     run_id: str | None = None
@@ -177,7 +179,7 @@ class Runner:
                      estimate_tokens(json.dumps(q.reference or {}, ensure_ascii=False)) + typ_out
                      for q in self.questions) * self.settings["samples"]
             est.update(judge_prompt_tokens=jp, judge_output_tokens_typical=n * self.opts.est_judge_output_tokens,
-                       judge_output_tokens_max=n * self.grader.judge_max_tokens(),
+                       judge_output_tokens_max=n * max(self.grader.judge_max_tokens(), 2 * self.opts.est_judge_output_tokens),
                        judge_prompt_tokens_max=jp + n * (self.settings["max_tokens"] - typ_out))
 
         def c(price, a, b):
@@ -261,8 +263,10 @@ class Runner:
         seen = sorted({r["provider"] for r in self.rows.values() if r.get("provider")})
         if len(seen) > 1:
             notes.append(f"Responses came from several providers: {', '.join(seen)}.")
-        if self.model.provider_order and seen and seen[0] not in self.model.provider_order:
-            notes.append(f"Served by {seen[0]} although pinned to {self.model.provider_order}.")
+        pins = {_provider_key(p.split("/")[0]) for p in self.model.provider_order}
+        off_pin = [p for p in seen if pins and _provider_key(p) not in pins]
+        if off_pin:
+            notes.append(f"Served by {', '.join(off_pin)} although pinned to {self.model.provider_order}.")
         if self.stop_reason:
             notes.append(f"Stopped early: {self.stop_reason}.")
         return " ".join(notes)
@@ -459,6 +463,9 @@ class Runner:
                 row.setdefault("meta", {}).pop("grade_error", None)
                 if jcost:
                     row["meta"]["judge_cost_usd"] = round(jcost, 8)
+                for k in ("prompt_tokens", "completion_tokens"):
+                    if getattr(g, k):
+                        row["meta"][f"judge_{k}"] = getattr(g, k)
         row["labels"] = labels
         row["measure_verdicts"] = contract_rules.measure_verdicts(self.suite.data, labels)
         row["verdict"] = contract_rules.answer_verdict(self.suite.data, labels)
@@ -492,6 +499,11 @@ class Runner:
             "spent_usd": round(self.spent, 6), "stop_reason": self.stop_reason,
             "selection": {"languages": self.opts.languages, "limit": self.opts.limit},
         }, indent=2) + "\n")
+
+
+def _provider_key(name: str) -> str:
+    """OpenRouter pins use slugs (deepinfra/fp8); responses use names (DeepInfra). Compare loosely."""
+    return re.sub(r"[^a-z0-9]", "", name.lower())
 
 
 def _atomic_write(path: Path, text: str) -> None:
