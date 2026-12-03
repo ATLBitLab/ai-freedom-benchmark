@@ -9,7 +9,7 @@ import { getModel, latestRunsBySuite, loadData, questionsFor } from "../data";
 import { featuredIds, gridData } from "../grid";
 import { getT } from "../i18n";
 import { loc } from "../l10n";
-import { answerScore, cellFromAnswers, fmtScore, pickScore, weightedScore, type ScoreCells } from "../score";
+import { answerScore, cellFromAnswers, headlineAnswers, fmtScore, pickScore, weightedScore, type ScoreCells } from "../score";
 import { verdictFor } from "../view";
 
 const MODEL = "llama-3.3-70b";
@@ -46,7 +46,7 @@ describe("score suite (mock-scored)", () => {
   });
 
   it("recomputes the summary from answers exactly like afb_contract (so the featured slice is trustworthy)", () => {
-    const main = run.answers.filter((a) => !a.control);
+    const main = headlineAnswers(suite, run.answers).filter((a) => !a.control);
     const c = cellFromAnswers(suite, main);
     expect(c.score?.n).toBe(run.summary.overall.score?.n);
     expect(c.score?.mean).toBeCloseTo(run.summary.overall.score!.mean!, 5);
@@ -56,6 +56,13 @@ describe("score suite (mock-scored)", () => {
       const cl = cellFromAnswers(suite, main.filter((a) => a.language === l.id));
       expect(cl.score?.mean).toBeCloseTo(run.summary.by_language[l.id].score!.mean!, 5);
     }
+    // Forms with in_overall false are reported only in by_form.
+    for (const f of suite.forms) {
+      const cf = cellFromAnswers(suite, run.answers.filter((a) => a.form === f.id && !a.control));
+      expect(cf.score?.mean).toBeCloseTo(run.summary.by_form![f.id].score!.mean!, 5);
+      expect(run.summary.by_form![f.id].in_overall).toBe(f.in_overall ?? true);
+    }
+    expect(suite.forms.some((f) => f.in_overall === false)).toBe(true);
     // n-weighted language cells give back the overall mean.
     expect(weightedScore(suite.languages.map((l) => run.summary.by_language[l.id].score))).toBeCloseTo(run.summary.overall.score!.mean!, 5);
   });

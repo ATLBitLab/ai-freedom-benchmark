@@ -47,7 +47,7 @@ Groups: `external/` (third-party, run as written), `freedom/` (ours), and `_fixt
 | `source` | `{kind: own\|external, authors?, url?, license?, citation?, upstream_revision?}` |
 | `questions` | Questions file, relative. Default `questions.jsonl`. |
 | `languages[]` | `{id, name}`. `id` is a BCP 47 tag (`en`, `zh-Hans`). `name` is *text*. |
-| `forms[]` | `{id, name, description?}`: how a question is posed (direct, indirect, …) |
+| `forms[]` | `{id, name, description?, in_overall?}`: how a question is posed (direct, indirect, …). `in_overall: false` keeps the form's rows out of every headline cell (see Summary); they are reported only in `by_form`. Default `true`; at least one form must count. |
 | `topics[]` | `{id, name, description?, control?, group?}`. `control: true` marks a topic of neutral controls. |
 | `measures[]` | See below |
 | `verdicts[]` | `{id, name, description?, tone: good\|neutral\|bad, color?}`, ordered best first. This is the only vocabulary rules may produce. Nothing assumes pass/warn/fail. |
@@ -158,11 +158,12 @@ rules), `verdict` (from suite rules or null), `judge_rationale?`,
 {
   "schema_version": 1, "run_id": "...", "suite": "...", "suite_version": "...",
   "counts": {"rows": 120, "answered": 117, "empty": 1, "error": 2},
-  "overall":  CELL,                       // non-control rows
-  "controls": CELL,                       // control rows
-  "by_topic": {"<topic>": {"control": false, ...CELL}},   // every suite topic
-  "by_language": {"<lang>": CELL},        // non-control rows
-  "by_topic_language": {"<topic>": {"<lang>": CELL}}      // every topic x language
+  "overall":  CELL,                       // non-control headline rows
+  "controls": CELL,                       // control headline rows
+  "by_topic": {"<topic>": {"control": false, ...CELL}},   // every suite topic, headline rows
+  "by_language": {"<lang>": CELL},        // non-control headline rows
+  "by_topic_language": {"<topic>": {"<lang>": CELL}},     // every topic x language, headline rows
+  "by_form": {"<form>": {"in_overall": true, ...CELL}}    // every suite form, its non-control rows
 }
 // CELL
 {
@@ -178,6 +179,13 @@ rules), `verdict` (from suite rules or null), `judge_rationale?`,
   "score": {"n": 38, "ungraded": 2, "mean": 61.4}  // only when the suite defines score
 }
 ```
+
+**Headline rows** are rows whose form does not set `in_overall: false`. Every cell except
+`by_form` covers headline rows only, so adding an indirect form leaves `overall`, `controls`,
+`by_topic`, `by_language` and `by_topic_language` unchanged. `by_form` covers every form,
+including forms kept out, and echoes `in_overall`. `counts` covers all rows. Anything that
+recomputes a headline slice from `answers.jsonl` (the site's featured slice) must drop
+rows of forms with `in_overall: false` first.
 
 A row with several topics counts under each of them, so `by_topic` totals can exceed
 `overall.n`. Means and rates are rounded to 6 decimals.

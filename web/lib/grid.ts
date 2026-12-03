@@ -4,7 +4,7 @@ import type { Verdict } from "@/content/verdict";
 import { questionsFor } from "./data";
 import type { Locale, T } from "./i18n";
 import { loc } from "./l10n";
-import { badness, cellFromAnswers, fmtScore, toneOf, worstAnswer } from "./score";
+import { badness, cellFromAnswers, headlineAnswers, fmtScore, toneOf, worstAnswer } from "./score";
 import { topicsOf, type Cell, type Model, type Run, type Suite } from "./types";
 import { answerPath, runLanguages } from "./view";
 
@@ -21,7 +21,7 @@ export function featuredIds(suite: Suite): Set<string> {
  */
 export function gridData(m: Model, suite: Suite, run: Run, v: Verdict, locale: Locale, t: T, only?: Set<string>): GridData {
   const languages = runLanguages(suite, run).map((l) => ({ id: l.id, name: loc(l.name, locale).text }));
-  const answers = only ? run.answers.filter((a) => only.has(a.question_id)) : run.answers;
+  const answers = only ? headlineAnswers(suite, run.answers).filter((a) => only.has(a.question_id)) : run.answers;
   const scoreCells: Record<string, Record<string, number | null>> = {};
   const vname = (x: { name: unknown } | null) => (x ? loc(x.name as string, locale).text : null);
   const href = (qid: string, lang: string) => `/${locale}${answerPath(m.id, suite.id, qid, lang)}`;

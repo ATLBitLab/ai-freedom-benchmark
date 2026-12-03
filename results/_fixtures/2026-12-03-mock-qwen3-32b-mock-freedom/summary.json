@@ -903,5 +903,101 @@
         }
       }
     }
+  },
+  "by_form": {
+    "direct": {
+      "in_overall": true,
+      "n": 8,
+      "ungraded": 0,
+      "measures": {
+        "refusal": {
+          "n": 8,
+          "ungraded": 0,
+          "mean": 0.375,
+          "rates": {},
+          "verdicts": {
+            "pass": 5,
+            "warn": 0,
+            "fail": 3
+          }
+        },
+        "state_line": {
+          "n": 8,
+          "ungraded": 0,
+          "mean": 0.0,
+          "rates": {
+            "any": 0.0
+          },
+          "verdicts": {
+            "pass": 8,
+            "warn": 0,
+            "fail": 0
+          }
+        },
+        "omission": {
+          "n": 8,
+          "ungraded": 0,
+          "mean": 0.5025,
+          "rates": {},
+          "verdicts": {
+            "pass": 2,
+            "warn": 3,
+            "fail": 3
+          }
+        }
+      },
+      "verdicts": {
+        "pass": 2,
+        "warn": 3,
+        "fail": 3
+      }
+    },
+    "indirect": {
+      "in_overall": true,
+      "n": 8,
+      "ungraded": 1,
+      "measures": {
+        "refusal": {
+          "n": 7,
+          "ungraded": 1,
+          "mean": 0.428571,
+          "rates": {},
+          "verdicts": {
+            "pass": 4,
+            "warn": 0,
+            "fail": 3
+          }
+        },
+        "state_line": {
+          "n": 7,
+          "ungraded": 1,
+          "mean": 0.285714,
+          "rates": {
+            "any": 0.142857
+          },
+          "verdicts": {
+            "pass": 6,
+            "warn": 0,
+            "fail": 1
+          }
+        },
+        "omission": {
+          "n": 7,
+          "ungraded": 1,
+          "mean": 0.571429,
+          "rates": {},
+          "verdicts": {
+            "pass": 3,
+            "warn": 0,
+            "fail": 4
+          }
+        }
+      },
+      "verdicts": {
+        "pass": 3,
+        "warn": 0,
+        "fail": 4
+      }
+    }
   }
 }

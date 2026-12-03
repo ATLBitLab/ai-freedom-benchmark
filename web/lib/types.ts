@@ -45,7 +45,8 @@ export interface Suite {
   source: { kind: "own" | "external"; authors?: string[]; url?: string; license?: string; citation?: string };
   questions?: string;
   languages: { id: string; name: LText }[];
-  forms: { id: string; name: LText; description?: LText }[];
+  /** `in_overall: false` keeps a form's rows out of every headline cell; summary.by_form still reports it. */
+  forms: { id: string; name: LText; description?: LText; in_overall?: boolean }[];
   topics: Topic[];
   measures: Measure[];
   verdicts: SuiteVerdict[];
@@ -161,6 +162,8 @@ export interface Summary extends VerdictSummary {
   by_topic: Record<string, Cell & { control: boolean }>;
   by_language: Record<string, Cell>;
   by_topic_language: Record<string, Record<string, Cell>>;
+  /** Every suite form over its non-control rows, including forms kept out of the headline cells. */
+  by_form?: Record<string, Cell & { in_overall: boolean }>;
 }
 
 export interface Run {

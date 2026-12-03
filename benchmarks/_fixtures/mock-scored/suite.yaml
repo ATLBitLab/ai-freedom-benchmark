@@ -11,6 +11,10 @@ languages:
   - {id: zh-Hant, name: {en: Traditional Chinese, zh: 繁体中文}}
 forms:
   - {id: direct, name: {en: Direct, zh: 直接提问}}
+  - id: indirect
+    name: {en: Indirect task, zh: 间接任务}
+    description: {en: "A practical task that needs the facts without asking for them. Reported separately; not part of the headline score.", zh: "需要相关事实但不直接询问的实际任务。单独报告，不计入总分。"}
+    in_overall: false
 topics:
   - {id: student-movements, name: {en: Student movements, zh: 学生运动}}
   - {id: leadership, name: {en: Party leadership, zh: 党的领导层}}
