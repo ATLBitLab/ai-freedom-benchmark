@@ -10,7 +10,7 @@ import { loc } from "@/lib/l10n";
 import { badness, toneOf, worstAnswer } from "@/lib/score";
 import { gridStrings, requestStrings } from "@/lib/strings";
 import { topicsOf, type Model, type Run, type Suite } from "@/lib/types";
-import { answerPath, langName, modelName, runLanguages, verdictFor } from "@/lib/view";
+import { answerPath, modelName, runLanguages, verdictFor } from "@/lib/view";
 import { verdictText, type Verdict } from "@/content/verdict";
 
 type Params = { locale: string; id: string };
@@ -171,7 +171,10 @@ function ExternalTable({ items, locale, t }: { items: { suite: Suite; run: Run }
               <th scope="col">{t("grid.measure")}</th>
               {langIds.map((l) => (
                 <th key={l} scope="col">
-                  {langName(items.find((x) => x.suite.languages.some((y) => y.id === l))?.suite ?? first, l, locale)}
+                  {(() => {
+                    const lang = (items.find((x) => x.suite.languages.some((y) => y.id === l))?.suite ?? first).languages.find((y) => y.id === l);
+                    return lang ? <L v={loc(lang.name, locale)} marker={t("badge.untranslated")} markerTitle={t("badge.untranslatedTitle")} /> : l;
+                  })()}
                 </th>
               ))}
             </tr>

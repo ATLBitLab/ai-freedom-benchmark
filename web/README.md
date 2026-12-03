@@ -15,21 +15,10 @@ npm run build       # static site in web/out/
 
 ## Data root
 
-- `AFB_DATA_ROOT=<dir>` if set.
-- Otherwise the repo root (`web/..`) once it has any run under `results/`.
-- Otherwise `web/fixtures/`, a small mock tree in the same layout.
-
-Mock runs (`results/_fixtures/`) and mock suites (`benchmarks/_fixtures/`) are shown only while
-no real run exists, unless `AFB_INCLUDE_FIXTURES=1`. They always carry a "Mock data" badge.
-
-To regenerate `web/fixtures/`:
-
-```sh
-node scripts/make-fixture.mjs
-# then, from a checkout that has tools/ and schema/, with fixtures/ copied in as the root:
-uv run --project tools afb-summarize --root . results/_fixtures/*
-uv run --project tools afb-validate --root .
-```
+The repo root (`web/..`), or `AFB_DATA_ROOT=<dir>`. Mock runs (`results/_fixtures/`) and mock
+suites (`benchmarks/_fixtures/`) are shown only while no real run exists, unless
+`AFB_INCLUDE_FIXTURES=1`. They always carry a "Mock data" badge. Check the data with
+`uv run --project tools afb-validate --root .` from the repo root.
 
 ## Rules the site follows
 

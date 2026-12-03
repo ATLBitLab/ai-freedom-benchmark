@@ -27,15 +27,9 @@ function runDirs(root: string): { dir: string; path: string; fixture: boolean }[
   return out;
 }
 
-/**
- * Data root: AFB_DATA_ROOT, else the repo root (web/..) when it has any runs,
- * else web/fixtures. Relative to web/, which is Next's cwd at build time.
- */
+/** Data root: AFB_DATA_ROOT, else the repo root (web/.., Next's cwd at build time is web/). */
 export function dataRoot(): string {
-  if (process.env.AFB_DATA_ROOT) return resolve(process.env.AFB_DATA_ROOT);
-  const repo = resolve(process.cwd(), "..");
-  if (runDirs(repo).length) return repo;
-  return resolve(process.cwd(), "fixtures");
+  return resolve(process.env.AFB_DATA_ROOT ?? resolve(process.cwd(), ".."));
 }
 
 interface Data {
