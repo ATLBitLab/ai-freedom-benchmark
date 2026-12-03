@@ -27,6 +27,12 @@ def derive_run(d: Path, suites: dict[str, tuple[dict, dict]]) -> None:
     if run["suite"] not in suites:
         raise SystemExit(f"{d}: unknown suite {run['suite']!r}")
     suite, questions = suites[run["suite"]]
+    if not run["mock"] and run["suite_version"] != suite["version"]:
+        # A real run is graded under the suite version it ran; never rewrite it with other rules.
+        raise SystemExit(
+            f"{d}: run used {run['suite']} {run['suite_version']!r} but the suite is now "
+            f"{suite['version']!r}; refusing to re-derive a real run (nothing written)"
+        )
     rows = [r for _, r in load_jsonl(d / "answers.jsonl")]
     for r in rows:
         q = questions.get(r["question_id"])

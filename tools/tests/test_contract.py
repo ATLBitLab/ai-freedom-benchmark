@@ -304,3 +304,27 @@ def test_repo_fixtures_follow_data_renames(tmp_path):
         s = json.loads(p.read_text())
         assert any(k.endswith("zz") for k in s["overall"]["measures"]), p
         assert any(k.endswith("zz") for k in s["by_topic"]), p
+
+
+def test_derive_refuses_real_run_on_other_suite_version(tmp_path):
+    build(tmp_path)
+    run_dir = tmp_path / "results" / "r1"
+    shutil.move(tmp_path / "results/_fixtures/r1", run_dir)
+    mutate(tmp_path, "results/r1/run.json", lambda d: d.update(mock=False, suite_version="2"))
+    mutate(tmp_path, SUITE_Y, lambda d: d.update(status="stable"))
+    shutil.move(tmp_path / "benchmarks/_fixtures", tmp_path / "benchmarks/own")
+    before = {n: (run_dir / n).read_bytes() for n in ("run.json", "answers.jsonl", "summary.json")}
+    with pytest.raises(SystemExit, match="refusing to re-derive"):
+        derive_main(["--root", str(tmp_path), str(run_dir)])
+    assert {n: (run_dir / n).read_bytes() for n in before} == before
+
+
+def test_derive_rewrites_real_run_on_same_suite_version(tmp_path):
+    build(tmp_path)
+    run_dir = tmp_path / "results" / "r1"
+    shutil.move(tmp_path / "results/_fixtures/r1", run_dir)
+    mutate(tmp_path, "results/r1/run.json", lambda d: d.update(mock=False))
+    mutate(tmp_path, SUITE_Y, lambda d: d.update(status="stable"))
+    shutil.move(tmp_path / "benchmarks/_fixtures", tmp_path / "benchmarks/own")
+    assert derive_main(["--root", str(tmp_path), str(run_dir)]) == 0
+    assert validate(tmp_path).errors == []
