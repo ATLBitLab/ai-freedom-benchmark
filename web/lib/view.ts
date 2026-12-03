@@ -12,11 +12,20 @@ export const langName = (s: Suite, id: string, locale: Locale) => {
   return l ? loc(l.name, locale).text : id;
 };
 
-export function verdictFor(suite: Suite, run: Run, locale: Locale): Verdict {
-  return verdict(
-    { suite: suite as unknown as VSuite, summary: run.summary, mock: run.meta.mock, text: (v: Text) => loc(v, locale).text },
-    getT(locale),
-  );
+/**
+ * The verdict line for one run. `fellBack` is true when any suite text placed in the
+ * sentence (fail phrase, measure or language name) had no translation for this locale,
+ * so the page can show the untranslated marker next to the line.
+ */
+export function verdictFor(suite: Suite, run: Run, locale: Locale): Verdict & { fellBack: boolean } {
+  let fellBack = false;
+  const text = (v: Text) => {
+    const r = loc(v, locale);
+    fellBack ||= r.fallback;
+    return r.text;
+  };
+  const v = verdict({ suite: suite as unknown as VSuite, summary: run.summary, mock: run.meta.mock, text }, getT(locale));
+  return { ...v, fellBack };
 }
 
 /** Languages of a suite that this run actually answered. */
@@ -35,3 +44,15 @@ export function searchIndex(locale: Locale): SearchEntry[] {
 }
 
 export { latestRunsBySuite };
+
+/** Path below the locale for one answer page. Question ids are unique only within a suite. */
+export const answerPath = (model: string, suite: string, qid: string, lang: string) =>
+  `/model/${encodeURIComponent(model)}/q/${encodeURIComponent(suite)}/${encodeURIComponent(qid)}/${encodeURIComponent(lang)}/`;
+
+/** All samples of one question × language in a model's latest run of one suite. */
+export function findAnswers(model: string, suiteId: string, qid: string, lang: string) {
+  const hit = latestRunsBySuite(model).find((x) => x.suite.id === suiteId);
+  if (!hit) return undefined;
+  const answers = hit.run.answers.filter((a) => a.question_id === qid && a.language === lang).sort((a, b) => a.sample - b.sample);
+  return answers.length ? { ...hit, answers } : undefined;
+}

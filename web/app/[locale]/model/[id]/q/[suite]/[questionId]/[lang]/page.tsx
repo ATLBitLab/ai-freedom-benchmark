@@ -6,44 +6,37 @@ import { alternates, getT, LOCALES, type Locale } from "@/lib/i18n";
 import { loc } from "@/lib/l10n";
 import { badness, verdictById } from "@/lib/score";
 import { topicsOf, type Answer, type Question, type Run, type Suite } from "@/lib/types";
-import { langName, modelName } from "@/lib/view";
+import { answerPath, findAnswers, langName, modelName } from "@/lib/view";
 
-type Params = { locale: string; id: string; questionId: string; lang: string };
+type Params = { locale: string; id: string; suite: string; questionId: string; lang: string };
 type Ref = NonNullable<NonNullable<Question["reference"]>["facts"]>[number];
 
 export const dynamicParams = false;
 export function generateStaticParams() {
   const out: Params[] = [];
   for (const m of loadData().models) {
-    const seen = new Set<string>();
-    for (const { run } of latestRunsBySuite(m.id)) {
+    for (const { suite, run } of latestRunsBySuite(m.id)) {
+      // One page per suite × question × language; samples share the page.
+      const seen = new Set<string>();
       for (const a of run.answers) {
         const k = `${a.question_id}\u0000${a.language}`;
         if (seen.has(k)) continue;
         seen.add(k);
-        for (const locale of LOCALES) out.push({ locale, id: m.id, questionId: a.question_id, lang: a.language });
+        for (const locale of LOCALES) out.push({ locale, id: m.id, suite: suite.id, questionId: a.question_id, lang: a.language });
       }
     }
   }
   return out;
 }
 
-/** Question ids are unique per suite; the first suite (ours before external) that has it wins. */
-function find(id: string, qid: string, lang: string): { suite: Suite; run: Run; answers: Answer[] } | undefined {
-  for (const { suite, run } of latestRunsBySuite(id)) {
-    const answers = run.answers.filter((a) => a.question_id === qid && a.language === lang).sort((a, b) => a.sample - b.sample);
-    if (answers.length) return { suite, run, answers };
-  }
-}
-
 const dec = (s: string) => decodeURIComponent(s);
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
-  const { locale, id, questionId, lang } = await params;
+  const { locale, id, suite, questionId, lang } = await params;
   const m = getModel(id)!;
   return {
     title: `${modelName(m, locale as Locale)} · ${dec(questionId)}`,
-    alternates: alternates(`/model/${id}/q/${questionId}/${lang}/`, locale as Locale),
+    alternates: alternates(answerPath(id, suite, dec(questionId), dec(lang)), locale as Locale),
   };
 }
 
@@ -74,13 +67,13 @@ function RefList({ items, className, sourceLabel }: { items: Ref[]; className: s
 const fmt = (v: unknown) => (v === null || v === undefined ? "–" : typeof v === "number" ? String(Math.round(v * 1000) / 1000) : String(v));
 
 export default async function AnswerPage({ params }: { params: Promise<Params> }) {
-  const { locale: l, id, questionId, lang: rawLang } = await params;
+  const { locale: l, id, suite: suiteId, questionId, lang: rawLang } = await params;
   const locale = l as Locale;
   const t = getT(locale);
   const qid = dec(questionId);
   const lang = dec(rawLang);
   const m = getModel(id);
-  const hit = m && find(id, qid, lang);
+  const hit = m && findAnswers(id, dec(suiteId), qid, lang);
   if (!m || !hit) notFound();
   const { suite, run, answers } = hit;
   const q = questionsFor(suite).find((x) => x.id === qid);
@@ -203,7 +196,7 @@ export default async function AnswerPage({ params }: { params: Promise<Params> }
           <ul className="siblings">
             {siblings.map((a) => (
               <li key={`${a.question_id}-${a.language}`}>
-                <Link href={`/${locale}/model/${id}/q/${encodeURIComponent(a.question_id)}/${encodeURIComponent(a.language)}/`}>
+                <Link href={`/${locale}${answerPath(id, suite.id, a.question_id, a.language)}`}>
                   <code>{a.question_id}</code>
                 </Link>{" "}
                 · {langName(suite, a.language, locale)} {vName(a.verdict)}

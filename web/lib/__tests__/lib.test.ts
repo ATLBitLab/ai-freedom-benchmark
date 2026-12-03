@@ -85,3 +85,11 @@ describe("requestIssueUrl", () => {
     expect(u.searchParams.get("body")).toBe("line1\nline2");
   });
 });
+
+describe("switchHref", () => {
+  it("keeps the path and query when switching locale (Reviewer finding 3)", async () => {
+    const { switchHref } = await import("../../components/LangSwitch");
+    expect(switchHref("/en/request/", "name=mistral%20large", "zh")).toBe("/zh/request/?name=mistral%20large");
+    expect(switchHref("/zh/", "", "en")).toBe("/en/");
+  });
+});

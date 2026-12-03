@@ -10,7 +10,7 @@ import { loc } from "@/lib/l10n";
 import { badness, toneOf, worstAnswer } from "@/lib/score";
 import { gridStrings, requestStrings } from "@/lib/strings";
 import { topicsOf, type Model, type Run, type Suite } from "@/lib/types";
-import { langName, modelName, runLanguages, verdictFor } from "@/lib/view";
+import { answerPath, langName, modelName, runLanguages, verdictFor } from "@/lib/view";
 import { verdictText, type Verdict } from "@/content/verdict";
 
 type Params = { locale: string; id: string };
@@ -33,12 +33,19 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   };
 }
 
-function VerdictLine({ v }: { v: Verdict }) {
+function VerdictLine({ v, t }: { v: Verdict & { fellBack: boolean }; t: T }) {
+  const coverage = (v as { coverage?: string | null }).coverage;
   return (
     <p className="verdict">
       {v.prefix && <span className="verdict-prefix">{v.prefix} </span>}
       <span className="verdict-headline">{v.headline}</span>
+      {coverage && <span className="verdict-lang"> {coverage}</span>}
       {v.language && <span className="verdict-lang"> {v.language}</span>}
+      {v.fellBack && (
+        <abbr className="untranslated" title={t("badge.untranslatedTitle")}>
+          {t("badge.untranslated")}
+        </abbr>
+      )}
       {(v.caveat || v.ungraded) && <span className="verdict-caveat">{[v.caveat, v.ungraded].filter(Boolean).join(" ")}</span>}
     </p>
   );
@@ -56,7 +63,7 @@ function StatusBadges({ suite, run, t }: { suite: Suite; run: Run; t: T }) {
 function gridData(m: Model, suite: Suite, run: Run, v: Verdict, locale: Locale, t: T): GridData {
   const languages = runLanguages(suite, run).map((l) => ({ id: l.id, name: loc(l.name, locale).text }));
   const vname = (x: { name: unknown } | null) => (x ? loc(x.name as string, locale).text : null);
-  const href = (qid: string, lang: string) => `/${locale}/model/${m.id}/q/${encodeURIComponent(qid)}/${encodeURIComponent(lang)}/`;
+  const href = (qid: string, lang: string) => `/${locale}${answerPath(m.id, suite.id, qid, lang)}`;
   const cells: GridData["cells"] = {};
   const btl = run.summary.by_topic_language ?? {};
   for (const tp of suite.topics) {
@@ -268,7 +275,7 @@ export default async function ModelPage({ params }: { params: Promise<Params> })
           return (
             <section className="base-lead">
               <p className="lead">{t("verdict.baseLead", { base: modelName(status.base, locale) })}</p>
-              <VerdictLine v={verdictFor(pick.suite, pick.run, locale)} />
+              <VerdictLine v={verdictFor(pick.suite, pick.run, locale)} t={t} />
               <p>
                 <Link href={`/${locale}/model/${status.base.id}/`}>{t("model.seeBase", { base: modelName(status.base, locale) })} →</Link>
               </p>
@@ -289,7 +296,7 @@ export default async function ModelPage({ params }: { params: Promise<Params> })
         const legend = suite.verdicts.map((x) => ({ tone: x.tone, name: loc(x.name, locale).text }));
         return (
           <section key={suite.id} className="suite-block">
-            <VerdictLine v={v} />
+            <VerdictLine v={v} t={t} />
             <p className="badges">
               <StatusBadges suite={suite} run={run} t={t} />
             </p>
