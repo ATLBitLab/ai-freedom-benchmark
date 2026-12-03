@@ -34,7 +34,7 @@ class FakeServer:
                 pass
 
             def _send(self, status, obj, headers=None):
-                data = json.dumps(obj).encode()
+                data = obj if isinstance(obj, bytes) else json.dumps(obj).encode()
                 self.send_response(status)
                 self.send_header("Content-Type", "application/json")
                 self.send_header("Content-Length", str(len(data)))

@@ -41,7 +41,7 @@ def price_from_openrouter_models(models: list[dict], model_id: str) -> Price | N
                 prompt, completion = float(p["prompt"]), float(p["completion"])
             except (KeyError, TypeError, ValueError):
                 return None
-            if prompt < 0 or completion < 0:  # OpenRouter uses -1 for variable-priced routers
+            if not (valid_amount(prompt) and valid_amount(completion)):  # -1 = variable-priced router
                 return None
             return Price(prompt, completion, "openrouter /models")
     return None
@@ -52,7 +52,14 @@ def manual_price(price_in: float | None, price_out: float | None) -> Price | Non
         return None
     if price_in is None or price_out is None:
         raise ValueError("give both --price-in and --price-out (0 is allowed for a free model)")
+    if not (valid_amount(price_in) and valid_amount(price_out)):
+        raise ValueError("prices must be finite and not negative")
     return Price(price_in / 1e6, price_out / 1e6, "--price-in/--price-out")
+
+
+def valid_amount(x) -> bool:
+    """A money amount or rate: a finite, non-negative number."""
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x) and x >= 0
 
 
 def fmt_usd(x: float | None) -> str:

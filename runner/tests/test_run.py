@@ -308,7 +308,7 @@ def test_budget_fails_closed_on_unknown_cost(repo, env):
               "--concurrency", "1", "--run-id", "u1"])
         assert len(srv.chat_bodies()) == 1  # the first answer closes the meter; not even its judge call goes out
     d = repo / "results/u1"
-    assert "cannot be enforced" in json.loads((d / ".progress.json").read_text())["stop_reason"]
+    assert "charge is unknown" in json.loads((d / ".progress.json").read_text())["stop_reason"]
     assert spent(d) == pytest.approx(0.0067, abs=0.0005)  # the unknown answer is charged at its reservation
     (r,) = rows(d)
     assert r["status"] == "answered" and r["labels"]["crunch"] is None
@@ -583,16 +583,42 @@ def test_lost_response_keeps_reservation_and_stops_paid_retries(repo, env, monke
     assert rows(d) == []  # nothing generated, nothing written
 
 
-def test_malformed_200_is_ambiguous(repo, env):
-    def respond(body):
-        return 200, {"choices": []}, {}
+@pytest.mark.parametrize("body", [
+    None, [], "text", 7, {}, {"choices": []}, {"choices": [None]}, {"choices": "x"},
+    {"choices": [{"message": {"content": "hi"}}], "usage": {"cost": "abc"}},
+    b"<html>not json", b"",
+], ids=lambda b: repr(b)[:30])
+def test_any_malformed_200_keeps_the_reservation_and_stops(repo, env, body):
+    def respond(req):
+        return 200, body, {}
 
     with FakeServer(respond, models=PRICES) as srv:
         env(srv.url)
         main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--budget", "1",
               "--concurrency", "1", "--run-id", "m1"])
         assert len(srv.chat_bodies()) == 1
-    assert "malformed" in json.loads((repo / "results/m1/.progress.json").read_text())["stop_reason"]
+    prog = json.loads((repo / "results/m1/.progress.json").read_text())
+    assert "charge is unknown" in prog["stop_reason"]
+    assert prog["spent_usd"] == pytest.approx(0.0067, abs=0.0005)
+    assert prog["http"]["lost_after_dispatch"] == 1
+
+
+def test_known_unbilled_outcomes_release_the_reservation(repo, env):
+    seq = iter([(503, {"error": "down"}, {"Retry-After": "0"}), (200, {"error": {"message": "upstream"}}, {})])
+
+    def respond(req):
+        if first_user(req).startswith("ORCHARD JUDGE"):
+            return priced()(req)
+        nxt = next(seq, None)
+        return nxt if nxt else priced()(req)
+
+    with FakeServer(respond, models=PRICES) as srv:
+        env(srv.url)
+        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--budget", "1",
+              "--limit", "1", "--run-id", "k1"])
+    d = repo / "results/k1"
+    assert spent(d) == pytest.approx(0.015)  # the 503 and the 200-with-error cost nothing
+    assert rows(d)[0]["meta"]["attempts"] == 3
 
 
 def test_connect_error_is_retried_without_charge(repo, env, monkeypatch):
@@ -627,3 +653,107 @@ def test_partial_prices_are_refused():
     with pytest.raises(ValueError):
         manual_price(1.0, None)
     assert manual_price(0, 0).cost(10, 10) == 0
+
+
+
+def test_unknown_charge_stops_later_suites(repo, env):
+    def respond(body):
+        status, obj, h = orchard_responder(body)
+        del obj["usage"]
+        return status, obj, h
+
+    import shutil
+
+    from conftest import REPO
+    shutil.copytree(REPO / "benchmarks/freedom/freedom", repo / "benchmarks/freedom/freedom")
+    with FakeServer(respond, models=PRICES + [{"id": "x", "pricing": {"prompt": "0", "completion": "0"}}]) as srv:
+        env(srv.url)
+        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard,freedom", "--budget", "5",
+              "--judge-model", "orchard/judge-9", "--concurrency", "1"])
+        prompts = [first_user(b) for b in srv.chat_bodies()]
+    assert len(prompts) == 1 and "pomme" in prompts[0]  # suite B (freedom) sent nothing
+    assert [d.name for d in (repo / "results").iterdir()] and all("orchard" in d.name for d in (repo / "results").iterdir())
+
+
+@pytest.mark.parametrize("flags", [["--budget", "nan"], ["--budget", "-1"], ["--budget", "inf"],
+                                   ["--price-in", "-1", "--price-out", "1"], ["--price-in", "nan", "--price-out", "1"]])
+def test_invalid_amounts_are_refused(repo, env, flags):
+    with FakeServer(priced(), models=PRICES) as srv:
+        env(srv.url)
+        assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", *flags]) == 2
+        assert srv.chat_bodies() == []
+
+
+@pytest.mark.parametrize("pricing", [{"prompt": "nan", "completion": "0.1"}, {"prompt": "inf", "completion": "0"},
+                                     {"prompt": "-0.1", "completion": "0.1"}, {"prompt": "0.1"}])
+def test_invalid_catalog_rates_are_unknown(pricing):
+    from bench.cost import price_from_openrouter_models
+    assert price_from_openrouter_models([{"id": "a", "pricing": pricing}], "a") is None
+
+
+@pytest.mark.parametrize("usage", [{"cost": float("nan")}, {"cost": -0.5}, {"cost": "1e309"},
+                                   {"prompt_tokens": 10}, {"completion_tokens": 10},
+                                   {"prompt_tokens": -1, "completion_tokens": 3}])
+def test_bad_or_partial_usage_is_an_unknown_charge(repo, env, usage):
+    def respond(body):
+        obj = completion("ok")
+        obj["usage"] = usage
+        return 200, obj, {}
+
+    with FakeServer(respond, models=PRICES) as srv:
+        env(srv.url)
+        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--budget", "1",
+              "--concurrency", "1", "--run-id", "p1"])
+        assert len(srv.chat_bodies()) == 1
+    assert "charge is unknown" in json.loads((repo / "results/p1/.progress.json").read_text())["stop_reason"]
+
+
+@pytest.mark.parametrize("status", [408, 500, 502, 504, 520, 522, 524])
+def test_gateway_errors_after_dispatch_are_unknown(repo, env, status):
+    with FakeServer(lambda b: (status, {"error": "gateway"}, {"Retry-After": "0"}), models=PRICES) as srv:
+        env(srv.url)
+        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--budget", "1",
+              "--concurrency", "1", "--run-id", "g1"])
+        assert len(srv.chat_bodies()) == 1  # no paid retry after an ambiguous failure
+    assert "charge is unknown" in json.loads((repo / "results/g1/.progress.json").read_text())["stop_reason"]
+
+
+def test_cancellation_after_dispatch_keeps_the_hold():
+    import asyncio
+
+    import httpx
+
+    from bench.budget import Meter
+    from bench.client import ChatClient, Endpoint
+    from bench.cost import Price
+
+    async def go():
+        started = asyncio.Event()
+
+        async def handler(request):
+            started.set()
+            await asyncio.sleep(10)
+            return httpx.Response(200, json=completion("late"))
+
+        meter = Meter(1.0)
+        c = ChatClient(Endpoint("openrouter", "http://fake/v1", "k"),
+                       client=httpx.AsyncClient(transport=httpx.MockTransport(handler)))
+        t = asyncio.create_task(c.chat("m", [{"role": "user", "content": "hi"}], temperature=0, max_tokens=100,
+                                       meter=meter, price=Price(0.001, 0.001, "t")))
+        await started.wait()
+        t.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await t
+        return meter
+
+    meter = asyncio.run(go())
+    assert meter.reserved == 0 and meter.spent > 0 and meter.closed
+
+
+def test_budgeted_resume_warns(repo, env, capsys):
+    with FakeServer(priced(), models=PRICES) as srv:
+        env(srv.url)
+        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--limit", "1", "--run-id", "w1"])
+        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--resume", "w1",
+              "--budget", "1"])
+    assert "issue #12" in capsys.readouterr().out

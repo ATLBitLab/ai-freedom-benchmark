@@ -20,6 +20,9 @@ class BudgetExceeded(RuntimeError):
 
 class Meter:
     def __init__(self, budget: float | None, spent: float = 0.0):
+        from .cost import valid_amount
+        if budget is not None and not valid_amount(budget):
+            raise ValueError(f"budget must be a finite amount >= 0, got {budget!r}")
         self.budget = budget
         self.spent = spent
         self.reserved = 0.0
@@ -40,7 +43,10 @@ class Meter:
         """Replace a reservation with the actual cost. ``actual=None`` means the charge is unknown
         (no cost or usage, or the response was lost after dispatch): keep the whole reservation
         as spent and close the meter so no further paid request starts."""
+        from .cost import valid_amount
         self.reserved -= hold
+        if actual is not None and not valid_amount(actual):
+            actual, reason = None, f"invalid cost {actual!r}"
         if actual is None:
             self.spent += hold
             if self.budget is not None and not self.closed:

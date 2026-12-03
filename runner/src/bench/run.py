@@ -72,6 +72,7 @@ class RunOptions:
     samples: int = 1
     resume: str | None = None
     regrade_from: Path | None = None
+    meter: Meter | None = None  # shared across the suites of one command
     run_id: str | None = None
     operator: str | None = None
     notes: str | None = None
@@ -102,10 +103,10 @@ def reasoning_setting(value: str):
 
 
 class Runner:
-    def __init__(self, suite: Suite, opts: RunOptions, *, out=sys.stdout):
+    def __init__(self, suite: Suite, opts: RunOptions, *, out=None):
         self.suite = suite
         self.opts = opts
-        self.out = out
+        self.out = out or sys.stdout
         gen = suite.generation
         self.settings = {
             "temperature": opts.temperature if opts.temperature is not None else gen.get("temperature"),
@@ -324,7 +325,7 @@ class Runner:
                 if line.strip():
                     r = json.loads(line)
                     self.rows[(r["question_id"], r["sample"])] = r
-        self.meter.spent = float(prog.get("spent_usd") or 0.0)
+        self.meter.spent += float(prog.get("spent_usd") or 0.0)
         self.regrade = bool(prog.get("regrade"))
 
     def _load_regrade(self, src: Path) -> None:
@@ -381,7 +382,8 @@ class Runner:
         self.stop_reason: str | None = None
         self.regrade = False
         self._judge_provider_seen: str | None = None
-        self.meter = Meter(self.opts.budget)
+        self.meter = self.opts.meter or Meter(self.opts.budget)
+        self._spent_before = self.meter.spent
         self.operator = self.opts.operator or os.environ.get("BENCH_OPERATOR")
         if not self.operator:
             raise RunError("set --operator (or BENCH_OPERATOR): who ran this, e.g. a GitHub handle")
@@ -401,6 +403,10 @@ class Runner:
         if self.opts.resume:
             self.run_id = self.opts.resume
             self._load_resume()
+            if self.opts.budget is not None:
+                print("warning: --budget on --resume counts only the spend recorded in .progress.json; requests "
+                      "in flight when the earlier process stopped are not counted (issue #12). The OpenRouter key "
+                      "limit is the hard ceiling.", file=self.out)
         else:
             self.run_id = self.opts.run_id or self._new_run_id()
             if self.run_dir().exists():
@@ -444,7 +450,8 @@ class Runner:
 
     @property
     def spent(self) -> float:
-        return self.meter.spent
+        """This run's spend (the meter may be shared with other suites in one command)."""
+        return self.meter.spent - self._spent_before
 
     def _stop(self, reason: str) -> None:
         if not self.stop_reason:
@@ -578,7 +585,7 @@ class Runner:
         missing = [(q.id, s) for q in self.questions for s in range(self.settings["samples"]) if self._needs(q, s)]
         _atomic_write(self.run_dir() / PROGRESS, json.dumps({
             "complete": not missing and not self.stop_reason, "remaining": len(missing),
-            "spent_usd": round(self.meter.spent, 6), "budget_usd": self.opts.budget,
+            "spent_usd": round(self.meter.spent - self._spent_before, 6), "budget_usd": self.opts.budget,
             "stop_reason": self.stop_reason, "regrade": self.regrade, "notes": self.opts.notes,
             "selection": {"languages": self.opts.languages, "limit": self.opts.limit,
                           "sample": self.opts.sample, "seed": self.opts.seed,

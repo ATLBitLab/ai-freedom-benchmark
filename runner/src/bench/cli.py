@@ -18,7 +18,9 @@ from afb_contract.summary import summarize
 
 from . import __version__
 from .adapters import FetchError, fetch
+from .budget import Meter
 from .client import ConfigError
+from .cost import valid_amount
 from .graders import GraderConfigError
 from .models import ModelError
 from .run import RunError, RunOptions, Runner
@@ -129,6 +131,10 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def cmd_run(args, root: Path) -> int:
+    for flag in ("budget", "price_in", "price_out", "judge_price_in", "judge_price_out"):
+        v = getattr(args, flag)
+        if v is not None and not valid_amount(v):
+            raise RunError(f"--{flag.replace('_', '-')} must be a finite amount >= 0, got {v!r}")
     grader_options = parse_kv(args.grader_option)
     if args.grader_backend:
         grader_options["backend"] = args.grader_backend
@@ -170,18 +176,17 @@ def cmd_run(args, root: Path) -> int:
         print("dry run: no requests sent")
         return 0
 
-    spent_left = args.budget
+    # One meter for the whole command: the budget, and any stop on an unknown charge, carry
+    # from one suite to the next.
+    meter = Meter(args.budget)
     for runner in runners:
-        if spent_left is not None:
-            runner.opts.budget = spent_left
+        if meter.closed or (meter.budget is not None and meter.spent >= meter.budget):
+            print(f"skipping {runner.suite.id}: {meter.closed or 'budget used up'}")
+            continue
+        runner.opts.meter = meter
         out = asyncio.run(runner.execute())
         print(f"{runner.suite.id}: wrote {out} (spent ${runner.spent:,.4f}"
               + (f", stopped: {runner.stop_reason}" if runner.stop_reason else "") + ")")
-        if spent_left is not None:
-            spent_left -= runner.spent
-            if spent_left <= 0:
-                print("budget used up; skipping remaining suites")
-                break
     return 0
 
 

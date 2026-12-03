@@ -50,18 +50,28 @@ uv run pytest -q                                                               #
   output estimate (`--est-judge-output-tokens`, default 6000) is calibrated on the smoke runs, where
   Grok 4.7's reasoning tokens far exceed its `max_tokens`. The worst case assumes every answer hits
   `max_tokens` and one attempt per request.
-- **Budget** (`--budget USD`, `bench/budget.py`) is **best effort**. The hard ceiling is the
-  spend limit on the OpenRouter key. Locally, every billable request (retries included) first
-  reserves its worst-case cost at list price and is refused if spent + in-flight reservations + it
-  would pass the budget. Reservations settle to the cost OpenRouter reports, else tokens x price.
-  Both rates must be known: a model or judge whose list price lacks either rate is refused up front
-  (an explicit 0 for a free model is fine; `--price-in/--price-out` must be given together).
-  When a charge is unknown (no cost and no usage, a response lost after dispatch, or a malformed
-  200), the full reservation is kept as spent and no further paid request starts. It is best effort
-  because input tokens are estimated before sending, and a reasoning judge's thinking is not capped
-  by `max_tokens` (its reservation is 2x the judge estimate). Answers cut off by the budget are not
-  written; answers whose grading was cut off stay ungraded for `--resume`. `.progress.json` counts
-  HTTP attempts and responses lost after dispatch.
+- **Budget** (`--budget USD`, `bench/budget.py`) is a **best-effort** guard. The hard ceiling is
+  the spend limit on the OpenRouter key. Locally:
+  - One meter covers the whole command, so the budget and any stop carry across `--suite a,b`.
+  - Every billable request, retries included, first reserves its worst-case cost at list price.
+    It is refused if spent + in-flight reservations + it would pass the budget.
+  - Once a request may have been dispatched, its charge is **unknown by default**. The reservation
+    is released only on a known unbilled outcome: a connection that never reached the server, a
+    refusal status (400/401/402/403/404/409/413/422/425/429/503/529), or OpenRouter's 200-with-error
+    object. Otherwise it settles to the reported cost, or tokens x price when both token counts are
+    given. Anything else keeps the whole reservation as spent and stops all further paid requests:
+    a lost response, cancellation, a timeout or gateway error (408/500/502/504/52x), a malformed
+    or `null` body, or an invalid or partial usage record.
+  - Amounts must be finite and not negative everywhere: `--budget`, `--price-*`, catalog rates and
+    reported cost. A model or judge with either list rate missing is refused up front. An explicit
+    0 for a free model is fine.
+  - It is best effort because input tokens are estimated before sending, and a reasoning judge's
+    thinking is not capped by `max_tokens` (its reservation is 2x the judge estimate).
+  - **`--budget` does not carry reliably across `--resume`** until #12. A resume counts only the
+    spend recorded in `.progress.json`, not requests in flight when the earlier process stopped.
+    A budgeted resume prints a warning.
+  - Answers cut off by the budget are not written. Answers whose grading was cut off stay ungraded
+    for `--resume`. `.progress.json` counts HTTP attempts and ambiguous attempts.
 - **Resume** (`--resume RUN_ID`) refuses, before writing anything, if the model, provider pins,
   settings, grader options, judge (model, endpoint, pins) or judge prompt hash differ from the
   original run, and it always continues the original question selection.

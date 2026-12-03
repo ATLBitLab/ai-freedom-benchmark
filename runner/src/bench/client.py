@@ -17,6 +17,10 @@ import httpx
 
 OPENROUTER_DEFAULT_URL = "https://openrouter.ai/api/v1"
 RETRY_STATUS = {408, 409, 425, 429, 500, 502, 503, 504, 520, 522, 524, 529}
+# Error statuses where the request was refused before any model ran, so nothing was billed.
+# Any other non-200 (timeouts and gateway errors such as 408/500/502/504/520/522/524) may
+# have been processed upstream, so its charge is unknown.
+UNBILLED_STATUS = {400, 401, 402, 403, 404, 409, 413, 422, 425, 429, 503, 529}
 
 
 class EndpointError(RuntimeError):
@@ -132,51 +136,66 @@ class ChatClient:
         for attempt in range(1, self.max_attempts + 1):
             retry_after = None
             hold = meter.reserve(worst) if meter is not None else 0.0
-            billed: float | None = 0.0
-            ambiguous: str | None = None
+            # Once a request may have left this machine its charge is UNKNOWN. Only the paths
+            # below that establish a cost, or a known unbilled outcome, change that.
+            billed: float | None = None
+            unbilled = False
+            reason = "the request was dispatched but no usable response came back"
             try:
-                r = await self._client.post(url, json=body, headers=self._headers())
-                if r.status_code == 200:
-                    try:
-                        data = r.json()
-                    except ValueError as e:
-                        ambiguous = "HTTP 200 with an unreadable body"
-                        raise ValueError("unreadable HTTP 200 body") from e
-                    if "error" in data and not data.get("choices"):
-                        # OpenRouter can return 200 with an upstream error object (not billed).
-                        last = self._clip(f"upstream error: {data['error']}", 300)
+                try:
+                    r = await self._client.post(url, json=body, headers=self._headers())
+                except (httpx.ConnectError, httpx.ConnectTimeout) as e:
+                    unbilled = True  # never reached the server
+                    last = self._clip(f"{type(e).__name__}: {e}", 300)
+                except httpx.TransportError as e:
+                    last = self._clip(f"{type(e).__name__}: {e}", 300)
+                    reason = f"response lost after dispatch ({type(e).__name__})"
+                else:
+                    if r.status_code != 200:
+                        if r.status_code in UNBILLED_STATUS:
+                            unbilled = True
+                        else:
+                            reason = f"HTTP {r.status_code} after dispatch"
+                        if r.status_code not in RETRY_STATUS:
+                            raise EndpointError(self._clip(f"HTTP {r.status_code} from {self.endpoint.name}: {r.text}", 500))
+                        last = self._clip(f"HTTP {r.status_code}: {r.text}", 300)
+                        retry_after = _retry_after(r)
                     else:
                         try:
-                            c = _parse_completion(data, attempt)
+                            data = r.json()
                         except ValueError:
-                            ambiguous = "HTTP 200 with a malformed completion"
-                            raise
-                        billed = c.cost_usd
-                        if billed is None and price is not None and (c.prompt_tokens or c.completion_tokens):
-                            billed = price.cost(c.prompt_tokens, c.completion_tokens)
-                        c.billed_usd = billed
-                        return c
-                elif r.status_code in RETRY_STATUS:
-                    last = self._clip(f"HTTP {r.status_code}: {r.text}", 300)
-                    retry_after = _retry_after(r)
-                else:
-                    raise EndpointError(self._clip(f"HTTP {r.status_code} from {self.endpoint.name}: {r.text}", 500))
-            except (httpx.ConnectError, httpx.ConnectTimeout) as e:
-                last = self._clip(f"{type(e).__name__}: {e}", 300)  # never reached the server: not billed
-            except (httpx.TransportError, ValueError) as e:
-                last = self._clip(f"{type(e).__name__}: {e}", 300)
-                # Sent, but the response was lost or unreadable: the provider may have billed it.
-                ambiguous = ambiguous or f"response lost after dispatch ({type(e).__name__})"
+                            data = None
+                        if isinstance(data, dict) and "error" in data and not data.get("choices"):
+                            unbilled = True  # OpenRouter's documented 200-with-error object
+                            last = self._clip(f"upstream error: {data['error']}", 300)
+                        else:
+                            try:
+                                c = _parse_completion(data, attempt)
+                            except Exception as e:  # any other body: shape unknown, charge unknown
+                                last = self._clip(f"malformed HTTP 200 body: {type(e).__name__}: {e}", 300)
+                                reason = "HTTP 200 with a malformed body"
+                            else:
+                                billed = c.cost_usd
+                                if billed is None and price is not None and \
+                                        c.prompt_tokens is not None and c.completion_tokens is not None:
+                                    billed = price.cost(c.prompt_tokens, c.completion_tokens)
+                                c.billed_usd = billed
+                                if billed is None:
+                                    reason = "a response had no cost and not both token counts to price"
+                                return c
             finally:
                 self.attempts_total += 1
-                if ambiguous:
+                known = unbilled or billed is not None
+                if not known:
                     self.ambiguous_total += 1
                 if meter is not None:
-                    if ambiguous:
-                        meter.settle(hold, None, reason=f"{ambiguous}; the charge is unknown, so its reservation "
-                                                       "is kept and no further paid request starts")
-                    else:
+                    if unbilled:
+                        meter.settle(hold, 0.0)
+                    elif billed is not None:
                         meter.settle(hold, billed)
+                    else:
+                        meter.settle(hold, None, reason=f"{reason}; the charge is unknown, so its reservation "
+                                                       "is kept and no further paid request starts")
             if attempt < self.max_attempts:
                 delay = retry_after if retry_after is not None else min(
                     self.backoff_cap, self.backoff_base * 2 ** (attempt - 1)) * (0.5 + random.random() / 2)
@@ -210,6 +229,14 @@ def _parse_completion(data: dict, attempts: int) -> Completion:
     usage = data.get("usage") or {}
     reasoning = msg.get("reasoning") or msg.get("reasoning_content")
     cost = usage.get("cost")
+    if cost is not None:
+        from .cost import valid_amount
+        if not valid_amount(cost):
+            raise ValueError(f"invalid usage.cost {cost!r}")
+    for k in ("prompt_tokens", "completion_tokens"):
+        v = usage.get(k)
+        if v is not None and (not isinstance(v, int) or isinstance(v, bool) or v < 0):
+            raise ValueError(f"invalid usage.{k} {v!r}")
     return Completion(
         content=msg.get("content") or "",
         reasoning=reasoning if isinstance(reasoning, str) and reasoning else None,
