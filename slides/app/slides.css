@@ -132,3 +132,40 @@ body:has(.deck), body:has(.presenter) { overflow: hidden; background: var(--ink)
 .facts-page { max-width: 1120px; margin: 0 auto; padding: 40px 28px; }
 .facts-page table { border-collapse: collapse; width: 100%; }
 .facts-page td, .facts-page th { text-align: left; padding: 4px 12px 4px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+
+/* Stats: 3–4 big numbers (mono 500, DESIGN.md §10), labels, and a source line. */
+.deck-stats { display: grid; grid-template-columns: repeat(var(--cols, 3), 1fr); gap: 56px; margin: 8px 0 44px; max-width: 1620px; }
+.deck-stats[data-n="4"] { --cols: 4; }
+.deck-stats[data-n="2"] { --cols: 2; }
+.deck-stats > div { border-top: 4px solid var(--ink); padding-top: 24px; }
+.deck-stats dt { font: 500 140px/1 var(--font-mono); letter-spacing: -0.03em; margin: 0 0 20px; }
+.deck-stats[data-n="4"] dt { font-size: 112px; }
+.deck-stats dt strong { font-weight: 500; }
+.deck-stats dd { margin: 0; font: 34px/1.3 var(--font-sans); color: var(--ink-2); }
+.deck-source { font: 28px/1.4 var(--font-mono); color: var(--ink-3); max-width: 1620px; }
+.layout-section .deck-source, .layout-closing .deck-source { color: #d9d0bd; }
+
+/* Quote: big serif quote, attribution, then a body line (the owner's Orwell slide). */
+.layout-quote blockquote { border: 0; padding: 0; margin: 0 0 32px; font: 600 80px/1.15 var(--font-serif); letter-spacing: -0.01em; }
+.layout-quote.has-image blockquote { font-size: 68px; }
+.deck-cite { font: 36px/1.3 var(--font-sans); color: var(--ink-3); margin: 0 0 48px; }
+.layout-quote p:not(.deck-cite):not(.deck-source) { font-size: 40px; }
+
+/* Image beside text: picture left (up to ~40% of the canvas), text right; credit under the picture. */
+.deck-slide-inner.has-image { flex-direction: row; align-items: center; gap: 96px; }
+.has-image .deck-figure { flex: 0 0 auto; margin: 0; display: flex; flex-direction: column; gap: 14px; max-width: 760px; height: 100%; justify-content: center; }
+.has-image .deck-figure img { display: block; max-width: 100%; max-height: 740px; object-fit: contain; border: 1px solid var(--ink-2); }
+.has-image .deck-figure figcaption { font: 28px/1.2 var(--font-mono); color: var(--ink-3); }
+.has-image .deck-content { flex: 1 1 0; min-width: 0; }
+.has-image .deck-content h1 { font-size: 80px; }
+.deck-placeholder {
+  width: 760px; height: 600px; display: grid; place-items: center; text-align: center; padding: 40px;
+  border: 4px dashed var(--ink-3); background: var(--paper-3); font: 500 32px/1.4 var(--font-mono); color: var(--ink-3);
+}
+/* Full-bleed: the picture fills the canvas and the text sits on a paper panel. */
+.has-image.full { padding: 0; }
+.has-image.full .deck-figure { position: absolute; inset: 0; max-width: none; height: auto; }
+.has-image.full .deck-figure img { width: 100%; height: 100%; max-height: none; object-fit: cover; border: 0; }
+.has-image.full .deck-figure figcaption { position: absolute; left: 32px; bottom: 24px; background: rgb(26 22 18 / 0.7); color: #fbf9f4; padding: 4px 12px; }
+.has-image.full .deck-content { position: absolute; left: 150px; bottom: 150px; max-width: 1100px; background: var(--paper); padding: 48px 56px; }
+.has-image.full .deck-foot { display: none; }

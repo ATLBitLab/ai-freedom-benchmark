@@ -85,6 +85,21 @@ function B({ b, facts }: { b: Block; facts: Facts }) {
       );
     case "chart":
       return <Chart b={b} facts={facts} />;
+    case "stats":
+      return (
+        <dl className="deck-stats" data-n={b.items.length}>
+          {b.items.map((x, i) => (
+            <div key={i}>
+              <dt><Inl v={x.value} facts={facts} /></dt>
+              <dd><Inl v={x.label} facts={facts} /></dd>
+            </div>
+          ))}
+        </dl>
+      );
+    case "source":
+      return <p className="deck-source"><Inl v={b.v} facts={facts} /></p>;
+    case "cite":
+      return <p className="deck-cite">— <Inl v={b.v} facts={facts} /></p>;
   }
 }
 
@@ -104,15 +119,37 @@ export function Lockup() {
 export function SlideBody({ slide, facts, total }: { slide: Slide; facts: Facts; total: number }) {
   const layout = slide.attrs.layout ?? "default";
   const brand = layout === "title" || layout === "closing";
+  const { image, credit, alt } = slide.attrs;
+  // Any layout with `image:` puts the picture beside the text (class: full puts it behind, full-bleed).
+  // An image layout without one shows a placeholder, so a missing screenshot is obvious in rehearsal.
+  const split = !!image || layout === "image";
+  const body = slide.blocks.map((b, i) => <B key={i} b={b} facts={facts} />);
+  const kicker = slide.attrs.kicker && <p className="kicker">{slide.attrs.kicker}</p>;
   return (
-    <div className={`deck-slide-inner layout-${layout}${slide.attrs.class ? ` ${slide.attrs.class}` : ""}`}>
+    <div className={`deck-slide-inner layout-${layout}${split ? " has-image" : ""}${slide.attrs.class ? ` ${slide.attrs.class}` : ""}`}>
       {brand && <Lockup />}
-      {slide.attrs.kicker && <p className="kicker">{slide.attrs.kicker}</p>}
-      <div className="deck-content">
-        {slide.blocks.map((b, i) => (
-          <B key={i} b={b} facts={facts} />
-        ))}
-      </div>
+      {split ? (
+        <>
+          <figure className="deck-figure">
+            {image ? (
+              // eslint-disable-next-line @next/next/no-img-element -- static export, files from slides/public/
+              <img src={`/${image}`} alt={alt ?? ""} />
+            ) : (
+              <div className="deck-placeholder">{alt ?? "Image to come"}</div>
+            )}
+            {credit && <figcaption>{credit}</figcaption>}
+          </figure>
+          <div className="deck-content">
+            {kicker}
+            {body}
+          </div>
+        </>
+      ) : (
+        <>
+          {kicker}
+          <div className="deck-content">{body}</div>
+        </>
+      )}
       {!brand && (
         <footer className="deck-foot" aria-hidden="true">
           <span>AI <span className="wm-word">Freedom</span> Benchmark</span>
