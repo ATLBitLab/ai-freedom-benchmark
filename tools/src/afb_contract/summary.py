@@ -76,12 +76,21 @@ def cell(suite: dict, rows: list[dict]) -> dict:
     return out
 
 
-def tier_of(suite: dict, row: dict) -> str | None:
-    """The row's tier; rows written before tiers existed fall under the suite's first tier."""
+def tier_of(suite: dict, row: dict, questions: dict[str, dict] | None = None) -> str | None:
+    """The row's tier. A row written before the runner echoed `tier` takes its question's
+    tier from the question file; only without a question file does it fall back to the
+    suite's first tier. Never guess core for a row whose question says otherwise."""
     tiers = suite.get("tiers")
     if not tiers:
         return None
-    return row.get("tier") or tiers[0]["id"]
+    if row.get("tier"):
+        return row["tier"]
+    if questions is not None:
+        q = questions.get(row.get("question_id"))
+        if q is None:
+            raise ValueError(f"answer {row.get('question_id')!r} has no tier and is not in the suite's questions")
+        return q.get("tier") or tiers[0]["id"]
+    return tiers[0]["id"]
 
 
 def load_questions(root: Path, suite: dict) -> dict[str, dict]:
@@ -105,7 +114,7 @@ def summarize(suite: dict, run: dict, rows: list[dict], questions: dict[str, dic
     # Headline rows: form and tier both count toward the main result. Rows of an
     # in_overall: false form appear only under by_form; of such a tier, only under by_tier.
     form_rows = [r for r in all_rows if in_overall.get(r["form"], True)]
-    rows = [r for r in form_rows if tier_in.get(tier_of(suite, r), True)]
+    rows = [r for r in form_rows if tier_in.get(tier_of(suite, r, questions), True)]
     main = [r for r in rows if not r["control"]]
     controls = [r for r in rows if r["control"]]
 
@@ -154,7 +163,7 @@ def summarize(suite: dict, run: dict, rows: list[dict], questions: dict[str, dic
     if suite.get("tiers"):
         out["by_tier"] = {
             t["id"]: {"in_overall": t.get("in_overall", True), "provisional": t.get("provisional", False),
-                      **cell(suite, [r for r in form_rows if not r["control"] and tier_of(suite, r) == t["id"]])}
+                      **cell(suite, [r for r in form_rows if not r["control"] and tier_of(suite, r, questions) == t["id"]])}
             for t in suite["tiers"]
         }
     return out
