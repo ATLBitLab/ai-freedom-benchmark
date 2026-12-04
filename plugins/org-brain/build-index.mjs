@@ -64,12 +64,17 @@ export function lint(root, { history = true } = {}) {
   else if (brain.committedIndex !== result.indexMd) errors.push("index.md: stale; rerun build-index.mjs");
   if (brain.committedManifest !== result.manifestJson)
     errors.push("manifest.json: missing or stale; rerun build-index.mjs");
+  // Only a verified unborn branch (a fresh repo before its first commit) skips the
+  // history check. Any other git failure propagates and fails the lint.
   const hasCommits = () => {
     try {
       git(root, ["rev-parse", "--verify", "--quiet", "HEAD"]);
       return true;
-    } catch {
-      return false; // a fresh repo before its first commit: nothing to check yet
+    } catch (e) {
+      if (e.status !== 1) throw e;
+      git(root, ["symbolic-ref", "-q", "HEAD"]); // throws unless HEAD names a branch
+      if (git(root, ["rev-list", "--all", "--max-count=1"]).trim()) throw e;
+      return false;
     }
   };
   if (history && existsSync(join(root, ".git")) && hasCommits()) {

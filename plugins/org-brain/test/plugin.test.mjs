@@ -8,7 +8,7 @@ import { execFileSync, spawn } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { BRAIN_CHANNEL, apply, brainStore, copyFor, discoverRepo, exportBrain, indexFor, inject, linkify, rememberCopy } from "../plugin.js";
+import { BRAIN_CHANNEL, apply, brainStore, loadSettings, copyFor, discoverRepo, exportBrain, indexFor, inject, linkify, rememberCopy } from "../plugin.js";
 import { buildIndex, readZipStore } from "../core.js";
 
 const BUILD = new URL("../build-index.mjs", import.meta.url).pathname;
@@ -303,6 +303,36 @@ test("Brain never renders a stale index after a delayed repo discovery", async (
   // Only the brain's own channel is ever looked up, never ai-freedom-benchmark.
   assert.equal(BRAIN_CHANNEL, "92977f3a-1c5b-428d-a9ad-d947edf7ac4b");
   assert.deepEqual([...new Set(asked)], [BRAIN_CHANNEL]);
+});
+
+test("a saved fallback pointing at the abandoned afb-brain repo is migrated to org-brain", async () => {
+  const OLD = "https://buzz.atlbitlab.com/git/2e9584c3e3158bf2fca59103e50e95184e9c92eeb6f400fb959129d8d1f9ed28/afb-brain.git";
+  const storage = memoryStorage();
+  storage.setItem("org-brain.settings", JSON.stringify({ channel: "8a2bfbdf-3b65-491d-a866-95f19036ba9a", repoUrl: OLD }));
+  assert.match(loadSettings(storage).repoUrl, /\/org-brain\.git$/);
+  assert.match(JSON.parse(storage.getItem("org-brain.settings")).repoUrl, /\/org-brain\.git$/, "persisted");
+  // A user's own non-abandoned fallback is kept.
+  storage.setItem("org-brain.settings", JSON.stringify({ repoUrl: "https://relay.example/git/" + "a".repeat(64) + "/mine.git" }));
+  assert.match(loadSettings(storage).repoUrl, /\/mine\.git$/);
+
+  // End to end: legacy settings and discovery unavailable -> the reader reads org-brain.
+  const { indexMd } = buildIndex({ sources: [], articles: [], previous: null });
+  const reads = [];
+  const session = {
+    projectGit: { read: async (input) => (reads.push(input), { head: "c0ffee", files: [{ path: "index.md", hash: "b", size: 1 }], file: { content: indexMd } }) },
+  };
+  globalThis.localStorage = memoryStorage();
+  globalThis.localStorage.setItem("org-brain.settings", JSON.stringify({ repoUrl: OLD }));
+  const harness = hookHarness();
+  const pages = [];
+  apply({ react: harness.React, pages: { register: (p) => pages.push(p) }, relay: { subscribe: () => () => {}, snapshot: () => ({ session }) }, conversation: { ui: {} }, host: {} });
+  for (let n = 0; n < 20; n++) {
+    harness.render(pages[0].component);
+    await new Promise((r) => setTimeout(r, 0));
+    if (!harness.dirty && reads.length) break;
+  }
+  assert.ok(reads.length, "the reader read something");
+  assert.ok(reads.every((r) => r.dtag === "org-brain"), JSON.stringify(reads));
 });
 
 test("discoverRepo finds the one repo a channel owner or admin (or their agent) bound", async () => {

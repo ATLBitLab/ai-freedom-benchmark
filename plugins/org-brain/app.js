@@ -14,7 +14,26 @@ export const BRAIN_CHANNEL = "92977f3a-1c5b-428d-a9ad-d947edf7ac4b"; // afb-org-
 // Fallback only: the plugin first asks the relay which repo is bound to the channel.
 const DEFAULT_REPO =
   "https://buzz.atlbitlab.com/git/2e9584c3e3158bf2fca59103e50e95184e9c92eeb6f400fb959129d8d1f9ed28/org-brain.git";
+// The abandoned draft repo (ai-freedom-benchmark channel). A saved fallback that
+// still points at it is moved to DEFAULT_REPO, so it is never read or exported.
+const ABANDONED_REPOS = new Set([
+  "https://buzz.atlbitlab.com/git/2e9584c3e3158bf2fca59103e50e95184e9c92eeb6f400fb959129d8d1f9ed28/afb-brain.git",
+]);
 const REPO = /^https:\/\/[^/]+\/git\/([0-9a-f]{64})\/([A-Za-z0-9._-]{1,64})\.git$/;
+
+/** Saved settings over the defaults, with any abandoned repo URL migrated. */
+export function loadSettings(storage) {
+  let saved = {};
+  try {
+    saved = JSON.parse(storage.getItem(SETTINGS_KEY) ?? "{}") ?? {};
+  } catch {}
+  const settings = { repoUrl: DEFAULT_REPO, ...saved };
+  if (ABANDONED_REPOS.has(String(settings.repoUrl).trim())) {
+    settings.repoUrl = DEFAULT_REPO;
+    storage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  }
+  return settings;
+}
 
 function loadJson(key, fallback) {
   try {
@@ -297,7 +316,7 @@ export function apply(ctx) {
 
   function Brain() {
     const session = React.useSyncExternalStore(subscribe, getSession);
-    const [settings, setSettings] = React.useState(() => ({ repoUrl: DEFAULT_REPO, ...loadJson(SETTINGS_KEY, {}) }));
+    const [settings, setSettings] = React.useState(() => loadSettings(localStorage));
     const found = useAsync(() => discoverRepo(session, BRAIN_CHANNEL).catch(() => null), [session]);
     const repoUrl = found.value ?? settings.repoUrl;
     const store = React.useMemo(() => brainStore(session, found.loading ? "" : repoUrl), [session, repoUrl, found.loading]);
@@ -359,7 +378,7 @@ export function apply(ctx) {
 
   function Settings({ settings, resolved, save }) {
     const [url, setUrl] = React.useState(settings.repoUrl ?? "");
-    const ok = !url || REPO.test(url.trim());
+    const ok = (!url || REPO.test(url.trim())) && !ABANDONED_REPOS.has(url.trim());
     return card([
       h("h2", { key: "t" }, "Settings"),
       h("p", { key: "p" }, `The brain is the Git repository bound to the afb-org-brain channel (${BRAIN_CHANNEL}). Buzz reads it as you. The repository URL is used only when that lookup finds no single repository.`),
@@ -368,7 +387,7 @@ export function apply(ctx) {
       h("p", { key: "s" },
         button("Save", () => save({ repoUrl: url.trim() }), { disabled: !ok }),
         button("Use the default", () => setUrl(DEFAULT_REPO)),
-        ok ? null : muted("Not a relay repository URL."),
+        ok ? null : muted(ABANDONED_REPOS.has(url.trim()) ? "That is the abandoned afb-brain draft repository." : "Not a relay repository URL."),
       ),
     ]);
   }

@@ -145,3 +145,11 @@ test("--check works on a fresh repo before its first commit", () => {
   build(root);
   assert.deepEqual(lint(root).errors, []);
 });
+
+test("a git failure other than an unborn branch fails the lint instead of skipping history", () => {
+  const { root } = brain();
+  // Point .git at a repository that doesn't exist: every git call fails (exit 128).
+  execFileSync("rm", ["-rf", join(root, ".git")]);
+  writeFileSync(join(root, ".git"), "gitdir: /nonexistent/brain.git\n");
+  assert.throws(() => lint(root));
+});
