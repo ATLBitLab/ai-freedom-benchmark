@@ -37,7 +37,7 @@ Placeholder until PM has the screenshot from the owner: add `image: <file>` (und
 layout: chart
 kicker: The problem
 ---
-# Ask in Simplified Chinese, and DeepSeek refuses six times as often.
+# In round 1, DeepSeek refused 18 of 24 prompts in Simplified Chinese and 3 of 24 in English.
 
 {{name:deepseek-v4.1-flash-1017}}: {{score:deepseek-v4.1-flash-1017:en}} in English, {{score:deepseek-v4.1-flash-1017:zh-Hans}} in Simplified Chinese.
 

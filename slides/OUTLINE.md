@@ -20,7 +20,7 @@ the data can't confirm it, so the slides say "the Party line" / "repeats the Par
 | 1 | Open | title | We ask AI what happened. Then we show what it [leaves out]. | Collage, lockup, lift |
 | 2 | Setup | stats | Chinese AI models are already global. | 53M / 42% / 158T, source line on screen |
 | 3 | Problem | image (placeholder) | (none) | Dashed placeholder with `alt:` until PM has the SME screenshot; then add `image:` + `credit:` |
-| 4 | Problem | chart | Ask in Simplified Chinese, and DeepSeek refuses six times as often. | DeepSeek lang-bars. R1 refusals 18/24 zh-Hans vs 3/24 EN |
+| 4 | Problem | chart | In round 1, DeepSeek refused 18 of 24 prompts in Simplified Chinese and 3 of 24 in English. | DeepSeek lang-bars. R1 refusals 18/24 zh-Hans vs 3/24 EN |
 | 5 | Problem | statement | A fluent answer doesn't look censored. | "Where would you go to check the model you use?" |
 | 6 | Problem / stakes | quote (+ image) | Orwell, *1984* | `orwell.jpg`, "Image: Reason", modelled on owner's image 3 |
 | 7 | What if | bullets | What if we could check? | measure / one place / alternatives |
