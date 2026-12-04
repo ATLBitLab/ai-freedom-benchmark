@@ -2,7 +2,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { checkBenchmark, checkFinetune, fmtPct, loadFinetune, rate, type Finetune } from "../finetune";
+import { benchStatus, checkBenchmark, checkFinetune, fmtPct, loadFinetune, rate, type Finetune } from "../finetune";
 
 const repo = resolve(__dirname, "../../..");
 const real = () => JSON.parse(readFileSync(join(repo, "finetune/data/finetune.json"), "utf8")) as Finetune;
@@ -43,5 +43,14 @@ describe("finetune data", () => {
     const ok = real();
     expect(() => checkBenchmark({ scope: "x", ref: "y", scores: { nope: { score: 1 } } }, ok)).toThrow(/unknown arm/);
     expect(() => checkBenchmark({ scope: "x", ref: "y", scores: { armA: { score: 60, ci: [10, 20] } } }, ok)).toThrow(/interval/);
+  });
+
+  it("grading status follows score coverage", () => {
+    const d = real();
+    const all = Object.fromEntries(d.arms.map((a) => [a.id, { score: 50 }]));
+    expect(benchStatus(d, null).status).toBe("pending");
+    expect(benchStatus(d, { scope: "x", ref: "y", scores: {} }).status).toBe("pending");
+    expect(benchStatus(d, { scope: "x", ref: "y", scores: { armA: { score: 50 } } })).toEqual({ status: "partial", n: 1, total: 7 });
+    expect(benchStatus(d, { scope: "x", ref: "y", scores: all }).status).toBe("complete");
   });
 });

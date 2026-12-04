@@ -10,10 +10,10 @@
     },
     "lmeval": {
       "label": {
-        "en": "lm-eval capability spot check, about 50 items per test. Austin's team's measurement (Neon).",
-        "zh": "lm-eval 能力抽查，每项约 50 题。数据由 Austin 团队（Neon）测得。"
+        "en": "lm-eval capability spot check: GSM8K n=50, MMLU-Pro n=56 (4 items in each of 14 subjects). Austin's team's measurement (Neon).",
+        "zh": "lm-eval 能力抽查：GSM8K n=50，MMLU-Pro n=56（14 个学科各 4 题）。数据由 Austin 团队（Neon）测得。"
       },
-      "ref": "Neon, Buzz #ai-freedom-benchmark msg 5c342b2e (final table, 2026-12-04 15:33Z); earlier baselines msg fa337ab7"
+      "ref": "Neon, Buzz #ai-freedom-benchmark msg 5c342b2e (final table, 2026-12-04 15:33Z) and fed4d5cc (item counts); earlier baselines msg fa337ab7"
     },
     "training": {
       "label": {
@@ -148,8 +148,8 @@
       },
       "kind": "arm",
       "what": {
-        "en": "Arm A-zh plus new trilingual pairs from 54 of our 175 question groups, on topics that don't overlap the headline questions.",
-        "zh": "A-zh 组加上从我们 175 组题目中选取的 54 组生成的三语问答，话题与主榜题目不重叠。"
+        "en": "Arm A-zh plus new trilingual pairs from 54 extended groups of our 175, with all 71 core groups held out.",
+        "zh": "A-zh 组加上来自我们 175 组题目中 54 个扩展题组的三语问答，全部 71 个核心题组未用于训练。"
       },
       "trained_groups": 54,
       "deccp": {
@@ -228,5 +228,6 @@
       }
     }
   ],
-  "suite_groups": 175
+  "suite_groups": 175,
+  "core_groups": 71
 }

@@ -5,8 +5,9 @@ Data for the site's `/[locale]/finetune/` page and the deck's fine-tune slide. C
 - `finetune.json`: the arms, DECCP refusal counts (with EN/ZH split) and lm-eval spot checks, each with
   its source. These are Austin's team's measurements (Neon), not our benchmark's. `web/lib/finetune.ts`
   checks it at build time: EN + ZH must add up to the total, rates are computed from the counts.
-- `benchmark.json` (optional): our own AI Freedom Benchmark scores per arm. While it's absent the page
-  says grading is in progress. Drop it in with no code change:
+- `benchmark.json` (optional): our own AI Freedom Benchmark scores per arm. The page lead and the deck
+  slide derive their status from it: absent or empty = in progress, some arms = "n of 7 graded", all
+  arms = scores shown. Drop it in with no code change:
 
 ```json
 {

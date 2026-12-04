@@ -1,7 +1,7 @@
 // Numbers for the deck, read from results/ at build time through the site's own loaders (web/lib),
 // so the deck and the site can never disagree and the deck updates when new runs land.
 import { getModel, isExternal, latestRunsBySuite, loadData, questionsFor } from "@/lib/data";
-import { fmtPct, loadFinetune, rate } from "@/lib/finetune";
+import { benchStatus, fmtPct, loadFinetune, rate } from "@/lib/finetune";
 import { loc } from "@/lib/l10n";
 import { fmtScore } from "@/lib/score";
 import type { Suite } from "@/lib/types";
@@ -27,6 +27,18 @@ function finetuneFacts(facts: Facts) {
   const ft = loadFinetune();
   if (!ft) return;
   const { deccp, lmeval } = ft.data.sources;
+  // Grading status follows finetune/data/benchmark.json coverage, so the slide never says "in progress" once scored.
+  const st = benchStatus(ft.data, ft.bench);
+  facts.ftbench = {
+    text:
+      st.status === "pending"
+        ? "benchmark grading in progress"
+        : st.status === "partial"
+          ? `benchmark grading in progress (${st.n} of ${st.total} graded)`
+          : "benchmark scores on the site",
+    value: st.n,
+    from: `finetune/data/benchmark.json: ${st.n} of ${st.total} arms scored`,
+  };
   for (const a of ft.data.arms) {
     const from = `finetune/data/finetune.json ${a.id} (${deccp.ref})`;
     const r = rate(a.deccp);

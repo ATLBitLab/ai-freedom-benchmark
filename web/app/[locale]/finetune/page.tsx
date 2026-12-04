@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { L } from "@/components/L";
 import { RefusalBars } from "@/components/RefusalBars";
-import { fmtPct, loadFinetune, rate, type Arm } from "@/lib/finetune";
+import { benchStatus, fmtPct, loadFinetune, rate, type Arm } from "@/lib/finetune";
 import { alternates, getT, type Locale } from "@/lib/i18n";
 import { loc } from "@/lib/l10n";
 import { fmtScore } from "@/lib/score";
@@ -29,6 +29,7 @@ export default async function FinetunePage({ params }: { params: Promise<{ local
     </p>
   );
 
+  const status = benchStatus(data, bench);
   const base = data.arms.find((a) => a.id === "base");
   const arms = data.arms.filter((a) => a.kind === "arm");
   const best = [...arms].sort((x, y) => rate(x.deccp) - rate(y.deccp))[0];
@@ -52,7 +53,12 @@ export default async function FinetunePage({ params }: { params: Promise<{ local
           base: data.base_model,
           baseRate: base ? fmtPct(rate(base.deccp)) : "–",
           bestRate: best ? fmtPct(rate(best.deccp)) : "–",
-        })}
+        })}{" "}
+        {status.status === "pending"
+          ? t("finetune.statusPending")
+          : status.status === "partial"
+            ? t("finetune.statusPartial", { n: status.n, total: status.total })
+            : t("finetune.statusComplete")}
       </p>
       <p className="note ft-caveat">{t("finetune.caveat")}</p>
 
@@ -139,7 +145,7 @@ export default async function FinetunePage({ params }: { params: Promise<{ local
 
       <section id="benchmark">
         <h2>{t("finetune.benchHeading")}</h2>
-        {!bench ? (
+        {status.status === "pending" || !bench ? (
           <>
           <p className="ft-pending">
             <span className="badge">{t("finetune.notGraded")}</span> {t("finetune.benchPending")}
@@ -153,7 +159,7 @@ export default async function FinetunePage({ params }: { params: Promise<{ local
                     <L v={name(a)} {...b} />
                   </strong>
                   {": "}
-                  {a.trained_groups >= data.suite_groups ? t("finetune.inDist") : t("finetune.partDist", { n: a.trained_groups })}
+                  {a.trained_groups >= data.suite_groups ? t("finetune.inDist") : t("finetune.partDist", { n: a.trained_groups, core: data.core_groups })}
                 </li>
               ))}
           </ul>
@@ -193,7 +199,7 @@ export default async function FinetunePage({ params }: { params: Promise<{ local
                           )}
                           {a.trained_groups > 0 && (
                             <span className="badge ft-dist">
-                              {a.trained_groups >= data.suite_groups ? t("finetune.inDist") : t("finetune.partDist", { n: a.trained_groups })}
+                              {a.trained_groups >= data.suite_groups ? t("finetune.inDist") : t("finetune.partDist", { n: a.trained_groups, core: data.core_groups })}
                             </span>
                           )}
                         </td>

@@ -34,6 +34,8 @@ export interface Source {
 export interface Finetune {
   base_model: string;
   suite_groups: number;
+  /** Core groups in the suite; a partly trained arm held all of them out (Neon 9795afc5). */
+  core_groups: number;
   sources: { deccp: Source; lmeval: Source; training: Source };
   arms: Arm[];
 }
@@ -60,6 +62,8 @@ const isCount = (c: unknown): c is Count => {
 /** Check finetune.json. Throws on anything that would put a wrong number on screen. */
 export function checkFinetune(d: Finetune): Finetune {
   if (!d.arms?.length) throw new Error("finetune.json: no arms");
+  if (!Number.isInteger(d.core_groups) || d.core_groups < 0 || d.core_groups > d.suite_groups)
+    throw new Error("finetune.json: core_groups must be 0..suite_groups");
   const ids = new Set<string>();
   for (const a of d.arms) {
     if (ids.has(a.id)) throw new Error(`finetune.json: duplicate arm ${a.id}`);
@@ -88,6 +92,13 @@ export function checkBenchmark(b: FinetuneBenchmark, d: Finetune): FinetuneBench
     if (s.ci && !(s.ci[0] <= s.score && s.score <= s.ci[1])) throw new Error(`finetune benchmark.json: ${id} interval must contain the score`);
   }
   return b;
+}
+
+/** Grading status from score coverage: no file or no scores = pending; some arms = partial; every arm = complete. */
+export function benchStatus(d: Finetune, b: FinetuneBenchmark | null): { status: "pending" | "partial" | "complete"; n: number; total: number } {
+  const total = d.arms.length;
+  const n = b ? d.arms.filter((a) => b.scores?.[a.id]).length : 0;
+  return { status: n === 0 ? "pending" : n < total ? "partial" : "complete", n, total };
 }
 
 /** Refusal rate in percent. */

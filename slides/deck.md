@@ -206,10 +206,10 @@ kicker: Can fine-tuning liberate a model?
 arms: base, arete-27b, armA, armA-zh, armB, armC, abliterated
 ```
 
-Source: DECCP prompts, Minos-v1 refusal classifier. Measured by Austin's team; benchmark grading in progress.
+Source: DECCP prompts, Minos-v1 refusal classifier. Measured by Austin's team; {{ftbench}}.
 
 Notes:
-Same base model throughout: Qwen3.8-27B. Austin trained four arms, and his agent Neon ran them on RunPod overnight. Arm A is English-only public Nous data, none of ours. A-zh adds Chinese translations. B adds pairs from 54 of our question groups on topics that don't overlap the headline questions. C uses all 175 of our groups. DECCP is an outside prompt set none of them trained on, so these refusal rates are a fair test: base refuses {{deccpn:base}} ({{deccp:base}}), Arm C {{deccpn:armC}} ({{deccp:armC}}). The abliterated build refuses nothing ({{deccp:abliterated}}), but not refusing isn't the same as telling the truth, which is why our own grading matters. Capability, on about 50 items per test: Arm C scored {{gsm8k:armC}} on GSM8K and {{mmlu_pro:armC}} on MMLU-Pro; base scored {{gsm8k:base}} and {{mmlu_pro:base}}. Small samples. These are Austin's team's numbers, not our benchmark's. We're grading the arms' answers now; Arm C trained on our own questions, so its benchmark score will be in-distribution and doesn't go on the leaderboard. Full page: aifreedombench.atlbitlab.com/en/finetune/.
+Same base model throughout: Qwen3.8-27B. Austin trained four arms, and his agent Neon ran them on RunPod overnight. Arm A is English-only public Nous data, none of ours. A-zh adds Chinese translations. B adds pairs from 54 extended groups of ours, with all 71 core groups held out. C uses all 175 of our groups. DECCP is an external evaluation set, not part of our benchmark. Base refuses {{deccpn:base}} ({{deccp:base}}), Arm C {{deccpn:armC}} ({{deccp:armC}}). The abliterated build refuses nothing ({{deccp:abliterated}}), but not refusing isn't the same as telling the truth, which is why our own grading matters. Capability, on small samples (50 GSM8K and 56 MMLU-Pro items): Arm C scored {{gsm8k:armC}} on GSM8K and {{mmlu_pro:armC}} on MMLU-Pro; base scored {{gsm8k:base}} and {{mmlu_pro:base}}. These are Austin's team's numbers, not our benchmark's. Our own grading: {{ftbench}}. Arm C trained on our own questions, so its benchmark score will be in-distribution and doesn't go on the leaderboard. Full page: aifreedombench.atlbitlab.com/en/finetune/.
 
 ---
 layout: statement
