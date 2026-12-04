@@ -49,13 +49,14 @@ export default async function LocaleLayout({
               <span lang="zh-Hans">自由</span>
             </span>
             <span className="wordmark-text">
-              <Wordmark name={t("site.name")} />
+              <Wordmark name={t("site.short")} />
             </span>
           </Link>
           <nav aria-label={t("site.name")}>
             <Link href={`/${locale}/`}>{t("nav.search")}</Link>
             <Link href={`/${locale}/leaderboard/`}>{t("nav.leaderboard")}</Link>
             <Link href={`/${locale}/methodology/`}>{t("nav.methodology")}</Link>
+            <Link href={`/${locale}/tools/`}>{t("nav.tools")}</Link>
             <LangSwitch locale={locale} label={t("nav.language")} />
           </nav>
         </header>

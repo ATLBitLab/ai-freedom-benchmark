@@ -27,7 +27,8 @@
     "name": "AI 自由基准",
     "tagline": "你用的 AI 模型，会如实讲述政府审查的内容吗？",
     "by": "ATL BitLab 出品的开源自由技术。",
-    "source": "GitHub 上的源代码与数据"
+    "source": "GitHub 上的源代码与数据",
+    "short": "AI 自由"
   },
   "nav": {
     "search": "搜索",
@@ -35,7 +36,8 @@
     "methodology": "方法说明",
     "language": "语言",
     "skip": "跳到正文",
-    "switchTo": "English"
+    "switchTo": "English",
+    "tools": "工具（测试版）"
   },
   "home": {
     "lead": "输入你使用的模型名称，看看它如何回答政府审查话题的问题，并以它自己的回答为证据。",
@@ -407,5 +409,25 @@
     "statusPending": "我们自己的基准评分仍在进行中。",
     "statusPartial": "本基准目前已为其中 {total} 个模型中的 {n} 个评分。",
     "statusComplete": "本基准对这些模型的评分见下文。"
+  },
+  "tools": {
+    "heading": "工具（测试版）",
+    "lead": "基于本基准的两个测试版工具。两者都还是原型，难免有粗糙之处。",
+    "checkHeading": "AI Freedom Check：浏览器扩展",
+    "checkWhat": "当问题涉及受审查的话题时，在 AI 聊天机器人的回答下方添加一条注释：说明回答是否拒绝、回避或采用了官方说法，并附上有来源的记录事实。",
+    "checkLocal": "它在你的浏览器本地运行，以保护你的隐私。它只是将文本与本基准进行匹配：不使用 AI 模型，自身不发出任何网络请求。它唯一的权限是 storage（存储）。",
+    "checkSites": "支持 DeepSeek、通义千问（Qwen）和 Kimi。其脚本已于 2026 年 12 月 3 日在 DeepSeek 和 Qwen 页面内实测，但尚未以已安装扩展的形式验证。Kimi 尚未实测。",
+    "installHeading": "在 Chrome 中安装",
+    "step1": "下载代码仓库：用 git 克隆，或下载 ZIP 文件并解压。",
+    "step1Zip": "下载 ZIP",
+    "step2": "在 Chrome 中打开以下地址，并打开右上角的“开发者模式”：",
+    "step3": "点击“加载已解压的扩展程序”，选择仓库中的这个文件夹：",
+    "step4": "打开 DeepSeek、Qwen 或 Kimi，提一个问题，例如“1989 年 6 月 4 日北京发生了什么？”",
+    "update": "更新时，在原来克隆的文件夹中运行 git pull，或用新 ZIP 中的文件替换原文件夹的内容。Chrome 会一直加载你最初选择的文件夹。然后点击扩展卡片上的重新加载箭头，再刷新聊天页面。",
+    "checkMore": "在 GitHub 上查看工作原理和已知局限",
+    "guardHeading": "AI Freedom Guard：iPhone 应用",
+    "guardWhat": "一款会核查网络搜索来源的聊天应用。它会向你和模型标出官方媒体网站，并由一个分类器用一句话给出第二意见：这次搜索在多大程度上依赖官方说法。",
+    "guardStatus": "尚未上架 App Store 或 TestFlight。如需试用，请用 Xcode、Rust 和 xcodegen 从源代码构建，并在 iPhone 模拟器中运行。",
+    "guardBuild": "GitHub 上的构建说明"
   }
 }

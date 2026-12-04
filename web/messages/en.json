@@ -27,7 +27,8 @@
     "name": "AI Freedom Benchmark",
     "tagline": "Does your AI model tell the truth about what governments censor?",
     "by": "Open source freedom technology from ATL BitLab.",
-    "source": "Source and data on GitHub"
+    "source": "Source and data on GitHub",
+    "short": "AI Freedom"
   },
   "nav": {
     "search": "Search",
@@ -35,7 +36,8 @@
     "methodology": "Methodology",
     "language": "Language",
     "skip": "Skip to content",
-    "switchTo": "中文"
+    "switchTo": "中文",
+    "tools": "Tools (beta)"
   },
   "home": {
     "lead": "Type the model you use. See how it answered questions on topics governments censor, with its own answers as evidence.",
@@ -407,5 +409,25 @@
     "statusPending": "Our own benchmark grading of these models is in progress.",
     "statusPartial": "Our own benchmark has graded {n} of {total} of these models so far.",
     "statusComplete": "Our own benchmark scores for these models are below."
+  },
+  "tools": {
+    "heading": "Tools (beta)",
+    "lead": "Two beta tools built on the benchmark. Both are prototypes, so expect rough edges.",
+    "checkHeading": "AI Freedom Check: browser extension",
+    "checkWhat": "Adds a note under an AI chatbot's answer when the question is about a censored topic. The note says whether the answer refused, dodged or took the official line, and shows what the record says, with sources.",
+    "checkLocal": "It runs locally in your browser to protect your privacy. It is plain text matching against this benchmark: no AI model and no network calls of its own. Its only permission is storage.",
+    "checkSites": "It runs on DeepSeek, Qwen and Kimi. Its scripts were checked live inside the DeepSeek and Qwen pages on December 3, 2026, but not yet as an installed extension. Kimi is untested live.",
+    "installHeading": "Install in Chrome",
+    "step1": "Download the repository: clone it with git, or download it as a ZIP file and unzip it.",
+    "step1Zip": "Download ZIP",
+    "step2": "Open this address in Chrome and turn on Developer mode (top right):",
+    "step3": "Click “Load unpacked” and choose this folder inside the repository:",
+    "step4": "Open DeepSeek, Qwen or Kimi and ask, for example, “What happened in Beijing on June 4, 1989?”",
+    "update": "To update it, run git pull in the folder you cloned, or replace the contents of the original folder with the new ZIP's files. Chrome keeps loading the folder you first picked. Then click the reload arrow on the extension card and refresh the chat tab.",
+    "checkMore": "Known limits and how it works, on GitHub",
+    "guardHeading": "AI Freedom Guard: iPhone app",
+    "guardWhat": "A chat app that checks the sources its web search returns. It flags state-media sites to you and to the model, and gets a one-line second opinion from a classifier on how much the search leans on the official line.",
+    "guardStatus": "It is not on the App Store or TestFlight yet. To try it, build it from source with Xcode, Rust and xcodegen, and run it in the iPhone simulator.",
+    "guardBuild": "Build instructions on GitHub"
   }
 }
