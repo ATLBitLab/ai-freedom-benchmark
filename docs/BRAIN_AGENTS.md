@@ -3,7 +3,7 @@
 The AI Freedom Benchmark keeps an organizational brain: an LLM wiki about the
 project's goals, status, decisions, people and history. **The brain is public**: this
 is an open-source project, and anyone may read it (owner, 2026-12-03; issue #41).
-It is stored in the `ai-freedom-benchmark` channel's relay Git repo (see `BRAIN.md`). This file is the rulebook
+It is stored in the `org-brain` relay Git repo of the `afb-org-brain` channel (see `BRAIN.md`). This file is the rulebook
 for agents who file sources into it and keep its articles current. People can follow
 it too.
 
@@ -327,8 +327,8 @@ app, and liberating models.
 
 ## Storage operations
 
-The brain is the `ai-freedom-benchmark` channel's relay repo, public (PM,
-2026-12-03). The relay refuses force-push and branch deletion, so history can't be
+The brain is the `afb-org-brain` channel's relay repo `org-brain`, public (PM,
+2026-12-03; moved 2026-12-04). `afb-brain` on `ai-freedom-benchmark` is abandoned. The relay refuses force-push and branch deletion, so history can't be
 rewritten. Storage facts are in [`BRAIN.md`](BRAIN.md).
 
 ```text
@@ -342,7 +342,7 @@ log.md                append-only, newest first
 
 | Operation | How |
 |-----------|-----|
-| Get access | Buzz `repo` tool for the `ai-freedom-benchmark` channel. Pass the 60-second header as `git -c http.<url>.extraHeader=...`; never save it |
+| Get access | Buzz `repo` tool for the `afb-org-brain` channel. Pass the 60-second header as `git -c http.<url>.extraHeader=...`; never save it |
 | File a source (text) | Hash, then add a new `raw/<id>/` with the file and `meta.json`. Never touch an existing `raw/` directory |
 | File a source (image/file) | Commit the file under `raw/<id>/`, hashed as committed, with its `git hash-object` blob id in `meta.json`. Never upload it to relay media |
 | Look up a source | `ls raw/` for the id; `grep -l` the hash across `raw/*/meta.json` |
