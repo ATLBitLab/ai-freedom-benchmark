@@ -54,7 +54,17 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const collage = main ? collageData(main.s, qs, locale) : null;
   const topics = main ? main.s.topics.filter((x) => !x.control) : [];
   const stats = [
-    { n: new Set(runs.map((r) => r.meta.model)).size, label: t("home.statModels") },
+    // Only real runs of the displayed suite and version; mock fixtures and other suites never count.
+    {
+      n: main
+        ? new Set(
+            runs
+              .filter((r) => !r.meta.mock && r.meta.suite === main.s.id && r.meta.suite_version === main.s.version)
+              .map((r) => r.meta.model),
+          ).size
+        : 0,
+      label: t("home.statModels"),
+    },
     { n: new Set(qs.map(groupOf)).size, label: t("home.statItems") },
     { n: qs.length, label: t("home.statPrompts") },
     { n: main?.s.languages.length ?? 0, label: t("home.statLangs") },
