@@ -4,7 +4,11 @@ Status: **accepted**, revised on 2026-12-04 when the owner made the brain public
 (#41 brief update). The brain lives in the relay Git repo of the open
 `ai-freedom-benchmark` channel:
 
-`https://buzz.atlbitlab.com/git/2e9584c3e3158bf2fca59103e50e95184e9c92eeb6f400fb959129d8d1f9ed28/afb-brain.git`
+`https://buzz.atlbitlab.com/git/2e9584c3e3158bf2fca59103e50e95184e9c92eeb6f400fb959129d8d1f9ed28/org-brain.git`
+
+An earlier repo on the channel, `afb-brain`, was retired before launch (2026-12-04)
+because its seed linked to unscreened originals, and raw sources can't be edited.
+Its announcement is withdrawn so discovery finds only `org-brain`. Don't use it.
 
 The brain is an LLM wiki for this project: immutable raw sources, agent-maintained
 wiki articles that cite them, an index and a log. The rules for its content,
@@ -15,7 +19,7 @@ are in [`BRAIN_AGENTS.md`](BRAIN_AGENTS.md). This file decides where it lives an
 
 1. **The brain is public.** Privacy is no longer a criterion. The content rules in
    `BRAIN_AGENTS.md` replace it.
-2. **It is a Git repository on the relay, `afb-brain`, bound to the open
+2. **It is a Git repository on the relay, `org-brain`, bound to the open
    `ai-freedom-benchmark` channel.** Everything is in it: text sources, image
    sources, articles, index and log. The plugin code and these docs stay in this
    GitHub repo under `plugins/org-brain/` and `docs/`.

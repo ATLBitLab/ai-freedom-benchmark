@@ -10,7 +10,7 @@ const LINK_BASE = "https://org-brain.invalid/";
 const DEFAULT_CHANNEL = "8a2bfbdf-3b65-491d-a866-95f19036ba9a"; // ai-freedom-benchmark
 // Fallback only: the plugin first asks the relay which repo is bound to the channel.
 const DEFAULT_REPO =
-  "https://buzz.atlbitlab.com/git/2e9584c3e3158bf2fca59103e50e95184e9c92eeb6f400fb959129d8d1f9ed28/afb-brain.git";
+  "https://buzz.atlbitlab.com/git/2e9584c3e3158bf2fca59103e50e95184e9c92eeb6f400fb959129d8d1f9ed28/org-brain.git";
 const REPO = /^https:\/\/[^/]+\/git\/([0-9a-f]{64})\/([A-Za-z0-9._-]{1,64})\.git$/;
 
 function loadJson(key, fallback) {
