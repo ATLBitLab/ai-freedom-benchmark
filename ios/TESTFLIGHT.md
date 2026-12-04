@@ -58,19 +58,21 @@ disagrees, set the key to `YES` and answer the questions there.
    uploads and TestFlight. Download
    the `AuthKey_<KEYID>.p8`. Apple only lets you download it once. Note the
    **Key ID** and the **Issuer ID** shown above the key list.
-4. **Store it on the Mini** (one keychain item; the .p8 never enters the repo):
+4. **Store it on the Mini.** This makes one keychain item, and the .p8 never
+   enters the repo:
 
    ```bash
-   P8=~/Downloads/AuthKey_XXXXXXXXXX.p8
-   security add-generic-password -a "$USER" -s afb-asc-api-key -w "$(python3 -I -c '
-   import base64, json, sys
-   print(json.dumps({"key_id": sys.argv[1], "issuer_id": sys.argv[2], "team_id": sys.argv[3],
-                     "p8_base64": base64.b64encode(open(sys.argv[4], "rb").read()).decode()}))
-   ' KEY_ID ISSUER_ID TEAM_ID "$P8")" && rm "$P8"
+   ios/scripts/store-asc-key.sh ~/Downloads/AuthKey_XXXXXXXXXX.p8 KEY_ID ISSUER_ID TEAM_ID
    ```
 
-   Replace `KEY_ID`, `ISSUER_ID` and `TEAM_ID`. After that, agents can upload
-   without anyone signed in to Xcode.
+   The script stores base64 of `{"key_id", "issuer_id", "team_id", "p8_base64"}`
+   as keychain item `afb-asc-api-key`. The private key never appears in a
+   process argument, because the keychain command reaches `security -i` on
+   stdin. The script then reads the item back and compares it with the .p8
+   byte for byte. It **does not delete** the .p8. When it prints `verified`,
+   delete the file yourself, or keep it in your password manager: Apple won't
+   let you download it again. After that, agents can upload without anyone
+   signed in to Xcode.
 5. **Internal testers.** In App Store Connect, go to Users and Access and
    invite each tester. They need a role on the team; the Marketing role is the
    smallest. Then go to the app → TestFlight → Internal Testing → +, create a
@@ -85,12 +87,16 @@ scripts/testflight.sh               # builds oi-kit, archives Release, uploads
 scripts/testflight.sh --no-upload   # same, but exports an .ipa to ios/build/export
 ```
 
+Any other argument (a typo, `--help`) exits with usage before any credential is read.
+
 Requirements: Xcode with its license accepted, Rust, `xcodegen`, and about 2 GB
 of free disk for the three oi-kit targets. The script reads `afb-asc-api-key`,
 writes the .p8 to a private temp directory that is deleted on exit, archives
 with `-allowProvisioningUpdates` (Xcode creates the distribution certificate
-and profile the first time), checks that the Release binary has no Debug key
-preload, then exports with `ExportOptions.plist` (upload). The build shows up
+and profile the first time), and runs `scripts/release-scan.sh` on the
+Release binary. That check fails closed: it uploads only when the scan ran and
+found no Debug key preload, and a missing binary or a failed `strings` also
+stops it (tests: `scripts/test-release-scan.sh`). Then it exports with `ExportOptions.plist` (upload). The build shows up
 under TestFlight after Apple processes it, usually in 5–30 minutes. Add it to
 the internal group if "automatic distribution" isn't on.
 
@@ -111,14 +117,13 @@ little and can be revoked on its own.
    ```
 
    This calls `POST https://openrouter.ai/api/v1/keys` with
-   `{"name", "limit", "expires_at"}`. It prints the key **once**, plus its hash.
+   `{"name", "limit", "expires_at"}`. The management key goes to curl on stdin
+   (`-H @-`), not on the command line. It prints the key **once**, plus its hash.
    Send the key to the tester privately, for example in a Buzz DM. Never post
    it in a channel or a PR.
 3. The tester opens the app, then Settings (gear) → OpenRouter API key, and
    pastes it.
-4. To revoke a key:
-   `curl -X DELETE https://openrouter.ai/api/v1/keys/<hash> -H "Authorization: Bearer $(security find-generic-password -s afb-openrouter-mgmt-key -w)"`,
-   or delete it on [openrouter.ai/settings/keys](https://openrouter.ai/settings/keys).
+4. To revoke a key: `ios/scripts/tester-key.sh --revoke <hash>`, or delete it on [openrouter.ai/settings/keys](https://openrouter.ai/settings/keys).
 
 Rough cost per turn (2026-12-04 prices): one web search about $0.007, plus the
 chat model and a fraction of a cent of JEV. A $2 cap is on the order of a
