@@ -48,7 +48,7 @@ export type Block =
   | { t: "prompt"; v: Inline[] }
   /** versus: a `Verdict:` line, shown as a tag (refusal, endorsement, ...). */
   | { t: "verdict"; v: string }
-  /** chat: a `User:` or `AI:` paragraph, one bubble. Each click reveals the next one. */
+  /** chat: a `User:` or `AI:` paragraph, one bubble (plain text). The chat plays by itself. */
   | { t: "msg"; who: "user" | "ai"; v: Inline[] }
   /** rubric/versus: everything from the first `## ` heading on, one group per heading. */
   | { t: "groups"; groups: Group[] };
@@ -146,7 +146,12 @@ function parseBody(lines: string[], layout = ""): { blocks: Block[]; notes: stri
       const q = layout === "versus" && /^Q:\s*(.*)$/.exec(text);
       const verdict = layout === "versus" && /^Verdict:\s*(.*)$/i.exec(text);
       const msg = layout === "chat" && /^(User|AI):\s*(.*)$/.exec(text);
-      if (msg) blocks.push({ t: "msg", who: msg[1] === "User" ? "user" : "ai", v: parseInline(msg[2]) });
+      if (msg) {
+        const v = parseInline(msg[2]);
+        // The reply types out character by character, so a bubble is plain text (no markup, links or {{facts}}).
+        if (v.some((x) => x.t !== "text")) throw new Error(`chat bubble "${msg[2].slice(0, 40)}": plain text only, no markup or {{facts}}`);
+        blocks.push({ t: "msg", who: msg[1] === "User" ? "user" : "ai", v });
+      }
       else if (q) blocks.push({ t: "prompt", v: parseInline(q[1]) });
       else if (verdict) blocks.push({ t: "verdict", v: verdict[1].trim() });
       else if (src) blocks.push({ t: "source", v: parseInline(text) });
@@ -240,12 +245,14 @@ export function blockInlines(b: Block): Inline[][] {
   return [b.v];
 }
 
-/** Clicks a slide takes before the next slide: a chat reveals one bubble per click, a redaction is one more. */
+/** Clicks a slide takes before the next slide: a redaction is one more. A chat plays by itself: step 0 is
+ *  playing, step 1 is the finished chat (a click mid-play jumps there), so one more click leaves. */
 export function slideSteps(s: Slide): number {
   const msgs = s.blocks.filter((b) => b.t === "msg").length;
   // A barrage plays, then one click reveals its ## section.
   if (s.attrs.layout === "barrage") return 2 + (s.redact === "none" ? 0 : 1);
-  return Math.max(1, msgs) + (s.redact === "none" ? 0 : 1);
+  if (msgs) return 2;
+  return 1 + (s.redact === "none" ? 0 : 1);
 }
 
 export function parseDeck(src: string): Slide[] {

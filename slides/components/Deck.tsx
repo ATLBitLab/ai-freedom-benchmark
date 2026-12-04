@@ -2,21 +2,22 @@
 // The deck engine: navigation (keys, clicker, click, swipe), the URL hash, fullscreen, the redaction
 // step, and presenter sync over BroadcastChannel. Slides arrive pre-rendered from the server.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { PlayCtx } from "./Play";
 
 export interface SlideMeta {
   n: number;
   redact: "lift" | "censor" | "none";
   notes: string;
   layout: string;
-  /** Clicks this slide takes (1 = none extra): a redaction is one, a chat is one per bubble. */
+  /** Clicks this slide takes (1 = none extra): a redaction is one; a chat is two (playing, then finished). */
   steps: number;
-  /** Chat bubbles revealed by clicks; under reduced motion they all show at once and take no clicks. */
+  /** A chat that plays by itself; under reduced motion it shows finished and takes no extra click. */
   reveal: boolean;
 }
 
 interface Pos {
   i: number; // 0-based slide
-  step: number; // 0 .. steps-1: chat bubbles shown so far, then the redaction step if any
+  step: number; // 0 .. steps-1: a chat's play (0 playing, 1 finished), a barrage's reveal, a redaction
 }
 
 const CHANNEL = "afb-slides";
@@ -44,7 +45,7 @@ function useFit(ref: React.RefObject<HTMLElement | null>) {
   return scale;
 }
 
-function Stage({ slides, meta, pos, className, onClick }: { slides: React.ReactNode[]; meta: SlideMeta[]; pos: Pos; className?: string; onClick?: (e: React.MouseEvent) => void }) {
+function Stage({ slides, meta, pos, className, onClick, onPlayed }: { slides: React.ReactNode[]; meta: SlideMeta[]; pos: Pos; className?: string; onClick?: (e: React.MouseEvent) => void; onPlayed?: (i: number) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const scale = useFit(ref);
   // Shrink-to-fit: if a slide's content is taller than the canvas, zoom its content down as one piece
@@ -74,17 +75,6 @@ function Stage({ slides, meta, pos, className, onClick }: { slides: React.ReactN
       live = false;
     };
   }, [pos.i, pos.step, scale]);
-  // Chat bubbles not yet revealed are invisible (opacity), so hide them from assistive tech too.
-  // Under reduced motion every bubble shows at once, so every bubble is exposed.
-  useLayoutEffect(() => {
-    const all = reduced();
-    ref.current?.querySelectorAll<HTMLElement>(".chat-msg[data-k]").forEach((el) => {
-      const hidden = !all && Number(el.dataset.k) > pos.step;
-      el.toggleAttribute("inert", hidden);
-      if (hidden) el.setAttribute("aria-hidden", "true");
-      else el.removeAttribute("aria-hidden");
-    });
-  }, [pos.i, pos.step]);
   return (
     <div className={`deck-box${className ? ` ${className}` : ""}`}>
       <div ref={ref} className="deck-stage" style={{ transform: `translate(-50%, -50%) scale(${scale})`, visibility: scale ? "visible" : "hidden" }} onClick={onClick}>
@@ -100,7 +90,8 @@ function Stage({ slides, meta, pos, className, onClick }: { slides: React.ReactN
               aria-roledescription="slide"
               aria-label={`${i + 1} / ${slides.length}`}
             >
-              {s}
+              {/* Only a stage given onPlayed (the audience window) plays the chat; others show it finished. */}
+              <PlayCtx.Provider value={{ play: !!onPlayed, step: pos.step, done: () => onPlayed?.(i) }}>{s}</PlayCtx.Provider>
             </section>
           ) : null,
         )}
@@ -184,6 +175,8 @@ export function Deck({ slides, meta, presenter = false }: { slides: React.ReactN
     () => move((p) => (p.step > 0 ? { i: p.i, step: p.step - 1 } : p.i > 0 ? { i: p.i - 1, step: steps(meta[p.i - 1]) - 1 } : p)),
     [meta, move],
   );
+  // The chat finished playing by itself: move to its finished step, unless the deck has moved on.
+  const played = useCallback((i: number) => move((p) => (p.i === i && p.step === 0 ? { i, step: 1 } : p)), [move]);
   const go = useCallback((i: number) => move(() => ({ i: Math.min(Math.max(i, 0), n - 1), step: 0 })), [n, move]);
 
   const fullscreen = useCallback(() => {
@@ -256,7 +249,7 @@ export function Deck({ slides, meta, presenter = false }: { slides: React.ReactN
   if (presenter) return <Presenter slides={slides} meta={meta} pos={pos} next={next} prev={prev} />;
   return (
     <div className="deck">
-      <Stage slides={slides} meta={meta} pos={pos} onClick={onStageClick} />
+      <Stage slides={slides} meta={meta} pos={pos} onClick={onStageClick} onPlayed={played} />
       <div className="deck-help" aria-live="polite">
         <span>{pos.i + 1} / {n}</span>
         <button type="button" onClick={fullscreen}>F · fullscreen</button>

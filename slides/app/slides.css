@@ -63,7 +63,6 @@ body:has(.deck), body:has(.presenter) { overflow: hidden; background: var(--ink)
 .layout-closing .kicker { color: #d9d0bd; }
 .layout-closing .wordmark, .layout-closing .wordmark-text { color: var(--paper-3); }
 .layout-closing .wm-word::before { background: var(--paper-3); }
-.layout-closing .colophon-slash { right: 14%; top: -120px; width: 22px; height: 560px; }
 .layout-closing .redact::after { background: var(--paper-3); }
 
 /* Lockup at slide scale (seal + wordmark, from the masthead). */
@@ -223,7 +222,28 @@ body:has(.deck), body:has(.presenter) { overflow: hidden; background: var(--ink)
 /* Grain on the dark slides (section, closing): light specks plus a soft mottle, like ink on rough paper.
    The light-slide grain (--grain) is dark specks, which vanish on ink. Pure SVG noise, no image assets. */
 .deck-slide { --grain-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .95 0 0 0 0 .92 0 0 0 0 .86 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); --mottle-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1920' height='1080'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .9 0 0 0 0 .86 0 0 0 0 .78 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='1920' height='1080' filter='url(%23m)'/%3E%3C/svg%3E"); }
-.layout-section, .layout-closing { background: var(--grain-dark), var(--mottle-dark) 0 0 / 1920px 1080px no-repeat, var(--ink); }
+.layout-section, .layout-closing { background: var(--mottle-dark) 0 0 / 1920px 1080px no-repeat, var(--ink); }
+/* The grain moves: one noise tile over the slide, jumping to a new offset about 12 times a second like film
+   grain. Only a transform changes, so it costs a compositor move, no per-frame noise. Only the current slide
+   is in the page, and browsers stop animations in hidden tabs. Static under reduced motion. */
+.layout-section::after, .layout-closing::after {
+  content: ""; position: absolute; inset: -220px; background: var(--grain-dark); pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .layout-section::after, .layout-closing::after { animation: grain-jump 0.8s steps(1, end) infinite; will-change: transform; }
+}
+@keyframes grain-jump {
+  0% { transform: translate(0, 0); }
+  10% { transform: translate(-97px, 61px); }
+  20% { transform: translate(53px, -149px); }
+  30% { transform: translate(-163px, -38px); }
+  40% { transform: translate(121px, 103px); }
+  50% { transform: translate(-29px, 187px); }
+  60% { transform: translate(179px, -91px); }
+  70% { transform: translate(-131px, 137px); }
+  80% { transform: translate(83px, 29px); }
+  90% { transform: translate(-61px, -181px); }
+}
 /* The footer wordmark's ink underline vanishes on ink; draw it in paper on the dark section slide. */
 .layout-section .wm-word::before { background: var(--paper-3); }
 
@@ -240,12 +260,15 @@ body:has(.deck), body:has(.presenter) { overflow: hidden; background: var(--ink)
 .bleed .deck-content > * { margin-left: auto; margin-right: auto; }
 .bleed > .kicker { position: relative; text-align: center; }
 
-/* Chat: a full-screen recreation of a chat app, one bubble per click (all at once under reduced motion). */
+/* Chat: a full-screen recreation of a chat app that plays by itself (components/ChatPlay.tsx): user bubbles
+   pop in, replies type out. Bubbles not yet reached keep their space, so nothing reflows. */
 .layout-chat { background: #1b1b1b; color: #e8e6e3; font-family: var(--font-sans); padding: 72px 150px 120px; justify-content: safe center; }
-.layout-chat .deck-content { display: flex; flex-direction: column; gap: 40px; }
-.chat-msg { --shown: clamp(0, calc(var(--step, 0) - var(--k) + 1), 1); opacity: var(--shown); transform: translateY(calc((1 - var(--shown)) * 24px)); }
-@media (prefers-reduced-motion: no-preference) { .chat-msg { transition: opacity 0.35s ease-out, transform 0.35s ease-out; } }
-@media (prefers-reduced-motion: reduce) { .chat-msg { opacity: 1; transform: none; } }
+.chat-log { display: flex; flex-direction: column; gap: 40px; }
+.chat-msg { opacity: 0; transform: translateY(24px) scale(0.98); transform-origin: right bottom; }
+.chat-msg.is-shown { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: no-preference) { .chat-msg { transition: opacity 0.3s ease-out, transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2); } }
+.chat-rest { color: transparent; }
+.chat-caret { display: inline-block; width: 0; height: 1.05em; margin-right: -3px; border-left: 3px solid #dedbd6; vertical-align: -0.15em; }
 .chat-msg p { margin: 0; max-width: none; }
 .chat-user { align-self: flex-end; max-width: 1100px; }
 .chat-user p { background: #222a38; border-radius: 22px; padding: 22px 34px; font-size: 40px; line-height: 1.3; }

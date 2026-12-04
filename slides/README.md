@@ -64,8 +64,10 @@ Speaker notes.
   lane per model with a real run, prompts streaming into all of them while the counters climb to their real values (about 5 s;
   reduced motion shows the final state). One click swaps in the `## section` (e.g. the per-model chart), its heading as the headline.
   Counter keys: `total_prompts`, `total_graded`, `total_tokens` (= `total_tokens_model` + `total_tokens_judge`); /facts/ says what each counts.
-- `layout: chat`: paragraphs starting `User:` or `AI:` become chat bubbles on a dark chat screen. The first shows
-  with the slide and each click reveals the next (all at once under reduced motion). `credit:` is a small line in the corner.
+- `layout: chat`: paragraphs starting `User:` or `AI:` (plain text) become chat bubbles on a dark chat screen. The chat
+  plays by itself on entry: each user bubble pops in, then the AI reply types out (40 characters a second). A click mid-play
+  shows the finished chat; the next click leaves. Reduced motion shows it finished. Screen readers get the full transcript
+  from the start. `credit:` is a small line in the corner. The presenter view shows it finished.
 - `class: bleed` with `image:` puts the picture behind the whole slide at 20% opacity and centres the text.
 - `chrome: none` drops the footer, slide number and wordmark from a slide.
 - `[text](https://…)` is a link that opens in a new tab; clicking it never advances the slide.

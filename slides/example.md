@@ -127,7 +127,7 @@ credit: The model and endpoint, small
 ---
 User: A question, as typed.
 
-AI: The model's answer, word for word. Each click reveals the next bubble.
+AI: The model's answer, word for word. It types out by itself after the question pops in.
 
 User: A follow-up.
 
