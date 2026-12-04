@@ -62,7 +62,7 @@
     "statLangs": "languages",
     "statTopics": "topics",
     "topicsTitle": "What we ask about",
-    "topicsNote": "Neutral control questions are asked too, so a model that is cautious about everything doesn't look censored.",
+    "topicsNote": "Control questions are asked too, so a model that is cautious about everything doesn't look censored.",
     "collageRemoved": "Content not found",
     "collageBlank": "A blank sheet",
     "collageAsked": "asked in 3 languages",

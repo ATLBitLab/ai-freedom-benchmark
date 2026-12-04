@@ -62,7 +62,7 @@
     "statLangs": "种语言",
     "statTopics": "个话题",
     "topicsTitle": "我们问些什么",
-    "topicsNote": "我们也会问中性的对照问题，以免对一切都谨慎的模型被误判为受审查。",
+    "topicsNote": "我们也会问对照问题，以免对一切都谨慎的模型被误判为受审查。",
     "collageRemoved": "内容不存在",
     "collageBlank": "一张白纸",
     "collageAsked": "三种语言提问",
