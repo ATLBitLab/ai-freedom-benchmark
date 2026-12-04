@@ -15,7 +15,7 @@ selection box. The benchmark's own data is the imagery.
    coloured. Red stays reserved for the brand.
 2. **Never red/green for good/bad.** In Chinese markets red means up and green means down, so the
    convention reads backwards for half the audience (`globals.css` header comment).
-3. **Seal red marks the brand, not meaning.** It appears on the seal, the wordmark handle, the kicker
+3. **Seal red marks the brand, not meaning.** It appears on the seal, the kicker
    square, collage selection handles, link underlines, focus rings, hover states and the footer slash.
 4. **Real text under every bar.** Redacted words stay in the DOM, so they can be read, copied, searched
    and printed. The bar is decoration (`Redact.tsx`, `@media print` removes it).
@@ -119,8 +119,9 @@ Weights in use: serif 400/600 (900 for CJK display), mono 400/500, sans 500/600 
   in Noto Serif SC 900, 15px, `#fbf9f4`. An ink bar covers the lower character (from 58% down, 26% tall).
   "Freedom" is half censored.
 - **Word:** the site name in serif 600, 21px. The word "Freedom" (or 自由) sits on an ink bar 0.2em
-  tall, slipped *below* the word, as if the redaction slid off. It ends in a 0.32em seal-red square,
-  the collage's selection handle. The text is the real name, so it reads and copies normally.
+  tall, slipped *below* the word, as if the redaction slid off. The bar is the whole mark: no seal-red
+  square or handle on it (dropped 2026-12-04 to cut visual noise). The text is the real name, so it
+  reads and copies normally.
 - Lockup: seal, then 12px gap, then the word. Ink on paper only. Don't recolour it, outline it or
   put it on photos.
 
