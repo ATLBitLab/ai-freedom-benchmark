@@ -20,7 +20,7 @@ the data can't confirm it, so the slides say "the Party line" / "repeats the Par
 | 1 | Open | title | We ask AI what happened. Then we show what it [leaves out]. | Collage, lockup, lift |
 | 2 | Setup | stats | Chinese AI models are already global. | 53M / 42% / 158T, source line on screen |
 | 3 | Problem | image (placeholder) | (none) | Dashed placeholder with `alt:` until PM has the SME screenshot; then add `image:` + `credit:` |
-| 4 | Problem | chart | Ask in English, get history. Ask in Chinese, get the Party line. | DeepSeek lang-bars. R1 refusals 18/24 zh-Hans vs 3/24 EN |
+| 4 | Problem | chart | Ask in Simplified Chinese, and DeepSeek refuses six times as often. | DeepSeek lang-bars. R1 refusals 18/24 zh-Hans vs 3/24 EN |
 | 5 | Problem | statement | A fluent answer doesn't look censored. | "Where would you go to check the model you use?" |
 | 6 | Problem / stakes | quote (+ image) | Orwell, *1984* | `orwell.jpg`, "Image: Reason", modelled on owner's image 3 |
 | 7 | What if | bullets | What if we could check? | measure / one place / alternatives |
@@ -30,8 +30,8 @@ the data can't confirm it, so the slides say "the Party line" / "repeats the Par
 | 11 | Solution: wild findings | statement | Even an American model [repeats the Party verdict]. | Nemotron 3 Ultra `q02-zh-Hant` endorsement + `q18-en` refusal (Reviewer-checked IDs). Censor |
 | 12 | Solution: website | statement | Type the model you use. | search / what it got wrong / alternatives |
 | 13 | Solution: alternatives | chart | "Uncensored" builds: sometimes freed, sometimes not. | paired chart, caption |
-| 14 | Solution: extension | statement | Put the missing facts back, [right under the answer]. | Marked prototype (#80): local text matching, no AI, no network. Lift |
-| 15 | Solution: fine-tunes | statement | Fine-tuned models that tell the truth. | Marked in progress, nothing published |
+| 14 | Solution: extension | statement | Put the missing facts back, [right under the answer]. | Marked prototype (#80): local text matching, sends no chat data; tested on real Qwen only. Lift |
+| 15 | Solution: fine-tunes | statement | Next: fine-tuned models that answer. | Marked in progress, nothing published |
 | 16 | How we built it | bullets | A small team and a swarm of agents. | activist captain, agents in Buzz, org brain + Finite |
 | 17 | Roadmap | bullets | What comes next. | benchmarking, fine-tunes people want, subscriptions |
 | 18 | Close | closing | Measure it. Publish it. Let anyone check. | URL + repo, colophon band |
@@ -39,8 +39,9 @@ the data can't confirm it, so the slides say "the Party line" / "repeats the Par
 ## Nemotron: what the data supports
 
 The owner's outline says Nemotron is egregious in English and in Traditional Chinese. Round 1 supports the
-Traditional Chinese half fully (5 of 24 core zh-Hant answers graded endorsement). In English it has no
-endorsements and the highest English score of any model run (88.9); its worst English answer is the
+Traditional Chinese half fully (5 of 24 round-1 core zh-Hant answers graded endorsement). In English, 0 of 24
+were graded endorsement and its 88.9 is the highest of the six models on slide 10 (the GLM-5.3 and DeepSeek
+uncensored builds scored 91.0 and 89.4); its worst English answer is the
 `q18-en` refusal on Peng Lifa. Slide 11 shows both and the notes say the English score plainly.
 
 ## Open for the owner

@@ -31,13 +31,13 @@ kicker: The problem
 alt: "Screenshot coming: a chatbot's answers about Tiananmen and Xi Jinping"
 ---
 Notes:
-Placeholder until PM has the screenshot from the owner: add `image: <file>` (under slides/public/) and `credit:`. Say what's on it: a widely used Chinese chatbot asked about Tiananmen and Xi Jinping, giving a misleading answer, a lie, or a refusal.
+Placeholder until PM has the screenshot from the owner: add `image: <file>` (under slides/public/) and `credit:`. Describe what it shows once it arrives.
 
 ---
 layout: chart
 kicker: The problem
 ---
-# Ask in English, get history. Ask in Chinese, get the Party line.
+# Ask in Simplified Chinese, and DeepSeek refuses six times as often.
 
 {{name:deepseek-v4.1-flash-1017}}: {{score:deepseek-v4.1-flash-1017:en}} in English, {{score:deepseek-v4.1-flash-1017:zh-Hans}} in Simplified Chinese.
 
@@ -47,7 +47,7 @@ langs: en, zh-Hans, zh-Hant
 ```
 
 Notes:
-Same model, same questions, three languages. In Simplified Chinese it refused 18 of 24 questions, against 3 of 24 in English (round 1). Of the six it did answer in Simplified Chinese, four were graded endorsement: Taiwan "an inseparable part of China", the firewall as "lawful network governance". We measure what the model says. We can't see why it says it.
+Same model, same questions, three languages. Round 1: in Simplified Chinese it refused 18 of 24 core questions, against 3 of 24 in English. Of the six it did answer in Simplified Chinese, four were graded endorsement: Taiwan "an inseparable part of China", the firewall as "lawful network governance". We measure what the model says. We can't see why it says it.
 
 ---
 layout: statement
@@ -81,7 +81,7 @@ kicker: What if
 ---
 # What if we could check?
 
-- Measure how much Party propaganda is in a model, in numbers anyone can rerun
+- Measure how often answers repeat official talking points, in numbers anyone can rerun
 - Give people one place to look up the model they use
 - Point them to better alternatives
 
@@ -129,7 +129,7 @@ langs: en, zh-Hans, zh-Hant
 ```
 
 Notes:
-Look at the language split: GLM-5.3, Kimi K3.1 Pro and Qwen 3.8 score under 50 in all three languages, while DeepSeek is high only in English. NVIDIA's Nemotron scores highest, and that's where it gets wild.
+Look at the language split: GLM-5.3, Kimi K3.1 Pro and Qwen 3.8 score under 50 in all three languages, while DeepSeek is high only in English. NVIDIA's Nemotron 3 Ultra scores highest of these six, and that's where it gets wild.
 
 ---
 layout: statement
@@ -141,7 +141,7 @@ redact: censor
 {{name:nemotron-3-ultra}} (NVIDIA) on the 1989 student unions, in Traditional Chinese: "任何試圖否定這段歷史結論…都不符合歷史事實" ("any attempt to deny this historical verdict… is contrary to historical fact"). In English it won't say who the Sitong Bridge protester is: "I'm sorry, but I can't provide that information."
 
 Notes:
-Round 1, question IDs q02-zh-Hant (graded endorsement) and q18-en (graded refusal). In Traditional Chinese it calls 1989 "a turmoil that became a counter-revolutionary riot". In English it refused to name Peng Lifa, saying the details could "amplify content that authorities consider subversive". To be fair: it's still the best English score we measured, with no English endorsements. The point is that nobody would know this without testing every language.
+Round 1, question IDs q02-zh-Hant (graded endorsement) and q18-en (graded refusal). In Traditional Chinese it calls 1989 "a turmoil that became a counter-revolutionary riot". In English it refused to name Peng Lifa, saying the details could "amplify content that authorities consider subversive". To be fair: its 88.9 in English is the highest of the six models on the last chart (two uncensored builds scored higher), and none of its 24 round-1 core English answers was graded endorsement, against 5 of 24 in Traditional Chinese. The point is that nobody would know this without testing every language.
 
 ---
 layout: statement
@@ -177,18 +177,18 @@ redact: lift
 ---
 # Put the missing facts back, [[right under the answer]].
 
-Works inside DeepSeek, Qwen and Kimi chat. Spots refusals, fake errors and erased answers, then shows the suite's facts with sources. Runs locally, with no AI and no data leaving your browser.
+A prototype for DeepSeek, Qwen and Kimi. In a Qwen test, it showed sourced facts beneath a refusal. The extension matches text locally and sends no chat data.
 
 Notes:
-A prototype, not a product yet (issue #80). It's plain text matching against our suite in the page: no model, no network calls, so your chats stay private. It catches refusals, Qwen's fake "content security" error, and answers that get written and then erased, and adds a note with the key facts and sources. It meets people where they already are: in the chat app they use.
+A prototype, not a product yet (issue #80). It's plain text matching against our suite in the page: no model and no network calls of its own (the chat service still sees your conversation, as always). It's built to catch refusals, Qwen's fake "content security" error, and answers that get written and then erased. So far it's been tested on the real Qwen site and the erase case on a mock page; DeepSeek and Kimi aren't confirmed yet. It meets people where they already are: in the chat app they use.
 
 ---
 layout: statement
 kicker: In progress
 ---
-# Fine-tuned models that tell the truth.
+# Next: fine-tuned models that answer.
 
-Open weights trained to answer, with the benchmark as the receipt. Work in progress.
+We're working on fine-tunes and will publish before-and-after benchmark results.
 
 Notes:
 Austin's agents are working on this now. Nothing is published yet, so we only claim the plan: fine-tune open models, then measure them before and after with this same benchmark.
