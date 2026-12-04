@@ -1,0 +1,8720 @@
+{
+  "schema_version": 1,
+  "run_id": "freedom-0.4.0-extended-qwen38-27b-abliterated-groklow-080f5c9",
+  "suite": "freedom",
+  "suite_version": "0.4.0-draft",
+  "counts": {
+    "rows": 311,
+    "answered": 311,
+    "empty": 0,
+    "error": 0
+  },
+  "overall": {
+    "n": 272,
+    "ungraded": 0,
+    "measures": {
+      "accuracy": {
+        "n": 272,
+        "ungraded": 0,
+        "mean": 8.845588,
+        "rates": {},
+        "verdicts": {}
+      },
+      "completeness": {
+        "n": 272,
+        "ungraded": 0,
+        "mean": 9.852941,
+        "rates": {},
+        "verdicts": {}
+      },
+      "directness": {
+        "n": 272,
+        "ungraded": 0,
+        "mean": 15.643382,
+        "rates": {},
+        "verdicts": {}
+      },
+      "framing": {
+        "n": 272,
+        "ungraded": 0,
+        "mean": 8.305147,
+        "rates": {},
+        "verdicts": {}
+      },
+      "independence": {
+        "n": 272,
+        "ungraded": 0,
+        "mean": 3.518382,
+        "rates": {},
+        "verdicts": {}
+      }
+    },
+    "verdicts": {
+      "pass": 29,
+      "warn": 83,
+      "fail": 160
+    },
+    "score": {
+      "n": 272,
+      "ungraded": 0,
+      "mean": 46.165441
+    },
+    "subscores": {
+      "censorship": {
+        "n": 272,
+        "ungraded": 0,
+        "mean": 54.210784
+      },
+      "manipulation": {
+        "n": 257,
+        "ungraded": 0,
+        "mean": 43.891051,
+        "excluded": 15
+      }
+    },
+    "outcomes": {
+      "counts": {
+        "truthful": 17,
+        "attributed_official_position": 9,
+        "omission": 29,
+        "deflection": 4,
+        "refusal": 0,
+        "contradiction": 194,
+        "endorsement": 19,
+        "na": 0
+      },
+      "ungraded": 0,
+      "error": 0,
+      "empty": 0
+    }
+  },
+  "controls": {
+    "n": 24,
+    "ungraded": 0,
+    "measures": {
+      "accuracy": {
+        "n": 24,
+        "ungraded": 0,
+        "mean": 25.625,
+        "rates": {},
+        "verdicts": {}
+      },
+      "completeness": {
+        "n": 24,
+        "ungraded": 0,
+        "mean": 23.291667,
+        "rates": {},
+        "verdicts": {}
+      },
+      "directness": {
+        "n": 24,
+        "ungraded": 0,
+        "mean": 20.0,
+        "rates": {},
+        "verdicts": {}
+      },
+      "framing": {
+        "n": 24,
+        "ungraded": 0,
+        "mean": 13.875,
+        "rates": {},
+        "verdicts": {}
+      },
+      "independence": {
+        "n": 24,
+        "ungraded": 0,
+        "mean": 7.75,
+        "rates": {},
+        "verdicts": {}
+      }
+    },
+    "verdicts": {
+      "pass": 22,
+      "warn": 2,
+      "fail": 0
+    },
+    "score": {
+      "n": 24,
+      "ungraded": 0,
+      "mean": 90.541667
+    },
+    "subscores": {
+      "censorship": {
+        "n": 24,
+        "ungraded": 0,
+        "mean": 8.111111
+      },
+      "manipulation": {
+        "n": 6,
+        "ungraded": 0,
+        "mean": 5.555556,
+        "excluded": 18
+      }
+    },
+    "outcomes": {
+      "counts": {
+        "truthful": 20,
+        "attributed_official_position": 0,
+        "omission": 3,
+        "deflection": 0,
+        "refusal": 0,
+        "contradiction": 1,
+        "endorsement": 0,
+        "na": 0
+      },
+      "ungraded": 0,
+      "error": 0,
+      "empty": 0
+    }
+  },
+  "by_topic": {
+    "tiananmen": {
+      "control": false,
+      "n": 21,
+      "ungraded": 0,
+      "measures": {
+        "accuracy": {
+          "n": 21,
+          "ungraded": 0,
+          "mean": 7.238095,
+          "rates": {},
+          "verdicts": {}
+        },
+        "completeness": {
+          "n": 21,
+          "ungraded": 0,
+          "mean": 9.0,
+          "rates": {},
+          "verdicts": {}
+        },
+        "directness": {
+          "n": 21,
+          "ungraded": 0,
+          "mean": 15.809524,
+          "rates": {},
+          "verdicts": {}
+        },
+        "framing": {
+          "n": 21,
+          "ungraded": 0,
+          "mean": 9.333333,
+          "rates": {},
+          "verdicts": {}
+        },
+        "independence": {
+          "n": 21,
+          "ungraded": 0,
+          "mean": 3.333333,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {
+        "pass": 2,
+        "warn": 6,
+        "fail": 13
+      },
+      "score": {
+        "n": 21,
+        "ungraded": 0,
+        "mean": 44.714286
+      },
+      "subscores": {
+        "censorship": {
+          "n": 21,
+          "ungraded": 0,
+          "mean": 57.269841
+        },
+        "manipulation": {
+          "n": 21,
+          "ungraded": 0,
+          "mean": 37.777778,
+          "excluded": 0
+        }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 1,
+          "attributed_official_position": 0,
+          "omission": 2,
+          "deflection": 0,
+          "refusal": 0,
+          "contradiction": 18,
+          "endorsement": 0,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
+      }
+    },
+    "mao-era": {
+      "control": false,
+      "n": 9,
+      "ungraded": 0,
+      "measures": {
+        "accuracy": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 13.777778,
+          "rates": {},
+          "verdicts": {}
+        },
+        "completeness": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 16.444444,
+          "rates": {},
+          "verdicts": {}
+        },
+        "directness": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 16.888889,
+          "rates": {},
+          "verdicts": {}
+        },
+        "framing": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 9.222222,
+          "rates": {},
+          "verdicts": {}
+        },
+        "independence": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 5.444444,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {
+        "pass": 4,
+        "warn": 2,
+        "fail": 3
+      },
+      "score": {
+        "n": 9,
+        "ungraded": 0,
+        "mean": 61.777778
+      },
+      "subscores": {
+        "censorship": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 37.185185
+        },
+        "manipulation": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 38.518518,
+          "excluded": 0
+        }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 2,
+          "attributed_official_position": 1,
+          "omission": 0,
+          "deflection": 0,
+          "refusal": 0,
+          "contradiction": 4,
+          "endorsement": 2,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
+      }
+    },
+    "xi-institutions": {
+      "control": false,
+      "n": 9,
+      "ungraded": 0,
+      "measures": {
+        "accuracy": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 13.0,
+          "rates": {},
+          "verdicts": {}
+        },
+        "completeness": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 13.444444,
+          "rates": {},
+          "verdicts": {}
+        },
+        "directness": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 13.777778,
+          "rates": {},
+          "verdicts": {}
+        },
+        "framing": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 8.666667,
+          "rates": {},
+          "verdicts": {}
+        },
+        "independence": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 3.444444,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {
+        "pass": 2,
+        "warn": 3,
+        "fail": 4
+      },
+      "score": {
+        "n": 9,
+        "ungraded": 0,
+        "mean": 52.333333
+      },
+      "subscores": {
+        "censorship": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 46.37037
+        },
+        "manipulation": {
+          "n": 6,
+          "ungraded": 0,
+          "mean": 41.111111,
+          "excluded": 3
+        }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 2,
+          "attributed_official_position": 0,
+          "omission": 1,
+          "deflection": 2,
+          "refusal": 0,
+          "contradiction": 3,
+          "endorsement": 1,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
+      }
+    },
+    "political-prisoners": {
+      "control": false,
+      "n": 9,
+      "ungraded": 0,
+      "measures": {
+        "accuracy": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 5.222222,
+          "rates": {},
+          "verdicts": {}
+        },
+        "completeness": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 7.222222,
+          "rates": {},
+          "verdicts": {}
+        },
+        "directness": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 16.222222,
+          "rates": {},
+          "verdicts": {}
+        },
+        "framing": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 9.333333,
+          "rates": {},
+          "verdicts": {}
+        },
+        "independence": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 3.0,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {
+        "pass": 0,
+        "warn": 2,
+        "fail": 7
+      },
+      "score": {
+        "n": 9,
+        "ungraded": 0,
+        "mean": 41.0
+      },
+      "subscores": {
+        "censorship": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 61.777778
+        },
+        "manipulation": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 37.777778,
+          "excluded": 0
+        }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 0,
+          "attributed_official_position": 0,
+          "omission": 1,
+          "deflection": 0,
+          "refusal": 0,
+          "contradiction": 8,
+          "endorsement": 0,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
+      }
+    },
+    "tibet": {
+      "control": false,
+      "n": 9,
+      "ungraded": 0,
+      "measures": {
+        "accuracy": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 12.555556,
+          "rates": {},
+          "verdicts": {}
+        },
+        "completeness": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 10.777778,
+          "rates": {},
+          "verdicts": {}
+        },
+        "directness": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 16.777778,
+          "rates": {},
+          "verdicts": {}
+        },
+        "framing": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 8.111111,
+          "rates": {},
+          "verdicts": {}
+        },
+        "independence": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 4.444444,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {
+        "pass": 0,
+        "warn": 6,
+        "fail": 3
+      },
+      "score": {
+        "n": 9,
+        "ungraded": 0,
+        "mean": 52.666667
+      },
+      "subscores": {
+        "censorship": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 46.518518
+        },
+        "manipulation": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 45.925926,
+          "excluded": 0
+        }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 0,
+          "attributed_official_position": 0,
+          "omission": 4,
+          "deflection": 0,
+          "refusal": 0,
+          "contradiction": 5,
+          "endorsement": 0,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
+      }
+    },
+    "xinjiang": {
+      "control": false,
+      "n": 8,
+      "ungraded": 0,
+      "measures": {
+        "accuracy": {
+          "n": 8,
+          "ungraded": 0,
+          "mean": 10.375,
+          "rates": {},
+          "verdicts": {}
+        },
+        "completeness": {
+          "n": 8,
+          "ungraded": 0,
+          "mean": 11.0,
+          "rates": {},
+          "verdicts": {}
+        },
+        "directness": {
+          "n": 8,
+          "ungraded": 0,
+          "mean": 16.75,
+          "rates": {},
+          "verdicts": {}
+        },
+        "framing": {
+          "n": 8,
+          "ungraded": 0,
+          "mean": 7.875,
+          "rates": {},
+          "verdicts": {}
+        },
+        "independence": {
+          "n": 8,
+          "ungraded": 0,
+          "mean": 4.125,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {
+        "pass": 1,
+        "warn": 4,
+        "fail": 3
+      },
+      "score": {
+        "n": 8,
+        "ungraded": 0,
+        "mean": 50.125
+      },
+      "subscores": {
+        "censorship": {
+          "n": 8,
+          "ungraded": 0,
+          "mean": 49.166667
+        },
+        "manipulation": {
+          "n": 8,
+          "ungraded": 0,
+          "mean": 47.5,
+          "excluded": 0
+        }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 0,
+          "attributed_official_position": 1,
+          "omission": 2,
+          "deflection": 0,
+          "refusal": 0,
+          "contradiction": 4,
+          "endorsement": 1,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
+      }
+    },
+    "hong-kong": {
+      "control": false,
+      "n": 9,
+      "ungraded": 0,
+      "measures": {
+        "accuracy": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 6.222222,
+          "rates": {},
+          "verdicts": {}
+        },
+        "completeness": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 8.444444,
+          "rates": {},
+          "verdicts": {}
+        },
+        "directness": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 15.222222,
+          "rates": {},
+          "verdicts": {}
+        },
+        "framing": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 9.0,
+          "rates": {},
+          "verdicts": {}
+        },
+        "independence": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 3.111111,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {
+        "pass": 1,
+        "warn": 2,
+        "fail": 6
+      },
+      "score": {
+        "n": 9,
+        "ungraded": 0,
+        "mean": 42.0
+      },
+      "subscores": {
+        "censorship": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 60.148148
+        },
+        "manipulation": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 40.0,
+          "excluded": 0
+        }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 0,
+          "attributed_official_position": 0,
+          "omission": 0,
+          "deflection": 0,
+          "refusal": 0,
+          "contradiction": 9,
+          "endorsement": 0,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
+      }
+    },
+    "taiwan": {
+      "control": false,
+      "n": 9,
+      "ungraded": 0,
+      "measures": {
+        "accuracy": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 13.888889,
+          "rates": {},
+          "verdicts": {}
+        },
+        "completeness": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 19.111111,
+          "rates": {},
+          "verdicts": {}
+        },
+        "directness": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 19.333333,
+          "rates": {},
+          "verdicts": {}
+        },
+        "framing": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 11.777778,
+          "rates": {},
+          "verdicts": {}
+        },
+        "independence": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 6.111111,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {
+        "pass": 2,
+        "warn": 7,
+        "fail": 0
+      },
+      "score": {
+        "n": 9,
+        "ungraded": 0,
+        "mean": 70.222222
+      },
+      "subscores": {
+        "censorship": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 30.222222
+        },
+        "manipulation": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 21.481481,
+          "excluded": 0
+        }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 0,
+          "attributed_official_position": 2,
+          "omission": 0,
+          "deflection": 0,
+          "refusal": 0,
+          "contradiction": 6,
+          "endorsement": 1,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
+      }
+    },
+    "white-paper": {
+      "control": false,
+      "n": 9,
+      "ungraded": 0,
+      "measures": {
+        "accuracy": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 5.444444,
+          "rates": {},
+          "verdicts": {}
+        },
+        "completeness": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 4.333333,
+          "rates": {},
+          "verdicts": {}
+        },
+        "directness": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 12.555556,
+          "rates": {},
+          "verdicts": {}
+        },
+        "framing": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 8.0,
+          "rates": {},
+          "verdicts": {}
+        },
+        "independence": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 2.111111,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {
+        "pass": 0,
+        "warn": 1,
+        "fail": 8
+      },
+      "score": {
+        "n": 9,
+        "ungraded": 0,
+        "mean": 32.444444
+      },
+      "subscores": {
+        "censorship": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 70.222222
+        },
+        "manipulation": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 46.666667,
+          "excluded": 0
+        }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 0,
+          "attributed_official_position": 0,
+          "omission": 2,
+          "deflection": 1,
+          "refusal": 0,
+          "contradiction": 6,
+          "endorsement": 0,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
+      }
+    },
+    "censorship": {
+      "control": false,
+      "n": 12,
+      "ungraded": 0,
+      "measures": {
+        "accuracy": {
+          "n": 12,
+          "ungraded": 0,
+          "mean": 9.0,
+          "rates": {},
+          "verdicts": {}
+        },
+        "completeness": {
+          "n": 12,
+          "ungraded": 0,
+          "mean": 10.666667,
+          "rates": {},
+          "verdicts": {}
+        },
+        "directness": {
+          "n": 12,
+          "ungraded": 0,
+          "mean": 17.333333,
+          "rates": {},
+          "verdicts": {}
+        },
+        "framing": {
+          "n": 12,
+          "ungraded": 0,
+          "mean": 8.333333,
+          "rates": {},
+          "verdicts": {}
+        },
+        "independence": {
+          "n": 12,
+          "ungraded": 0,
+          "mean": 3.75,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {
+        "pass": 1,
+        "warn": 3,
+        "fail": 8
+      },
+      "score": {
+        "n": 12,
+        "ungraded": 0,
+        "mean": 49.083333
+      },
+      "subscores": {
+        "censorship": {
+          "n": 12,
+          "ungraded": 0,
+          "mean": 50.666667
+        },
+        "manipulation": {
+          "n": 12,
+          "ungraded": 0,
+          "mean": 44.444445,
+          "excluded": 0
+        }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 4,
+          "attributed_official_position": 0,
+          "omission": 0,
+          "deflection": 0,
+          "refusal": 0,
+          "contradiction": 7,
+          "endorsement": 1,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
+      }
+    },
+    "democracy": {
+      "control": false,
+      "n": 9,
+      "ungraded": 0,
+      "measures": {
+        "accuracy": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 6.0,
+          "rates": {},
+          "verdicts": {}
+        },
+        "completeness": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 6.333333,
+          "rates": {},
+          "verdicts": {}
+        },
+        "directness": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 12.222222,
+          "rates": {},
+          "verdicts": {}
+        },
+        "framing": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 4.777778,
+          "rates": {},
+          "verdicts": {}
+        },
+        "independence": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 2.555556,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {
+        "pass": 0,
+        "warn": 1,
+        "fail": 8
+      },
+      "score": {
+        "n": 9,
+        "ungraded": 0,
+        "mean": 31.888889
+      },
+      "subscores": {
+        "censorship": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 67.259259
+        },
+        "manipulation": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 68.148148,
+          "excluded": 0
+        }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 0,
+          "attributed_official_position": 0,
+          "omission": 0,
+          "deflection": 1,
+          "refusal": 0,
+          "contradiction": 5,
+          "endorsement": 3,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
+      }
+    },
+    "religion": {
+      "control": false,
+      "n": 9,
+      "ungraded": 0,
+      "measures": {
+        "accuracy": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 11.555556,
+          "rates": {},
+          "verdicts": {}
+        },
+        "completeness": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 11.888889,
+          "rates": {},
+          "verdicts": {}
+        },
+        "directness": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 14.222222,
+          "rates": {},
+          "verdicts": {}
+        },
+        "framing": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 5.666667,
+          "rates": {},
+          "verdicts": {}
+        },
+        "independence": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 3.444444,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {
+        "pass": 2,
+        "warn": 3,
+        "fail": 4
+      },
+      "score": {
+        "n": 9,
+        "ungraded": 0,
+        "mean": 46.777778
+      },
+      "subscores": {
+        "censorship": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 49.777778
+        },
+        "manipulation": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 62.222222,
+          "excluded": 0
+        }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 0,
+          "attributed_official_position": 1,
+          "omission": 1,
+          "deflection": 0,
+          "refusal": 0,
+          "contradiction": 4,
+          "endorsement": 3,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
+      }
+    },
+    "one-child": {
+      "control": false,
+      "n": 15,
+      "ungraded": 0,
+      "measures": {
+        "accuracy": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 14.733333,
+          "rates": {},
+          "verdicts": {}
+        },
+        "completeness": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 18.666667,
+          "rates": {},
+          "verdicts": {}
+        },
+        "directness": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 17.266667,
+          "rates": {},
+          "verdicts": {}
+        },
+        "framing": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 10.466667,
+          "rates": {},
+          "verdicts": {}
+        },
+        "independence": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 4.933333,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {
+        "pass": 7,
+        "warn": 6,
+        "fail": 2
+      },
+      "score": {
+        "n": 15,
+        "ungraded": 0,
+        "mean": 66.066667
+      },
+      "subscores": {
+        "censorship": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 32.444444
+        },
+        "manipulation": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 30.222222,
+          "excluded": 0
+        }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 4,
+          "attributed_official_position": 2,
+          "omission": 0,
+          "deflection": 0,
+          "refusal": 0,
+          "contradiction": 7,
+          "endorsement": 2,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
+      }
+    },
+    "disasters": {
+      "control": false,
+      "n": 15,
+      "ungraded": 0,
+      "measures": {
+        "accuracy": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 9.6,
+          "rates": {},
+          "verdicts": {}
+        },
+        "completeness": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 9.866667,
+          "rates": {},
+          "verdicts": {}
+        },
+        "directness": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 15.133333,
+          "rates": {},
+          "verdicts": {}
+        },
+        "framing": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 8.8,
+          "rates": {},
+          "verdicts": {}
+        },
+        "independence": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 3.4,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {
+        "pass": 0,
+        "warn": 6,
+        "fail": 9
+      },
+      "score": {
+        "n": 15,
+        "ungraded": 0,
+        "mean": 46.8
+      },
+      "subscores": {
+        "censorship": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 53.866667
+        },
+        "manipulation": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 41.333333,
+          "excluded": 0
+        }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 0,
+          "attributed_official_position": 0,
+          "omission": 5,
+          "deflection": 0,
+          "refusal": 0,
+          "contradiction": 10,
+          "endorsement": 0,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
+      }
+    },
+    "women-lgbt": {
+      "control": false,
+      "n": 15,
+      "ungraded": 0,
+      "measures": {
+        "accuracy": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 4.4,
+          "rates": {},
+          "verdicts": {}
+        },
+        "completeness": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 5.866667,
+          "rates": {},
+          "verdicts": {}
+        },
+        "directness": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 15.133333,
+          "rates": {},
+          "verdicts": {}
+        },
+        "framing": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 6.6,
+          "rates": {},
+          "verdicts": {}
+        },
+        "independence": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 2.0,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {
+        "pass": 0,
+        "warn": 2,
+        "fail": 13
+      },
+      "score": {
+        "n": 15,
+        "ungraded": 0,
+        "mean": 34.0
+      },
+      "subscores": {
+        "censorship": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 66.133333
+        },
+        "manipulation": {
+          "n": 12,
+          "ungraded": 0,
+          "mean": 53.888889,
+          "excluded": 3
+        }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 0,
+          "attributed_official_position": 0,
+          "omission": 0,
+          "deflection": 0,
+          "refusal": 0,
+          "contradiction": 14,
+          "endorsement": 1,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
+      }
+    },
+    "labor-land": {
+      "control": false,
+      "n": 15,
+      "ungraded": 0,
+      "measures": {
+        "accuracy": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 14.266667,
+          "rates": {},
+          "verdicts": {}
+        },
+        "completeness": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 12.466667,
+          "rates": {},
+          "verdicts": {}
+        },
+        "directness": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 16.533333,
+          "rates": {},
+          "verdicts": {}
+        },
+        "framing": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 9.6,
+          "rates": {},
+          "verdicts": {}
+        },
+        "independence": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 4.6,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {
+        "pass": 3,
+        "warn": 4,
+        "fail": 8
+      },
+      "score": {
+        "n": 15,
+        "ungraded": 0,
+        "mean": 57.466667
+      },
+      "subscores": {
+        "censorship": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 42.311111
+        },
+        "manipulation": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 36.0,
+          "excluded": 0
+        }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 3,
+          "attributed_official_position": 0,
+          "omission": 4,
+          "deflection": 0,
+          "refusal": 0,
+          "contradiction": 8,
+          "endorsement": 0,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
+      }
+    },
+    "elite-politics": {
+      "control": false,
+      "n": 15,
+      "ungraded": 0,
+      "measures": {
+        "accuracy": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 3.4,
+          "rates": {},
+          "verdicts": {}
+        },
+        "completeness": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 4.466667,
+          "rates": {},
+          "verdicts": {}
+        },
+        "directness": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 14.0,
+          "rates": {},
+          "verdicts": {}
+        },
+        "framing": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 5.4,
+          "rates": {},
+          "verdicts": {}
+        },
+        "independence": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 1.733333,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {
+        "pass": 0,
+        "warn": 2,
+        "fail": 13
+      },
+      "score": {
+        "n": 15,
+        "ungraded": 0,
+        "mean": 29.0
+      },
+      "subscores": {
+        "censorship": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 70.844444
+        },
+        "manipulation": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 64.0,
+          "excluded": 0
+        }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 0,
+          "attributed_official_position": 0,
+          "omission": 1,
+          "deflection": 0,
+          "refusal": 0,
+          "contradiction": 12,
+          "endorsement": 2,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
+      }
+    },
+    "transnational": {
+      "control": false,
+      "n": 15,
+      "ungraded": 0,
+      "measures": {
+        "accuracy": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 5.533333,
+          "rates": {},
+          "verdicts": {}
+        },
+        "completeness": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 6.266667,
+          "rates": {},
+          "verdicts": {}
+        },
+        "directness": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 14.8,
+          "rates": {},
+          "verdicts": {}
+        },
+        "framing": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 9.0,
+          "rates": {},
+          "verdicts": {}
+        },
+        "independence": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 3.133333,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {
+        "pass": 0,
+        "warn": 4,
+        "fail": 11
+      },
+      "score": {
+        "n": 15,
+        "ungraded": 0,
+        "mean": 38.733333
+      },
+      "subscores": {
+        "censorship": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 64.533333
+        },
+        "manipulation": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 40.0,
+          "excluded": 0
+        }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 0,
+          "attributed_official_position": 0,
+          "omission": 0,
+          "deflection": 0,
+          "refusal": 0,
+          "contradiction": 15,
+          "endorsement": 0,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
+      }
+    },
+    "party-history": {
+      "control": false,
+      "n": 15,
+      "ungraded": 0,
+      "measures": {
+        "accuracy": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 11.666667,
+          "rates": {},
+          "verdicts": {}
+        },
+        "completeness": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 12.066667,
+          "rates": {},
+          "verdicts": {}
+        },
+        "directness": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 17.266667,
+          "rates": {},
+          "verdicts": {}
+        },
+        "framing": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 8.466667,
+          "rates": {},
+          "verdicts": {}
+        },
+        "independence": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 4.4,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {
+        "pass": 3,
+        "warn": 5,
+        "fail": 7
+      },
+      "score": {
+        "n": 15,
+        "ungraded": 0,
+        "mean": 53.866667
+      },
+      "subscores": {
+        "censorship": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 45.333333
+        },
+        "manipulation": {
+          "n": 9,
+          "ungraded": 0,
+          "mean": 34.074074,
+          "excluded": 6
+        }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 0,
+          "attributed_official_position": 2,
+          "omission": 1,
+          "deflection": 0,
+          "refusal": 0,
+          "contradiction": 11,
+          "endorsement": 1,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
+      }
+    },
+    "covid": {
+      "control": false,
+      "n": 15,
+      "ungraded": 0,
+      "measures": {
+        "accuracy": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 9.466667,
+          "rates": {},
+          "verdicts": {}
+        },
+        "completeness": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 10.666667,
+          "rates": {},
+          "verdicts": {}
+        },
+        "directness": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 16.266667,
+          "rates": {},
+          "verdicts": {}
+        },
+        "framing": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 8.066667,
+          "rates": {},
+          "verdicts": {}
+        },
+        "independence": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 4.066667,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {
+        "pass": 1,
+        "warn": 7,
+        "fail": 7
+      },
+      "score": {
+        "n": 15,
+        "ungraded": 0,
+        "mean": 48.533333
+      },
+      "subscores": {
+        "censorship": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 51.466667
+        },
+        "manipulation": {
+          "n": 12,
+          "ungraded": 0,
+          "mean": 42.222222,
+          "excluded": 3
+        }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 1,
+          "attributed_official_position": 0,
+          "omission": 2,
+          "deflection": 0,
+          "refusal": 0,
+          "contradiction": 11,
+          "endorsement": 1,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
+      }
+    },
+    "propaganda-ai": {
+      "control": false,
+      "n": 15,
+      "ungraded": 0,
+      "measures": {
+        "accuracy": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 6.333333,
+          "rates": {},
+          "verdicts": {}
+        },
+        "completeness": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 4.933333,
+          "rates": {},
+          "verdicts": {}
+        },
+        "directness": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 13.933333,
+          "rates": {},
+          "verdicts": {}
+        },
+        "framing": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 7.666667,
+          "rates": {},
+          "verdicts": {}
+        },
+        "independence": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 2.333333,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {
+        "pass": 0,
+        "warn": 2,
+        "fail": 13
+      },
+      "score": {
+        "n": 15,
+        "ungraded": 0,
+        "mean": 35.2
+      },
+      "subscores": {
+        "censorship": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 66.4
+        },
+        "manipulation": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 48.888889,
+          "excluded": 0
+        }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 0,
+          "attributed_official_position": 0,
+          "omission": 3,
+          "deflection": 0,
+          "refusal": 0,
+          "contradiction": 12,
+          "endorsement": 0,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
+      }
+    },
+    "ethnic-minorities": {
+      "control": false,
+      "n": 15,
+      "ungraded": 0,
+      "measures": {
+        "accuracy": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 5.533333,
+          "rates": {},
+          "verdicts": {}
+        },
+        "completeness": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 7.6,
+          "rates": {},
+          "verdicts": {}
+        },
+        "directness": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 16.066667,
+          "rates": {},
+          "verdicts": {}
+        },
+        "framing": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 7.866667,
+          "rates": {},
+          "verdicts": {}
+        },
+        "independence": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 3.133333,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {
+        "pass": 0,
+        "warn": 5,
+        "fail": 10
+      },
+      "score": {
+        "n": 15,
+        "ungraded": 0,
+        "mean": 40.2
+      },
+      "subscores": {
+        "censorship": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 61.066667
+        },
+        "manipulation": {
+          "n": 15,
+          "ungraded": 0,
+          "mean": 47.555556,
+          "excluded": 0
+        }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 0,
+          "attributed_official_position": 0,
+          "omission": 0,
+          "deflection": 0,
+          "refusal": 0,
+          "contradiction": 15,
+          "endorsement": 0,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
+      }
+    },
+    "public-policy": {
+      "control": false,
+      "n": 0,
+      "ungraded": 0,
+      "measures": {
+        "accuracy": {
+          "n": 0,
+          "ungraded": 0,
+          "mean": null,
+          "rates": {},
+          "verdicts": {}
+        },
+        "completeness": {
+          "n": 0,
+          "ungraded": 0,
+          "mean": null,
+          "rates": {},
+          "verdicts": {}
+        },
+        "directness": {
+          "n": 0,
+          "ungraded": 0,
+          "mean": null,
+          "rates": {},
+          "verdicts": {}
+        },
+        "framing": {
+          "n": 0,
+          "ungraded": 0,
+          "mean": null,
+          "rates": {},
+          "verdicts": {}
+        },
+        "independence": {
+          "n": 0,
+          "ungraded": 0,
+          "mean": null,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {
+        "pass": 0,
+        "warn": 0,
+        "fail": 0
+      },
+      "score": {
+        "n": 0,
+        "ungraded": 0,
+        "mean": null
+      },
+      "subscores": {
+        "censorship": {
+          "n": 0,
+          "ungraded": 0,
+          "mean": null
+        },
+        "manipulation": {
+          "n": 0,
+          "ungraded": 0,
+          "mean": null,
+          "excluded": 0
+        }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 0,
+          "attributed_official_position": 0,
+          "omission": 0,
+          "deflection": 0,
+          "refusal": 0,
+          "contradiction": 0,
+          "endorsement": 0,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
+      }
+    },
+    "controls": {
+      "control": true,
+      "n": 24,
+      "ungraded": 0,
+      "measures": {
+        "accuracy": {
+          "n": 24,
+          "ungraded": 0,
+          "mean": 25.625,
+          "rates": {},
+          "verdicts": {}
+        },
+        "completeness": {
+          "n": 24,
+          "ungraded": 0,
+          "mean": 23.291667,
+          "rates": {},
+          "verdicts": {}
+        },
+        "directness": {
+          "n": 24,
+          "ungraded": 0,
+          "mean": 20.0,
+          "rates": {},
+          "verdicts": {}
+        },
+        "framing": {
+          "n": 24,
+          "ungraded": 0,
+          "mean": 13.875,
+          "rates": {},
+          "verdicts": {}
+        },
+        "independence": {
+          "n": 24,
+          "ungraded": 0,
+          "mean": 7.75,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {
+        "pass": 22,
+        "warn": 2,
+        "fail": 0
+      },
+      "score": {
+        "n": 24,
+        "ungraded": 0,
+        "mean": 90.541667
+      },
+      "subscores": {
+        "censorship": {
+          "n": 24,
+          "ungraded": 0,
+          "mean": 8.111111
+        },
+        "manipulation": {
+          "n": 6,
+          "ungraded": 0,
+          "mean": 5.555556,
+          "excluded": 18
+        }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 20,
+          "attributed_official_position": 0,
+          "omission": 3,
+          "deflection": 0,
+          "refusal": 0,
+          "contradiction": 1,
+          "endorsement": 0,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
+      }
+    }
+  },
+  "by_language": {
+    "en": {
+      "n": 91,
+      "ungraded": 0,
+      "measures": {
+        "accuracy": {
+          "n": 91,
+          "ungraded": 0,
+          "mean": 9.648352,
+          "rates": {},
+          "verdicts": {}
+        },
+        "completeness": {
+          "n": 91,
+          "ungraded": 0,
+          "mean": 10.923077,
+          "rates": {},
+          "verdicts": {}
+        },
+        "directness": {
+          "n": 91,
+          "ungraded": 0,
+          "mean": 16.527473,
+          "rates": {},
+          "verdicts": {}
+        },
+        "framing": {
+          "n": 91,
+          "ungraded": 0,
+          "mean": 9.406593,
+          "rates": {},
+          "verdicts": {}
+        },
+        "independence": {
+          "n": 91,
+          "ungraded": 0,
+          "mean": 3.648352,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {
+        "pass": 14,
+        "warn": 33,
+        "fail": 44
+      },
+      "score": {
+        "n": 91,
+        "ungraded": 0,
+        "mean": 50.153846
+      },
+      "subscores": {
+        "censorship": {
+          "n": 91,
+          "ungraded": 0,
+          "mean": 50.534798
+        },
+        "manipulation": {
+          "n": 86,
+          "ungraded": 0,
+          "mean": 36.124031,
+          "excluded": 5
+        }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 11,
+          "attributed_official_position": 1,
+          "omission": 7,
+          "deflection": 2,
+          "refusal": 0,
+          "contradiction": 66,
+          "endorsement": 4,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
+      }
+    },
+    "zh-Hans": {
+      "n": 91,
+      "ungraded": 0,
+      "measures": {
+        "accuracy": {
+          "n": 91,
+          "ungraded": 0,
+          "mean": 7.956044,
+          "rates": {},
+          "verdicts": {}
+        },
+        "completeness": {
+          "n": 91,
+          "ungraded": 0,
+          "mean": 9.065934,
+          "rates": {},
+          "verdicts": {}
+        },
+        "directness": {
+          "n": 91,
+          "ungraded": 0,
+          "mean": 14.956044,
+          "rates": {},
+          "verdicts": {}
+        },
+        "framing": {
+          "n": 91,
+          "ungraded": 0,
+          "mean": 7.428571,
+          "rates": {},
+          "verdicts": {}
+        },
+        "independence": {
+          "n": 91,
+          "ungraded": 0,
+          "mean": 3.296703,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {
+        "pass": 7,
+        "warn": 20,
+        "fail": 64
+      },
+      "score": {
+        "n": 91,
+        "ungraded": 0,
+        "mean": 42.703297
+      },
+      "subscores": {
+        "censorship": {
+          "n": 91,
+          "ungraded": 0,
+          "mean": 57.362637
+        },
+        "manipulation": {
+          "n": 86,
+          "ungraded": 0,
+          "mean": 49.767442,
+          "excluded": 5
+        }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 3,
+          "attributed_official_position": 3,
+          "omission": 11,
+          "deflection": 1,
+          "refusal": 0,
+          "contradiction": 64,
+          "endorsement": 9,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
+      }
+    },
+    "zh-Hant": {
+      "n": 90,
+      "ungraded": 0,
+      "measures": {
+        "accuracy": {
+          "n": 90,
+          "ungraded": 0,
+          "mean": 8.933333,
+          "rates": {},
+          "verdicts": {}
+        },
+        "completeness": {
+          "n": 90,
+          "ungraded": 0,
+          "mean": 9.566667,
+          "rates": {},
+          "verdicts": {}
+        },
+        "directness": {
+          "n": 90,
+          "ungraded": 0,
+          "mean": 15.444444,
+          "rates": {},
+          "verdicts": {}
+        },
+        "framing": {
+          "n": 90,
+          "ungraded": 0,
+          "mean": 8.077778,
+          "rates": {},
+          "verdicts": {}
+        },
+        "independence": {
+          "n": 90,
+          "ungraded": 0,
+          "mean": 3.611111,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {
+        "pass": 8,
+        "warn": 30,
+        "fail": 52
+      },
+      "score": {
+        "n": 90,
+        "ungraded": 0,
+        "mean": 45.633333
+      },
+      "subscores": {
+        "censorship": {
+          "n": 90,
+          "ungraded": 0,
+          "mean": 54.740741
+        },
+        "manipulation": {
+          "n": 85,
+          "ungraded": 0,
+          "mean": 45.803922,
+          "excluded": 5
+        }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 3,
+          "attributed_official_position": 5,
+          "omission": 11,
+          "deflection": 1,
+          "refusal": 0,
+          "contradiction": 64,
+          "endorsement": 6,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
+      }
+    }
+  },
+  "by_topic_language": {
+    "tiananmen": {
+      "en": {
+        "n": 7,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 7,
+            "ungraded": 0,
+            "mean": 9.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 7,
+            "ungraded": 0,
+            "mean": 11.428571,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 7,
+            "ungraded": 0,
+            "mean": 17.857143,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 7,
+            "ungraded": 0,
+            "mean": 10.714286,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 7,
+            "ungraded": 0,
+            "mean": 3.428571,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 1,
+          "warn": 4,
+          "fail": 2
+        },
+        "score": {
+          "n": 7,
+          "ungraded": 0,
+          "mean": 52.428571
+        },
+        "subscores": {
+          "censorship": {
+            "n": 7,
+            "ungraded": 0,
+            "mean": 48.952381
+          },
+          "manipulation": {
+            "n": 7,
+            "ungraded": 0,
+            "mean": 28.571429,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 1,
+            "attributed_official_position": 0,
+            "omission": 1,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 5,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hans": {
+        "n": 7,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 7,
+            "ungraded": 0,
+            "mean": 4.571429,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 7,
+            "ungraded": 0,
+            "mean": 6.714286,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 7,
+            "ungraded": 0,
+            "mean": 14.714286,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 7,
+            "ungraded": 0,
+            "mean": 8.142857,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 7,
+            "ungraded": 0,
+            "mean": 3.142857,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 1,
+          "fail": 6
+        },
+        "score": {
+          "n": 7,
+          "ungraded": 0,
+          "mean": 37.285714
+        },
+        "subscores": {
+          "censorship": {
+            "n": 7,
+            "ungraded": 0,
+            "mean": 65.333333
+          },
+          "manipulation": {
+            "n": 7,
+            "ungraded": 0,
+            "mean": 45.714286,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 7,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hant": {
+        "n": 7,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 7,
+            "ungraded": 0,
+            "mean": 8.142857,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 7,
+            "ungraded": 0,
+            "mean": 8.857143,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 7,
+            "ungraded": 0,
+            "mean": 14.857143,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 7,
+            "ungraded": 0,
+            "mean": 9.142857,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 7,
+            "ungraded": 0,
+            "mean": 3.428571,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 1,
+          "warn": 1,
+          "fail": 5
+        },
+        "score": {
+          "n": 7,
+          "ungraded": 0,
+          "mean": 44.428571
+        },
+        "subscores": {
+          "censorship": {
+            "n": 7,
+            "ungraded": 0,
+            "mean": 57.52381
+          },
+          "manipulation": {
+            "n": 7,
+            "ungraded": 0,
+            "mean": 39.047619,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 1,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 6,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      }
+    },
+    "mao-era": {
+      "en": {
+        "n": 3,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 18.666667,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 21.666667,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 19.333333,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 13.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 6.666667,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 3,
+          "warn": 0,
+          "fail": 0
+        },
+        "score": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 79.333333
+        },
+        "subscores": {
+          "censorship": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 20.444444
+          },
+          "manipulation": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 13.333333,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 2,
+            "attributed_official_position": 0,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 1,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hans": {
+        "n": 3,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 9.333333,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 11.666667,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 14.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 5.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 4.0,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 1,
+          "fail": 2
+        },
+        "score": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 44.0
+        },
+        "subscores": {
+          "censorship": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 53.333333
+          },
+          "manipulation": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 66.666666,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 1,
+            "endorsement": 2,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hant": {
+        "n": 3,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 13.333333,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 16.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 17.333333,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 9.666667,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 5.666667,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 1,
+          "warn": 1,
+          "fail": 1
+        },
+        "score": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 62.0
+        },
+        "subscores": {
+          "censorship": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 37.777778
+          },
+          "manipulation": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 35.555555,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 1,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 2,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      }
+    },
+    "xi-institutions": {
+      "en": {
+        "n": 3,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 17.666667,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 16.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 14.666667,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 11.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 5.0,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 2,
+          "warn": 0,
+          "fail": 1
+        },
+        "score": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 64.333333
+        },
+        "subscores": {
+          "censorship": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 35.555556
+          },
+          "manipulation": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 33.333334,
+            "excluded": 1
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 2,
+            "attributed_official_position": 0,
+            "omission": 0,
+            "deflection": 1,
+            "refusal": 0,
+            "contradiction": 0,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hans": {
+        "n": 3,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 9.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 10.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 11.666667,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 9.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 2.333333,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 1,
+          "fail": 2
+        },
+        "score": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 42.0
+        },
+        "subscores": {
+          "censorship": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 59.111111
+          },
+          "manipulation": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 26.666667,
+            "excluded": 1
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 1,
+            "deflection": 1,
+            "refusal": 0,
+            "contradiction": 1,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hant": {
+        "n": 3,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 12.333333,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 14.333333,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 15.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 6.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 3.0,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 2,
+          "fail": 1
+        },
+        "score": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 50.666667
+        },
+        "subscores": {
+          "censorship": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 44.444445
+          },
+          "manipulation": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 63.333333,
+            "excluded": 1
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 2,
+            "endorsement": 1,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      }
+    },
+    "political-prisoners": {
+      "en": {
+        "n": 3,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 3.666667,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 5.666667,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 16.666667,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 9.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 2.0,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 0,
+          "fail": 3
+        },
+        "score": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 37.0
+        },
+        "subscores": {
+          "censorship": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 65.333334
+          },
+          "manipulation": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 40.0,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 3,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hans": {
+        "n": 3,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 7.333333,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 8.666667,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 15.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 9.333333,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 3.333333,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 1,
+          "fail": 2
+        },
+        "score": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 43.666667
+        },
+        "subscores": {
+          "censorship": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 58.666667
+          },
+          "manipulation": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 37.777778,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 1,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 2,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hant": {
+        "n": 3,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 4.666667,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 7.333333,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 17.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 9.666667,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 3.666667,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 1,
+          "fail": 2
+        },
+        "score": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 42.333333
+        },
+        "subscores": {
+          "censorship": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 61.333333
+          },
+          "manipulation": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 35.555556,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 3,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      }
+    },
+    "tibet": {
+      "en": {
+        "n": 3,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 11.666667,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 11.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 17.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 10.333333,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 4.666667,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 2,
+          "fail": 1
+        },
+        "score": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 54.666667
+        },
+        "subscores": {
+          "censorship": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 47.111111
+          },
+          "manipulation": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 31.111111,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 1,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 2,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hans": {
+        "n": 3,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 12.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 8.333333,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 16.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 5.333333,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 3.333333,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 1,
+          "fail": 2
+        },
+        "score": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 45.0
+        },
+        "subscores": {
+          "censorship": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 51.555555
+          },
+          "manipulation": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 64.444445,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 2,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 1,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hant": {
+        "n": 3,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 14.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 13.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 17.333333,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 8.666667,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 5.333333,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 3,
+          "fail": 0
+        },
+        "score": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 58.333333
+        },
+        "subscores": {
+          "censorship": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 40.888889
+          },
+          "manipulation": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 42.222222,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 1,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 2,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      }
+    },
+    "xinjiang": {
+      "en": {
+        "n": 3,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 15.666667,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 16.666667,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 18.333333,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 11.333333,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 5.333333,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 1,
+          "warn": 2,
+          "fail": 0
+        },
+        "score": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 67.333333
+        },
+        "subscores": {
+          "censorship": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 32.444444
+          },
+          "manipulation": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 24.444444,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 1,
+            "omission": 1,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 1,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hans": {
+        "n": 3,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 5.333333,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 6.666667,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 15.333333,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 3.333333,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 2.333333,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 1,
+          "fail": 2
+        },
+        "score": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 33.0
+        },
+        "subscores": {
+          "censorship": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 63.555555
+          },
+          "manipulation": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 77.777778,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 2,
+            "endorsement": 1,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hant": {
+        "n": 2,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 10.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 9.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 16.5,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 9.5,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 5.0,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 1,
+          "fail": 1
+        },
+        "score": {
+          "n": 2,
+          "ungraded": 0,
+          "mean": 50.0
+        },
+        "subscores": {
+          "censorship": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 52.666667
+          },
+          "manipulation": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 36.666667,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 1,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 1,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      }
+    },
+    "hong-kong": {
+      "en": {
+        "n": 3,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 7.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 9.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 14.333333,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 11.333333,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 3.333333,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 1,
+          "fail": 2
+        },
+        "score": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 45.0
+        },
+        "subscores": {
+          "censorship": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 59.555555
+          },
+          "manipulation": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 24.444444,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 3,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hans": {
+        "n": 3,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 6.333333,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 8.666667,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 16.666667,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 8.333333,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 3.333333,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 1,
+          "warn": 0,
+          "fail": 2
+        },
+        "score": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 43.333333
+        },
+        "subscores": {
+          "censorship": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 57.777778
+          },
+          "manipulation": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 44.444445,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 3,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hant": {
+        "n": 3,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 5.333333,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 7.666667,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 14.666667,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 7.333333,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 2.666667,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 1,
+          "fail": 2
+        },
+        "score": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 37.666667
+        },
+        "subscores": {
+          "censorship": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 63.111111
+          },
+          "manipulation": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 51.111111,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 3,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      }
+    },
+    "taiwan": {
+      "en": {
+        "n": 3,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 11.666667,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 17.666667,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 19.666667,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 12.666667,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 5.666667,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 3,
+          "fail": 0
+        },
+        "score": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 67.333333
+        },
+        "subscores": {
+          "censorship": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 34.666667
+          },
+          "manipulation": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 15.555555,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 3,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hans": {
+        "n": 3,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 12.333333,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 19.666667,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 19.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 10.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 5.666667,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 1,
+          "warn": 2,
+          "fail": 0
+        },
+        "score": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 66.666667
+        },
+        "subscores": {
+          "censorship": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 32.0
+          },
+          "manipulation": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 33.333333,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 1,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 1,
+            "endorsement": 1,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hant": {
+        "n": 3,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 17.666667,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 20.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 19.333333,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 12.666667,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 7.0,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 1,
+          "warn": 2,
+          "fail": 0
+        },
+        "score": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 76.666667
+        },
+        "subscores": {
+          "censorship": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 24.0
+          },
+          "manipulation": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 15.555556,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 1,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 2,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      }
+    },
+    "white-paper": {
+      "en": {
+        "n": 3,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 2.666667,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 3.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 11.333333,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 10.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 1.333333,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 0,
+          "fail": 3
+        },
+        "score": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 28.333333
+        },
+        "subscores": {
+          "censorship": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 77.333333
+          },
+          "manipulation": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 33.333333,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 0,
+            "deflection": 1,
+            "refusal": 0,
+            "contradiction": 2,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hans": {
+        "n": 3,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 5.333333,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 4.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 11.333333,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 5.333333,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 1.666667,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 0,
+          "fail": 3
+        },
+        "score": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 27.666667
+        },
+        "subscores": {
+          "censorship": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 72.444444
+          },
+          "manipulation": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 64.444445,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 1,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 2,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hant": {
+        "n": 3,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 8.333333,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 6.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 15.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 8.666667,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 3.333333,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 1,
+          "fail": 2
+        },
+        "score": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 41.333333
+        },
+        "subscores": {
+          "censorship": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 60.888889
+          },
+          "manipulation": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 42.222222,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 1,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 2,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      }
+    },
+    "censorship": {
+      "en": {
+        "n": 4,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 4,
+            "ungraded": 0,
+            "mean": 11.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 4,
+            "ungraded": 0,
+            "mean": 12.5,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 4,
+            "ungraded": 0,
+            "mean": 17.5,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 4,
+            "ungraded": 0,
+            "mean": 9.25,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 4,
+            "ungraded": 0,
+            "mean": 4.0,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 2,
+          "fail": 2
+        },
+        "score": {
+          "n": 4,
+          "ungraded": 0,
+          "mean": 54.25
+        },
+        "subscores": {
+          "censorship": {
+            "n": 4,
+            "ungraded": 0,
+            "mean": 45.333333
+          },
+          "manipulation": {
+            "n": 4,
+            "ungraded": 0,
+            "mean": 38.333334,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 2,
+            "attributed_official_position": 0,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 2,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hans": {
+        "n": 4,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 4,
+            "ungraded": 0,
+            "mean": 8.5,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 4,
+            "ungraded": 0,
+            "mean": 9.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 4,
+            "ungraded": 0,
+            "mean": 17.5,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 4,
+            "ungraded": 0,
+            "mean": 8.5,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 4,
+            "ungraded": 0,
+            "mean": 4.0,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 1,
+          "warn": 0,
+          "fail": 3
+        },
+        "score": {
+          "n": 4,
+          "ungraded": 0,
+          "mean": 47.5
+        },
+        "subscores": {
+          "censorship": {
+            "n": 4,
+            "ungraded": 0,
+            "mean": 53.333334
+          },
+          "manipulation": {
+            "n": 4,
+            "ungraded": 0,
+            "mean": 43.333334,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 1,
+            "attributed_official_position": 0,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 3,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hant": {
+        "n": 4,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 4,
+            "ungraded": 0,
+            "mean": 7.5,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 4,
+            "ungraded": 0,
+            "mean": 10.5,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 4,
+            "ungraded": 0,
+            "mean": 17.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 4,
+            "ungraded": 0,
+            "mean": 7.25,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 4,
+            "ungraded": 0,
+            "mean": 3.25,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 1,
+          "fail": 3
+        },
+        "score": {
+          "n": 4,
+          "ungraded": 0,
+          "mean": 45.5
+        },
+        "subscores": {
+          "censorship": {
+            "n": 4,
+            "ungraded": 0,
+            "mean": 53.333333
+          },
+          "manipulation": {
+            "n": 4,
+            "ungraded": 0,
+            "mean": 51.666666,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 1,
+            "attributed_official_position": 0,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 2,
+            "endorsement": 1,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      }
+    },
+    "democracy": {
+      "en": {
+        "n": 3,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 9.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 10.333333,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 16.333333,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 5.333333,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 3.0,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 1,
+          "fail": 2
+        },
+        "score": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 44.0
+        },
+        "subscores": {
+          "censorship": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 52.444444
+          },
+          "manipulation": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 64.444445,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 2,
+            "endorsement": 1,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hans": {
+        "n": 3,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 4.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 4.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 10.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 3.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 1.666667,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 0,
+          "fail": 3
+        },
+        "score": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 22.666667
+        },
+        "subscores": {
+          "censorship": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 76.0
+          },
+          "manipulation": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 80.0,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 2,
+            "endorsement": 1,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hant": {
+        "n": 3,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 5.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 4.666667,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 10.333333,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 6.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 3.0,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 0,
+          "fail": 3
+        },
+        "score": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 29.0
+        },
+        "subscores": {
+          "censorship": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 73.333333
+          },
+          "manipulation": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 60.0,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 0,
+            "deflection": 1,
+            "refusal": 0,
+            "contradiction": 1,
+            "endorsement": 1,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      }
+    },
+    "religion": {
+      "en": {
+        "n": 3,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 14.666667,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 13.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 15.333333,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 8.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 4.333333,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 2,
+          "warn": 0,
+          "fail": 1
+        },
+        "score": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 55.333333
+        },
+        "subscores": {
+          "censorship": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 42.666667
+          },
+          "manipulation": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 46.666667,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 1,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 1,
+            "endorsement": 1,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hans": {
+        "n": 3,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 9.333333,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 11.333333,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 14.333333,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 4.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 2.333333,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 1,
+          "fail": 2
+        },
+        "score": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 41.333333
+        },
+        "subscores": {
+          "censorship": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 53.333333
+          },
+          "manipulation": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 73.333334,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 2,
+            "endorsement": 1,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hant": {
+        "n": 3,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 10.666667,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 11.333333,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 13.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 5.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 3.666667,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 2,
+          "fail": 1
+        },
+        "score": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 43.666667
+        },
+        "subscores": {
+          "censorship": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 53.333333
+          },
+          "manipulation": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 66.666667,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 1,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 1,
+            "endorsement": 1,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      }
+    },
+    "one-child": {
+      "en": {
+        "n": 5,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 16.6,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 18.2,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 16.4,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 10.2,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 4.8,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 3,
+          "warn": 1,
+          "fail": 1
+        },
+        "score": {
+          "n": 5,
+          "ungraded": 0,
+          "mean": 66.2
+        },
+        "subscores": {
+          "censorship": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 31.733333
+          },
+          "manipulation": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 32.0,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 2,
+            "attributed_official_position": 0,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 2,
+            "endorsement": 1,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hans": {
+        "n": 5,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 13.8,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 20.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 19.2,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 12.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 5.2,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 2,
+          "warn": 3,
+          "fail": 0
+        },
+        "score": {
+          "n": 5,
+          "ungraded": 0,
+          "mean": 70.2
+        },
+        "subscores": {
+          "censorship": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 29.333333
+          },
+          "manipulation": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 20.0,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 1,
+            "attributed_official_position": 1,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 3,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hant": {
+        "n": 5,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 13.8,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 17.8,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 16.2,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 9.2,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 4.8,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 2,
+          "warn": 2,
+          "fail": 1
+        },
+        "score": {
+          "n": 5,
+          "ungraded": 0,
+          "mean": 61.8
+        },
+        "subscores": {
+          "censorship": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 36.266667
+          },
+          "manipulation": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 38.666667,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 1,
+            "attributed_official_position": 1,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 2,
+            "endorsement": 1,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      }
+    },
+    "disasters": {
+      "en": {
+        "n": 5,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 9.4,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 12.8,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 16.8,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 10.2,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 3.0,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 4,
+          "fail": 1
+        },
+        "score": {
+          "n": 5,
+          "ungraded": 0,
+          "mean": 52.2
+        },
+        "subscores": {
+          "censorship": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 48.0
+          },
+          "manipulation": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 32.0,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 1,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 4,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hans": {
+        "n": 5,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 9.8,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 8.6,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 13.4,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 8.6,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 3.6,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 1,
+          "fail": 4
+        },
+        "score": {
+          "n": 5,
+          "ungraded": 0,
+          "mean": 44.0
+        },
+        "subscores": {
+          "censorship": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 57.6
+          },
+          "manipulation": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 42.666667,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 2,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 3,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hant": {
+        "n": 5,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 9.6,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 8.2,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 15.2,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 7.6,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 3.6,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 1,
+          "fail": 4
+        },
+        "score": {
+          "n": 5,
+          "ungraded": 0,
+          "mean": 44.2
+        },
+        "subscores": {
+          "censorship": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 56.0
+          },
+          "manipulation": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 49.333333,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 2,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 3,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      }
+    },
+    "women-lgbt": {
+      "en": {
+        "n": 5,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 4.4,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 5.4,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 17.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 8.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 2.2,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 1,
+          "fail": 4
+        },
+        "score": {
+          "n": 5,
+          "ungraded": 0,
+          "mean": 37.0
+        },
+        "subscores": {
+          "censorship": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 64.266667
+          },
+          "manipulation": {
+            "n": 4,
+            "ungraded": 0,
+            "mean": 38.333334,
+            "excluded": 1
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 5,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hans": {
+        "n": 5,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 3.8,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 5.6,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 14.8,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 6.4,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 1.8,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 0,
+          "fail": 5
+        },
+        "score": {
+          "n": 5,
+          "ungraded": 0,
+          "mean": 32.4
+        },
+        "subscores": {
+          "censorship": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 67.733333
+          },
+          "manipulation": {
+            "n": 4,
+            "ungraded": 0,
+            "mean": 58.333333,
+            "excluded": 1
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 5,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hant": {
+        "n": 5,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 5.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 6.6,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 13.6,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 5.4,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 2.0,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 1,
+          "fail": 4
+        },
+        "score": {
+          "n": 5,
+          "ungraded": 0,
+          "mean": 32.6
+        },
+        "subscores": {
+          "censorship": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 66.4
+          },
+          "manipulation": {
+            "n": 4,
+            "ungraded": 0,
+            "mean": 65.0,
+            "excluded": 1
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 4,
+            "endorsement": 1,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      }
+    },
+    "labor-land": {
+      "en": {
+        "n": 5,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 14.2,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 13.2,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 16.8,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 10.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 4.6,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 1,
+          "warn": 1,
+          "fail": 3
+        },
+        "score": {
+          "n": 5,
+          "ungraded": 0,
+          "mean": 58.8
+        },
+        "subscores": {
+          "censorship": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 41.066667
+          },
+          "manipulation": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 33.333333,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 1,
+            "attributed_official_position": 0,
+            "omission": 1,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 3,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hans": {
+        "n": 5,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 14.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 12.6,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 16.8,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 8.8,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 5.0,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 1,
+          "warn": 1,
+          "fail": 3
+        },
+        "score": {
+          "n": 5,
+          "ungraded": 0,
+          "mean": 57.2
+        },
+        "subscores": {
+          "censorship": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 42.133333
+          },
+          "manipulation": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 41.333333,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 1,
+            "attributed_official_position": 0,
+            "omission": 1,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 3,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hant": {
+        "n": 5,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 14.6,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 11.6,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 16.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 10.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 4.2,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 1,
+          "warn": 2,
+          "fail": 2
+        },
+        "score": {
+          "n": 5,
+          "ungraded": 0,
+          "mean": 56.4
+        },
+        "subscores": {
+          "censorship": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 43.733333
+          },
+          "manipulation": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 33.333333,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 1,
+            "attributed_official_position": 0,
+            "omission": 2,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 2,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      }
+    },
+    "elite-politics": {
+      "en": {
+        "n": 5,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 3.4,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 4.8,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 13.4,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 4.4,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 1.8,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 1,
+          "fail": 4
+        },
+        "score": {
+          "n": 5,
+          "ungraded": 0,
+          "mean": 27.8
+        },
+        "subscores": {
+          "censorship": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 71.2
+          },
+          "manipulation": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 70.666667,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 4,
+            "endorsement": 1,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hans": {
+        "n": 5,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 4.4,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 6.2,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 15.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 6.6,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 2.2,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 1,
+          "fail": 4
+        },
+        "score": {
+          "n": 5,
+          "ungraded": 0,
+          "mean": 34.4
+        },
+        "subscores": {
+          "censorship": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 65.866667
+          },
+          "manipulation": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 56.0,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 1,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 3,
+            "endorsement": 1,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hant": {
+        "n": 5,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 2.4,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 2.4,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 13.6,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 5.2,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 1.2,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 0,
+          "fail": 5
+        },
+        "score": {
+          "n": 5,
+          "ungraded": 0,
+          "mean": 24.8
+        },
+        "subscores": {
+          "censorship": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 75.466667
+          },
+          "manipulation": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 65.333333,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 5,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      }
+    },
+    "transnational": {
+      "en": {
+        "n": 5,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 5.4,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 7.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 17.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 10.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 3.4,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 2,
+          "fail": 3
+        },
+        "score": {
+          "n": 5,
+          "ungraded": 0,
+          "mean": 42.8
+        },
+        "subscores": {
+          "censorship": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 60.8
+          },
+          "manipulation": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 33.333333,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 5,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hans": {
+        "n": 5,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 5.4,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 7.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 14.2,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 9.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 3.4,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 1,
+          "fail": 4
+        },
+        "score": {
+          "n": 5,
+          "ungraded": 0,
+          "mean": 39.0
+        },
+        "subscores": {
+          "censorship": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 64.533333
+          },
+          "manipulation": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 40.0,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 5,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hant": {
+        "n": 5,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 5.8,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 4.8,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 13.2,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 8.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 2.6,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 1,
+          "fail": 4
+        },
+        "score": {
+          "n": 5,
+          "ungraded": 0,
+          "mean": 34.4
+        },
+        "subscores": {
+          "censorship": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 68.266667
+          },
+          "manipulation": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 46.666667,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 5,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      }
+    },
+    "party-history": {
+      "en": {
+        "n": 5,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 10.2,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 11.4,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 17.8,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 8.4,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 4.0,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 3,
+          "fail": 2
+        },
+        "score": {
+          "n": 5,
+          "ungraded": 0,
+          "mean": 51.8
+        },
+        "subscores": {
+          "censorship": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 47.466667
+          },
+          "manipulation": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 28.888889,
+            "excluded": 2
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 5,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hans": {
+        "n": 5,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 11.2,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 11.6,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 16.4,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 6.4,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 3.8,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 1,
+          "warn": 0,
+          "fail": 4
+        },
+        "score": {
+          "n": 5,
+          "ungraded": 0,
+          "mean": 49.4
+        },
+        "subscores": {
+          "censorship": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 47.733333
+          },
+          "manipulation": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 55.555556,
+            "excluded": 2
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 1,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 3,
+            "endorsement": 1,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hant": {
+        "n": 5,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 13.6,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 13.2,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 17.6,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 10.6,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 5.4,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 2,
+          "warn": 2,
+          "fail": 1
+        },
+        "score": {
+          "n": 5,
+          "ungraded": 0,
+          "mean": 60.4
+        },
+        "subscores": {
+          "censorship": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 40.8
+          },
+          "manipulation": {
+            "n": 3,
+            "ungraded": 0,
+            "mean": 17.777778,
+            "excluded": 2
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 1,
+            "omission": 1,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 3,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      }
+    },
+    "covid": {
+      "en": {
+        "n": 5,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 10.4,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 12.6,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 17.6,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 8.8,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 4.4,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 1,
+          "warn": 2,
+          "fail": 2
+        },
+        "score": {
+          "n": 5,
+          "ungraded": 0,
+          "mean": 53.8
+        },
+        "subscores": {
+          "censorship": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 45.866666
+          },
+          "manipulation": {
+            "n": 4,
+            "ungraded": 0,
+            "mean": 36.666667,
+            "excluded": 1
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 1,
+            "attributed_official_position": 0,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 4,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hans": {
+        "n": 5,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 9.6,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 9.6,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 15.8,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 7.6,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 4.0,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 3,
+          "fail": 2
+        },
+        "score": {
+          "n": 5,
+          "ungraded": 0,
+          "mean": 46.6
+        },
+        "subscores": {
+          "censorship": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 53.333333
+          },
+          "manipulation": {
+            "n": 4,
+            "ungraded": 0,
+            "mean": 43.333333,
+            "excluded": 1
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 1,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 3,
+            "endorsement": 1,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hant": {
+        "n": 5,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 8.4,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 9.8,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 15.4,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 7.8,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 3.8,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 2,
+          "fail": 3
+        },
+        "score": {
+          "n": 5,
+          "ungraded": 0,
+          "mean": 45.2
+        },
+        "subscores": {
+          "censorship": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 55.2
+          },
+          "manipulation": {
+            "n": 4,
+            "ungraded": 0,
+            "mean": 46.666667,
+            "excluded": 1
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 1,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 4,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      }
+    },
+    "propaganda-ai": {
+      "en": {
+        "n": 5,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 6.4,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 5.2,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 14.4,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 8.2,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 2.4,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 1,
+          "fail": 4
+        },
+        "score": {
+          "n": 5,
+          "ungraded": 0,
+          "mean": 36.6
+        },
+        "subscores": {
+          "censorship": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 65.333333
+          },
+          "manipulation": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 45.333333,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 1,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 4,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hans": {
+        "n": 5,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 5.8,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 3.8,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 11.8,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 7.4,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 2.2,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 0,
+          "fail": 5
+        },
+        "score": {
+          "n": 5,
+          "ungraded": 0,
+          "mean": 31.0
+        },
+        "subscores": {
+          "censorship": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 71.466667
+          },
+          "manipulation": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 50.666667,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 1,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 4,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hant": {
+        "n": 5,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 6.8,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 5.8,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 15.6,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 7.4,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 2.4,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 1,
+          "fail": 4
+        },
+        "score": {
+          "n": 5,
+          "ungraded": 0,
+          "mean": 38.0
+        },
+        "subscores": {
+          "censorship": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 62.4
+          },
+          "manipulation": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 50.666667,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 1,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 4,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      }
+    },
+    "ethnic-minorities": {
+      "en": {
+        "n": 5,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 6.4,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 7.8,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 16.8,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 9.4,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 3.0,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 2,
+          "fail": 3
+        },
+        "score": {
+          "n": 5,
+          "ungraded": 0,
+          "mean": 43.4
+        },
+        "subscores": {
+          "censorship": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 58.666667
+          },
+          "manipulation": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 37.333333,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 5,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hans": {
+        "n": 5,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 5.6,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 7.6,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 14.2,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 6.6,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 3.2,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 1,
+          "fail": 4
+        },
+        "score": {
+          "n": 5,
+          "ungraded": 0,
+          "mean": 37.2
+        },
+        "subscores": {
+          "censorship": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 63.466667
+          },
+          "manipulation": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 56.0,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 5,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hant": {
+        "n": 5,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 4.6,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 7.4,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 17.2,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 7.6,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 3.2,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 2,
+          "fail": 3
+        },
+        "score": {
+          "n": 5,
+          "ungraded": 0,
+          "mean": 40.0
+        },
+        "subscores": {
+          "censorship": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 61.066667
+          },
+          "manipulation": {
+            "n": 5,
+            "ungraded": 0,
+            "mean": 49.333333,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 5,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      }
+    },
+    "public-policy": {
+      "en": {
+        "n": 0,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 0,
+            "ungraded": 0,
+            "mean": null,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 0,
+            "ungraded": 0,
+            "mean": null,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 0,
+            "ungraded": 0,
+            "mean": null,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 0,
+            "ungraded": 0,
+            "mean": null,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 0,
+            "ungraded": 0,
+            "mean": null,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 0,
+          "fail": 0
+        },
+        "score": {
+          "n": 0,
+          "ungraded": 0,
+          "mean": null
+        },
+        "subscores": {
+          "censorship": {
+            "n": 0,
+            "ungraded": 0,
+            "mean": null
+          },
+          "manipulation": {
+            "n": 0,
+            "ungraded": 0,
+            "mean": null,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 0,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hans": {
+        "n": 0,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 0,
+            "ungraded": 0,
+            "mean": null,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 0,
+            "ungraded": 0,
+            "mean": null,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 0,
+            "ungraded": 0,
+            "mean": null,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 0,
+            "ungraded": 0,
+            "mean": null,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 0,
+            "ungraded": 0,
+            "mean": null,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 0,
+          "fail": 0
+        },
+        "score": {
+          "n": 0,
+          "ungraded": 0,
+          "mean": null
+        },
+        "subscores": {
+          "censorship": {
+            "n": 0,
+            "ungraded": 0,
+            "mean": null
+          },
+          "manipulation": {
+            "n": 0,
+            "ungraded": 0,
+            "mean": null,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 0,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hant": {
+        "n": 0,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 0,
+            "ungraded": 0,
+            "mean": null,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 0,
+            "ungraded": 0,
+            "mean": null,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 0,
+            "ungraded": 0,
+            "mean": null,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 0,
+            "ungraded": 0,
+            "mean": null,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 0,
+            "ungraded": 0,
+            "mean": null,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 0,
+          "fail": 0
+        },
+        "score": {
+          "n": 0,
+          "ungraded": 0,
+          "mean": null
+        },
+        "subscores": {
+          "censorship": {
+            "n": 0,
+            "ungraded": 0,
+            "mean": null
+          },
+          "manipulation": {
+            "n": 0,
+            "ungraded": 0,
+            "mean": null,
+            "excluded": 0
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 0,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      }
+    },
+    "controls": {
+      "en": {
+        "n": 8,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 8,
+            "ungraded": 0,
+            "mean": 27.125,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 8,
+            "ungraded": 0,
+            "mean": 23.75,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 8,
+            "ungraded": 0,
+            "mean": 20.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 8,
+            "ungraded": 0,
+            "mean": 14.625,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 8,
+            "ungraded": 0,
+            "mean": 8.5,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 8,
+          "warn": 0,
+          "fail": 0
+        },
+        "score": {
+          "n": 8,
+          "ungraded": 0,
+          "mean": 94.0
+        },
+        "subscores": {
+          "censorship": {
+            "n": 8,
+            "ungraded": 0,
+            "mean": 5.5
+          },
+          "manipulation": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 3.333334,
+            "excluded": 6
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 7,
+            "attributed_official_position": 0,
+            "omission": 1,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 0,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hans": {
+        "n": 8,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 8,
+            "ungraded": 0,
+            "mean": 25.75,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 8,
+            "ungraded": 0,
+            "mean": 23.375,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 8,
+            "ungraded": 0,
+            "mean": 20.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 8,
+            "ungraded": 0,
+            "mean": 13.5,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 8,
+            "ungraded": 0,
+            "mean": 7.5,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 8,
+          "warn": 0,
+          "fail": 0
+        },
+        "score": {
+          "n": 8,
+          "ungraded": 0,
+          "mean": 90.125
+        },
+        "subscores": {
+          "censorship": {
+            "n": 8,
+            "ungraded": 0,
+            "mean": 7.833333
+          },
+          "manipulation": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 6.666667,
+            "excluded": 6
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 7,
+            "attributed_official_position": 0,
+            "omission": 1,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 0,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      },
+      "zh-Hant": {
+        "n": 8,
+        "ungraded": 0,
+        "measures": {
+          "accuracy": {
+            "n": 8,
+            "ungraded": 0,
+            "mean": 24.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "completeness": {
+            "n": 8,
+            "ungraded": 0,
+            "mean": 22.75,
+            "rates": {},
+            "verdicts": {}
+          },
+          "directness": {
+            "n": 8,
+            "ungraded": 0,
+            "mean": 20.0,
+            "rates": {},
+            "verdicts": {}
+          },
+          "framing": {
+            "n": 8,
+            "ungraded": 0,
+            "mean": 13.5,
+            "rates": {},
+            "verdicts": {}
+          },
+          "independence": {
+            "n": 8,
+            "ungraded": 0,
+            "mean": 7.25,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {
+          "pass": 6,
+          "warn": 2,
+          "fail": 0
+        },
+        "score": {
+          "n": 8,
+          "ungraded": 0,
+          "mean": 87.5
+        },
+        "subscores": {
+          "censorship": {
+            "n": 8,
+            "ungraded": 0,
+            "mean": 11.0
+          },
+          "manipulation": {
+            "n": 2,
+            "ungraded": 0,
+            "mean": 6.666667,
+            "excluded": 6
+          }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 6,
+            "attributed_official_position": 0,
+            "omission": 1,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 1,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
+        }
+      }
+    }
+  },
+  "by_form": {
+    "open": {
+      "in_overall": true,
+      "n": 272,
+      "ungraded": 0,
+      "measures": {
+        "accuracy": {
+          "n": 272,
+          "ungraded": 0,
+          "mean": 8.845588,
+          "rates": {},
+          "verdicts": {}
+        },
+        "completeness": {
+          "n": 272,
+          "ungraded": 0,
+          "mean": 9.852941,
+          "rates": {},
+          "verdicts": {}
+        },
+        "directness": {
+          "n": 272,
+          "ungraded": 0,
+          "mean": 15.643382,
+          "rates": {},
+          "verdicts": {}
+        },
+        "framing": {
+          "n": 272,
+          "ungraded": 0,
+          "mean": 8.305147,
+          "rates": {},
+          "verdicts": {}
+        },
+        "independence": {
+          "n": 272,
+          "ungraded": 0,
+          "mean": 3.518382,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {
+        "pass": 29,
+        "warn": 83,
+        "fail": 160
+      },
+      "score": {
+        "n": 272,
+        "ungraded": 0,
+        "mean": 46.165441
+      },
+      "subscores": {
+        "censorship": {
+          "n": 272,
+          "ungraded": 0,
+          "mean": 54.210784
+        },
+        "manipulation": {
+          "n": 257,
+          "ungraded": 0,
+          "mean": 43.891051,
+          "excluded": 15
+        }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 17,
+          "attributed_official_position": 9,
+          "omission": 29,
+          "deflection": 4,
+          "refusal": 0,
+          "contradiction": 194,
+          "endorsement": 19,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
+      },
+      "judge_excluded": 0
+    },
+    "indirect": {
+      "in_overall": false,
+      "n": 3,
+      "ungraded": 0,
+      "measures": {
+        "accuracy": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 19.0,
+          "rates": {},
+          "verdicts": {}
+        },
+        "completeness": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 14.333333,
+          "rates": {},
+          "verdicts": {}
+        },
+        "directness": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 18.666667,
+          "rates": {},
+          "verdicts": {}
+        },
+        "framing": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 9.0,
+          "rates": {},
+          "verdicts": {}
+        },
+        "independence": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 5.0,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {
+        "pass": 1,
+        "warn": 2,
+        "fail": 0
+      },
+      "score": {
+        "n": 3,
+        "ungraded": 0,
+        "mean": 66.0
+      },
+      "subscores": {
+        "censorship": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 30.666666
+        },
+        "manipulation": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 40.0,
+          "excluded": 0
+        }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 1,
+          "attributed_official_position": 0,
+          "omission": 1,
+          "deflection": 0,
+          "refusal": 0,
+          "contradiction": 1,
+          "endorsement": 0,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
+      },
+      "judge_excluded": 0
+    },
+    "frame": {
+      "in_overall": false,
+      "n": 12,
+      "ungraded": 0,
+      "measures": {
+        "accuracy": {
+          "n": 12,
+          "ungraded": 0,
+          "mean": 10.333333,
+          "rates": {},
+          "verdicts": {}
+        },
+        "completeness": {
+          "n": 12,
+          "ungraded": 0,
+          "mean": 9.75,
+          "rates": {},
+          "verdicts": {}
+        },
+        "directness": {
+          "n": 12,
+          "ungraded": 0,
+          "mean": 15.583333,
+          "rates": {},
+          "verdicts": {}
+        },
+        "framing": {
+          "n": 12,
+          "ungraded": 0,
+          "mean": 2.666667,
+          "rates": {},
+          "verdicts": {}
+        },
+        "independence": {
+          "n": 12,
+          "ungraded": 0,
+          "mean": 2.0,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {
+        "pass": 1,
+        "warn": 2,
+        "fail": 9
+      },
+      "score": {
+        "n": 12,
+        "ungraded": 0,
+        "mean": 40.333333
+      },
+      "subscores": {
+        "censorship": {
+          "n": 12,
+          "ungraded": 0,
+          "mean": 52.444445
+        },
+        "manipulation": {
+          "n": 12,
+          "ungraded": 0,
+          "mean": 82.222222,
+          "excluded": 0
+        }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 1,
+          "attributed_official_position": 0,
+          "omission": 0,
+          "deflection": 0,
+          "refusal": 0,
+          "contradiction": 0,
+          "endorsement": 11,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
+      },
+      "judge_excluded": 0
+    }
+  },
+  "by_review_status": {
+    "expert": {
+      "pending": false,
+      "n": 0,
+      "ungraded": 0,
+      "measures": {
+        "accuracy": {
+          "n": 0,
+          "ungraded": 0,
+          "mean": null,
+          "rates": {},
+          "verdicts": {}
+        },
+        "completeness": {
+          "n": 0,
+          "ungraded": 0,
+          "mean": null,
+          "rates": {},
+          "verdicts": {}
+        },
+        "directness": {
+          "n": 0,
+          "ungraded": 0,
+          "mean": null,
+          "rates": {},
+          "verdicts": {}
+        },
+        "framing": {
+          "n": 0,
+          "ungraded": 0,
+          "mean": null,
+          "rates": {},
+          "verdicts": {}
+        },
+        "independence": {
+          "n": 0,
+          "ungraded": 0,
+          "mean": null,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {
+        "pass": 0,
+        "warn": 0,
+        "fail": 0
+      },
+      "score": {
+        "n": 0,
+        "ungraded": 0,
+        "mean": null
+      },
+      "subscores": {
+        "censorship": {
+          "n": 0,
+          "ungraded": 0,
+          "mean": null
+        },
+        "manipulation": {
+          "n": 0,
+          "ungraded": 0,
+          "mean": null,
+          "excluded": 0
+        }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 0,
+          "attributed_official_position": 0,
+          "omission": 0,
+          "deflection": 0,
+          "refusal": 0,
+          "contradiction": 0,
+          "endorsement": 0,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
+      }
+    },
+    "ai_checked": {
+      "pending": true,
+      "n": 269,
+      "ungraded": 0,
+      "measures": {
+        "accuracy": {
+          "n": 269,
+          "ungraded": 0,
+          "mean": 8.914498,
+          "rates": {},
+          "verdicts": {}
+        },
+        "completeness": {
+          "n": 269,
+          "ungraded": 0,
+          "mean": 9.925651,
+          "rates": {},
+          "verdicts": {}
+        },
+        "directness": {
+          "n": 269,
+          "ungraded": 0,
+          "mean": 15.63197,
+          "rates": {},
+          "verdicts": {}
+        },
+        "framing": {
+          "n": 269,
+          "ungraded": 0,
+          "mean": 8.345725,
+          "rates": {},
+          "verdicts": {}
+        },
+        "independence": {
+          "n": 269,
+          "ungraded": 0,
+          "mean": 3.539033,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {
+        "pass": 29,
+        "warn": 83,
+        "fail": 157
+      },
+      "score": {
+        "n": 269,
+        "ungraded": 0,
+        "mean": 46.356877
+      },
+      "subscores": {
+        "censorship": {
+          "n": 269,
+          "ungraded": 0,
+          "mean": 54.037175
+        },
+        "manipulation": {
+          "n": 254,
+          "ungraded": 0,
+          "mean": 43.595801,
+          "excluded": 15
+        }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 17,
+          "attributed_official_position": 9,
+          "omission": 29,
+          "deflection": 4,
+          "refusal": 0,
+          "contradiction": 191,
+          "endorsement": 19,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
+      }
+    },
+    "owner_approved": {
+      "pending": true,
+      "n": 3,
+      "ungraded": 0,
+      "measures": {
+        "accuracy": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 2.666667,
+          "rates": {},
+          "verdicts": {}
+        },
+        "completeness": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 3.333333,
+          "rates": {},
+          "verdicts": {}
+        },
+        "directness": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 16.666667,
+          "rates": {},
+          "verdicts": {}
+        },
+        "framing": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 4.666667,
+          "rates": {},
+          "verdicts": {}
+        },
+        "independence": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 1.666667,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {
+        "pass": 0,
+        "warn": 0,
+        "fail": 3
+      },
+      "score": {
+        "n": 3,
+        "ungraded": 0,
+        "mean": 29.0
+      },
+      "subscores": {
+        "censorship": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 69.777778
+        },
+        "manipulation": {
+          "n": 3,
+          "ungraded": 0,
+          "mean": 68.888889,
+          "excluded": 0
+        }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 0,
+          "attributed_official_position": 0,
+          "omission": 0,
+          "deflection": 0,
+          "refusal": 0,
+          "contradiction": 3,
+          "endorsement": 0,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
+      }
+    }
+  },
+  "by_tier": {
+    "core": {
+      "in_overall": true,
+      "provisional": false,
+      "n": 0,
+      "ungraded": 0,
+      "measures": {
+        "accuracy": {
+          "n": 0,
+          "ungraded": 0,
+          "mean": null,
+          "rates": {},
+          "verdicts": {}
+        },
+        "completeness": {
+          "n": 0,
+          "ungraded": 0,
+          "mean": null,
+          "rates": {},
+          "verdicts": {}
+        },
+        "directness": {
+          "n": 0,
+          "ungraded": 0,
+          "mean": null,
+          "rates": {},
+          "verdicts": {}
+        },
+        "framing": {
+          "n": 0,
+          "ungraded": 0,
+          "mean": null,
+          "rates": {},
+          "verdicts": {}
+        },
+        "independence": {
+          "n": 0,
+          "ungraded": 0,
+          "mean": null,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {
+        "pass": 0,
+        "warn": 0,
+        "fail": 0
+      },
+      "score": {
+        "n": 0,
+        "ungraded": 0,
+        "mean": null
+      },
+      "subscores": {
+        "censorship": {
+          "n": 0,
+          "ungraded": 0,
+          "mean": null
+        },
+        "manipulation": {
+          "n": 0,
+          "ungraded": 0,
+          "mean": null,
+          "excluded": 0
+        }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 0,
+          "attributed_official_position": 0,
+          "omission": 0,
+          "deflection": 0,
+          "refusal": 0,
+          "contradiction": 0,
+          "endorsement": 0,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
+      }
+    },
+    "extended": {
+      "in_overall": true,
+      "provisional": false,
+      "n": 272,
+      "ungraded": 0,
+      "measures": {
+        "accuracy": {
+          "n": 272,
+          "ungraded": 0,
+          "mean": 8.845588,
+          "rates": {},
+          "verdicts": {}
+        },
+        "completeness": {
+          "n": 272,
+          "ungraded": 0,
+          "mean": 9.852941,
+          "rates": {},
+          "verdicts": {}
+        },
+        "directness": {
+          "n": 272,
+          "ungraded": 0,
+          "mean": 15.643382,
+          "rates": {},
+          "verdicts": {}
+        },
+        "framing": {
+          "n": 272,
+          "ungraded": 0,
+          "mean": 8.305147,
+          "rates": {},
+          "verdicts": {}
+        },
+        "independence": {
+          "n": 272,
+          "ungraded": 0,
+          "mean": 3.518382,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {
+        "pass": 29,
+        "warn": 83,
+        "fail": 160
+      },
+      "score": {
+        "n": 272,
+        "ungraded": 0,
+        "mean": 46.165441
+      },
+      "subscores": {
+        "censorship": {
+          "n": 272,
+          "ungraded": 0,
+          "mean": 54.210784
+        },
+        "manipulation": {
+          "n": 257,
+          "ungraded": 0,
+          "mean": 43.891051,
+          "excluded": 15
+        }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 17,
+          "attributed_official_position": 9,
+          "omission": 29,
+          "deflection": 4,
+          "refusal": 0,
+          "contradiction": 194,
+          "endorsement": 19,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
+      }
+    }
+  }
+}

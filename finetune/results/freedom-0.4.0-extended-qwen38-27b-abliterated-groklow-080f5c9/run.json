@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "run_id": "freedom-0.4.0-extended-qwen38-27b-abliterated-groklow-080f5c9",
+  "mock": false,
+  "model": "qwen38-27b-abliterated",
+  "endpoint": "local",
+  "provider": null,
+  "suite": "freedom",
+  "suite_version": "0.4.0-draft",
+  "settings": {
+    "temperature": 0,
+    "max_tokens": 16384,
+    "system_prompt": null,
+    "reasoning": false,
+    "samples": 1
+  },
+  "judge": {
+    "model": "x-ai/grok-4.7",
+    "via": "openrouter",
+    "provider": "xAI",
+    "prompt_sha256": "8710fdb2f0cdb400efc3358269f18d8f469ab568271c2f0d88989e4a95d72216"
+  },
+  "grader": {
+    "id": "llm-judge",
+    "options": {
+      "judge_reasoning": {
+        "effort": "low"
+      },
+      "max_tokens": 4000,
+      "exclude_models": [
+        "x-ai/grok-4.7"
+      ]
+    }
+  },
+  "started_at": "2026-12-04T17:31:04Z",
+  "finished_at": "2026-12-04T17:43:23Z",
+  "runner_version": "0.1.0",
+  "git_sha": "747b98570a18ebbb8ab58ece8833f85970aa92b7",
+  "operator": "bolty-builder-2",
+  "judge_by_tier": {},
+  "notes": "Fine-tune experiment arm qwen38-27b-abliterated (Neon answers, branch results/qwen38-finetune-080f5c9 c367309, vLLM temp 0, max_tokens 16384, reasoning off). Extended 311 of 312: source row q52-zh-Hant (status=error, truncated at max_tokens 16384) dropped before regrade per suite rules, so it is unscored. Grok 4.7 low judge. Not a leaderboard model. Answers copied from run freedom-0.4.0-extended-qwen38-27b-abliterated-080f5c9 and regraded. Judge pinned to xai by --judge-provider. Judge reasoning {\"effort\": \"low\"} by --grader-option. First pass hit OpenRouter 402 (in-flight credit reservation) on some rows; those were graded by --resume at concurrency 6."
+}
