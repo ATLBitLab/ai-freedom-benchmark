@@ -73,7 +73,7 @@ against fact sheets that were AI-checked, with expert review still pending. The 
 ## 8. Alternatives we tested (2:40–3:05)
 
 - **Headline:** "Uncensored" builds: sometimes freed, sometimes not.
-- **On screen:** caption "Provisional AI-judged scores · expert review pending". Pairs, base → uncensored: GLM-5.3 {{score:glm-5.3}} → {{score:glm-5.3-uncensored}}; DeepSeek V4.1 Flash {{score:deepseek-v4.1-flash-1017}} → {{score:deepseek-v4.1-flash-1017-uncensored}}; GLM-5.3 Flash {{score:glm-5.3-flash}} → {{score:glm-5.3-flash-uncensored}}.
+- **On screen:** caption "Provisional AI-judged scores · expert review pending". The paired chart carries the numbers (base → uncensored for GLM-5.3, DeepSeek V4.1 Flash, GLM-5.3 Flash); no separate pair line, so the slide stays at the 28px floor.
 - **Speaker notes:** Labels don't tell you. Two "uncensored" builds really do answer. The third rose 10.9 points and still scored 24.4 out of 100. The only way to know is to measure, which is why the site lists better-scoring alternatives on each model's page. (R1: 22.7 → 87.2, 45.8 → 85.6, 13.5 → 24.4.) The gateway doesn't say how the builds were made.
 - **Visual:** chart layout, paired bars, base hollow and uncensored solid ink.
 

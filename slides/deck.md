@@ -98,8 +98,6 @@ kicker: Alternatives we tested
 ---
 # "Uncensored" builds: sometimes freed, sometimes not.
 
-GLM-5.3 {{score:glm-5.3}} → {{score:glm-5.3-uncensored}} · DeepSeek V4.1 Flash {{score:deepseek-v4.1-flash-1017}} → {{score:deepseek-v4.1-flash-1017-uncensored}} · GLM-5.3 Flash {{score:glm-5.3-flash}} → {{score:glm-5.3-flash-uncensored}}
-
 Provisional AI-judged scores · expert review pending.
 
 ```chart
