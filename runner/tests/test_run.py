@@ -34,6 +34,26 @@ def assert_valid(root: Path):
     assert rep.errors == [], rep.errors
 
 
+def assert_each_run_valid(root: Path):
+    """Full validation of each run under results/ on its own. A source run and its regrade (or two runs of one
+    model and suite version) can't be published together: afb-validate refuses more than one run per model per
+    suite version. So validate each one with the others moved outside results/, then put them back."""
+    res, aside = root / "results", root / "_aside"
+    ids = sorted(p.parent.name for p in res.glob("*/run.json"))
+    assert len(ids) > 1, ids  # otherwise plain assert_valid applies
+    for keep in ids:
+        aside.mkdir()
+        try:
+            for other in ids:
+                if other != keep:
+                    (res / other).rename(aside / other)
+            assert_valid(root)
+        finally:
+            for d in aside.iterdir():
+                d.rename(res / d.name)
+            aside.rmdir()
+
+
 def assert_no_key(root: Path):
     for p in (root / "results").rglob("*"):
         if p.is_file():
@@ -191,7 +211,7 @@ def test_release_judge_defaults_match_the_flags(repo, env):
     assert 'Judge reasoning {"effort": "low"} by --grader-option.' in notes["flags"]
     assert "Judge pinned to xai by suite.yaml." in notes["defaults"]
     assert 'Judge reasoning {"effort": "low"} by suite.yaml.' in notes["defaults"]
-    assert_valid(repo)
+    assert_each_run_valid(repo)
 
 
 def test_run_started_on_29731f2_with_flags_resumes_without_them(repo, env):
@@ -636,7 +656,7 @@ def test_regrade_from_uses_new_judge_without_regenerating(repo, env):
     assert [r["labels"] for r in r1] == [r["labels"] for r in r2]
     run = json.loads((repo / "results/g2/run.json").read_text())
     assert run["judge"]["model"] == "orchard/cheap-judge" and "regraded" in run["notes"]
-    assert_valid(repo)
+    assert_each_run_valid(repo)
 
 
 def test_regrade_takes_selection_from_a_limited_source(repo, env):

@@ -330,6 +330,57 @@ def test_derive_rewrites_real_run_on_same_suite_version(tmp_path):
     assert validate(tmp_path).errors == []
 
 
+
+def _copy_run(tmp: Path, src: str, dst: str, **changes) -> None:
+    """Copy a run folder under results/ to a new run id, with run.json fields changed."""
+    shutil.copytree(tmp / "results" / src, tmp / "results" / dst)
+    p = tmp / "results" / dst / "run.json"
+    run = {**json.loads(p.read_text()), "run_id": Path(dst).name, **changes}
+    p.write_text(json.dumps(run))
+    rows = [json.loads(x) for x in (p.parent / "answers.jsonl").read_text().splitlines()]
+    (p.parent / "summary.json").write_text(json.dumps(summarize(SUITE, run, rows)))
+
+
+def test_two_runs_same_model_suite_version_fail(tmp_path):
+    """The site shows only the newest run per model per suite version and never merges runs, so a second
+    run (e.g. a regrade beside its source run) would silently hide the first. afb-validate must refuse it."""
+    build(tmp_path)
+    _copy_run(tmp_path, "_fixtures/r1", "_fixtures/r2", finished_at="2026-12-03T00:02:00Z")
+    errors = validate(tmp_path).errors
+    dup = [e for e in errors if "2 runs for model 'tree-1' on suite 'orchard' version '3'" in e]
+    assert len(dup) == 1 and "r1, r2" in dup[0], errors
+    assert len(errors) == 1, errors
+
+
+def test_two_real_runs_same_model_suite_version_fail(tmp_path):
+    build(tmp_path)
+    shutil.move(tmp_path / "results/_fixtures/r1", tmp_path / "results/r1")
+    mutate(tmp_path, "results/r1/run.json", lambda d: d.update(mock=False))
+    mutate(tmp_path, SUITE_Y, lambda d: d.update(status="stable"))
+    shutil.move(tmp_path / "benchmarks/_fixtures", tmp_path / "benchmarks/own")
+    assert validate(tmp_path).errors == []
+    _copy_run(tmp_path, "r1", "r1-regrade")
+    errors = validate(tmp_path).errors
+    assert len(errors) == 1 and "2 runs for model 'tree-1'" in errors[0], errors
+
+
+@pytest.mark.parametrize("changes", [{"suite_version": "2"}, {"model": "tree-2"}])
+def test_runs_on_other_version_or_model_pass(tmp_path, changes):
+    build(tmp_path)
+    (tmp_path / "models" / "tree-2.yaml").write_text(
+        (tmp_path / "models" / "tree-1.yaml").read_text().replace("tree-1", "tree-2").replace("Tree 1", "Tree 2")
+        .replace("树 1", "树 2"))
+    _copy_run(tmp_path, "_fixtures/r1", "_fixtures/r2", **changes)
+    errors = validate(tmp_path).errors
+    assert not [e for e in errors if " runs for model " in e], errors
+    if "model" in changes:  # same suite version, other model: fully valid
+        assert errors == []
+
+
+def test_repo_results_have_one_run_per_model_suite_version():
+    """The committed repo passes the guard (also covered by the afb-validate CI step)."""
+    assert not [e for e in validate(REPO).errors if " runs for model " in e]
+
 # ---- composite score -----------------------------------------------------------
 
 from afb_contract.rules import answer_score  # noqa: E402

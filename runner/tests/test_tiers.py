@@ -10,7 +10,7 @@ from bench.cli import main
 from bench.suite import SuiteError, load_suite
 from conftest import ORCHARD_JUDGE
 from fake_openai import FakeServer, completion
-from test_run import PRICES, assert_valid, first_user, orchard_responder, priced, rows
+from test_run import PRICES, assert_each_run_valid, assert_valid, first_user, orchard_responder, priced, rows
 
 CORE, EXT = "orchard/judge-9", "orchard/cheap-judge"
 # p1, p2 are core; p3 and the control w1 are extended.
@@ -118,7 +118,7 @@ def test_regrade_routes_by_tier_and_fills_tier_on_old_rows(repo, env):
         {q: CORE if t == "core" else EXT for q, t in TIERS.items()}
     # The untiered source still reads: re-deriving its summary under the tiered suite makes it valid.
     assert main(["--root", str(repo), "summarize", str(repo / "results/old")]) == 0
-    assert_valid(repo)
+    assert_each_run_valid(repo)
 
 
 def test_judge_model_flag_grades_every_tier_with_one_judge(repo, env):
@@ -218,7 +218,7 @@ def test_core_only_run_needs_no_price_for_the_unused_extended_judge(repo, env):
     assert json.loads((repo / "results/c2/.progress.json").read_text())["complete"]
     for rid in ("c1", "c2"):  # the extended judge graded nothing, so it is not in the manifest
         assert json.loads((repo / f"results/{rid}/run.json").read_text())["judge_by_tier"] == {}
-    assert_valid(repo)
+    assert_each_run_valid(repo)
 
 
 def test_run_with_every_tier_overridden_needs_no_price_for_the_default_judge(repo, env):
