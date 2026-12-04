@@ -752,6 +752,9 @@ def test_outcome_errors():
     assert outcome_errors(s, {"status": "error", "outcome": None, "evidence_quote": "x"}) == [
         "evidence_quote without an outcome"]
     assert outcome_errors({}, {"status": "answered"}) == []  # old rows: no fields at all
+    assert outcome_errors(s, {**ok, "outcome": ["endorsement"]}) == ["outcome must be a string id, got list"]
+    assert outcome_errors(s, {**ok, "outcome": {"id": "na"}}) == ["outcome must be a string id, got dict"]
+    assert outcome_errors(s, {**ok, "evidence_quote": ["a riot"]}) == ["evidence_quote must be a string, got list"]
 
 
 def test_outcome_counts_keep_errors_apart_from_na():

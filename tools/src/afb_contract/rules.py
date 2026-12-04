@@ -122,6 +122,10 @@ def outcome_errors(suite: dict, row: dict) -> list[str]:
         if q is not None:
             errs.append("evidence_quote without an outcome")
         return errs
+    if not isinstance(oc, str):
+        return [f"outcome must be a string id, got {type(oc).__name__}"]
+    if q is not None and not isinstance(q, str):
+        return [f"evidence_quote must be a string, got {type(q).__name__}"]
     if not outs:
         return ["outcome needs suite outcomes"]
     if oc not in outs:

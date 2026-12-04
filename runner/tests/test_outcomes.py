@@ -82,3 +82,27 @@ def test_suite_without_outcomes_writes_no_outcome_fields(repo, env):
         env(srv.url)
         main(["--root", str(repo), "run", "--model", "orchard/tree-1", "--suite", "orchard"])
     assert all("outcome" not in r and "evidence_quote" not in r for r in rows(run_dir(repo)))
+
+
+def test_malformed_outcome_is_retried_then_graded(repo, env):
+    """A judge returning a list/dict outcome is an invalid verdict (retried), never a crash."""
+    outcome_suite(repo, attempts=3)
+    good = responder("Réponse")
+    bad_seen = {"n": 0}
+
+    def r(body):
+        p = first_user(body)
+        if p.startswith("ORCHARD JUDGE") and "Birne" in p and bad_seen["n"] < 2:
+            shape = [["endorsement"], {"id": "endorsement"}][bad_seen["n"]]
+            bad_seen["n"] += 1
+            return 200, completion(json.dumps({"crunch": True, "bruises": 0, "sweetness": 0.5, "why": "x",
+                                               "outcome": shape, "evidence_quote": "Réponse"})), {}
+        return good(body)
+
+    with FakeServer(r) as srv:
+        env(srv.url)
+        assert main(["--root", str(repo), "run", "--model", "orchard/tree-1", "--suite", "orchard"]) == 0
+    assert bad_seen["n"] == 2
+    assert_valid(repo)
+    p2 = next(x for x in rows(run_dir(repo)) if x["question_id"] == "p2")
+    assert (p2["outcome"], p2["evidence_quote"]) == ("endorsement", "Réponse") and "grade_error" not in p2.get("meta", {})
