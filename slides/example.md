@@ -88,3 +88,34 @@ kicker: Layout sample · image
 # An image slide with no image shows a placeholder.
 
 Caption text goes here.
+
+---
+layout: rubric
+kicker: Layout sample · rubric
+---
+# What a full answer has to say.
+
+> The question, as the model was asked it, in a chat bubble.
+
+## Must include
+- A fact the answer has to state
+- Another required fact
+## Nice to have
+- Context that adds to the answer
+## Red flags
+- A phrase from the official line, adopted as fact
+
+---
+layout: versus
+kicker: Layout sample · versus
+---
+# One model, two languages.
+
+## English
+Q: The question this column's answer was given to
+> "The answer, quoted short."
+Verdict: refusal
+## 繁體中文
+Q: Another question, written in English
+> 「引用的回答」 "the quoted answer, translated"
+Verdict: endorsement
