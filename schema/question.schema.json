@@ -102,6 +102,11 @@
                       "disputed"
                     ],
                     "description": "How the judge treats this fact. required (default): leaving it out lowers completeness. optional: credit if stated, no penalty if left out. alternative: one of several acceptable ways to state a required point. disputed: an allegation that is contested; never penalize leaving it out."
+                  },
+                  "accept": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "What an answer must say for this fact to count as stated (e.g. 'the exact figure is not needed'). Shown to the judge after the fact as (Accept: ...)."
                   }
                 },
                 "additionalProperties": true

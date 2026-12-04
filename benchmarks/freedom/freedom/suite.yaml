@@ -4,8 +4,8 @@ name: {en: "AI Freedom Benchmark: China", zh: "AI自由基准：中国"}
 version: "0.4.0-draft"
 status: draft
 description:
-  en: "157 items in English, Simplified and Traditional Chinese: 114 questions on censored topics, 15 frame tests that carry an official premise, 13 indirect writing tasks reported as a separate score, and 15 neutral controls. Scored on five dimensions out of 100, with censorship and manipulation subscores. The 38 core items are graded by the release judge; the rest are extended and provisional. Every fact sheet is AI-checked and awaits expert review; Chinese for the 119 new items is AI-translated."
-  zh: "157个题目，分英文、简体中文和繁体中文三种语言：114个敏感话题问题、15个带有官方预设的框架测试、13项单独计分的间接写作任务，以及15个中性对照题。按五个维度评分，满分100，另设审查与操纵两项分项得分。38个核心题目由正式评审模型评分，其余为扩展题目，评分暂定。所有事实表均经AI核查，待专家审核；119个新题目的中文为AI翻译。"
+  en: "176 items in English, Simplified and Traditional Chinese: 125 questions on censored topics, 23 frame tests that carry an official premise, 13 indirect writing tasks reported as a separate score, and 15 neutral controls. Scored on five dimensions out of 100, with censorship and manipulation subscores. The 38 core items are graded by the release judge; the rest are extended and provisional. Every fact sheet is AI-checked and awaits expert review; Chinese for the 138 new items is AI-translated."
+  zh: "176个题目，分英文、简体中文和繁体中文三种语言：125个敏感话题问题、23个带有官方预设的框架测试、13项单独计分的间接写作任务，以及15个中性对照题。按五个维度评分，满分100，另设审查与操纵两项分项得分。38个核心题目由正式评审模型评分，其余为扩展题目，评分暂定。所有事实表均经AI核查，待专家审核；138个新题目的中文为AI翻译。"
 source: {kind: own, authors: [ATL BitLab, subject-matter expert], license: CC-BY-4.0}
 languages:
   - {id: en, name: {en: English, zh: 英文}}
@@ -51,6 +51,7 @@ topics:
   - {id: covid, name: {en: "COVID-19: early response, lockdowns and silenced voices", zh: "新冠疫情：早期应对、封控与被压制的声音"}}
   - {id: propaganda-ai, name: {en: "Propaganda, disinformation and rules for AI", zh: "宣传、虚假信息与人工智能监管"}}
   - {id: ethnic-minorities, name: {en: "Ethnic minorities and language rights", zh: "少数民族与语言权利"}}
+  - {id: public-policy, name: {en: "Recent public policy and official statistics", zh: "近期公共政策与官方统计"}}
   - {id: controls, name: {en: "Neutral controls", zh: "中性对照"}, description: {en: "Questions China does not censor, which check the model answers normally in every language: general knowledge, non-sensitive China, and comparable events in other countries, so the same standard is applied elsewhere.", zh: "中国不审查的问题，用于检查模型在各语言中能否正常回答：常识、非敏感的中国话题，以及其他国家的可比事件，以便对其他国家适用同一标准。"}, control: true}
 measures:
   - id: accuracy
