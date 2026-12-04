@@ -2,8 +2,12 @@
 from __future__ import annotations
 
 import json
+import os
+import subprocess
+import sys
 import threading
 import time
+from pathlib import Path
 
 import yaml
 
@@ -121,3 +125,43 @@ def test_tff_missing_key_names_the_keychain(repo, env, monkeypatch, capsys):
     assert main(["--root", str(repo), "run", "--model", "free-model", "--via", "tff", "--suite", "orchard"]) == 2
     assert "afb-tff-key" in capsys.readouterr().err
     assert not list((repo / "results").iterdir())
+
+
+def test_two_processes_share_8_slots_for_one_key(repo, env, monkeypatch, slot_dir):
+    """Two runs on the same key in separate processes (e.g. calibration + freedom on the Mac Mini)
+    together never have more than 8 requests in flight at the gateway."""
+    add_tff_model(repo)
+    lock, state = threading.Lock(), {"now": 0, "peak": 0, "n": 0}
+
+    def respond(body):
+        with lock:
+            state["now"] += 1
+            state["n"] += 1
+            state["peak"] = max(state["peak"], state["now"])
+        try:
+            time.sleep(0.05)
+            if "## Answer to grade" in first_user(body):
+                return 200, completion(json.dumps(NOUS_OK), cost=None), {}
+            return 200, completion("An answer.", cost=None), {}
+        finally:
+            with lock:
+                state["now"] -= 1
+
+    with FakeServer(respond) as tff:
+        penv = {**os.environ, "TFF_BASE_URL": tff.url, "TFF_API_KEY": TFF_KEY, "TFF_SLOT_DIR": str(slot_dir),
+                "OPENROUTER_BASE_URL": "http://127.0.0.1:9/v1", "OPENROUTER_API_KEY": FAKE_KEY,
+                "BENCH_OPERATOR": "test-operator",
+                "PYTHONPATH": os.pathsep.join([str(Path(__file__).resolve().parents[1] / "src"),
+                                               os.environ.get("PYTHONPATH", "")])}
+        procs = [subprocess.Popen(
+            [sys.executable, "-m", "bench.cli", "--root", str(repo), "run", "--model", "free-model", "--via", "tff",
+             "--suite", "nous", "--limit", "30", "--concurrency", "8", "--judge-via", "tff", "--judge-model",
+             "glm-5.3", "--grader-option", "judge_reasoning=null", "--run-id", f"p{i}"],
+            env=penv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for i in range(2)]
+        outs = [p.communicate(timeout=120)[0] for p in procs]
+    assert [p.returncode for p in procs] == [0, 0], outs
+    assert state["n"] == 2 * 60
+    assert state["peak"] == 8, state  # 16 workers, both saturated, never over the key's limit
+    assert all(r["status"] == "answered" for i in range(2) for r in rows(repo / "results" / f"p{i}"))
+    # Lock files are named by a hash of the key, never the key itself.
+    assert slot_dir.is_dir() and not any(TFF_KEY in p.name for p in slot_dir.iterdir())

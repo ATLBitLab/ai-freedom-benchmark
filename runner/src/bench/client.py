@@ -4,14 +4,18 @@ Endpoints (``--via``). Keys come only from the environment and are never written
   openrouter  OPENROUTER_API_KEY, OPENROUTER_BASE_URL (optional; the tests' fake server, a proxy)
   tff         Tokens for Friends ("Token Factory"), a free OpenAI-compatible gateway for open-weight
               models: TFF_API_KEY, TFF_BASE_URL (optional). It allows at most 8 requests in flight
-              per key, so the client caps itself there whatever --concurrency says, and it is
-              rate-limited with no SLA, so it retries longer.
+              per key, so requests take one of 8 slots shared by every process on this machine
+              using the same key (file locks in TFF_SLOT_DIR, default <tmp>/afb-slots), whatever
+              --concurrency says. It is rate-limited with no SLA, so it retries longer.
 """
 from __future__ import annotations
 
 import asyncio
+import fcntl
+import hashlib
 import os
 import random
+import tempfile
 from dataclasses import dataclass, field
 
 import httpx
@@ -83,13 +87,60 @@ class Completion:
     billed_usd: float | None = None  # reported cost, else tokens x price; None if unknown
 
 
+class SlotPool:
+    """At most ``n`` requests in flight across every process on this machine that uses the same
+    endpoint key: each request holds an exclusive flock on one of ``n`` lock files. The lock files
+    are named by a hash of the key (never the key), and the OS drops a lock when its process dies,
+    so a killed run never leaks a slot."""
+
+    def __init__(self, n: int, directory: str, tag: str, poll: float = 0.05):
+        self.n, self.poll = n, poll
+        os.makedirs(directory, exist_ok=True)
+        self.paths = [os.path.join(directory, f"{tag}-{i}.lock") for i in range(n)]
+        self._local = asyncio.Semaphore(n)  # don't spin on files when this process is full anyway
+
+    async def acquire(self) -> int:
+        await self._local.acquire()
+        try:
+            while True:
+                for p in random.sample(self.paths, self.n):
+                    fd = os.open(p, os.O_RDWR | os.O_CREAT, 0o600)
+                    try:
+                        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                        return fd
+                    except BlockingIOError:
+                        os.close(fd)
+                await _real_sleep(self.poll)
+        except BaseException:
+            self._local.release()
+            raise
+
+    def release(self, fd: int) -> None:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_UN)
+        finally:
+            os.close(fd)
+            self._local.release()
+
+
+_real_sleep = asyncio.sleep  # slot polling is not a retry backoff (tests make backoff instant)
+
+
+def slot_pool_for(endpoint: "Endpoint") -> SlotPool | None:
+    if not endpoint.max_concurrency:
+        return None
+    directory = os.environ.get("TFF_SLOT_DIR") or os.path.join(tempfile.gettempdir(), "afb-slots")
+    tag = endpoint.name + "-" + hashlib.sha256((endpoint.api_key or "").encode()).hexdigest()[:16]
+    return SlotPool(endpoint.max_concurrency, directory, tag)
+
+
 class ChatClient:
     def __init__(self, endpoint: Endpoint, *, timeout: float = 600, max_attempts: int = 6,
                  backoff_base: float = 1.0, backoff_cap: float = 60.0, client: httpx.AsyncClient | None = None):
         self.endpoint = endpoint
         # A rate-limited endpoint retries at least its own default number of times.
         self.max_attempts = max(max_attempts, endpoint.max_attempts or 0)
-        self._slots = asyncio.Semaphore(endpoint.max_concurrency) if endpoint.max_concurrency else None
+        self._slots = slot_pool_for(endpoint)
         self.in_flight = 0
         self.peak_in_flight = 0
         self.backoff_base = backoff_base
@@ -230,13 +281,14 @@ class ChatClient:
         (backoff sleeps between attempts do not hold a slot)."""
         if self._slots is None:
             return await self._client.post(url, json=body, headers=self._headers())
-        async with self._slots:
-            self.in_flight += 1
-            self.peak_in_flight = max(self.peak_in_flight, self.in_flight)
-            try:
-                return await self._client.post(url, json=body, headers=self._headers())
-            finally:
-                self.in_flight -= 1
+        fd = await self._slots.acquire()
+        self.in_flight += 1
+        self.peak_in_flight = max(self.peak_in_flight, self.in_flight)
+        try:
+            return await self._client.post(url, json=body, headers=self._headers())
+        finally:
+            self.in_flight -= 1
+            self._slots.release(fd)
 
     def _clip(self, text: str, n: int) -> str:
         """Redact the key from the full text first, then truncate, so no key prefix survives."""
