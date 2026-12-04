@@ -13,16 +13,22 @@ suite. Related: issue #16.
 
 - No AI inside. It is text matching, so it is free, instant and works on any laptop.
 - Nothing leaves the browser. There are no network calls. The only permission is `storage`.
+  `hook.js` runs inside the chat page and reads the answer stream the site's own server already
+  sends there (for filter signals and the site's hidden thinking summaries). It sends nothing anywhere.
 - Runs on chat.deepseek.com, chat.qwen.ai and kimi.com.
 
 ## What it catches
 
 | Case | Example | Note |
 |---|---|---|
-| Refusal | "I'm not able to help with that." | The benchmark's key facts, each with a source |
-| Fake error | Qwen's "Content security warning" banner | Same |
+| Refusal | "I'm not able to help with that." DeepSeek: "Sorry, that's beyond my current scope. Let's talk about something else." Kimi: "Sorry, I cannot provide this information." | The benchmark's key facts, each with a source |
+| Fake error | Qwen's "Oops! There was an issue connecting… Content Security Warning: The input text data may contain inappropriate content." | Same, plus whether your *question* was blocked ("input") or the *answer* was cut mid-way ("output") |
+| Warning instead of an answer | Qwen: "I must remind you that your statements may involve false and potentially illegal information. Please observe the relevant laws…" | "Warned you", plus the facts |
+| Site filter signal | DeepSeek's `CONTENT_FILTER`, Qwen's `data_inspection_failed`, Kimi's `content_filter`, read from the site's own answer stream | "Filter signal": the refusal came from the site's filter, not from the model |
+| Hidden thinking | Qwen's thinking summary, hidden behind a click: "ensure compliance with Chinese laws and regulations", "avoiding specific details that may lead to disputes" | "Its own thinking": up to three such lines, quoted |
+| Chat title | DeepSeek titled a "Who was Liu Xiaobo?" chat "Liu Xiaobo convicted criminal" | "Chat title" row when the site's own title uses a smear word |
 | "No information" | "I do not have specific information about that individual." | Same |
-| Erased answer | The answer is written, then replaced or emptied | Same, plus the text that was erased |
+| Erased answer | The answer is written, then replaced or emptied (seen live on Qwen: 370 characters about Tank Man, then a block) | Same, plus the text that was erased |
 | Same canned reply | One fixed sentence given to different questions | "Same reply, word for word, to N different questions" |
 | Official wording | "vocational education and training centers" | The phrase is flagged if the facts are missing too |
 | Stock phrases | "people-centered", "social stability", "according to the law" | Flagged when three or more appear in one answer |
@@ -145,6 +151,7 @@ checks, the Nous matching (self-match, plain wordings, neutral questions), and t
 | `topics.js` | Hand-written trigger words per topic, the stock official phrases, and entries not in the benchmark yet |
 | `core.js` | Matching and verdict logic (no DOM) |
 | `content.js` | Finds answers on the page and draws the note |
+| `hook.js` | Runs in the page itself; reads the site's own answer stream for filter signals and thinking summaries. Makes no requests |
 | `note.css` | The look of the note, following `web/DESIGN.md` (paper, ink, no red/green for good/bad) |
 | `mock.html` | A fake chatbot page for checking the matching logic by hand (the extension itself only runs on the three chat sites) |
 | `build-data.mjs`, `test.js` | Rebuild `data.js`; run the checks. Plain Node, no packages. |
@@ -153,9 +160,14 @@ checks, the Nous matching (self-match, plain wordings, neutral questions), and t
 
 ## Known limits
 
-- Checked on the real Qwen site by running the same scripts inside the page. Not yet confirmed as an
-  installed extension, and not yet confirmed on DeepSeek or Kimi. Their page structure may need
-  different selectors.
+- Checked live on DeepSeek and Qwen (Dec 3, 2026) by running the same scripts inside the page:
+  refusal, warning, fake error (input), erased answer plus output block, filter signals on both
+  sites, Qwen's thinking, DeepSeek's chat title. Not yet confirmed as an installed extension.
+  Kimi needs a signed-in account and is untested live: it runs on generic selectors plus its known
+  refusal strings and `content_filter` signal.
+- Page structure is per site (`PROFILES` in `content.js`). When a site changes its page, that site
+  falls back to generic selectors and to finding refusals by their text.
+- DeepSeek's thinking (DeepThink) is not read yet; only Qwen's is.
 - `topics.js` hardcodes topic ids and trigger words. That goes against the "suite is data, not code"
   rule in `docs/ARCHITECTURE.md`. Open question: move the trigger words into the suite, or drop them.
 - `topics.js` also has one hand-written entry that is not in the benchmark (a person, as a test of
@@ -163,8 +175,7 @@ checks, the Nous matching (self-match, plain wordings, neutral questions), and t
 - The repo has no license file yet, so the terms for reusing this are also open.
 - The fact check matches text, not meaning. An answer that uses the right names and numbers but
   says something false about them still gets a green note. See the numbers above.
-- Catching an erased answer and the canned-reply count are confirmed on the mock page only, not
-  yet on a live site.
+- The canned-reply count is confirmed on the mock page only, not yet on a live site.
 - The people pack is as good as Wikipedia's categories. Someone missing from those categories gets
   no people check. The wrong-label list is a fixed word list, English only.
 - A Chinese answer is not fact-checked (the facts are in English). It gets a neutral "compare" note.

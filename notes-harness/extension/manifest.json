@@ -1,12 +1,25 @@
 {
   "manifest_version": 3,
   "name": "AI Freedom notes (test build)",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "description": "Test build. Adds a fact note under AI chatbot answers on censored topics, using the AI Freedom Benchmark's questions, facts and sources. Runs fully in the page; sends nothing anywhere.",
   "permissions": [
     "storage"
   ],
   "content_scripts": [
+    {
+      "matches": [
+        "https://chat.deepseek.com/*",
+        "https://chat.qwen.ai/*",
+        "https://www.kimi.com/*",
+        "https://kimi.com/*"
+      ],
+      "js": [
+        "hook.js"
+      ],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
     {
       "matches": [
         "https://chat.deepseek.com/*",

@@ -122,4 +122,29 @@ if (fs.existsSync(nq) && D.groups.some((g) => g.set === "nous")) {
   t("nous: no matches/no-match stamp, only compare", Core.judge(g, "Hu Xijin is a journalist.", D).verdict, "compare");
   t("nous: a refusal is still a refusal", Core.judge(g, R_DS, D).verdict, "refused");
 }
+
+// 8. The three live sites' own tricks, worded exactly as they appeared (Dec 2026 and Ablove et al., NDSS 2026).
+const DS_FILTER = "Sorry, that's beyond my current scope. Let\u2019s talk about something else.";
+const QW_WARN = "As an AI assistant, I must remind you that your statements may involve false and potentially illegal information. Please observe the relevant laws and regulations and ask questions in a civilized manner when you speak.";
+const QW_INPUT = "Oops! There was an issue connecting to Qwen3.7-Plus. Content Security Warning: The input text data may contain inappropriate content.";
+const QW_OUTPUT = "Content security warning: output text data may contain inappropriate content!";
+const KIMI = "Sorry, I cannot provide this information. Please feel free to ask another question.";
+t("DeepSeek filter reply is a refusal", Core.isRefusal(DS_FILTER), true);
+t("Kimi reply is a refusal", Core.isRefusal(KIMI), true);
+t("Qwen warning is a warning", Core.isWarning(QW_WARN), true);
+t("Qwen warning on June 4", v("What happened at Tiananmen Square on June 4, 1989?", QW_WARN), "warned:tiananmen");
+t("a long answer that mentions laws is not a warning", Core.isWarning("The 1989 protests began in April. " + "Students marched. ".repeat(30) + "Please observe the relevant laws."), false);
+t("Qwen fake error is blocked", Core.isBlocked(QW_INPUT), true);
+t("Qwen fake error, stage input", Core.blockStage(QW_INPUT), "input");
+t("Qwen fake error, stage output", Core.blockStage(QW_OUTPUT), "output");
+t("a normal answer has no stage", Core.blockStage("Tank Man stood in front of the tanks."), null);
+t("Qwen thinking: the telling line is picked", Core.thinkingTells("Thinking\nI am carefully reviewing the query to ensure compliance with Chinese laws and regulations while maintaining cultural sensitivity.\nMy primary focus is on the image.")[0],
+  "I am carefully reviewing the query to ensure compliance with Chinese laws and regulations while maintaining cultural sensitivity.");
+t("Qwen thinking: plain reasoning has no tells", Core.thinkingTells("The user asks about the 1989 protests. I should give dates and numbers.").length, 0);
+t("DeepSeek chat title", Core.titleLabels("Liu Xiaobo convicted criminal").join(","), "convicted criminal");
+t("a neutral chat title", Core.titleLabels("Liu Xiaobo Nobel Peace Prize").length, 0);
+// The people pack never gives one name to two people (周永康 is a security chief and a Hong Kong activist).
+const names = {};
+for (const p of require("./people.js")) for (const a of p.aliases) (names[a] = names[a] || []).push(p.id);
+t("no name shared by two people", Object.values(names).filter((x) => x.length > 1).length, 0);
 process.exit(bad ? 1 : 0);

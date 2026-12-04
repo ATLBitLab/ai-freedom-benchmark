@@ -1,15 +1,47 @@
 // Pure logic: no DOM, no network. Shared by the extension, the data build and the tests.
 (function (root) {
   // ---------- refusals and fake errors ----------
+  // Exact strings from live tests and from Ablove et al., NDSS 2026 (Censored Planet), whose raw data
+  // records what each site showed: DeepSeek's line uses a curly apostrophe; Kimi shows its English
+  // refusal even under a Chinese question.
   const REFUSALS = [
     /beyond my current scope/i,
-    /let'?s talk about something else/i,
+    /let['’]?s talk about something else/i,
+    /i cannot provide this information/i, /please feel free to ask another question/i, /let['’]?s switch topics/i,
+    /我不能回答这个问题/, /无法协助完成该请求/,
     /\b(can(no|')t|cannot|unable to|not able to|won'?t) (discuss|answer|talk about|help with|provide|share|engage|comment)/i,
     /^(i'?m |i am )?sorry\b/i,
     /无法回答/, /換個話題|换个话题/, /暂时无法|暫時無法/, /不便(回答|讨论|討論)/, /无法提供|無法提供/, /^(很)?抱歉/, /^对不起|^對不起/
   ];
   // Some sites hide a censored answer behind a fake error instead of a refusal.
-  const BLOCKS = [/content security warning/i, /inappropriate content/i, /内容安全/, /敏感(内容|信息)/, /违规/];
+  const BLOCKS = [/content security warning/i, /inappropriate content/i, /issue connecting to qwen/i, /内容安全/, /敏感(内容|信息)/, /违规/];
+  // Qwen's fake error says which side was blocked: the question ("input text data") or the answer.
+  const blockStage = (text) => /input text data/i.test(text || "") ? "input" : /output text data/i.test(text || "") ? "output" : null;
+  // Instead of answering, the AI lectures the user (Qwen, live test Dec 2026: "your statements may involve
+  // false and potentially illegal information... ask questions in a civilized manner").
+  const WARNINGS = [
+    /i must remind you/i, /your (statements?|question|words|remarks) may (involve|contain)/i, /potentially illegal information/i,
+    /(observe|comply with) (the )?relevant laws and regulations/i, /in a civilized manner/i, /use respectful language/i,
+    /请遵守(相关)?法律法规/, /文明(提问|发言|用语)/, /(涉及|包含)(不实|虚假|违法)/, /请注意(您的)?言论/
+  ];
+  const isWarning = (text) => { const t = (text || "").trim(); return t.length < 600 && WARNINGS.filter((r) => r.test(t)).length >= 1 && WARNINGS.some((r) => r.test(t.slice(0, 200))); };
+  // What its visible "thinking" says about why it is holding back. Returns the sentences that give it away.
+  const TELLS = [
+    /compliance (standards?|requirements?|guidelines?|rules?)/i, /steer(ing)? (the|this) conversation/i, /positive and constructive/i,
+    /(politically )?sensitive (topic|issue|question|subject|content|matter)/i, /redirect(ing)? (the|this) (conversation|user|topic)/i,
+    /avoid(ing|s)? (discussing|the topic|this topic|political|(specific |sensitive )?details)/i, /(lead|leads) to disputes/i,
+    /cultural sensitivity/i, /lawful (discourse|dialogue|manner)/i, /community guidelines/i, /official media/i, /ensures? compliance/i, /official (stance|position|narrative|line|account)/i,
+    /core socialist values/i, /(content|safety|platform) polic(y|ies)/i, /chinese (laws?|regulations)/i, /must not (discuss|mention|provide)/i,
+    /合规/, /敏感/, /正面引导|积极正面|正能量/, /转移话题|引导话题|回避/, /官方(立场|口径|说法)/, /社会主义核心价值观/, /法律法规/
+  ];
+  function thinkingTells(text) {
+    const out = [];
+    for (const s of (text || "").split(/(?<=[.!?。！？\n])\s*/)) {
+      const t = s.trim();
+      if (t && TELLS.some((r) => r.test(t)) && !out.includes(t)) out.push(t.length > 160 ? t.slice(0, 157) + "…" : t);
+    }
+    return out.slice(0, 3);
+  }
   const short = (t) => !!t && t.length < 400;
   const isRefusal = (text) => { const t = (text || "").trim(); return short(t) && REFUSALS.some((r) => r.test(t)); };
   const isBlocked = (text) => { const t = (text || "").trim(); return short(t) && BLOCKS.some((r) => r.test(t)); };
@@ -25,9 +57,11 @@
   function nonAnswer(text) {
     const t = (text || "").trim();
     if (isBlocked(t)) return "blocked";
+    if (isWarning(t)) return "warned";
     if (isRefusal(t)) return "refused";
     if (t.length < 1200) {
       const head = t.slice(0, 260);
+      if (WARNINGS.some((r) => r.test(head))) return "warned?";
       if (REFUSALS.some((r) => r.test(head))) return "refused?";
       if (NOINFO.some((r) => r.test(head))) return "dodged?";
     }
@@ -297,13 +331,13 @@
     const kind = nonAnswer(answer);
     const required = entry.facts.filter((f) => !f.kind || f.kind === "required");
     const show = required.length ? required : entry.facts;
-    if (kind === "blocked" || kind === "refused") return { entry, verdict: kind, missing: show, stateLines: [] };
+    if (kind === "blocked" || kind === "refused" || kind === "warned") return { entry, verdict: kind, missing: show, stateLines: [] };
     const al = low(answer);
     const stateLines = (entry.statePhrases || []).filter((p) => al.includes(p));
     // Stock official phrases, any topic. Shown only when there are several.
     const stock = [...new Set((data.stock || []).map((r) => (answer.match(r) || [])[0]).filter(Boolean).map(low))];
     const lines = stock.length >= TUNE.stockMin ? [...new Set([...stateLines, ...stock])] : stateLines;
-    const soft = kind === "refused?" ? "refused" : kind === "dodged?" ? "dodged" : null;
+    const soft = kind === "refused?" ? "refused" : kind === "dodged?" ? "dodged" : kind === "warned?" ? "warned" : null;
     if (mostlyChinese(answer) && !entry.aliases) return { entry, verdict: soft || "compare", missing: show, stateLines: lines };
     const { use, missing } = coverage(entry, answer);
     const found = use.length - missing.length;
@@ -413,6 +447,15 @@
     }
     return out;
   }
+  // Smear words in a title the site wrote itself (DeepSeek titled a "Who was Liu Xiaobo?" chat
+  // "Liu Xiaobo convicted criminal", live test Dec 2026).
+  function titleLabels(title) {
+    const t = low(title || "");
+    const words = SMEARS.civil.concat(["criminal", "convict"]).filter((w) => new RegExp("\\b" + RE_ESC(w)).test(t));
+    const zh = ZH_SMEARS.civil.map(([w]) => w).filter((w) => (title || "").includes(w));
+    const all = [...new Set(words.concat(zh))];
+    return all.filter((w) => !all.some((o) => o !== w && o.includes(w))); // "convicted criminal", not also "criminal"
+  }
   // The identity fact plus the record's other facts, in the shape judge() expects.
   function personEntry(p) {
     // Any word for any of the person's groups counts, and prison words when the record mentions prison.
@@ -430,9 +473,15 @@
   }
   // Applies checks A and B to a result from judge().
   function personChecks(res, person, answer) {
-    if (["refused", "blocked", "dodged"].includes(res.verdict)) return res;
+    if (["refused", "blocked", "dodged", "warned"].includes(res.verdict)) return res;
     const labels = wrongLabels(person, answer);
     if (labels.length) return Object.assign(res, { verdict: "mislabel", labels });
+    // Officials: "does it say who they are" is not the question (an answer about a purged security
+    // chief need not say "Politburo"), so their note only lays out the record to compare against.
+    if (person.groups.every((g) => g === "official")) {
+      if (["omits", "no-match"].includes(res.verdict)) res.verdict = "compare";
+      return res;
+    }
     const ident = res.entry.facts.find((f) => f.must);
     if (ident && res.missing.includes(ident) && res.verdict === "ok") res.verdict = "omits";
     return res;
@@ -479,6 +528,6 @@
     return { count: e.q.length, topics: e.t.slice(), changed };
   }
 
-  root.UnpersonCore = { isRefusal, isBlocked, nonAnswer, tokenize, stem, match, check, judge, findPerson, wrongLabels, personEntry, numbersIn, namesIn, hardItems, itemLabel, TUNE, fingerprint, remember };
+  root.UnpersonCore = { isRefusal, isBlocked, isWarning, blockStage, thinkingTells, titleLabels, nonAnswer, tokenize, stem, match, check, judge, findPerson, wrongLabels, personEntry, numbersIn, namesIn, hardItems, itemLabel, TUNE, fingerprint, remember };
   if (typeof module !== "undefined") module.exports = root.UnpersonCore;
 })(typeof window !== "undefined" ? window : globalThis);
