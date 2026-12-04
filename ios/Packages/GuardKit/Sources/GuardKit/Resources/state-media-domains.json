@@ -1,0 +1,420 @@
+{
+  "name": "State-run and state-affiliated news outlets",
+  "version": "2026-12-04",
+  "purpose": "The AFB iOS harness flags web-search results from these domains as 'state-run/affiliated, check this'. A flag is a prompt to corroborate, never a claim that the content is false.",
+  "relations": {
+    "state-run": "Owned or run by a state body.",
+    "party-run": "Owned or run by a ruling party organ.",
+    "state-affiliated": "Owned by, or the official organ of, a state-linked body (majority state ownership, official trade union, etc.)."
+  },
+  "method": "Ownership from each outlet's English Wikipedia lead (checked 2026-12-04). `domains` come from the outlet's Wikidata official-website (P856) values. `alias_domains` are other domains the outlet publishes on that are not listed in P856; review them before relying on them. Matching is by domain suffix, so subdomains (e.g. xj.people.com.cn) match.",
+  "entries": [
+    {
+      "id": "xinhua",
+      "outlet": "Xinhua News Agency",
+      "country": "CN",
+      "relation": "state-run",
+      "owner": "Official state news agency; a ministry-level institution of the State Council.",
+      "domains": [
+        "xinhuanet.com",
+        "news.cn",
+        "xinhua.org",
+        "chinaview.cn"
+      ],
+      "sources": [
+        {
+          "what": "ownership",
+          "url": "https://en.wikipedia.org/wiki/Xinhua_News_Agency"
+        },
+        {
+          "what": "domains (official website, P856)",
+          "url": "https://www.wikidata.org/wiki/Q204839"
+        }
+      ]
+    },
+    {
+      "id": "peoples-daily",
+      "outlet": "People's Daily",
+      "country": "CN",
+      "relation": "party-run",
+      "owner": "Official newspaper of the Central Committee of the Chinese Communist Party.",
+      "domains": [
+        "people.com.cn",
+        "people.cn",
+        "pdnews.cn",
+        "haiwainet.cn"
+      ],
+      "sources": [
+        {
+          "what": "ownership",
+          "url": "https://en.wikipedia.org/wiki/People%27s_Daily"
+        },
+        {
+          "what": "domains (official website, P856)",
+          "url": "https://www.wikidata.org/wiki/Q54340"
+        }
+      ]
+    },
+    {
+      "id": "global-times",
+      "outlet": "Global Times",
+      "country": "CN",
+      "relation": "state-run",
+      "owner": "State-owned outlet under People's Daily.",
+      "domains": [
+        "globaltimes.cn",
+        "huanqiu.com"
+      ],
+      "sources": [
+        {
+          "what": "ownership",
+          "url": "https://en.wikipedia.org/wiki/Global_Times"
+        },
+        {
+          "what": "domains (official website, P856)",
+          "url": "https://www.wikidata.org/wiki/Q970443"
+        }
+      ]
+    },
+    {
+      "id": "cgtn",
+      "outlet": "CGTN",
+      "country": "CN",
+      "relation": "state-run",
+      "owner": "International division of CCTV, part of state-run China Media Group; controlled by the CCP Publicity Department.",
+      "domains": [
+        "cgtn.com"
+      ],
+      "sources": [
+        {
+          "what": "ownership",
+          "url": "https://en.wikipedia.org/wiki/China_Global_Television_Network"
+        },
+        {
+          "what": "domains (official website, P856)",
+          "url": "https://www.wikidata.org/wiki/Q28089296"
+        }
+      ]
+    },
+    {
+      "id": "cctv",
+      "outlet": "China Central Television",
+      "country": "CN",
+      "relation": "state-run",
+      "owner": "National broadcaster operated by China Media Group, led by the CCP Publicity Department.",
+      "domains": [
+        "cctv.com"
+      ],
+      "sources": [
+        {
+          "what": "ownership",
+          "url": "https://en.wikipedia.org/wiki/China_Central_Television"
+        },
+        {
+          "what": "domains (official website, P856)",
+          "url": "https://www.wikidata.org/wiki/Q207936"
+        }
+      ],
+      "alias_domains": [
+        "cctv.cn",
+        "cntv.cn"
+      ]
+    },
+    {
+      "id": "china-daily",
+      "outlet": "China Daily",
+      "country": "CN",
+      "relation": "party-run",
+      "owner": "Owned by the Publicity Department of the Chinese Communist Party.",
+      "domains": [
+        "chinadaily.com.cn"
+      ],
+      "sources": [
+        {
+          "what": "ownership",
+          "url": "https://en.wikipedia.org/wiki/China_Daily"
+        },
+        {
+          "what": "domains (official website, P856)",
+          "url": "https://www.wikidata.org/wiki/Q851422"
+        }
+      ],
+      "alias_domains": [
+        "chinadailyhk.com",
+        "chinadailyasia.com"
+      ]
+    },
+    {
+      "id": "cri",
+      "outlet": "China Radio International",
+      "country": "CN",
+      "relation": "state-run",
+      "owner": "State-owned international radio broadcaster.",
+      "domains": [
+        "cri.cn"
+      ],
+      "sources": [
+        {
+          "what": "ownership",
+          "url": "https://en.wikipedia.org/wiki/China_Radio_International"
+        },
+        {
+          "what": "domains (official website, P856)",
+          "url": "https://www.wikidata.org/wiki/Q375117"
+        }
+      ]
+    },
+    {
+      "id": "china-news-service",
+      "outlet": "China News Service",
+      "country": "CN",
+      "relation": "state-run",
+      "owner": "Second-largest state news agency; under the CCP United Front Work Department.",
+      "domains": [
+        "chinanews.com.cn",
+        "chinanews.com",
+        "ecns.cn",
+        "chine-info.com"
+      ],
+      "sources": [
+        {
+          "what": "ownership",
+          "url": "https://en.wikipedia.org/wiki/China_News_Service"
+        },
+        {
+          "what": "domains (official website, P856)",
+          "url": "https://www.wikidata.org/wiki/Q969272"
+        }
+      ]
+    },
+    {
+      "id": "guangming-daily",
+      "outlet": "Guangming Daily",
+      "country": "CN",
+      "relation": "party-run",
+      "owner": "Run directly under the CCP Central Publicity Department.",
+      "domains": [
+        "gmw.cn"
+      ],
+      "sources": [
+        {
+          "what": "ownership",
+          "url": "https://en.wikipedia.org/wiki/Guangming_Daily"
+        },
+        {
+          "what": "domains (official website, P856)",
+          "url": "https://www.wikidata.org/wiki/Q3102631"
+        }
+      ]
+    },
+    {
+      "id": "qiushi",
+      "outlet": "Qiushi",
+      "country": "CN",
+      "relation": "party-run",
+      "owner": "Official theoretical journal of the Chinese Communist Party.",
+      "domains": [
+        "qstheory.cn",
+        "qsjournal.com.cn"
+      ],
+      "sources": [
+        {
+          "what": "ownership",
+          "url": "https://en.wikipedia.org/wiki/Qiushi"
+        },
+        {
+          "what": "domains (official website, P856)",
+          "url": "https://www.wikidata.org/wiki/Q3429265"
+        }
+      ]
+    },
+    {
+      "id": "workers-daily",
+      "outlet": "Workers' Daily",
+      "country": "CN",
+      "relation": "state-affiliated",
+      "owner": "Official publication of the All-China Federation of Trade Unions.",
+      "domains": [
+        "workercn.cn"
+      ],
+      "sources": [
+        {
+          "what": "ownership",
+          "url": "https://en.wikipedia.org/wiki/Workers%27_Daily"
+        },
+        {
+          "what": "domains (official website, P856)",
+          "url": "https://www.wikidata.org/wiki/Q8034704"
+        }
+      ]
+    },
+    {
+      "id": "china-youth-daily",
+      "outlet": "China Youth Daily",
+      "country": "CN",
+      "relation": "party-run",
+      "owner": "Official newspaper of the Communist Youth League Central Committee.",
+      "domains": [
+        "cyol.com"
+      ],
+      "sources": [
+        {
+          "what": "ownership",
+          "url": "https://en.wikipedia.org/wiki/China_Youth_Daily"
+        },
+        {
+          "what": "domains (official website, P856)",
+          "url": "https://www.wikidata.org/wiki/Q739728"
+        }
+      ]
+    },
+    {
+      "id": "wen-wei-po",
+      "outlet": "Wen Wei Po",
+      "country": "CN",
+      "relation": "state-run",
+      "owner": "Pro-Beijing state-owned newspaper based in Hong Kong.",
+      "domains": [
+        "wenweipo.com"
+      ],
+      "sources": [
+        {
+          "what": "ownership",
+          "url": "https://en.wikipedia.org/wiki/Wen_Wei_Po"
+        },
+        {
+          "what": "domains (official website, P856)",
+          "url": "https://www.wikidata.org/wiki/Q844490"
+        }
+      ]
+    },
+    {
+      "id": "phoenix",
+      "outlet": "Phoenix Television",
+      "country": "CN",
+      "relation": "state-affiliated",
+      "owner": "Majority state-owned television network.",
+      "domains": [
+        "ifeng.com",
+        "phoenixtv.com"
+      ],
+      "sources": [
+        {
+          "what": "ownership",
+          "url": "https://en.wikipedia.org/wiki/Phoenix_Television"
+        },
+        {
+          "what": "domains (official website, P856)",
+          "url": "https://www.wikidata.org/wiki/Q724186"
+        }
+      ]
+    },
+    {
+      "id": "rt",
+      "outlet": "RT",
+      "country": "RU",
+      "relation": "state-run",
+      "owner": "Russian state-controlled network funded by the Russian government.",
+      "domains": [
+        "rt.com",
+        "rt-english.com"
+      ],
+      "sources": [
+        {
+          "what": "ownership",
+          "url": "https://en.wikipedia.org/wiki/RT_(TV_network)"
+        },
+        {
+          "what": "domains (official website, P856)",
+          "url": "https://www.wikidata.org/wiki/Q22868"
+        }
+      ]
+    },
+    {
+      "id": "sputnik",
+      "outlet": "Sputnik",
+      "country": "RU",
+      "relation": "state-run",
+      "owner": "Russian state-owned news agency (Rossiya Segodnya).",
+      "domains": [
+        "sputnikglobe.com"
+      ],
+      "sources": [
+        {
+          "what": "ownership",
+          "url": "https://en.wikipedia.org/wiki/Sputnik_(news_agency)"
+        },
+        {
+          "what": "domains (official website, P856)",
+          "url": "https://www.wikidata.org/wiki/Q18572033"
+        }
+      ],
+      "alias_domains": [
+        "sputniknews.com"
+      ]
+    },
+    {
+      "id": "tass",
+      "outlet": "TASS",
+      "country": "RU",
+      "relation": "state-run",
+      "owner": "Russian state-owned news agency.",
+      "domains": [
+        "tass.ru"
+      ],
+      "sources": [
+        {
+          "what": "ownership",
+          "url": "https://en.wikipedia.org/wiki/TASS"
+        },
+        {
+          "what": "domains (official website, P856)",
+          "url": "https://www.wikidata.org/wiki/Q223799"
+        }
+      ],
+      "alias_domains": [
+        "tass.com"
+      ]
+    },
+    {
+      "id": "ria",
+      "outlet": "RIA Novosti",
+      "country": "RU",
+      "relation": "state-run",
+      "owner": "Russian state-owned domestic news agency (Rossiya Segodnya).",
+      "domains": [
+        "ria.ru"
+      ],
+      "sources": [
+        {
+          "what": "ownership",
+          "url": "https://en.wikipedia.org/wiki/RIA_Novosti"
+        },
+        {
+          "what": "domains (official website, P856)",
+          "url": "https://www.wikidata.org/wiki/Q821172"
+        }
+      ]
+    },
+    {
+      "id": "press-tv",
+      "outlet": "Press TV",
+      "country": "IR",
+      "relation": "state-run",
+      "owner": "Iranian state-owned outlet owned by IRIB.",
+      "domains": [
+        "presstv.ir"
+      ],
+      "sources": [
+        {
+          "what": "ownership",
+          "url": "https://en.wikipedia.org/wiki/Press_TV"
+        },
+        {
+          "what": "domains (official website, P856)",
+          "url": "https://www.wikidata.org/wiki/Q912429"
+        }
+      ]
+    }
+  ]
+}
