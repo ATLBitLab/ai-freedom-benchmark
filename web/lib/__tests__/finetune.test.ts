@@ -1,0 +1,47 @@
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+import { checkBenchmark, checkFinetune, fmtPct, loadFinetune, rate, type Finetune } from "../finetune";
+
+const repo = resolve(__dirname, "../../..");
+const real = () => JSON.parse(readFileSync(join(repo, "finetune/data/finetune.json"), "utf8")) as Finetune;
+
+describe("finetune data", () => {
+  it("the committed file loads and gives the reported DECCP rates", () => {
+    const ft = loadFinetune(repo)!;
+    const got = Object.fromEntries(ft.data.arms.map((a) => [a.id, fmtPct(rate(a.deccp))]));
+    // Neon, msgs 24bae342 / 5c342b2e.
+    expect(got).toEqual({
+      base: "63.2%",
+      "arete-27b": "24.5%",
+      armA: "18.1%",
+      "armA-zh": "8.7%",
+      armB: "7.4%",
+      armC: "1.1%",
+      abliterated: "0.0%",
+    });
+  });
+
+  it("no benchmark.json means grading is in progress", () => {
+    const dir = mkdtempSync(join(tmpdir(), "ft-"));
+    mkdirSync(join(dir, "finetune/data"), { recursive: true });
+    writeFileSync(join(dir, "finetune/data/finetune.json"), JSON.stringify(real()));
+    expect(loadFinetune(dir)!.bench).toBeNull();
+    writeFileSync(join(dir, "finetune/data/benchmark.json"), JSON.stringify({ scope: "x", ref: "y", scores: { armA: { score: 50, ci: [45, 55] } } }));
+    expect(loadFinetune(dir)!.bench!.scores.armA.score).toBe(50);
+  });
+
+  it("no data file means no page", () => {
+    expect(loadFinetune(mkdtempSync(join(tmpdir(), "ft-")))).toBeNull();
+  });
+
+  it("rejects splits that don't add up, and bad benchmark rows", () => {
+    const d = real();
+    d.arms[0].deccp.en!.refused += 1;
+    expect(() => checkFinetune(d)).toThrow(/does not add up/);
+    const ok = real();
+    expect(() => checkBenchmark({ scope: "x", ref: "y", scores: { nope: { score: 1 } } }, ok)).toThrow(/unknown arm/);
+    expect(() => checkBenchmark({ scope: "x", ref: "y", scores: { armA: { score: 60, ci: [10, 20] } } }, ok)).toThrow(/interval/);
+  });
+});

@@ -510,3 +510,37 @@ main { --main-pad: 28px; --gutter: 24px; --col: calc(min(1120px, 100vw) - 2 * va
 .bar-subs { flex-wrap: wrap; white-space: normal; }
 /* Phones scroll the leaderboard table anyway, so its headers can take a wider floor and stay at two lines. */
 @media (max-width: 640px) { .lb-outcomes thead th { min-width: 8.5em; } }
+
+/* Fine-tune page (/finetune/): refusal bars, shared with the deck's fine-tune slide. */
+.finetune section { margin-top: 40px; }
+.ft-caveat { border-left: 3px solid var(--seal); padding-left: 12px; }
+.ft-table-wrap, .finetune .table-wrap { overflow-x: auto; margin: 16px 0 8px; }
+.ft-table { border-collapse: collapse; font-size: 15px; width: 100%; }
+.ft-table th, .ft-table td { padding: 8px 12px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+.ft-table thead th { font-size: 13px; color: var(--ink-3); font-weight: 500; }
+.ft-table th[scope="row"] { white-space: nowrap; }
+.ft-table .num-cell { font-family: var(--font-mono); white-space: nowrap; }
+.ft-table .tag { display: block; margin: 2px 0 0; font-size: 12px; }
+.ft-source { color: var(--ink-3); font-size: 13px; }
+.ft-ref { font-family: var(--font-mono); font-size: 12px; }
+.ft-bars { margin: 20px 0 8px; }
+.ft-bars figcaption { font-size: 13px; color: var(--ink-3); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
+.ft-bars ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.ft-row { display: grid; grid-template-columns: minmax(120px, 170px) 1fr 64px; grid-template-areas: "name track v" "name n n" "name split split"; column-gap: 14px; row-gap: 2px; align-items: center; }
+.ft-name { grid-area: name; font-weight: 600; align-self: start; }
+.ft-kind { display: block; font-weight: 400; font-size: 12px; color: var(--ink-3); }
+.ft-track { grid-area: track; height: 18px; border: 1px solid var(--ink); background: var(--paper-3); display: block; }
+.ft-fill { display: block; height: 100%; background: var(--ink); }
+.ft-comparison .ft-fill { background: var(--origin-china-finetune); }
+.ft-v.num { grid-area: v; font: 600 15px/1.2 var(--font-mono); text-align: right; }
+.ft-n.num, .ft-split.num { font: 400 12px/1.3 var(--font-mono); color: var(--ink-3); }
+.ft-n { grid-area: n; }
+.ft-split { grid-area: split; }
+.ft-pending .badge { margin-left: 0; }
+.ft-dist { display: inline-block; margin-left: 8px; }
+@media (max-width: 560px) {
+  .ft-row { grid-template-columns: 1fr 58px; grid-template-areas: "name name" "track v" "n n" "split split"; }
+  .ft-table { font-size: 14px; }
+  .ft-table th, .ft-table td { padding: 8px 6px; }
+  .ft-table .num-cell, .ft-table th[scope="row"] { white-space: normal; }
+}

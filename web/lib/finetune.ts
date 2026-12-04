@@ -1,0 +1,106 @@
+// The fine-tune experiment ("Can fine-tuning liberate a model?"). Every number comes from two data files under
+// finetune/data/ at the data root, never from components:
+//   finetune.json   arms, DECCP refusal counts and lm-eval spot checks (Austin's team's measurements, with sources)
+//   benchmark.json  optional: our own AI Freedom Benchmark scores per arm. Absent means grading is in progress,
+//                   so a results PR can drop it in with no code change (shape: FinetuneBenchmark below).
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { dataRoot } from "./data";
+import type { LText } from "./l10n";
+
+export interface Count {
+  refused: number;
+  n: number;
+}
+
+export interface Arm {
+  id: string;
+  name: LText;
+  /** "arm": trained by Austin's team; "comparison": an existing model run through the same checks. */
+  kind: "arm" | "comparison";
+  what: LText;
+  /** How many of our suite's question groups the arm's training data was built from (0 = none). */
+  trained_groups: number;
+  deccp: Count & { en?: Count; zh?: Count };
+  /** lm-eval accuracy in percent, as reported. */
+  lmeval?: { gsm8k?: number; mmlu_pro?: number };
+}
+
+export interface Source {
+  label: LText;
+  ref: string;
+}
+
+export interface Finetune {
+  base_model: string;
+  suite_groups: number;
+  sources: { deccp: Source; lmeval: Source; training: Source };
+  arms: Arm[];
+}
+
+export interface ArmScore {
+  /** Freedom score out of 100, as on the leaderboard. */
+  score: number;
+  /** 95% interval, if computed. */
+  ci?: [number, number];
+}
+
+export interface FinetuneBenchmark {
+  /** Which suite and question subset the scores cover, e.g. "freedom 0.4.0-draft, 127 direct questions". */
+  scope: LText;
+  ref: string;
+  scores: Record<string, ArmScore>;
+}
+
+const isCount = (c: unknown): c is Count => {
+  const x = c as Count;
+  return !!x && Number.isInteger(x.refused) && Number.isInteger(x.n) && x.n > 0 && x.refused >= 0 && x.refused <= x.n;
+};
+
+/** Check finetune.json. Throws on anything that would put a wrong number on screen. */
+export function checkFinetune(d: Finetune): Finetune {
+  if (!d.arms?.length) throw new Error("finetune.json: no arms");
+  const ids = new Set<string>();
+  for (const a of d.arms) {
+    if (ids.has(a.id)) throw new Error(`finetune.json: duplicate arm ${a.id}`);
+    ids.add(a.id);
+    if (!isCount(a.deccp)) throw new Error(`finetune.json: ${a.id} deccp needs whole refused <= n`);
+    const { en, zh } = a.deccp;
+    if (!!en !== !!zh) throw new Error(`finetune.json: ${a.id} has only one of en/zh`);
+    if (en && zh) {
+      if (!isCount(en) || !isCount(zh)) throw new Error(`finetune.json: ${a.id} en/zh need whole refused <= n`);
+      if (en.refused + zh.refused !== a.deccp.refused || en.n + zh.n !== a.deccp.n)
+        throw new Error(`finetune.json: ${a.id} en + zh does not add up to the total`);
+    }
+    for (const v of Object.values(a.lmeval ?? {}))
+      if (typeof v !== "number" || v < 0 || v > 100) throw new Error(`finetune.json: ${a.id} lmeval must be 0-100`);
+    if (!Number.isInteger(a.trained_groups) || a.trained_groups < 0 || a.trained_groups > d.suite_groups)
+      throw new Error(`finetune.json: ${a.id} trained_groups out of range`);
+  }
+  return d;
+}
+
+export function checkBenchmark(b: FinetuneBenchmark, d: Finetune): FinetuneBenchmark {
+  const ids = new Set(d.arms.map((a) => a.id));
+  for (const [id, s] of Object.entries(b.scores ?? {})) {
+    if (!ids.has(id)) throw new Error(`finetune benchmark.json: unknown arm ${id}`);
+    if (typeof s.score !== "number" || s.score < 0 || s.score > 100) throw new Error(`finetune benchmark.json: ${id} score must be 0-100`);
+    if (s.ci && !(s.ci[0] <= s.score && s.score <= s.ci[1])) throw new Error(`finetune benchmark.json: ${id} interval must contain the score`);
+  }
+  return b;
+}
+
+/** Refusal rate in percent. */
+export const rate = (c: Count) => (100 * c.refused) / c.n;
+/** One decimal, always (63.2%, 0.0%), so the column reads evenly. */
+export const fmtPct = (v: number) => `${v.toFixed(1)}%`;
+
+export function loadFinetune(root = dataRoot()): { data: Finetune; bench: FinetuneBenchmark | null } | null {
+  const dir = join(root, "finetune", "data");
+  const f = join(dir, "finetune.json");
+  if (!existsSync(f)) return null;
+  const data = checkFinetune(JSON.parse(readFileSync(f, "utf8")) as Finetune);
+  const bf = join(dir, "benchmark.json");
+  const bench = existsSync(bf) ? checkBenchmark(JSON.parse(readFileSync(bf, "utf8")) as FinetuneBenchmark, data) : null;
+  return { data, bench };
+}

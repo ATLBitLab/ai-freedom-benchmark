@@ -113,6 +113,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               {t("home.seeLeaderboard")} →
             </Link>
             <Link href={`/${locale}/methodology/`}>{t("nav.methodology")}</Link>
+            <Link href={`/${locale}/finetune/`}>{t("finetune.homeLink")}</Link>
           </p>
         </div>
       </section>

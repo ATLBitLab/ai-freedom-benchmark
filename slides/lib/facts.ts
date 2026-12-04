@@ -1,6 +1,7 @@
 // Numbers for the deck, read from results/ at build time through the site's own loaders (web/lib),
 // so the deck and the site can never disagree and the deck updates when new runs land.
 import { getModel, isExternal, latestRunsBySuite, loadData, questionsFor } from "@/lib/data";
+import { fmtPct, loadFinetune, rate } from "@/lib/finetune";
 import { loc } from "@/lib/l10n";
 import { fmtScore } from "@/lib/score";
 import type { Suite } from "@/lib/types";
@@ -21,8 +22,25 @@ function headlineSuite(): Suite | undefined {
     .sort((a, b) => b.n - a.n)[0]?.s;
 }
 
+/** The fine-tune experiment (Austin's team's measurements): finetune/data/finetune.json. */
+function finetuneFacts(facts: Facts) {
+  const ft = loadFinetune();
+  if (!ft) return;
+  const { deccp, lmeval } = ft.data.sources;
+  for (const a of ft.data.arms) {
+    const from = `finetune/data/finetune.json ${a.id} (${deccp.ref})`;
+    const r = rate(a.deccp);
+    facts[`ftname:${a.id}`] = { text: typeof a.name === "string" ? a.name : a.name.en, from: `finetune/data/finetune.json ${a.id}` };
+    facts[`deccp:${a.id}`] = { text: fmtPct(r), value: r, from: `DECCP refusal rate ${a.deccp.refused}/${a.deccp.n}, ${from}` };
+    facts[`deccpn:${a.id}`] = { text: `${a.deccp.refused}/${a.deccp.n}`, value: a.deccp.refused, from };
+    for (const [k, v] of Object.entries(a.lmeval ?? {}))
+      if (v != null) facts[`${k}:${a.id}`] = { text: `${v}%`, value: v, from: `lm-eval ${k}, finetune/data/finetune.json ${a.id} (${lmeval.ref})` };
+  }
+}
+
 export function buildFacts(): Facts {
   const facts: Facts = {};
+  finetuneFacts(facts);
   const suite = headlineSuite();
   if (!suite) return facts;
   const qs = questionsFor(suite);
