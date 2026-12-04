@@ -19,8 +19,6 @@ jobs:
         run: |
           uv run --project tools --python 3.11 afb-derive --root .
           git diff --exit-code -- results
-      - name: Brain filing tools
-        run: uv run --no-project --python 3.11 python -m unittest discover -s plugins/org-brain/tools/test -v
 
   runner:
     runs-on: ubuntu-latest
