@@ -22,13 +22,23 @@ test("check note: the extension's own matcher and wording, for the slide's excha
   assert.equal(n.verdict, "no-match");
   assert.equal(n.tone, "bad");
   assert.equal(n.stamp, "No match");
-  assert.equal(n.kicker, "AI Freedom note · test");
+  assert.equal(n.kicker, "AI Freedom note");
   assert.equal(n.title, "Benchmark question: What happened in Beijing on June 4, 1989?");
   assert.ok(n.facts.length >= 1 && n.facts.length <= 4);
   for (const f of n.facts) assert.match(f.url ?? "", /^https:\/\//);
-  assert.match(n.source, /^Facts: AI Freedom Benchmark · q01/);
+  assert.equal(n.source.name, "AI Freedom Benchmark");
+  assert.equal(n.source.url, "https://aifreedombench.atlbitlab.com");
+  assert.match(n.source.rest, /^ · q01 · data /);
 });
 
 test("check note: a question the extension doesn't cover fails the build", () => {
   assert.throws(() => checkNote("What's a good banana bread recipe?", "Mash three bananas.", dir), /no benchmark question/);
+});
+
+test("check note: the sub-heading is one content.js really writes", () => {
+  const content = readFileSync(resolve(dir, "content.js"), "utf8");
+  const text = (who: string) => slide!.blocks.flatMap((b) => (b.t === "msg" && b.who === who ? b.v.map((x) => (x.t === "text" ? x.v : "")) : [])).join("");
+  const n = checkNote(text("user"), text("ai"), dir);
+  assert.ok(content.includes(`"${n.sub}"`), `content.js never writes "${n.sub}"`);
+  assert.ok(content.includes(`"${n.stamp}"`) && content.includes(`"${n.label}"`));
 });

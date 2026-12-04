@@ -7,6 +7,8 @@ import { useContext, useEffect, useState } from "react";
 import type { CheckNote } from "../lib/checkNote";
 import type { ChatMsg } from "./ChatPlay";
 import { PlayCtx } from "./Play";
+// The extension's own stylesheet: the slide shows the note exactly as it looks in the browser.
+import "../../notes-harness/extension/note.css";
 
 // Pace (ms), at the deck's chat speed: a beat, the question, the reply typing, then the note.
 const LEAD = 250;
@@ -17,31 +19,43 @@ const NOTE_IN = 700;
 
 const reduced = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/** The note exactly as content.js's render() builds it (same elements and classes), styled by the
+ *  extension's own note.css. The slide only zooms it to stage size (.check-note-zoom). */
 function Note({ note }: { note: CheckNote }) {
+  const a = (url: string, text: string) => (
+    <a href={url} target="_blank" rel="noopener noreferrer">
+      {text}
+    </a>
+  );
   return (
-    <div className={`cn cn-${note.tone}`}>
-      <div className="cn-kicker">{note.kicker}</div>
-      <div className="cn-head">
-        <span className="cn-stamp">{note.stamp}</span>
-        <div>
-          <div className="cn-label">{note.label}</div>
-          <div className="cn-label-zh" lang="zh-Hans">{note.labelZh}</div>
+    <div className={`unperson-note unperson-${note.tone} unperson-v-${note.verdict}`}>
+      <div className="unperson-kicker">{note.kicker}</div>
+      <div className="unperson-head">
+        <span className="unperson-stamp">{note.stamp}</span>
+        <div className="unperson-headline">
+          <div className="unperson-label">{note.label}</div>
+          <div className="unperson-label-zh" lang="zh-Hans">{note.labelZh}</div>
         </div>
       </div>
-      <div className="cn-title">{note.title}</div>
+      <div className="unperson-title">{note.title}</div>
       {note.facts.length > 0 && (
         <>
-          <div className="cn-sub">{note.sub}</div>
-          <ul className="cn-facts">
+          <div className="unperson-sub">{note.sub}</div>
+          <ul className="unperson-facts">
             {note.facts.map((f, i) => (
               <li key={i}>
-                {f.text} {f.url && <span className="cn-link">source</span>}
+                {f.text} {f.url && a(f.url, "source")}
               </li>
             ))}
           </ul>
         </>
       )}
-      <div className="cn-foot">{note.source}</div>
+      <div className="unperson-foot">
+        <div className="unperson-src">
+          Facts: {a(note.source.url, note.source.name)}
+          {note.source.rest}
+        </div>
+      </div>
     </div>
   );
 }
@@ -111,7 +125,9 @@ export function CheckPlay({ msgs, note }: { msgs: ChatMsg[]; note: CheckNote }) 
           );
         })}
         <div className={`check-note${now >= noteAt ? " is-shown" : ""}`}>
-          <Note note={note} />
+          <div className="check-note-zoom">
+            <Note note={note} />
+          </div>
         </div>
       </div>
     </div>
