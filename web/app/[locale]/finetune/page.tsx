@@ -83,6 +83,14 @@ export default async function FinetunePage({ params }: { params: Promise<{ local
                   </th>
                   <td>
                     <L v={loc(a.what, locale)} {...b} />
+                    {a.weights && (
+                      <span className="ft-weights">
+                        <a href={a.weights} rel="noopener noreferrer">
+                          {t("finetune.weights")}
+                        </a>
+                        {a.trained_groups >= data.suite_groups && <span className="badge ft-dist">{t("finetune.inDist")}</span>}
+                      </span>
+                    )}
                   </td>
                   <td className="num-cell">
                     {a.trained_groups ? t("finetune.oursSome", { n: a.trained_groups, total: data.suite_groups }) : t("finetune.oursNone")}
@@ -92,6 +100,7 @@ export default async function FinetunePage({ params }: { params: Promise<{ local
             </tbody>
           </table>
         </div>
+        {data.arms.some((a) => a.weights) && <p>{t("finetune.weightsNote", { base: data.base_model })}</p>}
         {src(data.sources.training)}
       </section>
 

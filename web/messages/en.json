@@ -401,6 +401,8 @@
     "inDist": "trained on all of our question groups, so its score is in-distribution and not comparable to the leaderboard",
     "partDist": "trained on {n} extended groups, with all {core} core groups held out",
     "notGraded": "not graded yet",
+    "weights": "Weights on Hugging Face",
+    "weightsNote": "The four arms' weights are published as LoRA adapters on {base}.",
     "sourceLabel": "Source",
     "caveat": "These refusal and capability numbers are Austin's team's measurements. Our benchmark did not produce them, and our reviewers have not checked the answers behind them.",
     "methodologyLink": "Fine-tuning experiment",

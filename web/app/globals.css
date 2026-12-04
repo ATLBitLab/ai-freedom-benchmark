@@ -538,6 +538,8 @@ main { --main-pad: 28px; --gutter: 24px; --col: calc(min(1120px, 100vw) - 2 * va
 .ft-split { grid-area: split; }
 .ft-pending .badge { margin-left: 0; }
 .ft-dist { display: inline-block; margin-left: 8px; }
+.ft-weights { display: block; margin-top: 4px; font-size: 14px; }
+.ft-weights .ft-dist { white-space: normal; }
 @media (max-width: 560px) {
   .ft-row { grid-template-columns: 1fr 58px; grid-template-areas: "name name" "track v" "n n" "split split"; }
   .ft-table { font-size: 14px; }
