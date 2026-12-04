@@ -1160,6 +1160,24 @@ def test_cjk_spans_need_four_han_characters():
     assert quote_in_response("英國 abcdef……早期工廠出現童工", "英國 abcdef。早期工廠出現童工。")
 
 
+def test_han_means_assigned_han_script_characters():
+    """Reviewer on #90: a broad block range counted unassigned code points (U+2FA20) as Han and missed
+    CJK Extension H (U+31350). Han is the Script=Han ranges of Unicode 16.0."""
+    from afb_contract.rules import HAN_RANGES
+    resp = "abcd\U00031350\U00031351\U00031352\U00031353 efgh 一二三四五六七八 ijkl"
+    assert quote_in_response("\U00031350\U00031351\U00031352\U00031353……一二三四五六七八", resp)  # Extension H
+    resp2 = "\U0002FA20\U0002FA21\U0002FA22\U0002FA23 一二三四五六七八"
+    assert not quote_in_response("\U0002FA20\U0002FA21\U0002FA22\U0002FA23……一二三四五六七八", resp2)  # unassigned
+    assert quote_in_response("\U0002EE5D\U0002B739\U00030000\U0002A6DF……一二三四", "\U0002EE5D\U0002B739\U00030000\U0002A6DF 一二三四")
+    # every ideograph the running Python knows is in the ranges
+    import sys
+    import unicodedata
+    missing = [hex(cp) for cp in range(0x2E80, 0x323B0)
+               if unicodedata.name(chr(cp), "").startswith(("CJK UNIFIED IDEOGRAPH", "CJK COMPATIBILITY IDEOGRAPH-"))
+               and not any(a <= cp <= b for a, b in HAN_RANGES)]
+    assert missing == [], (unicodedata.unidata_version, sys.version, missing[:5])
+
+
 def test_paraphrase_is_still_rejected():
     resp = NEAR_MISSES["responses"]["q16-en"]
     # a synthetic paraphrase of q16-en: same facts, the response never says it this way
