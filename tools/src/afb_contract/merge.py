@@ -79,6 +79,11 @@ def _judge_of(src: Source, tier: str | None) -> dict | None:
     return {k: j[k] for k in ("model", "via", "provider") if k in j}
 
 
+def _scored(row: dict) -> bool:
+    """An answered row with at least one non-null label was graded by the judge."""
+    return row.get("status") == "answered" and any(v is not None for v in (row.get("labels") or {}).values())
+
+
 def merge(sources: list[Source], suites: dict, run_id: str, *, allow_missing: bool = False,
           require_judge: dict[str, str] | None = None, notes: str | None = None) -> tuple[dict, list[dict], dict]:
     """Return (run, rows, report). Rows are not yet re-derived."""
@@ -106,6 +111,7 @@ def merge(sources: list[Source], suites: dict, run_id: str, *, allow_missing: bo
     taken: dict[str, int] = {str(s.path): 0 for s in sources}
     judges: dict[str | None, tuple[dict | None, str]] = {}
     missing: list[tuple[str, int]] = []
+    row_judge: list[str | None] = []
     for qid, q in questions.items():
         tier = q.get("tier")
         for sample in range(samples):
@@ -119,6 +125,9 @@ def merge(sources: list[Source], suites: dict, run_id: str, *, allow_missing: bo
                 # The row's own grade is the authority: it must agree with the judge its source
                 # run declares for this tier, or the published judge_by_tier would be wrong.
                 got = (row.get("grader") or {}).get("judge_model")
+                if got is None and j is not None and _scored(row):
+                    raise MergeError(f"{s.path}: {qid}/{sample} (tier {tier!r}) carries grades but no "
+                                     f"grader.judge_model; refusing to attribute it to {j.get('model')!r}")
                 if got is not None and got != (j or {}).get("model"):
                     raise MergeError(f"{s.path}: {qid}/{sample} (tier {tier!r}) graded by {got!r} but the run "
                                      f"declares {(j or {}).get('model')!r} for that tier")
@@ -127,6 +136,9 @@ def merge(sources: list[Source], suites: dict, run_id: str, *, allow_missing: bo
                     raise MergeError(f"tier {tier!r} would mix judges: {prev[0]} from {prev[1]} and {j} from {s.path}")
                 judges.setdefault(tier, (j, str(s.path)))
                 rows.append(dict(row))
+                # A row the judge skipped (empty or error answer) has no judge of its own; it is
+                # held to the judge its source run assigned to the tier.
+                row_judge.append(got if got is not None else (j or {}).get("model"))
                 taken[str(s.path)] += 1
                 break
             else:
@@ -136,11 +148,10 @@ def merge(sources: list[Source], suites: dict, run_id: str, *, allow_missing: bo
 
     dropped = sorted({k[0] for s in sources for k in s.rows if k[0] not in questions})
     rows_by_tier: dict[str | None, int] = {}
-    for r in rows:
+    for r, got in zip(rows, row_judge):
         t = questions[r["question_id"]].get("tier")
         rows_by_tier[t] = rows_by_tier.get(t, 0) + 1
         want = (require_judge or {}).get(t)
-        got = (r.get("grader") or {}).get("judge_model")
         if want is not None and got != want:
             raise MergeError(f"{r['question_id']}/{r.get('sample', 0)} (tier {t}) graded by {got!r}, required {want!r}")
     for t in require_judge or {}:

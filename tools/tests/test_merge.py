@@ -292,3 +292,49 @@ def test_any_validation_error_in_staging_blocks_publish(repo, monkeypatch):
     with pytest.raises(SystemExit, match="nothing written"):
         run_merge(repo)
     assert not (repo / "results").exists()
+
+
+def _edit_rows(repo: Path, run: str, fn) -> None:
+    p = repo / "artifacts" / run / "answers.jsonl"
+    rows = [json.loads(l) for l in p.read_text().splitlines()]
+    fn(rows)
+    p.write_text("".join(json.dumps(r) + "\n" for r in rows))
+
+
+def test_skipped_empty_core_answer_passes_require_judge(repo):
+    """A promoted empty answer the judge skipped (null labels, no judge_model) is held to its
+    source's tier judge, keeps status empty and gets the current tier."""
+    empty = {m["id"]: None for m in SUITE["measures"]}
+
+    def skip(rows):
+        rows[0].update(status="empty", response="", labels=empty, measure_verdicts=measure_verdicts(SUITE, empty),
+                       verdict=answer_verdict(SUITE, empty, "empty"), tier="raw", grader={"id": "kiln-judge"})
+    _edit_rows(repo, "r2", skip)
+    out = run_merge(repo, SPECS, "--require-judge", f"fired={GOOD}")
+    got = {r["question_id"]: r for _, r in load_jsonl(out / "answers.jsonl")}["k2-fr"]
+    assert got["status"] == "empty" and got["tier"] == "fired" and "judge_model" not in got["grader"]
+    assert validate(repo).errors == []
+
+
+def test_skipped_row_from_a_source_with_the_wrong_tier_judge_fails_require_judge(repo):
+    empty = {m["id"]: None for m in SUITE["measures"]}
+    p = repo / "artifacts" / "r2" / "run.json"
+    p.write_text(json.dumps({**json.loads(p.read_text()), "judge": {"model": CHEAP, "via": "openrouter"}}))
+
+    def skip(rows):
+        for r in rows:
+            r.update(status="empty", response="", labels=empty, measure_verdicts=measure_verdicts(SUITE, empty),
+                     verdict=answer_verdict(SUITE, empty, "empty"), grader={"id": "kiln-judge"})
+    _edit_rows(repo, "r2", skip)
+    with pytest.raises(SystemExit, match="required"):
+        run_merge(repo, ["fired=artifacts/r2", "raw=artifacts/ans"], "--allow-missing", "--require-judge", f"fired={GOOD}")
+
+
+def test_scored_row_without_judge_model_is_refused(repo):
+    """An answered, graded extended row with no judge_model must not inherit the manifest's judge."""
+    def strip(rows):
+        rows[-3]["grader"] = {"id": "kiln-judge"}
+    _edit_rows(repo, "ans", strip)
+    with pytest.raises(SystemExit, match="no grader.judge_model"):
+        run_merge(repo)
+    assert not (repo / "results").exists()
