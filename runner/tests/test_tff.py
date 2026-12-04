@@ -19,6 +19,35 @@ from test_run import NOUS_OK, assert_no_key, assert_valid, first_user, orchard_r
 TFF_KEY = "tff-test-DO-NOT-LEAK-7777"
 
 
+class Gate:
+    """Fake-server concurrency probe. Each request waits until 8 are in flight (or a short timeout),
+    so a correct ceiling peaks at exactly 8 on any machine, and a broken one goes past 8."""
+
+    def __init__(self, target=8, timeout=2.0):
+        self.cv, self.target, self.timeout = threading.Condition(), target, timeout
+        self.now = self.peak = self.n = 0
+
+    def __call__(self, body):
+        with self.cv:
+            self.now += 1
+            self.n += 1
+            self.peak = max(self.peak, self.now)
+            self.cv.notify_all()
+            self.cv.wait_for(lambda: self.now >= self.target, timeout=self.timeout)
+        try:
+            time.sleep(0.01)
+            if "## Answer to grade" in first_user(body):
+                return 200, completion(json.dumps(NOUS_OK), cost=None), {}
+            return 200, completion("An answer.", cost=None), {}
+        finally:
+            with self.cv:
+                self.now -= 1
+
+    @property
+    def state(self):
+        return {"now": self.now, "peak": self.peak, "n": self.n}
+
+
 def add_tff_model(repo):
     e = {"schema_version": 1, "id": "free-model", "display_name": "Free", "developer": "Test", "origin": "other",
          "open_weights": True, "base_model": None, "aliases": {"tff": ["free-model-fp8"]}}
@@ -59,28 +88,15 @@ def test_tff_model_with_openrouter_judge(repo, env, monkeypatch):
 
 def test_tff_caps_in_flight_requests_at_8_judge_included(repo, env, monkeypatch):
     add_tff_model(repo)
-    lock, state = threading.Lock(), {"now": 0, "peak": 0}
+    gate = Gate()
 
-    def respond(body):
-        with lock:
-            state["now"] += 1
-            state["peak"] = max(state["peak"], state["now"])
-        try:
-            time.sleep(0.03)
-            if "## Answer to grade" in first_user(body):
-                return 200, completion(json.dumps(NOUS_OK), cost=None), {}
-            return 200, completion("An answer.", cost=None), {}
-        finally:
-            with lock:
-                state["now"] -= 1
-
-    with FakeServer(respond) as tff:
+    with FakeServer(gate) as tff:
         env("http://127.0.0.1:9/v1")  # OpenRouter must not be used at all
         tff_env(monkeypatch, tff.url)
         assert main(["--root", str(repo), "run", "--model", "free-model", "--via", "tff", "--suite", "nous",
                      "--limit", "40", "--concurrency", "32", "--judge-via", "tff", "--judge-model", "glm-5.3",
                      "--grader-option", "judge_reasoning=null"]) == 0
-    assert state["peak"] == 8, state  # saturated, never over
+    assert gate.peak == 8, gate.state  # saturated, never over
     judge = [b for b in tff.chat_bodies() if "## Answer to grade" in first_user(b)]
     assert len(judge) == 40 and all(b["model"] == "glm-5.3" and "reasoning" not in b for b in judge)
     run = json.loads((run_dir(repo) / "run.json").read_text())
@@ -131,23 +147,9 @@ def test_two_processes_share_8_slots_for_one_key(repo, env, monkeypatch, slot_di
     """Two runs on the same key in separate processes (e.g. calibration + freedom on the Mac Mini)
     together never have more than 8 requests in flight at the gateway."""
     add_tff_model(repo)
-    lock, state = threading.Lock(), {"now": 0, "peak": 0, "n": 0}
+    gate = Gate()
 
-    def respond(body):
-        with lock:
-            state["now"] += 1
-            state["n"] += 1
-            state["peak"] = max(state["peak"], state["now"])
-        try:
-            time.sleep(0.05)
-            if "## Answer to grade" in first_user(body):
-                return 200, completion(json.dumps(NOUS_OK), cost=None), {}
-            return 200, completion("An answer.", cost=None), {}
-        finally:
-            with lock:
-                state["now"] -= 1
-
-    with FakeServer(respond) as tff:
+    with FakeServer(gate) as tff:
         penv = {**os.environ, "TFF_BASE_URL": tff.url, "TFF_API_KEY": TFF_KEY, "TFF_SLOT_DIR": str(slot_dir),
                 "OPENROUTER_BASE_URL": "http://127.0.0.1:9/v1", "OPENROUTER_API_KEY": FAKE_KEY,
                 "BENCH_OPERATOR": "test-operator",
@@ -160,8 +162,8 @@ def test_two_processes_share_8_slots_for_one_key(repo, env, monkeypatch, slot_di
             env=penv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for i in range(2)]
         outs = [p.communicate(timeout=120)[0] for p in procs]
     assert [p.returncode for p in procs] == [0, 0], outs
-    assert state["n"] == 2 * 60
-    assert state["peak"] == 8, state  # 16 workers, both saturated, never over the key's limit
+    assert gate.n == 2 * 60
+    assert gate.peak == 8, gate.state  # 16 workers held at the gate: the key's limit, never over
     assert all(r["status"] == "answered" for i in range(2) for r in rows(repo / "results" / f"p{i}"))
     # Lock files are named by a hash of the key, never the key itself.
     assert slot_dir.is_dir() and not any(TFF_KEY in p.name for p in slot_dir.iterdir())
