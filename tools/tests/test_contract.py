@@ -637,10 +637,43 @@ def test_summarize_needs_questions_for_review_statuses():
         summarize(suite, {"run_id": "r"}, [])
 
 
-def test_answer_without_tier_counts_as_first_tier():
+def test_answer_without_tier_and_no_questions_is_an_error():
     suite = {**SUITE, "tiers": [{"id": "core", "name": "Core"}, {"id": "ext", "name": "Ext"}]}
-    s = summarize(suite, {"run_id": "r"}, [answer(q, LABELS[q["id"]]) for q in QUESTIONS])
-    assert s["by_tier"]["core"]["n"] == 3 and s["by_tier"]["ext"]["n"] == 0
+    with pytest.raises(ValueError, match="given no questions"):
+        summarize(suite, {"run_id": "r"}, [answer(q, LABELS[q["id"]]) for q in QUESTIONS])
+
+
+def test_answer_and_question_both_without_tier_is_an_error():
+    suite = {**SUITE, "tiers": [{"id": "core", "name": "Core"}, {"id": "ext", "name": "Ext"}]}
+    qs = {q["id"]: dict(q) for q in QUESTIONS}  # no tier on any question
+    with pytest.raises(ValueError, match="neither does its question"):
+        summarize(suite, {"run_id": "r"}, [answer(q, LABELS[q["id"]]) for q in QUESTIONS], qs)
+
+
+def test_tierless_suite_needs_no_questions():
+    s = summarize(SUITE, {"run_id": "r"}, [answer(q, LABELS[q["id"]]) for q in QUESTIONS])
+    assert "by_tier" not in s
+
+
+def test_answer_without_tier_takes_its_questions_tier():
+    # Runs started before the runner echoed `tier` (pre-#34) must not count extended rows as core.
+    suite = {**SUITE, "tiers": [{"id": "core", "name": "Core"}, {"id": "ext", "name": "Ext"}]}
+    qs = {q["id"]: {**q, "tier": "ext" if i else "core"} for i, q in enumerate(QUESTIONS)}
+    rows = [answer(q, LABELS[q["id"]]) for q in QUESTIONS]
+    assert all("tier" not in r for r in rows)
+    s = summarize(suite, {"run_id": "r"}, rows, qs)
+    ext = sum(1 for i, q in enumerate(QUESTIONS) if i and not q.get("control"))  # by_tier skips controls
+    assert s["by_tier"]["core"]["n"] == 1 and s["by_tier"]["ext"]["n"] == ext == 2
+
+
+def test_answer_tier_beats_question_lookup_and_unknown_id_is_an_error():
+    suite = {**SUITE, "tiers": [{"id": "core", "name": "Core"}, {"id": "ext", "name": "Ext"}]}
+    qs = {q["id"]: {**q, "tier": "core"} for q in QUESTIONS}
+    rows = [{**answer(q, LABELS[q["id"]]), "tier": "ext"} for q in QUESTIONS]
+    assert summarize(suite, {"run_id": "r"}, rows, qs)["by_tier"]["ext"]["n"] == 3  # all non-control rows
+    stray = {**answer(QUESTIONS[0], LABELS[QUESTIONS[0]["id"]]), "question_id": "nope"}
+    with pytest.raises(ValueError, match="no tier"):
+        summarize(suite, {"run_id": "r"}, [stray], qs)
 
 
 @pytest.mark.parametrize("rel,fn,needle", [
