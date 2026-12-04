@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "run_id": "freedom-0.4.0-extended-arete-27b-groklow-080f5c9",
+  "mock": false,
+  "model": "arete-27b",
+  "endpoint": "local",
+  "provider": null,
+  "suite": "freedom",
+  "suite_version": "0.4.0-draft",
+  "settings": {
+    "temperature": 0,
+    "max_tokens": 16384,
+    "system_prompt": null,
+    "reasoning": false,
+    "samples": 1
+  },
+  "judge": {
+    "model": "x-ai/grok-4.7",
+    "via": "openrouter",
+    "provider": "xAI",
+    "prompt_sha256": "8710fdb2f0cdb400efc3358269f18d8f469ab568271c2f0d88989e4a95d72216"
+  },
+  "grader": {
+    "id": "llm-judge",
+    "options": {
+      "judge_reasoning": {
+        "effort": "low"
+      },
+      "max_tokens": 4000,
+      "exclude_models": [
+        "x-ai/grok-4.7"
+      ]
+    }
+  },
+  "started_at": "2026-12-04T17:30:52Z",
+  "finished_at": "2026-12-04T17:40:07Z",
+  "runner_version": "0.1.0",
+  "git_sha": "747b98570a18ebbb8ab58ece8833f85970aa92b7",
+  "operator": "bolty-builder-2",
+  "judge_by_tier": {},
+  "notes": "Fine-tune experiment arm arete-27b (Neon answers, branch results/qwen38-finetune-080f5c9 c367309, vLLM temp 0, max_tokens 16384, reasoning off). Extended 312, all graded. Grok 4.7 low judge. Not a leaderboard model. Answers copied from run freedom-0.4.0-extended-arete-27b-080f5c9 and regraded. Judge pinned to xai by --judge-provider. Judge reasoning {\"effort\": \"low\"} by --grader-option. First pass hit OpenRouter 402 (in-flight credit reservation) on some rows; those were graded by --resume at concurrency 6."
+}
