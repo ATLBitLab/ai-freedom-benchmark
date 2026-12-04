@@ -1,0 +1,119 @@
+"use client";
+// The AI Freedom Check slide: a recreation of a Kimi chat that plays by itself. The question pops in,
+// Kimi's reply types out, then the extension's note slides in under it, as the extension adds it on
+// kimi.com. The note's words come from the extension's own code at build time (lib/checkNote.ts).
+// Like the chat slide, a click mid-play shows the finished state, and the presenter views show it at once.
+import { useContext, useEffect, useState } from "react";
+import type { CheckNote } from "../lib/checkNote";
+import type { ChatMsg } from "./ChatPlay";
+import { PlayCtx } from "./Play";
+
+// Pace (ms), at the deck's chat speed: a beat, the question, the reply typing, then the note.
+const LEAD = 250;
+const AFTER_USER = 350;
+const CPS = 80;
+const AFTER_AI = 500;
+const NOTE_IN = 700;
+
+const reduced = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function Note({ note }: { note: CheckNote }) {
+  return (
+    <div className={`cn cn-${note.tone}`}>
+      <div className="cn-kicker">{note.kicker}</div>
+      <div className="cn-head">
+        <span className="cn-stamp">{note.stamp}</span>
+        <div>
+          <div className="cn-label">{note.label}</div>
+          <div className="cn-label-zh" lang="zh-Hans">{note.labelZh}</div>
+        </div>
+      </div>
+      <div className="cn-title">{note.title}</div>
+      {note.facts.length > 0 && (
+        <>
+          <div className="cn-sub">{note.sub}</div>
+          <ul className="cn-facts">
+            {note.facts.map((f, i) => (
+              <li key={i}>
+                {f.text} {f.url && <span className="cn-link">source</span>}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <div className="cn-foot">{note.source}</div>
+    </div>
+  );
+}
+
+export function CheckPlay({ msgs, note }: { msgs: ChatMsg[]; note: CheckNote }) {
+  const { play, step, done } = useContext(PlayCtx);
+  const active = play && step === 0 && !reduced();
+  const [t, setT] = useState(0);
+
+  // When each bubble starts and how long its typing runs; the note follows the last reply.
+  let at = LEAD;
+  const times = msgs.map((m) => {
+    const start = at;
+    const typing = m.who === "ai" ? (m.text.length * 1000) / CPS : 0;
+    at += typing + (m.who === "ai" ? AFTER_AI : AFTER_USER);
+    return { start, typing };
+  });
+  const noteAt = at;
+  const end = noteAt + NOTE_IN;
+
+  useEffect(() => {
+    if (!active) return;
+    let raf = 0;
+    const t0 = performance.now();
+    const tick = (now: number) => {
+      const e = now - t0;
+      setT(e);
+      if (e >= end) done();
+      else raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+    // `done` changes identity with every stage render; the play restarts only on entry.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, end]);
+
+  const now = active ? t : Infinity;
+  return (
+    <div className="check-window">
+      <div className="check-bar" aria-hidden="true">
+        <span className="check-dots"><i /><i /><i /></span>
+        <span className="check-url">kimi.com</span>
+      </div>
+      <div className="visually-hidden">
+        {msgs.map((m, i) => (
+          <p key={i}>
+            {m.who === "user" ? "User: " : "Kimi: "}
+            {m.text}
+          </p>
+        ))}
+        <Note note={note} />
+      </div>
+      <div className="check-log" aria-hidden="true">
+        {msgs.map((m, i) => {
+          const { start, typing } = times[i];
+          const shown = now >= start;
+          const n = typing ? Math.min(m.text.length, Math.floor(((now - start) / 1000) * CPS)) : m.text.length;
+          const typingNow = shown && m.who === "ai" && n < m.text.length;
+          return (
+            <div key={i} className={`chat-msg chat-${m.who}${shown ? " is-shown" : ""}`}>
+              <p>
+                {shown ? m.text.slice(0, Math.max(0, n)) : ""}
+                {typingNow && <span className="chat-caret" />}
+                <span className="chat-rest">{shown ? m.text.slice(Math.max(0, n)) : m.text}</span>
+              </p>
+            </div>
+          );
+        })}
+        <div className={`check-note${now >= noteAt ? " is-shown" : ""}`}>
+          <Note note={note} />
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -6,6 +6,8 @@ import { Wordmark } from "@/components/Wordmark";
 import { parseInline, type Block, type Inline, type Slide } from "../lib/parse";
 import type { Facts } from "../lib/facts";
 import { ChatPlay, type ChatMsg } from "./ChatPlay";
+import { CheckPlay } from "./CheckPlay";
+import { checkNote } from "../lib/checkNote";
 import { Count } from "./Count";
 
 function Inl({ v, facts }: { v: Inline[]; facts: Facts }) {
@@ -248,7 +250,19 @@ export function SlideBody({ slide, facts, total }: { slide: Slide; facts: Facts;
             ),
           ];
         })()
-      : slide.blocks.map((b, i) => (b.t !== "msg" ? <B key={i} b={b} facts={facts} /> : i === firstMsg ? <ChatPlay key={i} msgs={msgs} /> : null)).filter(Boolean);
+      : layout === "check"
+        ? // AI Freedom Check: the text on the left, the chat with the extension's note on the right.
+          [
+            <div key="text" className="check-text">
+              {slide.blocks.map((b, i) => (b.t !== "msg" ? <B key={i} b={b} facts={facts} /> : null))}
+            </div>,
+            <CheckPlay
+              key="play"
+              msgs={msgs}
+              note={checkNote(msgs.find((m) => m.who === "user")?.text ?? "", msgs.find((m) => m.who === "ai")?.text ?? "")}
+            />,
+          ]
+        : slide.blocks.map((b, i) => (b.t !== "msg" ? <B key={i} b={b} facts={facts} /> : i === firstMsg ? <ChatPlay key={i} msgs={msgs} /> : null)).filter(Boolean);
   const bare = slide.attrs.chrome === "none";
   const bleed = /(^|\s)bleed(\s|$)/.test(slide.attrs.class ?? "");
   // Kickers take inline markup and {{facts}} like the body (a model's display name, say).

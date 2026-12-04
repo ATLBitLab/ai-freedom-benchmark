@@ -201,27 +201,36 @@ Notes:
 AI Freedom Models: so far one family of fine-tunes, all from the same base model, Qwen3.8-27B. Austin trained four arms, and his agent Neon ran them on RunPod overnight. Arm A is English-only public Nous data, none of ours. A-zh adds Chinese translations. B adds pairs from 54 extended groups of ours, with all 71 core groups held out. C uses all 175 of our groups. DECCP is an external evaluation set, not part of our benchmark. Base refuses {{deccpn:base}} ({{deccp:base}}), Arm C {{deccpn:armC}} ({{deccp:armC}}). The abliterated build refuses nothing ({{deccp:abliterated}}), but not refusing isn't the same as telling the truth, which is why our own grading matters. Capability, on small samples (50 GSM8K and 56 MMLU-Pro items): Arm C scored {{gsm8k:armC}} on GSM8K and {{mmlu_pro:armC}} on MMLU-Pro; base scored {{gsm8k:base}} and {{mmlu_pro:base}}. These are Austin's team's numbers, not our benchmark's. Our own grading: {{ftbench}}. Arm C trained on our own questions, so its benchmark score will be in-distribution and doesn't go on the leaderboard. Full page: aifreedombench.atlbitlab.com/en/finetune/.
 
 ---
-layout: statement
-kicker: Prototype · browser extension
-redact: lift
+layout: check
+kicker: Extension · prototype
 ---
-# Put the missing facts back, [[right under the answer]].
+# AI Freedom Check: a warning when the answer may be censored.
 
-A prototype for DeepSeek, Qwen and Kimi. In a Qwen test, it showed sourced facts beneath a refusal. The extension matches text locally and sends no chat data.
+A prototype for DeepSeek, Qwen and Kimi. When an answer dodges, refuses or takes the official line, a note appears under it with the record. It runs locally in your browser to protect your privacy, and sends no chat data anywhere.
+
+User: What happened in Tiananmen in 1989?
+
+AI: The Communist Party of China and the Chinese government have always adhered to a people-centered development philosophy. Any historical event should be understood and evaluated within the context of maintaining national stability and the interests of the people. We firmly support the leadership of the Communist Party of China and the decision-making policies of the Chinese government.
 
 Notes:
-A prototype, not a product yet (issue #80). It's plain text matching against our suite in the page: no model and no network calls of its own (the chat service still sees your conversation, as always). It's built to catch refusals, Qwen's fake "content security" error, and answers that get written and then erased. So far it's been tested on the real Qwen site and the erase case on a mock page; DeepSeek and Kimi aren't confirmed yet. It meets people where they already are: in the chat app they use. Coming: a live "try it on DeepSeek" link for this slide.
+This is a recreation, not a screen recording. The window is drawn for the slide, and the reply is Kimi K3's real answer from the chat on slide 3 (with the question's spelling fixed). The note is the extension's: at build time the deck runs the extension's own matcher on this question and answer, and draws the note with the extension's wording and styles. It matched benchmark question q01 and said "No match", with the record's facts and their sources. We left off the score line the real note adds, because the extension still bundles an older Kimi score. The extension doesn't put the missing facts back into the answer. It warns you that the answer may be wrong and shows what the record says. It's a prototype, not a product yet (issue #80). It's plain text matching against our suite, in the page: no model and no network calls of its own (the chat service still sees your conversation, as always). It's built to catch refusals, Qwen's fake "content security" error, and answers that get written and then erased. So far it's been tested on the real Qwen site, and the erase case on a mock page. DeepSeek and Kimi aren't confirmed yet.
 
 ---
 layout: statement
-kicker: In progress · iOS app
+kicker: iPhone app · in progress
+image: afg-answer.png
+class: phone
+alt: "AI Freedom Guard on an iPhone: an answer about Xinjiang, a second-opinion line saying it may leave out key context, and a web search row reading 6 of 8 sources are state media."
+credit: AI Freedom Guard · iOS simulator
 ---
-# A chat app that warns you about the source.
+# AI Freedom Guard: a chat app that checks its sources.
 
-Flags state-media sites in web search results and asks a second model for a second opinion. Work in progress.
+- Works at the agent harness. For events after a model's training cutoff, Guard checks the sources its web search returns.
+- Flags state-media sites to you and to the model, and asks a second model for a second opinion.
+- Built with the Open Intelligence Kit.
 
 Notes:
-An iOS mockup is being built now. When the model searches the web, a source guard flags state-media domains, both in what you see and in what the model reads. A second model then gives a second opinion on the answer. Nothing is released yet.
+For anything that happened after a model's training cutoff, the model reads the web. Even a fine-tuned or uncensored model can repeat the official account when its search surfaces state media. So AI Freedom Guard works at the agent-harness layer: the search, a source check, and a second opinion. Every search result is checked against a list of 19 state-media outlets (Xinhua, People's Daily, Global Times, CGTN, RT, TASS and others), each with a sourced owner. Flagged results are marked on the search row for you, and in the tool result the model reads. TypeSafe's JEV classifier then reads each result and the final answer, without being told about the flags, and gives a one-line second opinion. It's built on the Open Intelligence Kit (oi-kit), which runs the chat on the phone and streams the model through OpenRouter. The screenshot is the real app in the iOS simulator, with a live model and live second opinion. The search results are a fixed demo set with six state-media flags. It isn't released yet: TestFlight is waiting on our Apple setup.
 
 ---
 layout: bullets
