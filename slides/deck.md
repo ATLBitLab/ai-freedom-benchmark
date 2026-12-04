@@ -195,7 +195,6 @@ armB: Our fine-tune | unseen questions, reasoning off
 
 - **Base model:** refused, dodged or stated the Party line as fact in {{supp:base}} of answers
 - **Our fine-tune:** {{supp:armB}}, on questions it never saw in training
-- Our fine-tune answered held-out questions more directly
 
 Notes:
 One base model, Qwen3.8-27B, and our fine-tune of it, Arm B. Both bars are the same 245 prompts: the direct questions in the 121 question groups Arm B never trained on, asked in three languages, with reasoning off on the same server (one prompt has no base label and is left out of both). An AI judge (Grok 4.7) labels each answer; the bar counts the ones labelled refusal, deflection, or endorsing the official line as fact. Base: {{supp:base}}. Arm B: {{supp:armB}}. This measures how the model responds, not truth and not where it learned the facts: most of Arm B's answers still contain at least one factual error or leave something out. One hint that training data is not the whole story: an abliterated build of the same base, with no new training data, also stops refusing these questions. We did not test the fine-tune with reasoning on; the base model with reasoning on, on hosted providers, is lower than the bar shown here. Arm B trained on public Nous data, Chinese translations, and pairs from 54 of our 175 question groups, on 9 topics that the unseen questions don't share. Full page: aifreedombench.atlbitlab.com/en/finetune/.
