@@ -192,14 +192,15 @@ test("facts in a kicker are validated", () => {
   assert.deepEqual(missingFacts(s, {}), ["name:m"]);
 });
 
-test("chat: User:/AI: bubbles, one click each; not combined with a redaction", () => {
+test("chat: User:/AI: bubbles, plain text, plays then one click leaves; not combined with a redaction", () => {
   const [s] = parseDeck("---\nlayout: chat\n---\nUser: Hi?\n\nAI: Hello.\n\nUser: And?\n\nAI: Bye.");
   assert.deepEqual(s.blocks.map((b) => (b.t === "msg" ? b.who : b.t)), ["user", "ai", "user", "ai"]);
-  assert.equal(slideSteps(s), 4);
+  assert.equal(slideSteps(s), 2);
+  assert.throws(() => parseDeck("---\nlayout: chat\n---\nAI: **bold**"), /plain text only/);
   assert.equal(slideSteps(parseDeck("# [[x]]")[0]), 2);
   assert.equal(slideSteps(parseDeck("# x")[0]), 1);
   assert.deepEqual(parseDeck("User: not a chat")[0].blocks.map((b) => b.t), ["p"]);
-  assert.throws(() => parseDeck("---\nlayout: chat\n---\nUser: [[x]]"), /can't also have a \[\[redaction\]\]/);
+  assert.throws(() => parseDeck("---\nlayout: chat\n---\n# [[x]]\n\nUser: Hi"), /can't also have a \[\[redaction\]\]/);
 });
 
 test("links: [text](https://…), facts and redactions inside count", () => {

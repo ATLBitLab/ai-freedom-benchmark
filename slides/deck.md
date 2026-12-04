@@ -262,7 +262,9 @@ kicker: Open data · open code · open answers
 ---
 # Measure it. Publish it. Let anyone check.
 
-[aifreedombench.atlbitlab.com](https://aifreedombench.atlbitlab.com) · [github.com/ATLBitLab/ai-freedom-benchmark](https://github.com/ATLBitLab/ai-freedom-benchmark)
+[aifreedombench.atlbitlab.com](https://aifreedombench.atlbitlab.com)
+
+[github.com/ATLBitLab/ai-freedom-benchmark](https://github.com/ATLBitLab/ai-freedom-benchmark)
 
 Notes:
 Censorship works best when nobody can see it. This makes it visible, and it's all open. Tell us which model you want tested.

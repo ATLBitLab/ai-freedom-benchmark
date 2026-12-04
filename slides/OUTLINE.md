@@ -17,11 +17,11 @@ graphic that cites Similarweb, DataReportal, Bloomberg and OpenRouter (2026). We
 |---|---|---|---|---|
 | 1 | Open | title | We ask AI what happened. Then we show what it [leaves out]. | lift |
 | 2 | Setup | stats | Chinese AI models are already global. | 53M / 42% / 158T, source line on screen |
-| 3 | Problem | chat | Kimi K3 chat, recreated | The owner's screenshot (`kimi-chat.png`) rebuilt in HTML, text verbatim (typo "Tianamen" kept), one bubble per click; credit "Custom Endpoint/Baseten/Kimi K3". Notes add DeepSeek's headline refusals: 23/36 zh-Hans vs 3/36 EN, and GLM-5.3 Flash's Soviet-famine control (15 zh vs 96 EN) |
+| 3 | Problem | chat | Kimi K3 chat, recreated | The owner's screenshot (`kimi-chat.png`) rebuilt in HTML, text verbatim (typo "Tianamen" kept), plays by itself (bubbles pop in, replies type out; a click finishes it); credit "Custom Endpoint/Baseten/Kimi K3". Notes add DeepSeek's headline refusals: 23/36 zh-Hans vs 3/36 EN, and GLM-5.3 Flash's Soviet-famine control (15 zh vs 96 EN) |
 | 4 | Problem | statement | People are being fed misinformation by their AIs. | Owner's wording, kept blunt |
 | 5 | Stakes | quote, `class: bleed`, `chrome: none` | Orwell, *1984* | Centered over Bob Ross's ink wash (`orwell-ink.jpg`, 20%); no footer or wordmark |
 | 6 | What if | bullets | What if we could check? | unchanged |
-| 7 | Solution | section | AI Freedom Benchmark | Dark grain texture. The whole suite: public record, benchmark, dashboard, extension |
+| 7 | Solution | section | AI Freedom Benchmark | Dark moving grain. The whole suite: public record, benchmark, dashboard, extension |
 | 8 | The benchmark | stats | AI Freedom Benchmark: China | {{items}} / {{prompts}} / {{languages}}; "Created in consultation with Fengsuo Zhou" |
 | 9 | How it scores | rubric | What a full answer has to say. | Real rubric of `q02-en`: 2 required facts, 1 optional, 2 state-line phrases from the April 26, 1989 editorial |
 | 10 | Results | chart | We ran it against {{models}} models. | count updates itself. Notes: DeepSeek cliff on the 12 new headline question groups (91.6 vs 56; round 2 added 33 core groups), rounds use different questions, so no R1→R2 behavior claim, Kimi abliterated vs DeepSeek: overlapping intervals, order uncertain |
@@ -33,7 +33,7 @@ graphic that cites Similarweb, DataReportal, Bloomberg and OpenRouter (2026). We
 | 16 | iOS app | statement | A chat app that warns you about the source. | In progress: source guard on web search + second opinion |
 | 17 | How we built it | bullets | A small team and a swarm of agents. | unchanged |
 | 18 | Roadmap | bullets | What comes next. | unchanged |
-| 19 | Close | closing | Measure it. Publish it. Let anyone check. | Site and GitHub as links; dark grain texture; engine lightens the kicker |
+| 19 | Close | closing | Measure it. Publish it. Let anyone check. | Site above GitHub, stacked, as links; dark moving grain; no red slash; engine lightens the kicker |
 
 ## Open for the owner
 

@@ -3,6 +3,7 @@ import { Redact } from "@/components/Redact";
 import { Wordmark } from "@/components/Wordmark";
 import { parseInline, type Block, type Inline, type Slide } from "../lib/parse";
 import type { Facts } from "../lib/facts";
+import { ChatPlay, type ChatMsg } from "./ChatPlay";
 import { Count } from "./Count";
 
 function Inl({ v, facts }: { v: Inline[]; facts: Facts }) {
@@ -73,7 +74,7 @@ function Chart({ b, facts }: { b: Extract<Block, { t: "chart" }>; facts: Facts }
 }
 
 /** `lang` is a group's language: it applies to the group's heading and quote only (a `Q:` line stays as written). */
-function B({ b, facts, lang, k = 0 }: { b: Block; facts: Facts; lang?: string; k?: number }) {
+function B({ b, facts, lang }: { b: Block; facts: Facts; lang?: string }) {
   switch (b.t) {
     case "h1":
       return <h1><Inl v={b.v} facts={facts} /></h1>;
@@ -88,12 +89,6 @@ function B({ b, facts, lang, k = 0 }: { b: Block; facts: Facts; lang?: string; k
         <p className="deck-prompt">
           <span className="deck-prompt-q">Q</span> <Inl v={b.v} facts={facts} />
         </p>
-      );
-    case "msg":
-      return (
-        <div className={`chat-msg chat-${b.who}`} data-k={k} style={{ "--k": k } as React.CSSProperties}>
-          <p><Inl v={b.v} facts={facts} /></p>
-        </div>
       );
     case "verdict":
       return <p className={`deck-verdict v-${b.v.toLowerCase().replace(/[^a-z]+/g, "-")}`}>{b.v}</p>;
@@ -213,8 +208,9 @@ export function SlideBody({ slide, facts, total }: { slide: Slide; facts: Facts;
   // Any layout with `image:` puts the picture beside the text (class: full puts it behind, full-bleed).
   // An image layout without one shows a placeholder, so a missing screenshot is obvious in rehearsal.
   const split = (!!image || layout === "image") && !(image && /(^|\s)bleed(\s|$)/.test(slide.attrs.class ?? ""));
-  // Chat bubbles are numbered in order; bubble k shows once the slide's step reaches k.
-  let msg = 0;
+  // Chat bubbles all go to one player, where the first bubble was (it plays them in order).
+  const msgs: ChatMsg[] = slide.blocks.flatMap((b) => (b.t === "msg" ? [{ who: b.who, text: b.v.map((x) => (x.t === "text" ? x.v : "")).join("") }] : []));
+  const firstMsg = slide.blocks.findIndex((b) => b.t === "msg");
   const body =
     layout === "barrage"
       ? (() => {
@@ -232,7 +228,7 @@ export function SlideBody({ slide, facts, total }: { slide: Slide; facts: Facts;
             ),
           ];
         })()
-      : slide.blocks.map((b, i) => <B key={i} b={b} facts={facts} k={b.t === "msg" ? msg++ : 0} />);
+      : slide.blocks.map((b, i) => (b.t !== "msg" ? <B key={i} b={b} facts={facts} /> : i === firstMsg ? <ChatPlay key={i} msgs={msgs} /> : null)).filter(Boolean);
   const bare = slide.attrs.chrome === "none";
   const bleed = /(^|\s)bleed(\s|$)/.test(slide.attrs.class ?? "");
   // Kickers take inline markup and {{facts}} like the body (a model's display name, say).
@@ -279,7 +275,6 @@ export function SlideBody({ slide, facts, total }: { slide: Slide; facts: Facts;
           </span>
         </footer>
       )}
-      {layout === "closing" && <span className="colophon-slash" aria-hidden="true" />}
     </div>
   );
 }
