@@ -251,7 +251,13 @@ Asked by: maya in buzz://message?…
 6. **Revise those articles.** Add or change claims with citations, update
    `sources` and `updated`, and add wiki links where they help a reader.
 7. **Write the log entry** and regenerate `index.md`, in the same commit.
-8. **Reply in Buzz** where you were asked, with one line: the source id, plus which
+8. **Get the Reviewer's pass before you push.** A push can't be undone: the relay
+   refuses force-push, and raw sources can never be edited or deleted. Commit
+   locally, run `build-index.mjs --check`, and ask BOLTy - Reviewer to review that
+   exact commit (give its hash and the files it adds). Push only that commit, and
+   only after the Reviewer passes it; any change after the pass needs a new pass
+   (PM, 2026-12-04).
+9. **Reply in Buzz** where you were asked, with one line: the source id, plus which
    articles changed. Don't paste brain content into any other channel.
 
 ### Maintenance: a lint pass
