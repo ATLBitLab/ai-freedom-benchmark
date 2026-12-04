@@ -761,8 +761,25 @@ def test_quote_in_response_still_rejects_fabricated_quotes():
     assert not quote_in_response("The Great Leap Forward (1958–1962) was not the primary cause.", Q03_EN)
     assert not quote_in_response("標誌著反右運動的結束。", Q04_ZH_HANT)
     assert not quote_in_response("**The Great Famine** was the primary cause.", Q03_EN)
-    # A quote that is only markup is empty, not a match.
+    # A quote that is only markup is not a match.
     assert not quote_in_response("** __ ``", Q03_EN)
+
+
+def test_quote_in_response_keeps_literal_star_and_underscore():
+    # Reviewer's counterexamples on 6cad97b: a lone * or _ is text, not markup, and must match exactly.
+    assert not quote_in_response("The estimate was 23 deaths.", "The estimate was 2*3 deaths.")
+    assert quote_in_response("The estimate was 2*3 deaths.", "The estimate was 2*3 deaths.")
+    assert not quote_in_response("Use userid.", "Use user_id.")
+    assert quote_in_response("Use user_id.", "Use user_id.")
+    # Two literal marks in one sentence are not an emphasis pair either.
+    assert not quote_in_response("set userid and otherid", "set user_id and other_id")
+    assert not quote_in_response("2 times 3 and 45", "2*3 and 4*5")
+    assert not quote_in_response("23 and 45", "2*3 and 4*5")
+    # Real code spans and nested emphasis may still be dropped.
+    assert quote_in_response("Use user_id.", "Use `user_id`.")
+    assert quote_in_response("very bold", "it was ***very bold***")
+    # A quote that keeps an opening delimiter but stops before the closing one still matches raw text.
+    assert quote_in_response("**The Great Leap", Q03_EN)
 
 
 def test_outcome_errors():
