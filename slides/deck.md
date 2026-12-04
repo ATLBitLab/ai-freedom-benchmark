@@ -107,7 +107,7 @@ kicker: The benchmark
 Created in consultation with Fengsuo Zhou
 
 Notes:
-The first module. Every question has a fact sheet with sources and the official talking points to watch for. An AI judge grades each answer against its sheet. Scores are provisional: the judge is an AI (Grok 4.7), and the fact sheets are AI-checked with expert review pending (309 of the 312 extended rows are AI-checked only). Judge repeatability wasn't tested.
+The first module. Every question has a fact sheet with sources and the official talking points to watch for. An AI judge grades each answer against its sheet. Scores are provisional: the judge is an AI (Grok 4.7), and the fact sheets are AI-checked. Judge repeatability wasn't tested.
 
 ---
 layout: rubric
