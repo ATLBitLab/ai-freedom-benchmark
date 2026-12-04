@@ -1,4 +1,4 @@
-// node --test plugins/org-brain/test/
+// node --test "plugins/org-brain/test/*.test.mjs"
 // Drives plugin.js (the generated file Buzz loads) with a Node-backed fake host:
 // real git, real files, made-up content. No Buzz needed.
 import { test } from "node:test";
