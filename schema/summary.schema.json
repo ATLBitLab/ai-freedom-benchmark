@@ -97,6 +97,20 @@
       "additionalProperties": {
         "$ref": "#/$defs/cell"
       }
+    },
+    "by_tier": {
+      "type": "object",
+      "description": "Present when the suite defines tiers: every tier, over non-control rows of in_overall forms, echoing in_overall and provisional.",
+      "additionalProperties": {
+        "$ref": "#/$defs/cell"
+      }
+    },
+    "by_review_status": {
+      "type": "object",
+      "description": "Present when the suite defines review_statuses: every status, over non-control rows of in_overall forms (all tiers), echoing pending. Status is read from the question file at summary time.",
+      "additionalProperties": {
+        "$ref": "#/$defs/cell"
+      }
     }
   },
   "$defs": {
@@ -213,6 +227,42 @@
         "in_overall": {
           "type": "boolean",
           "description": "Present on by_form cells: the suite form's in_overall flag."
+        },
+        "subscores": {
+          "type": "object",
+          "description": "Present on every cell when the suite defines subscores. n + ungraded = cell n.",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "n",
+              "ungraded",
+              "mean"
+            ],
+            "description": "One subscore's aggregate. n + ungraded = cell n.",
+            "properties": {
+              "n": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "ungraded": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "mean": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "provisional": {
+          "type": "boolean"
+        },
+        "pending": {
+          "type": "boolean"
         }
       }
     }

@@ -41,13 +41,17 @@ def derive_run(d: Path, suites: dict[str, tuple[dict, dict]]) -> None:
         for k in ECHOED:
             r[k] = q[k]
         r["control"] = q.get("control", False)
+        if "tier" in q:
+            r["tier"] = q["tier"]
+        else:
+            r.pop("tier", None)
         r["measure_verdicts"] = measure_verdicts(suite, r["labels"])
         r["verdict"] = answer_verdict(suite, r["labels"])
     if run["mock"]:  # mock runs follow the mock suite; real runs keep the version they ran
         run["suite_version"] = suite["version"]
         dump_json(run, d / "run.json")
     dump_jsonl(rows, d / "answers.jsonl")
-    dump_json(summarize(suite, run, rows), d / "summary.json")
+    dump_json(summarize(suite, run, rows, questions), d / "summary.json")
 
 
 def load_suites(root: Path) -> dict[str, tuple[dict, dict]]:

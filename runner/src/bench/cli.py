@@ -220,7 +220,7 @@ def cmd_summarize(args, root: Path) -> int:
         suite = load_suite(resolve_suite(root, run["suite"]))
         rows = [json.loads(line) for line in (d / "answers.jsonl").read_text(encoding="utf-8").splitlines()
                 if line.strip()]
-        (d / "summary.json").write_text(json.dumps(summarize(suite.data, run, rows), indent=2, ensure_ascii=False)
+        (d / "summary.json").write_text(json.dumps(summarize(suite.data, run, rows, {q.id: q.raw for q in suite.questions}), indent=2, ensure_ascii=False)
                                         + "\n", encoding="utf-8")
         print(f"wrote {d / 'summary.json'}")
     return 0

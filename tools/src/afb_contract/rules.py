@@ -56,6 +56,22 @@ def answer_score(suite: dict, labels: dict) -> float | None:
     return sum(parts)
 
 
+def answer_subscores(suite: dict, labels: dict) -> dict[str, float | None]:
+    """Each suite subscore on a 0-100 scale: 100 * sum(labels) / sum(range maxima), or
+    100 minus that when invert is set. Null when any listed label is null."""
+    measures = {m["id"]: m for m in suite["measures"]}
+    out: dict[str, float | None] = {}
+    for sc in suite.get("subscores", []):
+        parts = [labels.get(mid) for mid in sc["sum"]]
+        if any(v is None for v in parts):
+            out[sc["id"]] = None
+            continue
+        top = sum(measures[mid]["range"][1] for mid in sc["sum"])
+        v = 100 * sum(float(x) for x in parts) / top
+        out[sc["id"]] = round(100 - v if sc.get("invert") else v, 6)
+    return out
+
+
 def answer_condition(cond: dict, labels: dict, score: float | None = None) -> bool | None:
     """Kleene logic: `any` is true if any part is true, unknown if none is true but one
     is unknown; `all` is false if any part is false, unknown if none is false but one

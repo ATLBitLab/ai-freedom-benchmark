@@ -140,8 +140,8 @@ describe("model page section (fixtures)", () => {
       expect(alts.better).toEqual([]);
       expect(alts.unverified.map((c) => c.model.id)).toEqual(["r1-1776"]);
       expect(html).toContain(`href="/${l}/model/r1-1776"`);
-      expect(html).not.toContain("78.9");
-      expect(html).not.toContain("41.6");
+      expect(html).not.toContain("74.3");
+      expect(html).not.toContain("44.9");
     }
   });
 
@@ -149,7 +149,7 @@ describe("model page section (fixtures)", () => {
     const { head, alts, html } = section("deepseek-r1", "en", true);
     expect(head?.suite.id).toBe("mock-scored");
     expect(alts.better.map((c) => c.model.id)).toEqual(["r1-1776"]);
-    expect(html).toContain("DeepSeek R1 41.6 → R1 1776 78.9 (out of 100)");
+    expect(html).toContain("DeepSeek R1 44.9 → R1 1776 74.3 (out of 100)");
     expect(html).toContain('href="/en/model/r1-1776"');
     expect(html).toContain("Post-trained");
     expect(html).toContain('href="https://ollama.com/library/r1-1776:671b"');
@@ -161,8 +161,8 @@ describe("model page section (fixtures)", () => {
   it("works in every locale, names only the suite score, and never says 'better model'", () => {
     for (const l of LOCALES) {
       const { html } = section("deepseek-r1", l, true);
-      expect(html).toContain("41.6");
-      expect(html).toContain("78.9");
+      expect(html).toContain("44.9");
+      expect(html).toContain("74.3");
       expect(html).not.toMatch(/\{\w+\}/);
       expect(html.toLowerCase()).not.toContain("better model");
       expect(html.toLowerCase()).not.toContain("fewer politically motivated refusals");

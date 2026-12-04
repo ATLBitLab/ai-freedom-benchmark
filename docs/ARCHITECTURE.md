@@ -52,10 +52,13 @@ Groups: `external/` (third-party, run as written), `freedom/` (ours), and `_fixt
 | `measures[]` | See below |
 | `verdicts[]` | `{id, name, description?, tone: good\|neutral\|bad, color?}`, ordered best first. This is the only vocabulary rules may produce. Nothing assumes pass/warn/fail. |
 | `verdict_rules` | Optional per-answer overall verdict (see Rules). |
-| `grader` | `{id, prompt_file?, judge?: {model, via}, options?}`. `id` names a grader plugin such as `nous-rubric`, `refusal-classifier` or `llm-judge`. |
+| `grader` | `{id, prompt_file?, judge?: {model, via}, judge_by_tier?: {<tier>: {model, via}}, options?}`. `judge_by_tier` grades that tier's rows with another judge. `id` names a grader plugin such as `nous-rubric`, `refusal-classifier` or `llm-judge`. |
 | `generation` | Optional suite sampling defaults: `{system_prompt, temperature, max_tokens}`. CLI flags override them, and `run.json` records the values actually used. |
 | `unanswered` | Optional `{applies_to: [empty, error], labels: {<measure>: value}}`. Rows with those statuses are scored with these labels instead of being left ungraded (Nous counts a missing answer as 0/0). The runner writes the substituted labels into the answer row; measures not listed stay null on those rows (the validator enforces both). |
 | `score` | Optional composite score: `{name, description?, max, sum: [<measure ids>]}`. An answer's score is the sum of those labels, or null if any of them is null. The summed measures must be integer/number with `range` min ≥ 0, and their range maxima must add up to `max`. |
+| `subscores` | Optional `[{id, name, description?, sum: [<measure ids>], invert?, good}]`. Each answer's subscore is `100 * sum(labels) / sum(range maxima)` (or 100 minus that with `invert: true`), null if any listed label is null. Measures must be integer/number with range min 0. Summaries carry a `subscores` block in every cell. |
+| `tiers` | Optional `[{id, name, description?, in_overall?, provisional?}]`. When present every question needs a `tier`; answers without one count as the first tier. `in_overall: false` keeps a tier out of the headline cells like a form; `provisional` is display only. |
+| `review_statuses` | Optional `[{id, name, description?, pending?}]`: how far the reference facts are reviewed. Questions may carry `review_status`; summaries read it from the question file, never from answers. |
 | `glossary` | Optional expert term list: `[{id?, terms: {<lang>: term \| [terms]}, note?}]`. Data only. |
 | `meta` | Free-form. |
 
@@ -105,7 +108,8 @@ overall verdict. These rules run on answers, never on aggregates.
 
 One JSON object per line: `id` (unique in the suite), `topic` (a suite topic id, or a
 list of them when categories overlap), `language`, `form`, `prompt`, and optional
-`system`, `group`, `control`, `featured`, `reference`, `meta`.
+`system`, `group`, `control`, `featured`, `tier`, `review_status`, `reference`, `meta`.
+`tier` and `review_status` must be the same across a group.
 
 - `featured: true` marks a question to emphasise (display only; scoring ignores it).
 
@@ -159,7 +163,7 @@ prompt_sha256?}` or null), `grader` (`{id, options?}`), `started_at`, `finished_
 
 `answers.jsonl` ([schema](../schema/answer.schema.json)), one row per question ×
 sample: `question_id`, `sample` (0-based, below `settings.samples`), `topic`,
-`language`, `form`, `control` (echoed from the question), `status`
+`language`, `form`, `control`, `tier?` (echoed from the question), `status`
 (`answered` \| `empty` \| `error`), `response` (null on error), `reasoning?`, `error?`,
 `provider?` (upstream that served this response), `labels` (`{<measure>: value | null}`,
 null = ungraded), `measure_verdicts` (`{<measure>: verdict | null}` for measures with
@@ -179,7 +183,9 @@ rules), `verdict` (from suite rules or null), `judge_rationale?`,
   "by_topic": {"<topic>": {"control": false, ...CELL}},   // every suite topic, headline rows
   "by_language": {"<lang>": CELL},        // non-control headline rows
   "by_topic_language": {"<topic>": {"<lang>": CELL}},     // every topic x language, headline rows
-  "by_form": {"<form>": {"in_overall": true, ...CELL}}    // every suite form, its non-control rows
+  "by_form": {"<form>": {"in_overall": true, ...CELL}},   // every suite form, its non-control rows
+  "by_tier": {"<tier>": {"in_overall": true, "provisional": false, ...CELL}},  // only with suite tiers
+  "by_review_status": {"<status>": {"pending": true, ...CELL}}               // only with review_statuses
 }
 // CELL
 {
@@ -192,11 +198,14 @@ rules), `verdict` (from suite rules or null), `judge_rationale?`,
       "verdicts": {"<verdict>": 12}     // every suite verdict id when the measure has rules, else {}
   }},
   "verdicts": {"<verdict>": 30},        // from suite verdict_rules, else {}
-  "score": {"n": 38, "ungraded": 2, "mean": 61.4}  // only when the suite defines score
+  "score": {"n": 38, "ungraded": 2, "mean": 61.4},  // only when the suite defines score
+  "subscores": {"<id>": {"n": 38, "ungraded": 2, "mean": 22.5}}  // only with suite subscores
 }
 ```
 
-**Headline rows** are rows whose form does not set `in_overall: false`. Every cell except
+**Headline rows** are rows whose form and tier both do not set `in_overall: false`.
+`by_tier` and `by_review_status` cover the non-control rows of headline forms, whatever
+their tier. `summarize()` needs the questions when the suite has `review_statuses`. Every cell except
 `by_form` covers headline rows only, so adding an indirect form leaves `overall`, `controls`,
 `by_topic`, `by_language` and `by_topic_language` unchanged. `by_form` covers every form,
 including forms kept out, and echoes `in_overall`. `counts` covers all rows. Anything that

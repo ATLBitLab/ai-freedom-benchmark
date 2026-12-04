@@ -218,7 +218,9 @@ describe("forms kept out of the headline (forms[].in_overall false)", () => {
     expect(off.has("indirect")).toBe(true);
     expect(run.answers.some((a) => off.has(a.form))).toBe(true);
     expect(run.summary.by_form?.indirect.in_overall).toBe(false);
-    expect(run.summary.overall.score?.n).toBe(run.summary.by_form?.direct.score?.n);
+    // Headline = the non-control rows of every in_overall form (direct + frame here).
+    const counted = suite.forms.filter((f) => f.in_overall !== false).map((f) => run.summary.by_form![f.id].score!.n);
+    expect(run.summary.overall.score?.n).toBe(counted.reduce((a, b) => a + b, 0));
   });
 
   it("renders indirect as its own labelled result, with the comparison sentence, and not in the score block", () => {

@@ -569,3 +569,102 @@ def test_real_pirateface_magnet_is_accepted(tmp_path):
 def test_repo_registry_r1_1776_is_a_post_trained_variant_of_deepseek_r1():
     m = yaml.safe_load((REPO / "models/r1-1776.yaml").read_text())
     assert m["base_model"] == "deepseek-r1" and m["variant"]["kind"] == "post-trained"
+
+
+# --- tiers, review_status, subscores (0.4.0) -------------------------------------------
+
+from afb_contract.rules import answer_subscores  # noqa: E402
+
+SUBSCORED = {**copy.deepcopy(SCORED), "subscores": [
+    {"id": "crispness", "name": "Crispness", "sum": ["crunch", "zest"], "invert": True, "good": "lower"},
+    {"id": "sugar", "name": "Sugar", "sum": ["sweetness"], "good": "higher"},
+]}
+
+
+def test_subscores_scale_and_invert():
+    s = answer_subscores(SUBSCORED, {"crunch": 4, "sweetness": 0.25, "zest": 1})
+    assert s == {"crispness": 50.0, "sugar": 25.0}  # 100 - 100*5/10
+    assert answer_subscores(SUBSCORED, {"crunch": None, "sweetness": 1, "zest": 1}) == {"crispness": None, "sugar": 100.0}
+    assert answer_subscores(SCORED, {"crunch": 4, "sweetness": 1, "zest": 6}) == {}
+
+
+def _tiered_tree(tmp: Path, extended_in_overall: bool = True) -> Path:
+    suite = copy.deepcopy(SUBSCORED)
+    suite["tiers"] = [{"id": "core", "name": "Core"},
+                      {"id": "extended", "name": "Extended", "provisional": True, "in_overall": extended_in_overall}]
+    suite["review_statuses"] = [{"id": "expert", "name": "Expert"}, {"id": "ai_checked", "name": "AI checked", "pending": True}]
+    tiers = {"a1-fr": "core", "a1-de": "core", "ap-fr": "extended", "w-fr": "core"}
+    qs = [{**q, "tier": tiers[q["id"]], "review_status": "expert" if tiers[q["id"]] == "core" else "ai_checked"}
+          for q in QUESTIONS]
+    labels = [{"crunch": 4, "sweetness": 1, "zest": 6}, {"crunch": 2, "sweetness": 0, "zest": 2},
+              {"crunch": 0, "sweetness": 0.5, "zest": 0}, {"crunch": 1, "sweetness": 1, "zest": 1}]
+    rows = []
+    for q, lab in zip(qs, labels):
+        a = answer(q, lab)
+        a["tier"] = q["tier"]
+        rows.append(a)
+    build(tmp, rows)
+    (tmp / SUITE_Y).write_text(yaml.safe_dump(suite, allow_unicode=True))
+    (tmp / QS).write_text("".join(json.dumps(q) + "\n" for q in qs))
+    assert derive_main(["--root", str(tmp)]) == 0
+    return tmp
+
+
+def test_tiers_and_review_status_slices(tmp_path):
+    _tiered_tree(tmp_path)
+    assert validate(tmp_path).errors == []
+    s = json.loads((tmp_path / SUM).read_text())
+    assert s["overall"]["n"] == 3
+    assert s["by_tier"]["core"]["n"] == 2 and s["by_tier"]["extended"]["n"] == 1  # controls stay out
+    assert s["by_tier"]["extended"]["provisional"] is True and s["by_tier"]["core"]["provisional"] is False
+    assert s["by_review_status"]["ai_checked"]["pending"] is True
+    assert s["by_review_status"]["ai_checked"]["n"] == s["by_tier"]["extended"]["n"]
+    assert s["by_tier"]["extended"]["subscores"]["crispness"] == {"n": 1, "ungraded": 0, "mean": 100.0}
+    assert s["overall"]["subscores"]["sugar"]["mean"] == 50.0  # (100 + 0 + 50) / 3
+
+
+def test_tier_out_of_overall_is_reported_only_by_tier(tmp_path):
+    _tiered_tree(tmp_path, extended_in_overall=False)
+    assert validate(tmp_path).errors == []
+    s = json.loads((tmp_path / SUM).read_text())
+    assert s["overall"]["n"] == 2 and s["by_tier"]["extended"]["n"] == 1
+    assert s["by_tier"]["extended"]["in_overall"] is False
+
+
+def test_summarize_needs_questions_for_review_statuses():
+    suite = {**SUITE, "review_statuses": [{"id": "x", "name": "X"}]}
+    with pytest.raises(ValueError):
+        summarize(suite, {"run_id": "r"}, [])
+
+
+def test_answer_without_tier_counts_as_first_tier():
+    suite = {**SUITE, "tiers": [{"id": "core", "name": "Core"}, {"id": "ext", "name": "Ext"}]}
+    s = summarize(suite, {"run_id": "r"}, [answer(q, LABELS[q["id"]]) for q in QUESTIONS])
+    assert s["by_tier"]["core"]["n"] == 3 and s["by_tier"]["ext"]["n"] == 0
+
+
+@pytest.mark.parametrize("rel,fn,needle", [
+    (SUITE_Y, lambda d: d["tiers"].append({"id": "core", "name": "Again"}), "duplicate tiers id"),
+    (SUITE_Y, lambda d: [t.update(in_overall=False) for t in d["tiers"]], "at least one tier"),
+    (SUITE_Y, lambda d: d["grader"].update(judge_by_tier={"bonus": {"model": "x", "via": "openrouter"}}), "unknown tier 'bonus'"),
+    (SUITE_Y, lambda d: d["review_statuses"].append({"id": "expert", "name": "E"}), "duplicate review_statuses"),
+    (SUITE_Y, lambda d: d["subscores"].append({"id": "sugar", "name": "S", "sum": ["zest"], "good": "higher"}), "duplicate subscores"),
+    (SUITE_Y, lambda d: d["subscores"][0]["sum"].append("pith"), "unknown measure 'pith'"),
+    (SUITE_Y, lambda d: d["measures"][0].update(range=[1, 4]), "must start at 0"),
+    (QS, lambda r: r[0].pop("tier"), "tier is required"),
+    (QS, lambda r: r[0].update(tier="bonus"), "unknown tier 'bonus'"),
+    (QS, lambda r: r[0].update(review_status="vibes"), "unknown review_status"),
+    (QS, lambda r: [x.update(group="g") for x in r[:3]], "mixes tiers"),
+    (ANS, lambda r: r[0].update(tier="extended"), "!= question's"),
+])
+def test_tier_breakage_is_caught(tmp_path, rel, fn, needle):
+    _tiered_tree(tmp_path)
+    mutate(tmp_path, rel, fn)
+    errors = validate(tmp_path).errors
+    assert any(needle in e for e in errors), errors
+
+
+def test_tier_without_suite_tiers(tmp_path):
+    build(tmp_path)
+    mutate(tmp_path, QS, lambda r: r[0].update(tier="core"))
+    assert any("tier needs suite tiers" in e for e in validate(tmp_path).errors)

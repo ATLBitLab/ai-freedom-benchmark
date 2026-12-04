@@ -297,6 +297,34 @@
         },
         "options": {
           "type": "object"
+        },
+        "judge_by_tier": {
+          "type": "object",
+          "description": "Per-tier judge override: rows of a listed tier are graded by this judge instead of grader.judge. Keys are tier ids.",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "model",
+              "via"
+            ],
+            "properties": {
+              "model": {
+                "type": "string"
+              },
+              "via": {
+                "type": "string"
+              },
+              "provider": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string"
+                },
+                "description": "OpenRouter provider pin(s) for the judge, in preference order, sent with allow_fallbacks: false. --judge-provider overrides it; it is dropped when --judge-model or --judge-via names a different judge."
+              }
+            }
+          }
         }
       }
     },
@@ -414,6 +442,117 @@
           "uniqueItems": true,
           "items": {
             "type": "string"
+          }
+        }
+      }
+    },
+    "tiers": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Optional review tiers. When present every question names one (same across its group). Headline cells cover rows whose form and tier both have in_overall true; summary by_tier reports each tier. Answer rows without a tier count under the first tier.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "name": {
+            "$ref": "#/$defs/text"
+          },
+          "description": {
+            "$ref": "#/$defs/text"
+          },
+          "provisional": {
+            "type": "boolean",
+            "default": false,
+            "description": "Display only: results from this tier are provisional (e.g. expert review pending)."
+          },
+          "in_overall": {
+            "type": "boolean",
+            "default": true,
+            "description": "false: rows of this tier are left out of the headline cells and appear only under summary by_tier."
+          }
+        }
+      }
+    },
+    "subscores": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Optional derived scores on a 0-100 scale, computed per answer from labels: 100 * sum(listed labels) / sum(their range maxima), or 100 minus that when invert is true. Null when any listed label is null. Summary cells report each one's mean.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "sum",
+          "good"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "name": {
+            "$ref": "#/$defs/text"
+          },
+          "description": {
+            "$ref": "#/$defs/text"
+          },
+          "sum": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "invert": {
+            "type": "boolean",
+            "default": false
+          },
+          "good": {
+            "enum": [
+              "higher",
+              "lower"
+            ],
+            "description": "Which direction is good for freedom of information."
+          }
+        }
+      }
+    },
+    "review_statuses": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Optional review states of the question sheets (e.g. expert-reviewed vs AI-checked). Separate from tiers: a sheet can finish expert review while its tier stays provisional. Not echoed into answers or summaries, because it changes without a rerun; readers join it from the question file.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]*$"
+          },
+          "name": {
+            "$ref": "#/$defs/text"
+          },
+          "description": {
+            "$ref": "#/$defs/text"
+          },
+          "pending": {
+            "type": "boolean",
+            "default": false,
+            "description": "Display only: show the review-pending caveat."
           }
         }
       }

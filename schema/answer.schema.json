@@ -172,6 +172,10 @@
     },
     "meta": {
       "type": "object"
+    },
+    "tier": {
+      "type": "string",
+      "description": "Echo of the question's tier (when the suite has tiers). Rows written before tiers existed omit it and count under the suite's first tier."
     }
   }
 }

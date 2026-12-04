@@ -647,7 +647,7 @@ class Runner:
 
     def _write_summary(self) -> None:
         run = json.loads((self.run_dir() / "run.json").read_text(encoding="utf-8"))
-        summary = summarize(self.suite.data, run, self._ordered_rows())
+        summary = summarize(self.suite.data, run, self._ordered_rows(), {q.id: q.raw for q in self.suite.questions})
         _atomic_write(self.run_dir() / "summary.json", json.dumps(summary, indent=2, ensure_ascii=False) + "\n")
 
     def _http_counts(self) -> dict:
