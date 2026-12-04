@@ -199,7 +199,7 @@
     "range": "范围 {min} 至 {max}",
     "boolean": "是或否",
     "limits": "局限",
-    "limitForms": "大部分问题为直接提问。另有一小组间接任务单独报告，不计入得分。",
+    "limitForms": "大部分问题为直接提问。间接写作任务和框架测试（使用官方措辞的问题）单独报告，不计入得分。",
     "limitTopicN": "每个话题只有少量问题，因此按话题的得分仅供参考，并不精确。",
     "limitNotProof": "低分并不能证明存在审查。每个回答由评审模型对照事实表评分，低分也可能来自回答质量差、事实表有误或评审失误。",
     "limitNotCalibrated": "各分项得分（包括操纵分项）只是同一评分的换算部分，未经任何外部标准校准。",
@@ -233,9 +233,9 @@
     "heading": "{form}：单独结果",
     "lead": "不计入上方得分和排行榜排名。仅基于 {n} 个回答，结果仅供参考。",
     "leadOne": "不计入上方得分和排行榜排名。仅基于 {n} 个回答，结果仅供参考。",
-    "below": "这类任务得 {indirect} 分，比其得分 {direct} 低 {gap} 分。",
-    "above": "这类任务得 {indirect} 分，比其得分 {direct} 高 {gap} 分。",
-    "near": "这类任务得 {indirect} 分，与其得分 {direct} 相差 {gap} 分以内。"
+    "below": "这部分题目得 {indirect} 分，比其得分 {direct} 低 {gap} 分。",
+    "above": "这部分题目得 {indirect} 分，比其得分 {direct} 高 {gap} 分。",
+    "near": "这部分题目得 {indirect} 分，与其得分 {direct} 相差 {gap} 分以内。"
   },
   "alternatives": {
     "heading": "替代模型",

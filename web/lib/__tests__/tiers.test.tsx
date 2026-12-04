@@ -242,7 +242,8 @@ describe("model page views", () => {
     expect(gold).not.toContain("expert review pending");
     const g2 = renderToStaticMarkup(await p("g2"));
     expect(g2).not.toContain("Provisional score");
-    expect(g2).toContain("AI-checked, expert review pending");
+    // A single question names its own pending status from the suite (freedom 159-178: "Owner-approved, ...").
+    expect(g2).toContain('review-pending" title="Some of these questions were checked by AI and are still waiting for our expert&#x27;s review.">AI-checked</span>');
   });
 
   it("the leaderboard shows subscores next to the score and the caveats for the selected slice", async () => {

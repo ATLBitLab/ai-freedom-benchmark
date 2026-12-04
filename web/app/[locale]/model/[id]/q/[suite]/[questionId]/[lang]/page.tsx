@@ -91,6 +91,8 @@ export default async function AnswerPage({ params }: { params: Promise<Params> }
   const qm = questionMap(suite);
   const cav = caveatsOf(suite, answers.map((a) => ({ question_id: a.question_id, tier: q?.tier ?? a.tier })), qm);
   const inHead = new Set(headlineAnswers(suite, run.answers, qm));
+  const rs = suite.review_statuses?.find((x) => x.id === q?.review_status);
+  const reviewLabel = rs?.pending ? loc(rs.name, locale).text : undefined;
   // Other questions on the same topic(s) in this run, one link per question × language.
   const siblings = [
     ...new Map(
@@ -128,7 +130,7 @@ export default async function AnswerPage({ params }: { params: Promise<Params> }
             {t("featured.badge")}
           </span>
         )}
-        <CaveatBadges c={cav} t={t} />
+        <CaveatBadges c={cav} t={t} reviewLabel={reviewLabel} />
       </p>
 
       <section>

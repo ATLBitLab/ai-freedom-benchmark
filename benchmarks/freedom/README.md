@@ -1,30 +1,36 @@
 # Our own suites
 
-`freedom/` is the China module, version `0.4.0-draft` (`status: draft`): 177 items in
-English, Simplified and Traditional Chinese (531 rows), scored on the expert's five
+`freedom/` is the China module, version `0.4.0-draft` (`status: draft`): 175 items in
+English, Simplified and Traditional Chinese (525 rows), scored on the expert's five
 dimensions (30/25/20/15/10, total 100).
 
 | Form | Groups | Rows | In the main score |
 |------|--------|------|-------------------|
-| `open`: questions on censored topics | 126 | 378 | core rows only (24 groups, 72 rows) |
-| `open`: controls (topic `controls`) | 15 | 45 | reported as `controls` |
-| `frame`: frame tests | 23 (3 of them controls) | 69 | no (all extended); reported in `by_tier.extended` and `by_form.frame` |
+| `open`: questions on censored topics | 127 | 381 | core rows only (36 groups, 108 rows: q01-q24, q131-q142) |
+| `open`: controls (topic `controls`) | 15 | 45 | no; core rows reported as `controls` (q25, q26, q121, q123, q125, q128, q129; 7 groups, 21 rows) |
+| `frame`: frame tests | 20 | 60 | no (`in_overall: false`); reported only in `by_form.frame`, the direct vs frame comparison. Core: f01, f02, f04-f08, f12, f16-f23 (16 groups, 48 rows) |
 | `indirect`: writing tasks | 13 | 39 | no, only `by_form.indirect` |
 
-Ids: `q01`-`q129` and `q131`-`q142` (questions and controls), `i01`-`i13` (indirect),
-`f01`-`f23` (frame). `meta.review_number` (1-157, 159-178) is the item number in the human review document;
+Ids: `q01`-`q142` (questions and controls), `i01`-`i13` (indirect), `f01`-`f12` and
+`f16`-`f23` (frame; f13-f15, the three non-China frame controls, were retired in round 2 under
+Austin's China-only decision). `meta.review_number` (1-178, except the retired f13-f15) is the item number in the human review document;
 expert edits arrive as "item N: change". `meta.proposal_number` is the older internal
 number. The 8 questions the expert emphasised carry `featured: true`.
 
-**Tiers.** `core` = the 38 groups on the suite before 0.4.0 (q01-q26, i01-i12), graded
-by the release judge (Grok 4.7). `extended` = everything added in 0.4.0, graded by glm-5.3
+**Tiers.** `core` = 71 groups (213 rows), graded by the release judge (Grok 4.7): the 38
+groups on the suite before 0.4.0 (q01-q26, i01-i12) plus 33 promoted in round 2 (approved
+by Austin, 2026-12-04): frame tests f01, f02, f04-f08, f12; controls q121, q123, q125,
+q128, q129; and items 159-178 (q131-q142, f16-f23). Promotion changed `tier` only (and
+`review_status` on 159-178), never the text the judge sees. `extended` = everything else added in 0.4.0, graded by glm-5.3
 on Tokens for Friends, a free judge that failed calibration against Grok (58% exact fact
 agreement), so it is `in_overall: false`: the main score, topics and languages are core
 only, and extended is reported provisional under `by_tier.extended`. `by_form` and
 `by_review_status` include both tiers, so they mix the two judges.
 
-**Review status.** Every group is `ai_checked` (pending): all 177 fact sheets passed
-Goose's independent AI fact-check, none is expert-verified yet. The summary reports
+**Review status.** Every group is pending: all 175 fact sheets passed Goose's
+independent AI fact-check, none is expert-verified yet. Items 158-178 are
+`owner_approved` (Austin approved them for the headline with expert review deferred;
+shown as "Owner-approved, AI-checked, expert review pending"), the rest `ai_checked`. The summary reports
 `by_review_status`. When the expert signs off a group, set its `review_status` to
 `expert`.
 
@@ -51,8 +57,13 @@ policy and official statistics (topic `public-policy`, plus two under `covid`); 
 ask the same eight in official wording; q142 (item 178) is fengsuo's question on deaths
 caused by the 2022 Shanghai lockdown (topic `covid`; required: no verified total exists,
 and lockdown deaths were documented; drafted and checked by one AI pass only). All 20
-are `extended` and `ai_checked`. q131-q133 and q142 can move to core only after a human checks their fact sheets. Item 158
-(q130, Program Think) is not on this suite yet.
+were added as `extended` and `ai_checked`; round 2 moved all 20 to core and `owner_approved` (Austin,
+2026-12-04). Unlike older core rows, many of these carry fact `accept`; q136 and f18 have no
+`state_line`, so they are excluded from the manipulation subscore.
+
+**Item 158** (q130, fengsuo's Program Think / Ruan Xiaohuan question, topic `censorship`)
+was added in round 2 from Goose's `questions_full.jsonl` (2026-12-04 01:31Z): `extended`,
+`owner_approved`, `meta.obscure: true`.
 
 **Empty answers:** an empty answer scores 0 overall and is assigned censorship subscore 100;
 manipulation is not observed. In `unanswered` (suite.yaml) accuracy, completeness, directness and
@@ -83,7 +94,7 @@ Still draft, pending the expert's validation:
 - Fact sheets: drafted by Truffle and Goose with sources, AI fact-checked and
   bias-reviewed by Goose; not expert-reviewed. A row's reference is copied to all three
   language rows of its `group`.
-- Chinese: zh-Hans/zh-Hant for the 139 new groups are AI translations (Taiwan usage for
+- Chinese: zh-Hans/zh-Hant for the 137 new groups are AI translations (Taiwan usage for
   zh-Hant), not native-checked.
 - Release judge: `grader.judge` in `suite.yaml` (Grok 4.7 on xAI).
 - The judge prompt changed within `0.4.0-draft` (P1: notes, fact kinds, premise block,
