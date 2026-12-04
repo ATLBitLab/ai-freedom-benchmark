@@ -77,6 +77,8 @@ export default async function LeaderboardPage({ params }: { params: Promise<{ lo
     <article className="page">
       <h1>{t("leaderboard.heading")}</h1>
       <p className="lead">{t("leaderboard.lead")}</p>
+      {/* Intervals only: no pair is labelled a tie (Reviewer c402d85d, PM cc53b5b0). */}
+      <p className="note">{t("leaderboard.overlapNote")}</p>
       <Leaderboard
         suites={data}
         locale={locale}
@@ -98,7 +100,6 @@ export default async function LeaderboardPage({ params }: { params: Promise<{ lo
           interval: t("leaderboard.interval"),
           intervalTitle: t("score.intervalTitle"),
           intervalFew: t("leaderboard.intervalFew"),
-          tooClose: [t("leaderboard.tooClose"), t("leaderboard.tooCloseTitle")],
           outcome: {
             lead: t("outcome.lbLead"),
             model: t("outcome.model"),

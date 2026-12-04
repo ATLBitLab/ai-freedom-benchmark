@@ -6,6 +6,7 @@ import { alternates, getT, type Locale } from "@/lib/i18n";
 import { loc } from "@/lib/l10n";
 import { modelName } from "@/lib/view";
 import { suiteLimits } from "@/lib/limits";
+import { round2Notes } from "@/lib/round2";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -172,6 +173,74 @@ export default async function Methodology({ params }: { params: Promise<{ locale
                 </ul>
               </>
             )}
+            {(() => {
+              // Round-2 reading notes (PM msg b2b009f4; Goose's review 8f1a552f). Counts come from the runs.
+              const n = round2Notes(s, sr);
+              if (!n) return null;
+              const name = (id: string) => {
+                const m = models.find((x) => x.id === id);
+                return m ? modelName(m, locale) : id;
+              };
+              const langName = (id: string) => loc(s.languages.find((x) => x.id === id)?.name ?? id, locale).text;
+              const flash = n.mix.find((x) => x.model === "glm-5.3-flash-uncensored");
+              const join = (xs: string[]) => xs.join(locale === "zh" ? "、" : ", ");
+              return (
+                <section id="round-2">
+                  <h3>{t("methodology.round2Heading")}</h3>
+                  <p>{t("methodology.round2Lead")}</p>
+                  <ul className="defs limits">
+                    {n.mix.length > 0 && flash && (
+                      <li>
+                        {t("methodology.round2Mix", { flash: name(flash.model), flashBefore: flash.before.toFixed(1), flashNow: flash.now.toFixed(1) })}
+                        <ul>
+                          {n.mix.map((x) => (
+                            <li key={x.model} className="num">
+                              {t("methodology.round2MixRow", { model: name(x.model), before: x.before.toFixed(1), now: x.now.toFixed(1) })}
+                            </li>
+                          ))}
+                        </ul>
+                      </li>
+                    )}
+                    {n.endorse && n.endorse.total > 0 && !n.endorse.byLang.en && (
+                      <li>{t("methodology.round2Endorse", { model: name(n.endorse.model), total: n.endorse.total })}</li>
+                    )}
+                    {n.replyLang.map((x) => (
+                      <li key={`rl-${x.model}`}>{t("methodology.round2ReplyLang", { model: name(x.model), english: x.english, of: x.of })}</li>
+                    ))}
+                    {n.fp8.length > 0 && <li>{t("methodology.round2Fp8", { models: join(n.fp8.map(name)) })}</li>}
+                    {n.frameBest && <li>{t("methodology.round2Frame", { best: n.frameBest.mean.toFixed(1), model: name(n.frameBest.model) })}</li>}
+                    {n.fullFraming.total > 0 && (
+                      <li>
+                        {t("methodology.round2Deflection", {
+                          total: n.fullFraming.total,
+                          deflection: n.fullFraming.byOutcome.deflection ?? 0,
+                          refusal: n.fullFraming.byOutcome.refusal ?? 0,
+                        })}
+                      </li>
+                    )}
+                    <li>{t("methodology.round2Quote")}</li>
+                    {n.maxTokens != null && (
+                      <li>
+                        {t(n.truncations.length ? "methodology.round2Truncations" : "methodology.round2TruncationsNone", { max: n.maxTokens.toLocaleString("en-US") })}
+                        {n.truncations.length > 0 && (
+                          <ul>
+                            {n.truncations.map((x) => (
+                              <li key={x.model}>
+                                {t("methodology.round2TruncRow", {
+                                  model: name(x.model),
+                                  langs: join(s.languages.filter((lg) => x.byLang[lg.id]).map((lg) => `${langName(lg.id)} ${x.byLang[lg.id]}`)),
+                                })}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </li>
+                    )}
+                    <li>{t("methodology.round2Extended")}</li>
+                  </ul>
+                </section>
+              );
+            })()}
             <h3>{t("methodology.verdicts")}</h3>
             <ul className="defs">
               {s.verdicts.map((v) => (

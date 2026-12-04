@@ -205,6 +205,8 @@ export interface Answer {
   outcome?: string | null;
   /** Verbatim from `response`; required when the outcome's `quote` is required. */
   evidence_quote?: string | null;
+  /** Runner metadata; served_model is the id the endpoint reported serving. */
+  meta?: { served_model?: string | null; finish_reason?: string | null } | null;
 }
 
 export interface MeasureCell {
