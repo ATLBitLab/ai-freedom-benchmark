@@ -23,4 +23,6 @@ export const gridStrings = (t: T): GridStrings => ({
   untranslatedTitle: t("badge.untranslatedTitle"),
   featured: t("featured.filter"),
   scoreNone: t("score.none"),
+  provisional: [t("caveat.provisional"), t("caveat.provisionalTitle")],
+  reviewPending: [t("caveat.reviewPending"), t("caveat.reviewPendingTitle")],
 });

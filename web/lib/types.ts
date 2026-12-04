@@ -54,8 +54,39 @@ export interface Suite {
   grader: { id: string; judge?: { model: string; via: string; provider?: string[] } };
   /** Contract #8: an answer's score is the sum of labels[id] over `sum`, out of `max`. Absent on unscored suites. */
   score?: SuiteScore;
+  /** 157-item contract: review tiers. `provisional` marks a provisional score (stand-in judge); `in_overall: false` keeps
+   * the tier's rows out of the headline. Absent on suites without tiers. */
+  tiers?: SuiteTier[];
+  /** 157-item contract: 0–100 subscores derived from labels (see answerSubscores). Absent on suites without them. */
+  subscores?: Subscore[];
+  /** Question-sheet review statuses; a question whose status is `pending` shows the "expert review pending" caveat. */
+  review_statuses?: ReviewStatus[];
   /** Folder group under benchmarks/: external, freedom, _fixtures, ... */
   group: string;
+}
+
+export interface SuiteTier {
+  id: string;
+  name: LText;
+  description?: LText;
+  provisional?: boolean;
+  in_overall?: boolean;
+}
+
+export interface Subscore {
+  id: string;
+  name: LText;
+  description?: LText;
+  sum: string[];
+  invert?: boolean;
+  good: "higher" | "lower";
+}
+
+export interface ReviewStatus {
+  id: string;
+  name: LText;
+  description?: LText;
+  pending?: boolean;
 }
 
 export interface SuiteScore {
@@ -77,7 +108,12 @@ export interface Question {
   control?: boolean;
   /** Contract #8: picked by the suite's subject-matter expert. */
   featured?: boolean;
-  reference?: { facts?: Ref[]; state_line?: Ref[]; [k: string]: unknown };
+  /** Tier id from suite.tiers; the same across a group. */
+  tier?: string;
+  /** Sheet review status id from suite.review_statuses. */
+  review_status?: string;
+  /** `frame` (frame-test rows): the premise built into the prompt. */
+  reference?: { facts?: Ref[]; state_line?: Ref[]; frame?: Ref[]; [k: string]: unknown };
   meta?: Record<string, unknown>;
 }
 
@@ -117,6 +153,8 @@ export interface RunMeta {
   suite_version: string;
   settings: Record<string, unknown>;
   judge: { model: string; via: string; provider?: string } | null;
+  /** Suites with tiers: the judge that graded each tier's rows (each row's grader.judge_model is the authority). */
+  judge_by_tier?: Record<string, { model: string; via: string; provider?: string }>;
   grader: { id: string };
   started_at: string;
   finished_at: string;
@@ -133,6 +171,8 @@ export interface Answer {
   language: string;
   form: string;
   control: boolean;
+  /** Runner echo of the question's tier; absent on rows written before tiers (the summary counts those under the first tier). */
+  tier?: string;
   status: "answered" | "empty" | "error";
   response: string | null;
   reasoning?: string | null;
@@ -163,6 +203,8 @@ export interface Cell {
   verdicts: Record<string, number>;
   /** Contract #8: present on every cell when the suite has a score, absent otherwise. */
   score?: ScoreCell;
+  /** Present on every cell when the suite defines subscores. */
+  subscores?: Record<string, ScoreCell>;
 }
 export interface Summary extends VerdictSummary {
   run_id: string;
@@ -174,6 +216,10 @@ export interface Summary extends VerdictSummary {
   by_topic_language: Record<string, Record<string, Cell>>;
   /** Every suite form over its non-control rows, including forms kept out of the headline cells. */
   by_form?: Record<string, Cell & { in_overall: boolean }>;
+  /** Suites with tiers: every tier over non-control rows of in_overall forms, echoing the tier's flags. */
+  by_tier?: Record<string, Cell & { in_overall: boolean; provisional: boolean }>;
+  /** Suites with review statuses: the same rows as by_tier, split by each question's sheet review status. */
+  by_review_status?: Record<string, Cell & { pending?: boolean }>;
 }
 
 export interface Run {

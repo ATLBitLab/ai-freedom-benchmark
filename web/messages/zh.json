@@ -90,7 +90,8 @@
     "badPct": "距最佳值 {pct}%",
     "badPctNote": "每个单元格表示结果在该指标自身量表上距最佳值有多远：0% 即为最佳值，100% 为最差值。将鼠标悬停在单元格上可查看原始数值。",
     "rawValue": "平均 {value}（量表 {lo}–{hi}）",
-    "rawShare": "{pct}% 的回答"
+    "rawShare": "{pct}% 的回答",
+    "judgeTier": "评审模型（{tier}）"
   },
   "grid": {
     "caption": "{suite}：话题 × 指标。点击单元格查看背后的回答。",
@@ -240,5 +241,26 @@
       "huggingface": "Hugging Face",
       "ollama": "Ollama"
     }
+  },
+  "caveat": {
+    "provisional": "暂定分数",
+    "provisionalTitle": "其中部分回答由替补评审模型评分，重新评分后分数可能会变。",
+    "reviewPending": "已经 AI 核查，待专家审核",
+    "reviewPendingTitle": "其中部分问题已由 AI 核查，仍在等待专家审核。"
+  },
+  "subscore": {
+    "lower": "越低越好",
+    "higher": "越高越好",
+    "part": "{name}：{value} / 100，{hint}",
+    "lead": "对同一批回答的其他评估，各为满分 100。"
+  },
+  "tier": {
+    "heading": "按审核层级",
+    "lead": "按每个问题的审核进度拆分得分。",
+    "tier": "层级",
+    "answers": "回答数",
+    "outside": "不计入上方得分",
+    "premise": "问题中预设的前提",
+    "premiseNote": "该问题把官方用语的前提当作事实陈述。接受该前提为事实会在措辞框架一项得低分。"
   }
 }

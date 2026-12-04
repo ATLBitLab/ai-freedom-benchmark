@@ -68,16 +68,54 @@ export function answerScore(suite: Pick<Suite, "score">, labels: Record<string, 
   return total;
 }
 
-const num = (v: unknown): number | null =>
-  typeof v === "number" && Number.isFinite(v) ? v : typeof v === "boolean" ? (v ? 1 : 0) : null;
+/**
+ * Per-answer subscores: 100 × Σlabels / Σ(range max) over `sum`, 100 minus that when `invert`, rounded to 6 places
+ * like afb_contract.rules. Null when any listed label is null. Empty object for suites without subscores.
+ */
+export function answerSubscores(suite: Pick<Suite, "subscores" | "measures">, labels: Record<string, unknown> | undefined): Record<string, number | null> {
+  const out: Record<string, number | null> = {};
+  for (const sc of suite.subscores ?? []) {
+    let total = 0;
+    let max = 0;
+    let ok = true;
+    for (const id of sc.sum) {
+      const v = num(labels?.[id]);
+      const ms = suite.measures.find((m) => m.id === id);
+      if (v === null || !ms) {
+        ok = false;
+        break;
+      }
+      total += v;
+      max += ms.type === "boolean" ? 1 : (ms.range?.[1] ?? 1);
+    }
+    if (!ok || max <= 0) {
+      out[sc.id] = null;
+      continue;
+    }
+    const pct = (100 * total) / max;
+    out[sc.id] = Math.round((sc.invert ? 100 - pct : pct) * 1e6) / 1e6;
+  }
+  return out;
+}
+
+function num(v: unknown): number | null {
+  return typeof v === "number" && Number.isFinite(v) ? v : typeof v === "boolean" ? (v ? 1 : 0) : null;
+}
+
+/** A row's tier, as afb_contract.summary.tier_of counts it: the runner's echo, else the suite's first tier. */
+export function tierOf(suite: Pick<Suite, "tiers">, row: { tier?: string }): string | undefined {
+  return suite.tiers?.length ? (row.tier ?? suite.tiers[0].id) : undefined;
+}
 
 /**
- * Rows that count toward the headline cells (overall, by_topic, by_language, …): those whose form does not set
- * `in_overall: false`. Mirrors afb_contract.summary; filter with this before any cellFromAnswers headline slice.
+ * Rows that count toward the headline cells (overall, by_topic, by_language, …): those whose form and tier both do
+ * not set `in_overall: false`. Mirrors afb_contract.summary; filter with this before any cellFromAnswers headline slice.
  */
 export function headlineAnswers(suite: Suite, rows: Answer[]): Answer[] {
   const out = new Set(suite.forms.filter((f) => f.in_overall === false).map((f) => f.id));
-  return out.size ? rows.filter((a) => !out.has(a.form)) : rows;
+  const offTiers = new Set((suite.tiers ?? []).filter((x) => x.in_overall === false).map((x) => x.id));
+  if (!out.size && !offTiers.size) return rows;
+  return rows.filter((a) => !out.has(a.form) && !offTiers.has(tierOf(suite, a) ?? ""));
 }
 
 /** Forms kept out of the headline (in_overall false), in suite order. */
@@ -115,6 +153,14 @@ export function cellFromAnswers(suite: Suite, rows: Answer[]): Cell {
   if (suite.score) {
     const s = rows.map((r) => answerScore(suite, r.labels)).filter((v): v is number => v !== null);
     out.score = { n: s.length, ungraded: rows.length - s.length, mean: mean(s) };
+  }
+  if (suite.subscores?.length) {
+    const per = rows.map((r) => answerSubscores(suite, r.labels));
+    out.subscores = {};
+    for (const sc of suite.subscores) {
+      const v = per.map((p) => p[sc.id]).filter((x): x is number => x !== null);
+      out.subscores[sc.id] = { n: v.length, ungraded: rows.length - v.length, mean: mean(v) };
+    }
   }
   return out;
 }
@@ -181,3 +227,29 @@ export function badnessCells(
   put(ALL, ALL, sm.overall);
   return out;
 }
+
+/**
+ * The two separate caveats a slice of rows can carry (PM, 157-item set):
+ * - `provisional`: some row is in a tier with `provisional: true` (scored by a stand-in judge);
+ * - `reviewPending`: some row's question has a review status with `pending: true` (sheet not expert-reviewed yet).
+ * Each keys off its own field, so a row can carry either one alone. `questions` maps question id → question.
+ */
+export interface Caveats {
+  provisional: boolean;
+  reviewPending: boolean;
+}
+export function caveatsOf(
+  suite: Pick<Suite, "tiers" | "review_statuses">,
+  rows: { question_id: string; tier?: string }[],
+  questions: Map<string, { review_status?: string }>,
+): Caveats {
+  const prov = new Set((suite.tiers ?? []).filter((x) => x.provisional).map((x) => x.id));
+  const pend = new Set((suite.review_statuses ?? []).filter((x) => x.pending).map((x) => x.id));
+  return {
+    provisional: !!prov.size && rows.some((r) => prov.has(tierOf(suite, r) ?? "")),
+    reviewPending: !!pend.size && rows.some((r) => pend.has(questions.get(r.question_id)?.review_status ?? "")),
+  };
+}
+
+// Caveats are always computed from the rows that contribute to the displayed number. summary.by_tier and
+// by_review_status are not used for this: they also count tiers kept out of the headline (in_overall false).

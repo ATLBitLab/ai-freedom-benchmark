@@ -1,10 +1,10 @@
 // Model-page grid data: topic × measure × language cells, plus the contract #8 score column and featured slice.
 import type { GridCell, GridData } from "@/components/Grid";
 import type { Verdict } from "@/content/verdict";
-import { questionsFor } from "./data";
+import { questionMap, questionsFor } from "./data";
 import type { Locale, T } from "./i18n";
 import { loc } from "./l10n";
-import { badness, cellFromAnswers, headlineAnswers, fmtScore, toneOf, worstAnswer } from "./score";
+import { badness, caveatsOf, cellFromAnswers, headlineAnswers, fmtScore, toneOf, worstAnswer } from "./score";
 import { topicsOf, type Cell, type Model, type Run, type Suite } from "./types";
 import { answerPath, runLanguages } from "./view";
 
@@ -26,6 +26,7 @@ export function gridData(m: Model, suite: Suite, run: Run, v: Verdict, locale: L
   const headline = headlineAnswers(suite, run.answers);
   const answers = only ? headline.filter((a) => only.has(a.question_id)) : headline;
   const scoreCells: Record<string, Record<string, number | null>> = {};
+  const subCells: Record<string, Record<string, Record<string, number | null>>> = {};
   const vname = (x: { name: unknown } | null) => (x ? loc(x.name as string, locale).text : null);
   const href = (qid: string, lang: string) => `/${locale}${answerPath(m.id, suite.id, qid, lang)}`;
   const cells: GridData["cells"] = {};
@@ -36,6 +37,7 @@ export function gridData(m: Model, suite: Suite, run: Run, v: Verdict, locale: L
       const cell: Cell | undefined = only ? cellFromAnswers(suite, rows) : btl[tp.id]?.[lg.id];
       if (!cell?.n) continue;
       if (suite.score) (scoreCells[tp.id] ??= {})[lg.id] = cell.score?.mean ?? null;
+      for (const sc of suite.subscores ?? []) ((subCells[sc.id] ??= {})[tp.id] ??= {})[lg.id] = cell.subscores?.[sc.id]?.mean ?? null;
       for (const ms of suite.measures) {
         const mc = cell.measures[ms.id];
         if (!mc) continue;
@@ -84,7 +86,16 @@ export function gridData(m: Model, suite: Suite, run: Run, v: Verdict, locale: L
       .filter((tp) => hasRows(tp.id))
       .map((tp) => {
         const n = loc(tp.name, locale);
-        return { id: tp.id, name: n.text, control: !!tp.control, untranslated: n.fallback };
+        const row = { id: tp.id, name: n.text, control: !!tp.control, untranslated: n.fallback };
+        if (!suite.tiers?.length && !suite.review_statuses?.length) return row;
+        // Per language, so the grid can show only the caveats of the languages on screen.
+        const byLang = Object.fromEntries(
+          languages.map((lg) => [
+            lg.id,
+            caveatsOf(suite, answers.filter((a) => a.language === lg.id && topicsOf(a).includes(tp.id)), questionMap(suite)),
+          ]),
+        );
+        return Object.values(byLang).some((c) => c.provisional || c.reviewPending) ? { ...row, caveats: byLang } : row;
       }),
     cells,
     score: suite.score && {
@@ -93,6 +104,15 @@ export function gridData(m: Model, suite: Suite, run: Run, v: Verdict, locale: L
       max: suite.score.max,
       cells: scoreCells,
     },
+    ...(suite.subscores?.length && {
+      subscores: suite.subscores.map((sc) => ({
+        id: sc.id,
+        name: loc(sc.name, locale).text,
+        description: loc(sc.description, locale).text,
+        hint: t(`subscore.${sc.good === "lower" ? "lower" : "higher"}`),
+        cells: subCells[sc.id] ?? {},
+      })),
+    }),
     featured: featured?.size && headline.some((a) => featured.has(a.question_id)) ? gridData(m, suite, run, v, locale, t, featured) : undefined,
   };
 }

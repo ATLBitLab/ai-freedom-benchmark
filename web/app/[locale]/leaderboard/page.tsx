@@ -4,12 +4,23 @@ import { latestRunsBySuite, loadData } from "@/lib/data";
 import { alternates, getT, type Locale } from "@/lib/i18n";
 import { loc } from "@/lib/l10n";
 import { badnessCells, type ScoreCells } from "@/lib/score";
-import type { Cell } from "@/lib/types";
-import { modelName } from "@/lib/view";
+import type { Cell, Run } from "@/lib/types";
+import { caveatCells, modelName } from "@/lib/view";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   return { title: getT(locale as Locale)("leaderboard.heading"), alternates: alternates("/leaderboard/", locale as Locale) };
+}
+
+/** Pick one score-like entry from every cell of a summary (score or one subscore) as leaderboard ScoreCells. */
+function cellsOf(sm: Run["summary"], pick: (c: Cell) => { n: number; mean: number | null } | undefined): ScoreCells {
+  const sc = (o: Record<string, Cell> | undefined) => Object.fromEntries(Object.entries(o ?? {}).map(([k, c]) => [k, pick(c)]));
+  return {
+    overall: sm.overall ? pick(sm.overall) : undefined,
+    byLanguage: sc(sm.by_language),
+    byTopic: sc(sm.by_topic),
+    byTopicLanguage: Object.fromEntries(Object.entries(sm.by_topic_language ?? {}).map(([tp, byL]) => [tp, sc(byL)])),
+  };
 }
 
 export default async function LeaderboardPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -35,22 +46,23 @@ export default async function LeaderboardPage({ params }: { params: Promise<{ lo
         description: loc(suite.score.description, locale).text,
         max: suite.score.max,
       },
+      subscores: suite.subscores?.map((x) => ({
+        id: x.id,
+        name: loc(x.name, locale).text,
+        hint: t(`subscore.${x.good === "lower" ? "lower" : "higher"}`),
+      })),
       rows: models.flatMap((m) => {
         const hit = latestRunsBySuite(m.id).find((x) => x.suite.id === suite.id);
         if (!hit) return [];
         const scores = badnessCells(suite, hit.run.summary);
         const sm = hit.run.summary;
-        const sc = (o: Record<string, Cell> | undefined) => Object.fromEntries(Object.entries(o ?? {}).map(([k, c]) => [k, c.score]));
         // Score suites read the summary's own cells for each filter; see pickScore.
-        const totals: ScoreCells | undefined = suite.score
-          ? {
-              overall: sm.overall?.score,
-              byLanguage: sc(sm.by_language),
-              byTopic: sc(sm.by_topic),
-              byTopicLanguage: Object.fromEntries(Object.entries(sm.by_topic_language ?? {}).map(([tp, byL]) => [tp, sc(byL)])),
-            }
+        const totals: ScoreCells | undefined = suite.score ? cellsOf(sm, (c) => c.score) : undefined;
+        const subscores = suite.subscores?.length
+          ? Object.fromEntries(suite.subscores.map((x) => [x.id, cellsOf(sm, (c) => c.subscores?.[x.id])]))
           : undefined;
-        return [{ model: m.id, name: modelName(m, locale), origin: m.origin, mock: hit.run.meta.mock, scores, totals }];
+        const caveats = caveatCells(suite, hit.run);
+        return [{ model: m.id, name: modelName(m, locale), origin: m.origin, mock: hit.run.meta.mock, scores, totals, subscores, caveats }];
       }),
     }))
     .filter((s) => s.rows.length);
@@ -75,6 +87,8 @@ export default async function LeaderboardPage({ params }: { params: Promise<{ lo
           legend: t("origin.legend"),
           mock: t("badge.mock"),
           origin: { china: t("origin.china"), "china-finetune": t("origin.china-finetune"), other: t("origin.other") },
+          provisional: [t("caveat.provisional"), t("caveat.provisionalTitle")],
+          reviewPending: [t("caveat.reviewPending"), t("caveat.reviewPendingTitle")],
         }}
       />
     </article>
