@@ -55,6 +55,7 @@ export default async function LocaleLayout({
           <nav aria-label={t("site.name")}>
             <Link href={`/${locale}/`}>{t("nav.search")}</Link>
             <Link href={`/${locale}/leaderboard/`}>{t("nav.leaderboard")}</Link>
+            <Link href={`/${locale}/finetune/`}>{t("finetune.nav")}</Link>
             <Link href={`/${locale}/methodology/`}>{t("nav.methodology")}</Link>
             <Link href={`/${locale}/tools/`}>{t("nav.tools")}</Link>
             <LangSwitch locale={locale} label={t("nav.language")} />

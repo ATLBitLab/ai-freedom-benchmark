@@ -513,7 +513,6 @@ main { --main-pad: 28px; --gutter: 24px; --col: calc(min(1120px, 100vw) - 2 * va
 
 /* Fine-tune page (/finetune/): refusal bars, shared with the deck's fine-tune slide. */
 .finetune section { margin-top: 40px; }
-.ft-caveat { border-left: 3px solid var(--seal); padding-left: 12px; }
 .ft-table-wrap, .finetune .table-wrap { overflow-x: auto; margin: 16px 0 8px; }
 .ft-table { border-collapse: collapse; font-size: 15px; width: 100%; }
 .ft-table th, .ft-table td { padding: 8px 12px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
