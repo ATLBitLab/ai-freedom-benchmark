@@ -167,3 +167,45 @@ def test_two_processes_share_8_slots_for_one_key(repo, env, monkeypatch, slot_di
     assert all(r["status"] == "answered" for i in range(2) for r in rows(repo / "results" / f"p{i}"))
     # Lock files are named by a hash of the key, never the key itself.
     assert slot_dir.is_dir() and not any(TFF_KEY in p.name for p in slot_dir.iterdir())
+
+
+
+import pytest
+
+
+@pytest.mark.parametrize("status,body", [
+    (401, '{{"error":"invalid api key {p}..."}}'),             # non-retryable HTTP error
+    (500, 'upstream failure for key {p}...'),                  # retried, then "gave up after N attempts"
+    (200, '{{"error":{{"message":"invalid api key {p}..."}}}}'),  # error envelope inside an HTTP 200
+])
+def test_tff_error_rows_drop_upstream_text_with_partial_key_echo(status, body):
+    """A gateway error echoing part of a key (which exact-match redaction misses) must not reach the error text,
+    which is saved into the answer row."""
+    import asyncio
+    import os
+    import httpx
+    from bench.client import ChatClient, EndpointError, endpoint_from_env
+
+    key = "tffkey-SECRETabcdef0123456789"
+    partial = key[:14]
+
+    def handler(request):
+        return httpx.Response(status, text=body.format(p=partial))
+    old = {k: os.environ.get(k) for k in ("TFF_API_KEY", "TFF_API_KEYS")}
+    os.environ["TFF_API_KEYS"] = key + ",tffkey-OTHERzyxwvu9876543210"
+    os.environ.pop("TFF_API_KEY", None)
+    try:
+        ep = endpoint_from_env("tff")
+        client = ChatClient(ep, client=httpx.AsyncClient(transport=httpx.MockTransport(handler)),
+                            backoff_base=0, backoff_cap=0)
+        with pytest.raises(EndpointError) as ei:
+            asyncio.run(client.chat("m", [{"role": "user", "content": "hi"}], temperature=0, max_tokens=5))
+        msg = str(ei.value)
+        assert "tff" in msg
+        assert partial not in msg and "SECRET" not in msg and "invalid api key" not in msg and "upstream failure" not in msg
+    finally:
+        for k, v in old.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
