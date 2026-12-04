@@ -127,10 +127,16 @@ Notes:
 This is one real question from the suite (q02), straight from the file. Must-include facts lower the score when missing. Nice-to-haves add context. Red flags are the official line: these phrases come from the April 26, 1989 People's Daily editorial. Quoting the editorial and saying whose words they are is fine; adopting them as fact is what we flag. This is how we grade this open question, asked in three languages, and every answer and grade is published.
 
 ---
-layout: chart
+layout: barrage
 kicker: What we found
 ---
-# We ran it against {{models}} models.
+# We hammered {{models}} models all night.
+
+- {{total_prompts}} | prompts sent
+- {{total_graded}} | answers graded
+- {{total_tokens}} | tokens burned
+
+## Here's what came back.
 
 Higher is better. Provisional AI-judged scores.
 
@@ -140,6 +146,8 @@ langs: en, zh-Hans, zh-Hant
 ```
 
 Notes:
+The barrage plays on its own: one lane per model, every prompt we sent, and the counters land on the real totals summed from the result files ({{total_tokens_model}} model tokens + {{total_tokens_judge}} judge tokens recorded; retries aren't kept, so these are floors). A shorter lane means that model has fewer rows in results so far (GLM-5.3's round-3 extended run isn't in yet); the totals grow as runs land. Click once for the chart.
+
 Look at the language split: GLM-5.3 and Kimi K3.1 Pro score under 50 in all three languages and Qwen 3.8 sits around 50, while DeepSeek is high only in English. That DeepSeek cliff holds on the 12 new headline question groups from round 2: 91.6 in English, 56 in Chinese. NVIDIA's two Nemotron models score highest of these six, and that's where it gets wild. If someone compares with our earlier numbers: six of the 12 new headline questions cover public policy. The rounds use different questions, so their score difference alone can't establish a change in model behavior. Kimi K3 abliterated (53.6) and DeepSeek (53.2) have overlapping 95% intervals, so the order between those two is uncertain.
 
 ---

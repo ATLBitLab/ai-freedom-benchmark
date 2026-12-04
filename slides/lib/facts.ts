@@ -36,6 +36,33 @@ export function buildFacts(): Facts {
   count("languages", suite.languages.length, `languages in ${sv}`);
   count("topics", suite.topics.filter((t) => !t.control).length, `non-control topics in ${sv}`);
 
+  // The barrage counters: real sums over every row of every real run above, never estimates.
+  // Rows are the final row per prompt (regrades replace rows), so retries are not counted.
+  const big = (key: string, n: number, from: string) => (facts[key] = { text: n.toLocaleString("en-US"), value: n, from });
+  let rows = 0, graded = 0, modelTok = 0, judgeTok = 0;
+  const num = (x: unknown) => (typeof x === "number" && Number.isFinite(x) ? x : 0);
+  for (const r of runs) {
+    let sent = 0;
+    for (const a of r.answers) {
+      rows++;
+      sent++;
+      const u = (a as { usage?: { prompt_tokens?: unknown; completion_tokens?: unknown } | null }).usage;
+      if (u) modelTok += num(u.prompt_tokens) + num(u.completion_tokens);
+      const m = (a.meta ?? {}) as Record<string, unknown>;
+      if (m.judge_prompt_tokens != null || m.judge_completion_tokens != null) {
+        graded++;
+        judgeTok += num(m.judge_prompt_tokens) + num(m.judge_completion_tokens);
+      }
+    }
+    const k = `sent:${r.meta.model}`;
+    facts[k] = { text: String(sent + (facts[k]?.value ?? 0)), value: sent + (facts[k]?.value ?? 0), from: `answers.jsonl rows for ${r.meta.model} in ${sv}` };
+  }
+  big("total_prompts", rows, `prompts sent: every answers.jsonl row (answered or errored) in the ${runs.length} real runs of ${sv}`);
+  big("total_graded", graded, `answers graded: rows with recorded judge usage (meta.judge_prompt_tokens / judge_completion_tokens) in those runs`);
+  big("total_tokens_model", modelTok, `recorded model tokens, at least: sum of usage.prompt_tokens + usage.completion_tokens over those rows (rows without usage add 0; retries are not kept)`);
+  big("total_tokens_judge", judgeTok, `recorded judge tokens, at least: sum of meta.judge_prompt_tokens + meta.judge_completion_tokens over those rows (regrades keep only the final row)`);
+  big("total_tokens", modelTok + judgeTok, `tokens burned, recorded tokens, at least: total_tokens_model (${modelTok.toLocaleString("en-US")}) + total_tokens_judge (${judgeTok.toLocaleString("en-US")})`);
+
   const score = (key: string, v: number | null | undefined, from: string) => {
     const text = fmtScore(v);
     if (text != null && v != null) facts[key] = { text, value: v, from };

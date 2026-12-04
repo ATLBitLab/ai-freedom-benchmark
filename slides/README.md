@@ -30,7 +30,7 @@ the top. In short:
 
 ```md
 ---
-layout: statement        # default | title | statement | chart | stat | section | closing | stats | quote | image | rubric | versus | chat
+layout: statement        # default | title | statement | chart | stat | section | closing | stats | quote | image | rubric | versus | chat | barrage
 kicker: The problem
 redact: censor           # lift (default when a slide has [[...]]) | censor | none
 ---
@@ -60,6 +60,10 @@ Speaker notes.
 - `image: file.jpg` (+ `credit:`, `alt:`) on any slide puts a picture from `slides/public/` beside the
   text; `class: full` makes it full-bleed (`class: full contain` shows the whole picture on ink instead of cropping). `layout: image` without `image:` shows a dashed placeholder
   with the `alt:` text. An image slide may have no body at all: then there is no text panel, only the picture and its credit. A missing file fails the build.
+- `layout: barrage`: a `# headline` and `- {{total_prompts}} | label` counters, then one `## section`. The slide opens on one
+  lane per model with a real run, prompts streaming into all of them while the counters climb to their real values (about 5 s;
+  reduced motion shows the final state). One click swaps in the `## section` (e.g. the per-model chart), its heading as the headline.
+  Counter keys: `total_prompts`, `total_graded`, `total_tokens` (= `total_tokens_model` + `total_tokens_judge`); /facts/ says what each counts.
 - `layout: chat`: paragraphs starting `User:` or `AI:` become chat bubbles on a dark chat screen. The first shows
   with the slide and each click reveals the next (all at once under reduced motion). `credit:` is a small line in the corner.
 - `class: bleed` with `image:` puts the picture behind the whole slide at 20% opacity and centres the text.

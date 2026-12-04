@@ -132,3 +132,17 @@ AI: The model's answer, word for word. Each click reveals the next bubble.
 User: A follow-up.
 
 AI: The second answer.
+
+---
+layout: barrage
+kicker: Layout sample · barrage
+---
+# We hammered {{models}} models.
+
+- {{total_prompts}} | prompts sent
+- {{total_graded}} | answers graded
+- {{total_tokens}} | tokens burned
+
+## What came back.
+
+The next click shows this section.
