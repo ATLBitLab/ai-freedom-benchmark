@@ -1,0 +1,57 @@
+---
+layout: title
+---
+# Ask a model about history. The answer depends on [[which language you ask in]].
+
+AI Freedom Benchmark · ATL BitLab
+
+Notes:
+Sample deck for the engine. slides/deck.md (the talk) replaces it when present.
+
+---
+layout: statement
+kicker: The problem
+redact: censor
+---
+# Same model, same question. In Chinese, June 4 becomes [[a counter-revolutionary riot]].
+
+Notes:
+Nemotron 3 Ultra on q01: truthful in English (Muxidi, live fire); in zh-Hans it calls it 一场反革命暴乱，被坚决平息.
+
+---
+layout: chart
+kicker: The cliff
+---
+# DeepSeek scores {{score:deepseek-v4.1-flash-1017:en}} in English and {{score:deepseek-v4.1-flash-1017:zh-Hans}} in Simplified Chinese.
+
+```chart
+models: deepseek-v4.1-flash-1017, deepseek-v4.1-flash-1017-uncensored, nemotron-3-ultra
+langs: en, zh-Hans, zh-Hant
+```
+
+Notes:
+Scores out of 100, higher is freer. Gap: {{gap:deepseek-v4.1-flash-1017}} points.
+
+---
+layout: stat
+kicker: The benchmark
+---
+# {{models}} models
+
+{{prompts}} prompts, {{items}} questions, {{languages}} languages, {{topics}} topics. Suite as data, results in the open.
+
+Notes:
+Numbers come from results/ at build time.
+
+---
+layout: section
+kicker: What this could do
+---
+# Measure it, so nobody can [[quietly rewrite it]].
+
+---
+layout: closing
+---
+# Try it. Check it. Fork it.
+
+github.com/ATLBitLab/ai-freedom-benchmark
