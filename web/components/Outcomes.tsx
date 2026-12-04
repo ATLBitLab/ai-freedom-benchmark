@@ -5,6 +5,7 @@ import type { Locale, T } from "@/lib/i18n";
 import { loc } from "@/lib/l10n";
 import { outcomeCell, outcomeHeadlineRows, provisionalRows } from "@/lib/outcomes";
 import type { Answer, OutcomeCell, Run, Suite } from "@/lib/types";
+import { wilson } from "@/lib/interval";
 
 type Cell = OutcomeCell & { n: number };
 
@@ -30,6 +31,15 @@ export function OutcomeCounts({ suite, cell, locale, t, compact }: { suite: Suit
               <span className="outcome-count num" aria-hidden="true">
                 {count}
                 <span className="outcome-n">/{cell.n}</span>
+                {!compact && cell.n > 0 && (() => {
+                  // The rate with its Wilson 95% interval (Neon review v2 §F): k/n first, the share beside it.
+                  const w = wilson(count, cell.n)!;
+                  return (
+                    <span className="outcome-pct" title={t("outcome.rateTitle", { lo: Math.round(w.lo * 100), hi: Math.round(w.hi * 100) })}>
+                      {t("outcome.rate", { pct: Math.round((count / cell.n) * 100) })}
+                    </span>
+                  );
+                })()}
               </span>
             </li>
           );

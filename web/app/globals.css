@@ -418,6 +418,11 @@ th .badge.caveat { margin-left: 6px; }
 .bar.tone-bad { background: var(--tone-bad-bg); }
 .outcome-count { text-align: right; }
 .outcome-n { color: var(--ink-3); }
+.outcome-pct { margin-left: 6px; color: var(--ink-2); }
+.score-interval { margin-top: 0; }
+.bar-ci { display: block; font: 11px/1.3 var(--font-mono); color: var(--ink-2); }
+.lb-outcomes .rate { display: block; font-size: 11px; color: var(--ink-2); }
+.provisional-line { margin: 0; padding: 8px 20px; font-size: 13px; color: var(--ink-2); border-bottom: 1px solid var(--rule); }
 .outcome-controls h3 { font-size: 14px; color: var(--ink-2); margin: 12px 0 4px; }
 .score-details { margin: 16px 0; border-top: 1px solid var(--rule); padding-top: 8px; }
 .score-details > summary { cursor: pointer; font-weight: 600; }

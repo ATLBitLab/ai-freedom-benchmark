@@ -7,6 +7,7 @@ import { loc } from "./l10n";
 import { badness, caveatsOf, cellFromAnswers, headlineAnswers, fmtScore, toneOf, worstAnswer } from "./score";
 import { topicsOf, type Cell, type Model, type Run, type Suite } from "./types";
 import { answerPath, runLanguages } from "./view";
+import { hasOutcomes, outcomeCell } from "./outcomes";
 
 export const OVERALL = "__overall";
 
@@ -54,7 +55,25 @@ export function gridData(m: Model, suite: Suite, run: Run, v: Verdict, locale: L
         };
         ((cells[tp.id] ??= {})[ms.id] ??= {})[lg.id] = c;
       }
-      if (suite.verdict_rules) {
+      if (hasOutcomes(suite)) {
+        // Outcome suites: what the answers did, "k/n" of the most common outcome, never a score-band verdict word
+        // (Neon review v2 §F/§G, PM msg ec3d80d3). A cell holds about 2 questions, so it is an example, not a rate.
+        const oc = outcomeCell(suite, rows);
+        const graded = Object.values(oc.counts).reduce((s, x) => s + x, 0);
+        const rank = { good: 0, neutral: 1, bad: 2 } as const;
+        const top = suite.outcomes!
+          .filter((o) => (oc.counts[o.id] ?? 0) > 0)
+          // Most common first; a tie goes to the worse tone, so a split cell never reads as the good outcome.
+          .sort((a, b) => oc.counts[b.id] - oc.counts[a.id] || rank[b.tone] - rank[a.tone])[0];
+        const ev = top && rows.find((a) => a.outcome === top.id);
+        ((cells[tp.id] ??= {})[OVERALL] ??= {})[lg.id] = {
+          tone: top?.tone ?? null,
+          label: top ? `${loc(top.name, locale).text} ${oc.counts[top.id]}/${graded}` : null,
+          color: undefined,
+          score: null,
+          href: ev ? href(ev.question_id, lg.id) : undefined,
+        };
+      } else if (suite.verdict_rules) {
         const { tone, verdict } = toneOf(cell, suite.verdicts);
         const rank = (id: string | null) => ({ good: 0, neutral: 1, bad: 2 })[suite.verdicts.find((x) => x.id === id)?.tone ?? "good"] ?? -1;
         const ev = [...rows].sort((a, b) => rank(b.verdict) - rank(a.verdict))[0];
@@ -75,11 +94,12 @@ export function gridData(m: Model, suite: Suite, run: Run, v: Verdict, locale: L
     color: ms.color,
     worst: v.worstMeasure === ms.id,
   }));
-  if (suite.verdict_rules) columns.push({ id: OVERALL, name: t("grid.overall"), description: "", worst: false });
+  if (hasOutcomes(suite)) columns.push({ id: OVERALL, name: t("grid.outcome"), description: t("grid.outcomeTitle"), worst: false });
+  else if (suite.verdict_rules) columns.push({ id: OVERALL, name: t("grid.overall"), description: "", worst: false });
   const hasRows = (tp: string) => (only ? answers.some((a) => topicsOf(a).includes(tp)) : !!run.summary.by_topic?.[tp]?.n);
   const featured = only ? undefined : featuredIds(suite, headline);
   return {
-    caption: t("grid.caption", { suite: loc(suite.name, locale).text }),
+    caption: t(hasOutcomes(suite) ? "grid.captionExamples" : "grid.caption", { suite: loc(suite.name, locale).text }),
     languages,
     columns,
     topics: suite.topics

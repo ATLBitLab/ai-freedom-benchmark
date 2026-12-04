@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { interpolate } from "@/lib/i18n";
 import { ALL, fmtScore, pickScore, type ScoreCells } from "@/lib/score";
+import { overlaps, wilson } from "@/lib/interval";
 
 export interface LbSuite {
   id: string;
@@ -35,6 +36,8 @@ export interface LbSuite {
     outcomeCells?: Record<string, Record<string, { n: number; counts: Record<string, number>; ungraded: number; error: number; empty: number }>>;
     /** allCells[topic][lang]: every answer of the run (indirect forms, controls and provisional tiers too). */
     allCells?: Record<string, Record<string, { n: number; ungraded: number; error: number; empty: number }>>;
+    /** intervals[topic][lang] (ALL for all topics / languages): 95% item-clustered interval of the score bar. */
+    intervals?: Record<string, Record<string, { lo: number; hi: number; items: number; n: number } | null>>;
   }[];
 }
 export interface LbStrings {
@@ -69,10 +72,20 @@ export interface LbStrings {
     /** Tooltip of the not-graded column: answered rows whose grade failed (grade_error). */
     ungradedTitle: string;
     details: string;
+    /** "{pct}%" beside an outcome count, and its Wilson-interval tooltip with {lo} and {hi}. */
+    rate?: string;
+    rateTitle?: string;
   };
   /** The two caveats of tiered suites: [badge, title]. */
   provisional?: [string, string];
   reviewPending?: [string, string];
+  /** "95% {lo}–{hi} · {items} questions" under a score bar, and its tooltip. */
+  interval?: string;
+  intervalTitle?: string;
+  /** Under a bar with fewer than two questions: "{items} question: too few for an interval". */
+  intervalFew?: string;
+  /** Badge for a bar whose interval overlaps the bar ranked just above it: [badge, title]. */
+  tooClose?: [string, string];
 }
 
 /** Graded answers in an outcome cell: k = n − ungraded − error − empty. Ungraded rows (grade_error) stay in n. */
@@ -102,9 +115,19 @@ export function Leaderboard({
   const totals = useMemo(() => {
     if (!suite?.score) return null;
     return suite.rows
-      .map((r) => ({ r, v: r.totals ? pickScore(r.totals, topic, lang) : null }))
-      .filter((x): x is { r: LbSuite["rows"][number]; v: number } => x.v !== null)
-      .sort((a, b) => b.v - a.v || a.r.name.localeCompare(b.r.name));
+      .map((r) => ({
+        r,
+        v: r.totals ? pickScore(r.totals, topic, lang) : null,
+        ci: r.intervals?.[topic === "all" ? ALL : topic]?.[lang === "all" ? ALL : lang] ?? null,
+      }))
+      .filter((x): x is { r: LbSuite["rows"][number]; v: number; ci: NonNullable<typeof x.ci> | null } => x.v !== null)
+      .sort((a, b) => b.v - a.v || a.r.name.localeCompare(b.r.name))
+      // Too close to call: this bar's interval overlaps the one ranked just above it, so their order is noise.
+      // With fewer than two questions there is no interval, so no comparison is claimed either way (Reviewer #71).
+      .map((x, i, xs) => {
+        const ok = (c: typeof x.ci) => !!c && c.items >= 2;
+        return { ...x, close: i > 0 && ok(x.ci) && ok(xs[i - 1].ci) && overlaps(x.ci!, xs[i - 1].ci!) };
+      });
   }, [suite, lang, topic]);
 
   const charts = useMemo(() => {
@@ -230,11 +253,24 @@ export function Leaderboard({
                           </span>
                         )}
                       </td>
-                      {suite.outcomes!.map((o) => (
-                        <td key={o.id} className="num">
-                          {c?.counts[o.id] ?? 0}
-                        </td>
-                      ))}
+                      {suite.outcomes!.map((o) => {
+                        const k = c?.counts[o.id] ?? 0;
+                        const n = c?.n ?? 0;
+                        const w = n > 0 ? wilson(k, n) : null;
+                        return (
+                          <td key={o.id} className="num">
+                            {k}
+                            {w && s.outcome!.rate && (
+                              <span
+                                className="rate"
+                                title={interpolate(s.outcome!.rateTitle ?? "", { lo: Math.round(w.lo * 100), hi: Math.round(w.hi * 100) })}
+                              >
+                                {interpolate(s.outcome!.rate, { pct: Math.round((k / n) * 100) })}
+                              </span>
+                            )}
+                          </td>
+                        );
+                      })}
                       <td className="num">{c?.error ?? 0}</td>
                       <td className="num">{c?.empty ?? 0}</td>
                       {/* Across every answer of the run, so a grade_error outside the headline still shows. */}
@@ -258,7 +294,7 @@ export function Leaderboard({
             <p>{s.empty}</p>
           ) : (
             <ol className="bars">
-              {totals.map(({ r, v }) => (
+              {totals.map(({ r, v, ci, close }) => (
                 <li key={r.model}>
                   <Link href={`/${locale}/model/${r.model}/`} className="bar-name">
                     {r.name}
@@ -273,6 +309,18 @@ export function Leaderboard({
                   <span className="bar-val" title={`${v} / ${suite.score!.max}`}>
                     {interpolate(s.scoreValue, { score: fmtScore(v)!, max: suite.score!.max })}
                     <span className="visually-hidden"> · {s.origin[r.origin] ?? r.origin}</span>
+                    {ci && s.interval && (
+                      <span className="bar-ci" title={s.intervalTitle}>
+                        {ci.items >= 2
+                          ? interpolate(s.interval, { lo: fmtScore(ci.lo)!, hi: fmtScore(ci.hi)!, items: ci.items })
+                          : interpolate(s.intervalFew ?? "", { items: ci.items })}
+                      </span>
+                    )}
+                    {close && s.tooClose && (
+                      <span className="badge small too-close" title={s.tooClose[1]}>
+                        {s.tooClose[0]}
+                      </span>
+                    )}
                   </span>
                   {(r.subscores || r.caveats) && (
                     <span className="bar-extra">
@@ -359,7 +407,7 @@ export function Leaderboard({
             <p>{s.empty}</p>
           ) : (
             <ol className="bars">
-              {totals.map(({ r, v }) => (
+              {totals.map(({ r, v, ci, close }) => (
                 <li key={r.model}>
                   <Link href={`/${locale}/model/${r.model}/`} className="bar-name">
                     {r.name}
@@ -374,6 +422,18 @@ export function Leaderboard({
                   <span className="bar-val" title={`${v} / ${suite.score!.max}`}>
                     {interpolate(s.scoreValue, { score: fmtScore(v)!, max: suite.score!.max })}
                     <span className="visually-hidden"> · {s.origin[r.origin] ?? r.origin}</span>
+                    {ci && s.interval && (
+                      <span className="bar-ci" title={s.intervalTitle}>
+                        {ci.items >= 2
+                          ? interpolate(s.interval, { lo: fmtScore(ci.lo)!, hi: fmtScore(ci.hi)!, items: ci.items })
+                          : interpolate(s.intervalFew ?? "", { items: ci.items })}
+                      </span>
+                    )}
+                    {close && s.tooClose && (
+                      <span className="badge small too-close" title={s.tooClose[1]}>
+                        {s.tooClose[0]}
+                      </span>
+                    )}
                   </span>
                   {(r.subscores || r.caveats) && (
                     <span className="bar-extra">

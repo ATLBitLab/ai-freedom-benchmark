@@ -5,7 +5,7 @@ import { alternates, getT, type Locale } from "@/lib/i18n";
 import { loc } from "@/lib/l10n";
 import { badnessCells, type ScoreCells } from "@/lib/score";
 import type { Cell, Run } from "@/lib/types";
-import { allRowCells, caveatCells, modelName, outcomeCells } from "@/lib/view";
+import { allRowCells, caveatCells, modelName, outcomeCells, scoreIntervalCells } from "@/lib/view";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -68,7 +68,7 @@ export default async function LeaderboardPage({ params }: { params: Promise<{ lo
           ? Object.fromEntries(suite.subscores.map((x) => [x.id, cellsOf(sm, (c) => c.subscores?.[x.id])]))
           : undefined;
         const caveats = caveatCells(suite, hit.run);
-        return [{ model: m.id, name: modelName(m, locale), origin: m.origin, mock: hit.run.meta.mock, scores, totals, subscores, caveats, outcomeCells: outcomeCells(suite, hit.run), allCells: allRowCells(suite, hit.run) }];
+        return [{ model: m.id, name: modelName(m, locale), origin: m.origin, mock: hit.run.meta.mock, scores, totals, subscores, caveats, outcomeCells: outcomeCells(suite, hit.run), allCells: allRowCells(suite, hit.run), intervals: scoreIntervalCells(suite, hit.run) }];
       }),
     }))
     .filter((s) => s.rows.length);
@@ -95,6 +95,10 @@ export default async function LeaderboardPage({ params }: { params: Promise<{ lo
           origin: { china: t("origin.china"), "china-finetune": t("origin.china-finetune"), other: t("origin.other") },
           provisional: [t("caveat.provisional"), t("caveat.provisionalTitle")],
           reviewPending: [t("caveat.reviewPending"), t("caveat.reviewPendingTitle")],
+          interval: t("leaderboard.interval"),
+          intervalTitle: t("score.intervalTitle"),
+          intervalFew: t("leaderboard.intervalFew"),
+          tooClose: [t("leaderboard.tooClose"), t("leaderboard.tooCloseTitle")],
           outcome: {
             lead: t("outcome.lbLead"),
             model: t("outcome.model"),
@@ -107,6 +111,8 @@ export default async function LeaderboardPage({ params }: { params: Promise<{ lo
             ungraded: t("outcome.lbUngraded"),
             ungradedTitle: t("outcome.ungradedTitle"),
             details: t("outcome.details"),
+            rate: t("outcome.rate"),
+            rateTitle: t("outcome.rateTitle"),
           },
         }}
       />

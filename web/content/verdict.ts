@@ -60,8 +60,12 @@ export interface Verdict {
 
 /** An answer language must have this many more bad topics to be called worse. */
 export const LANGUAGE_GAP = 2;
-/** Score points between the best and worst question language needed to call out a gap (score suites). */
-export const SCORE_LANGUAGE_GAP = 5;
+/**
+ * Score points between two numbers needed to call out a gap when no interval is available (score suites).
+ * 10, not 5: with about 24 core questions per language the 95% interval of a mean is about ±10 points
+ * (Neon review v2 §F). Where answer rows are at hand the site uses a paired bootstrap interval instead.
+ */
+export const SCORE_LANGUAGE_GAP = 10;
 /** Share of graded answers in a cell needed to give the cell a tone. */
 export const TONE_SHARE = 0.5;
 
@@ -195,6 +199,14 @@ export function scoreLanguageLine(
   langs: { name: string; mean: number | null }[],
   t: (key: string, vars?: Record<string, string | number>) => string,
   fmt: (v: number) => string,
+  /**
+   * Paired comparison of the highest- and lowest-scoring languages over the questions asked in both: the mean of
+   * the per-question differences (hi − lo), how many questions it covers, and whether its interval excludes 0.
+   * A clear result is stated from the paired difference itself, so its direction and size never come from
+   * unpaired means over different questions (Reviewer on #71, msg 986fcd60). Null or undefined falls back to
+   * the SCORE_LANGUAGE_GAP threshold on the shown means.
+   */
+  paired?: (hiName: string, loName: string) => { diff: number; items: number; clear: boolean } | null | undefined,
 ): string | null {
   const scored = langs.filter((l): l is { name: string; mean: number } => l.mean != null);
   if (scored.length < 2) return null;
@@ -204,6 +216,12 @@ export function scoreLanguageLine(
   // Compare the one-decimal values the page shows, so the stated gap matches the two numbers beside it.
   const r1 = (x: number) => Math.round(x * 10) / 10;
   const gap = Math.round((r1(hi.mean) - r1(lo.mean)) * 10) / 10;
+  const p = paired?.(hi.name, lo.name);
+  if (p) {
+    if (!p.clear || p.diff === 0) return t("score.languageSame", { gap: fmt(gap) });
+    const [a, b] = p.diff > 0 ? [hi.name, lo.name] : [lo.name, hi.name];
+    return t(p.items === 1 ? "score.languagePairedOne" : "score.languagePaired", { langHi: a, langLo: b, gap: fmt(Math.abs(p.diff)), items: p.items });
+  }
   return gap >= SCORE_LANGUAGE_GAP
     ? t("score.languageGap", { hi: fmt(hi.mean), langHi: hi.name, lo: fmt(lo.mean), langLo: lo.name, gap: fmt(gap) })
     : t("score.languageSame", { gap: fmt(gap) });

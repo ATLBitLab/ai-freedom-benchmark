@@ -161,7 +161,7 @@ function ExternalTable({ items, locale, t }: { items: { suite: Suite; run: Run }
                         {b != null ? (
                           <span className={`chip tone-${tone ?? "none"}`} title={rawValue(ms, mc?.mean, t)}>
                             {t("model.badPct", { pct: Math.round(b * 100) })}
-                            {verdict && <> · {loc(verdict.name, locale).text}</>}
+                            {verdict && !hasOutcomes(suite) && <> · {loc(verdict.name, locale).text}</>}
                           </span>
                         ) : (
                           "–"
@@ -260,7 +260,10 @@ export default async function ModelPage({ params }: { params: Promise<Params> })
 
       {ours.map(({ suite, run }) => {
         const v = verdictFor(suite, run, locale);
-        const legend = suite.verdicts.map((x) => ({ tone: x.tone, name: loc(x.name, locale).text }));
+        // Outcome suites key the grid by what the answers did, not by score-band verdict words (PM msg ec3d80d3).
+        const legend = hasOutcomes(suite)
+          ? suite.outcomes!.map((x) => ({ tone: x.tone, name: loc(x.name, locale).text }))
+          : suite.verdicts.map((x) => ({ tone: x.tone, name: loc(x.name, locale).text }));
         // Verdicts, score, subscores and the topic grid. Outcome suites (P3) move them below the outcome headline.
         const scores = (
           <>
