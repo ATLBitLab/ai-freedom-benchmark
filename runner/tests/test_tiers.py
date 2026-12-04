@@ -216,6 +216,9 @@ def test_core_only_run_needs_no_price_for_the_unused_extended_judge(repo, env):
         assert {m for m, _ in judge_calls(srv.chat_bodies()[n:]).values()} == {CORE}
     assert json.loads((repo / "results/c1/.progress.json").read_text())["complete"]
     assert json.loads((repo / "results/c2/.progress.json").read_text())["complete"]
+    for rid in ("c1", "c2"):  # the extended judge graded nothing, so it is not in the manifest
+        assert json.loads((repo / f"results/{rid}/run.json").read_text())["judge_by_tier"] == {}
+    assert_valid(repo)
 
 
 def test_run_with_every_tier_overridden_needs_no_price_for_the_default_judge(repo, env):

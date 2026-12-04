@@ -334,10 +334,13 @@ class Runner:
                 run["judge"]["prompt_sha256"] = sha
             if self.suite.tier_ids:
                 # The judges actually used, after flags: tiers absent here were graded by `judge`.
+                # Only tiers with rows in this run (a regrade: the copied rows), so an override that
+                # graded nothing is not listed.
+                ran = {q.tier for q in self.questions}
                 run["judge_by_tier"] = {
                     t: {"model": g.judge.model, "via": g.judge.via,
                         "provider": self._tier_provider_seen.get(t) or (g.judge.provider_order or [None])[0]}
-                    for t, g in self.tier_graders.items()}
+                    for t, g in self.tier_graders.items() if t in ran}
         notes = [n for n in (self.opts.notes, self._notes()) if n]
         if notes:
             run["notes"] = " ".join(notes)
