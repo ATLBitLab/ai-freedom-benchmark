@@ -102,6 +102,16 @@ class FileSourceCLI(Base):
         self.assertIn("REFUSED", r.stderr)
         self.assertEqual(self.raw_dirs(), [])
 
+    def test_refuses_unscreened_filename_only(self):
+        p = os.path.join(self.tmp.name, "n.md"); open(p, "w").write("fine\n")
+        r = self.cli(p, "--name", f"{SECRET_NAME}.md")
+        self.assertEqual(r.returncode, 3, r.stderr)
+        self.assertIn("filename", r.stderr)
+        self.assertEqual(self.raw_dirs(), [])
+        q = os.path.join(self.tmp.name, f"notes {SECRET_NAME}.md"); open(q, "w").write("fine\n")
+        self.assertEqual(self.cli(q).returncode, 3)  # input basename, no --name
+        self.assertEqual(self.raw_dirs(), [])
+
     def test_unsafe_name(self):
         p = os.path.join(self.tmp.name, "n.md"); open(p, "w").write("fine\n")
         for bad in ("../x.md", "a/b.md", "meta.json", ".hidden", "..", "x\n.md"):
@@ -170,6 +180,16 @@ class BuildWiki(Base):
         r = run(os.path.join(TOOLS, "build_wiki.py"), drafts, keys, self.repo, env=self.env)
         self.assertEqual(r.returncode, 3)
         self.assertFalse(os.path.exists(os.path.join(self.repo, "wiki", "a.md")))
+
+    def test_refuses_unscreened_filename_only(self):
+        drafts = os.path.join(self.tmp.name, "drafts"); os.makedirs(drafts)
+        open(os.path.join(drafts, "ok.md"), "w").write("---\ntitle: A\nslug: ok\nsummary: s\n---\nBody [S:k]\n")
+        open(os.path.join(drafts, f"{SECRET_NAME}.md"), "w").write("---\ntitle: B\nslug: b\nsummary: s\n---\nBody [S:k]\n")
+        keys = os.path.join(self.tmp.name, "keys.json"); json.dump({"k": "src-000000000000"}, open(keys, "w"))
+        r = run(os.path.join(TOOLS, "build_wiki.py"), drafts, keys, self.repo, env=self.env)
+        self.assertEqual(r.returncode, 3, r.stderr)
+        self.assertNotIn(SECRET_NAME, r.stderr)
+        self.assertFalse(os.path.exists(os.path.join(self.repo, "wiki")))
 
 if __name__ == "__main__":
     unittest.main()

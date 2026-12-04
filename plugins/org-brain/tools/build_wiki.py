@@ -21,7 +21,10 @@ def main():
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
     rules = load_rules()
     names = sorted(f for f in os.listdir(drafts) if f.endswith(".md"))
-    bad = [fn for fn in names if screen(open(os.path.join(drafts, fn), encoding="utf-8").read(), rules)[0]
+    # Filenames become wiki/<name>, so they are screened like the drafts.
+    bad_names = [fn for fn in names if screen(fn, rules)[0] != fn]
+    bad = [f"{len(bad_names)} draft filename(s)"] if bad_names else []
+    bad += [fn for fn in names if fn not in bad_names and screen(open(os.path.join(drafts, fn), encoding="utf-8").read(), rules)[0]
            != open(os.path.join(drafts, fn), encoding="utf-8").read()]
     if bad:
         print(f"NOT SCREENED: the rules would change {', '.join(bad)}; nothing written", file=sys.stderr)

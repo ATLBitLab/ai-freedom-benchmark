@@ -161,12 +161,14 @@ def main():
             "mime": a.mime, "note": a.note or "", "supersedes": a.supersedes, "redacted": a.redacted,
             "author_pubkey": a.author_pubkey, "added_by": a.added_by or ""}
     data = open(a.file, "rb").read()
-    bad = unscreened(data, meta, load_rules())
+    name = a.name or os.path.basename(a.file)
+    # The output filename is published too (raw/<id>/<name>), so screen it with the rest.
+    bad = unscreened(data, {**meta, "filename": name}, load_rules())
     if bad:
         print(f"NOT SCREENED: the rules would change {', '.join(bad)}; screen it and file again", file=sys.stderr)
         sys.exit(3)
     try:
-        sid, new = file_source(a.repo, data, a.name or os.path.basename(a.file), meta)
+        sid, new = file_source(a.repo, data, name, meta)
     except Collision as e:
         print(f"PREFIX COLLISION {e}", file=sys.stderr); sys.exit(2)
     except Refused as e:
