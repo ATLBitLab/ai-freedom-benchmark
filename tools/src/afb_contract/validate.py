@@ -440,7 +440,7 @@ def validate(root: Path) -> Report:
         if run is not None:
             published.setdefault((fixture, run["model"], run["suite"], run["suite_version"]), []).append(d)
     # The site shows one run per model per suite version (the newest) and never merges runs, so a second run
-    # silently replaces the first. Merge them into one run with afb-derive instead.
+    # silently replaces the first. Merge their rows into one run folder instead; afb-derive then rebuilds its summary.
     for (_, model, suite, version), ds in sorted(published.items()):
         if len(ds) > 1:
             names = ", ".join(x.name for x in ds)
