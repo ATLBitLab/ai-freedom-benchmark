@@ -1,0 +1,28 @@
+{
+ "url": "https://huggingface.co/api/models?search=Qwen3-30B-A3B+1776&limit=100&sort=downloads&expand%5B%5D=downloads&expand%5B%5D=likes&expand%5B%5D=lastModified&expand%5B%5D=tags&expand%5B%5D=safetensors&expand%5B%5D=gguf&expand%5B%5D=baseModels&expand%5B%5D=gated&expand%5B%5D=config",
+ "status": 200,
+ "body": [
+  {
+   "_id": "691c076c98f265b138777d17",
+   "id": "aaabiao/Qwen3-Coder-30B-A3B-Instruct_swe_traj_train_resolved_1115_1776",
+   "gated": false,
+   "lastModified": "2025-11-18T06:11:43.000Z",
+   "likes": 0,
+   "config": {
+    "model_type": "qwen3_moe",
+    "architectures": [
+     "Qwen3MoeForCausalLM"
+    ]
+   },
+   "downloads": 12,
+   "safetensors": {
+    "total": 30532122624
+   },
+   "tags": [
+    "safetensors",
+    "qwen3_moe",
+    "region:us"
+   ]
+  }
+ ]
+}

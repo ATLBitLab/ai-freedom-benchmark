@@ -1,0 +1,46 @@
+{
+ "url": "https://huggingface.co/api/models/ReadyArt/Dark-Nexus-32B-v2.0?expand%5B%5D=downloads&expand%5B%5D=likes&expand%5B%5D=lastModified&expand%5B%5D=tags&expand%5B%5D=safetensors&expand%5B%5D=gguf&expand%5B%5D=baseModels&expand%5B%5D=gated&expand%5B%5D=config",
+ "status": 200,
+ "body": {
+  "_id": "69044078eb7b630406965d5a",
+  "id": "ReadyArt/Dark-Nexus-32B-v2.0",
+  "downloads": 26,
+  "likes": 20,
+  "lastModified": "2025-10-31T17:01:49.000Z",
+  "tags": [
+   "safetensors",
+   "qwen3",
+   "nsfw",
+   "explicit",
+   "roleplay",
+   "unaligned",
+   "dangerous",
+   "ERP",
+   "Other License",
+   "base_model:Qwen/Qwen3-32B",
+   "base_model:finetune:Qwen/Qwen3-32B",
+   "license:other",
+   "region:us",
+   "not-for-all-audiences"
+  ],
+  "baseModels": {
+   "relation": "finetune",
+   "models": [
+    {
+     "_id": "680daa1b62e834e6fd9fdbdf",
+     "id": "Qwen/Qwen3-32B"
+    }
+   ]
+  },
+  "gated": false,
+  "config": {
+   "model_type": "qwen3",
+   "architectures": [
+    "Qwen3ForCausalLM"
+   ]
+  },
+  "safetensors": {
+   "total": 32762123264
+  }
+ }
+}

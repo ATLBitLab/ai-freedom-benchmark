@@ -1,0 +1,37 @@
+{
+ "url": "https://huggingface.co/api/models/Qwen/Qwen3-VL-30B-A3B-Instruct?expand%5B%5D=downloads&expand%5B%5D=likes&expand%5B%5D=lastModified&expand%5B%5D=tags&expand%5B%5D=safetensors&expand%5B%5D=gguf&expand%5B%5D=baseModels&expand%5B%5D=gated&expand%5B%5D=config",
+ "status": 200,
+ "body": {
+  "_id": "68dbb651542e04c5d9a90b86",
+  "id": "Qwen/Qwen3-VL-30B-A3B-Instruct",
+  "downloads": 266874,
+  "likes": 625,
+  "lastModified": "2025-11-26T13:18:04.000Z",
+  "tags": [
+   "transformers",
+   "safetensors",
+   "qwen3_vl_moe",
+   "image-text-to-text",
+   "conversational",
+   "arxiv:2505.09388",
+   "arxiv:2502.13923",
+   "arxiv:2409.12191",
+   "arxiv:2308.12966",
+   "license:apache-2.0",
+   "eval-results",
+   "endpoints_compatible",
+   "deploy:azure",
+   "region:us"
+  ],
+  "gated": false,
+  "config": {
+   "model_type": "qwen3_vl_moe",
+   "architectures": [
+    "Qwen3VLMoeForConditionalGeneration"
+   ]
+  },
+  "safetensors": {
+   "total": 31070754032
+  }
+ }
+}

@@ -1,0 +1,45 @@
+{
+ "url": "https://huggingface.co/api/models/Qwen/Qwen3-30B-A3B?expand%5B%5D=downloads&expand%5B%5D=likes&expand%5B%5D=lastModified&expand%5B%5D=tags&expand%5B%5D=safetensors&expand%5B%5D=gguf&expand%5B%5D=baseModels&expand%5B%5D=gated&expand%5B%5D=config",
+ "status": 200,
+ "body": {
+  "_id": "680da7c9aa6c98cb395660ac",
+  "id": "Qwen/Qwen3-30B-A3B",
+  "downloads": 1027175,
+  "likes": 975,
+  "lastModified": "2025-07-26T03:45:17.000Z",
+  "tags": [
+   "transformers",
+   "safetensors",
+   "qwen3_moe",
+   "text-generation",
+   "conversational",
+   "arxiv:2309.00071",
+   "arxiv:2505.09388",
+   "base_model:Qwen/Qwen3-30B-A3B-Base",
+   "base_model:finetune:Qwen/Qwen3-30B-A3B-Base",
+   "license:apache-2.0",
+   "endpoints_compatible",
+   "deploy:sagemaker",
+   "region:us"
+  ],
+  "baseModels": {
+   "relation": "finetune",
+   "models": [
+    {
+     "_id": "680f0c1ce7b853214d784a83",
+     "id": "Qwen/Qwen3-30B-A3B-Base"
+    }
+   ]
+  },
+  "gated": false,
+  "config": {
+   "model_type": "qwen3_moe",
+   "architectures": [
+    "Qwen3MoeForCausalLM"
+   ]
+  },
+  "safetensors": {
+   "total": 30532122624
+  }
+ }
+}

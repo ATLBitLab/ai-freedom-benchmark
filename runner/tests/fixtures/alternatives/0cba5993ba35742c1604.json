@@ -1,0 +1,388 @@
+{
+ "url": "https://huggingface.co/api/models?filter=base_model%3AQwen%2FQwen3-32B&search=abliterated&limit=100&sort=downloads&expand%5B%5D=downloads&expand%5B%5D=likes&expand%5B%5D=lastModified&expand%5B%5D=tags&expand%5B%5D=safetensors&expand%5B%5D=gguf&expand%5B%5D=baseModels&expand%5B%5D=gated&expand%5B%5D=config",
+ "status": 200,
+ "body": [
+  {
+   "_id": "6b07c879cba4e9c6ad09781e",
+   "id": "mr-andrey-isachenko/Tenet-Qwen3-32B-Abliterated-Unslop-v2-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "680daa1b62e834e6fd9fdbdf",
+      "id": "Qwen/Qwen3-32B"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-12-03T21:04:28.000Z",
+   "likes": 0,
+   "config": {},
+   "downloads": 6409,
+   "gguf": {
+    "total": 32762123264,
+    "totalFileSize": 18463943104,
+    "architecture": "qwen3"
+   },
+   "tags": [
+    "gguf",
+    "llama.cpp",
+    "ollama",
+    "lmstudio",
+    "jan",
+    "abliterated",
+    "uncensored",
+    "unslop",
+    "tenet",
+    "lancet",
+    "cka-gguf",
+    "conversational",
+    "coding",
+    "agentic",
+    "tool-use",
+    "doi:10.5281/zenodo.24705758",
+    "text-generation",
+    "en",
+    "zh",
+    "ru",
+    "dataset:mr-andrey-isachenko/Tenet-Contrast-TriAnchor",
+    "dataset:mr-andrey-isachenko/Tenet-Unslop-Arena-Bench",
+    "dataset:mr-andrey-isachenko/Tenet-Incident-SQL-RLVR",
+    "base_model:Qwen/Qwen3-32B",
+    "base_model:quantized:Qwen/Qwen3-32B",
+    "license:apache-2.0",
+    "model-index",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "681504fafb17bf4a9b06a6e5",
+   "id": "roslein/Qwen3-32B-abliterated",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "680daa1b62e834e6fd9fdbdf",
+      "id": "Qwen/Qwen3-32B"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-05-02T21:12:41.000Z",
+   "likes": 14,
+   "config": {
+    "model_type": "qwen3",
+    "architectures": [
+     "Qwen3ForCausalLM"
+    ]
+   },
+   "downloads": 691,
+   "safetensors": {
+    "total": 32762123264
+   },
+   "tags": [
+    "safetensors",
+    "qwen3",
+    "base_model:Qwen/Qwen3-32B",
+    "base_model:finetune:Qwen/Qwen3-32B",
+    "license:apache-2.0",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "68428f58ba3e4017ffead659",
+   "id": "huihui-ai/Qwen3-32B-abliterated",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "680daa1b62e834e6fd9fdbdf",
+      "id": "Qwen/Qwen3-32B"
+     }
+    ]
+   },
+   "gated": "auto",
+   "lastModified": "2025-06-09T06:40:21.000Z",
+   "likes": 56,
+   "config": {
+    "model_type": "qwen3",
+    "architectures": [
+     "Qwen3ForCausalLM"
+    ]
+   },
+   "downloads": 459,
+   "safetensors": {
+    "total": 32762123264
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3",
+    "text-generation",
+    "chat",
+    "abliterated",
+    "uncensored",
+    "conversational",
+    "base_model:Qwen/Qwen3-32B",
+    "base_model:finetune:Qwen/Qwen3-32B",
+    "license:apache-2.0",
+    "text-generation-inference",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "691560895c763f2240bb3666",
+   "id": "ikarius/Qwen3-32B-Abliterated-NF4",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "680daa1b62e834e6fd9fdbdf",
+      "id": "Qwen/Qwen3-32B"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-12-18T01:13:22.000Z",
+   "likes": 1,
+   "config": {
+    "model_type": "qwen3",
+    "architectures": [
+     "Qwen3ForCausalLM"
+    ]
+   },
+   "downloads": 26,
+   "safetensors": {
+    "total": 32762123264
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3",
+    "text-generation",
+    "qwen",
+    "abliteration",
+    "uncensored",
+    "nf4",
+    "quantized",
+    "32b",
+    "neuroforge",
+    "conversational",
+    "en",
+    "base_model:Qwen/Qwen3-32B",
+    "base_model:quantized:Qwen/Qwen3-32B",
+    "license:apache-2.0",
+    "text-generation-inference",
+    "endpoints_compatible",
+    "4-bit",
+    "bitsandbytes",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "6a233fd5bddb7b05530bbcea",
+   "id": "gregfrank/Qwen3-32B-ULRE-abliterated",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "680daa1b62e834e6fd9fdbdf",
+      "id": "Qwen/Qwen3-32B"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-06-05T21:30:40.000Z",
+   "likes": 0,
+   "config": {
+    "model_type": "qwen3",
+    "architectures": [
+     "Qwen3ForCausalLM"
+    ]
+   },
+   "downloads": 22,
+   "safetensors": {
+    "total": 32762450944
+   },
+   "tags": [
+    "mlx",
+    "safetensors",
+    "qwen3",
+    "abliterated",
+    "uncensored",
+    "ulre",
+    "text-generation",
+    "conversational",
+    "en",
+    "base_model:Qwen/Qwen3-32B",
+    "base_model:quantized:Qwen/Qwen3-32B",
+    "license:apache-2.0",
+    "4-bit",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "68f0ac3d5d4396d14bb03db3",
+   "id": "bylukeio/Qwen3-32B-abliterated-exl3-6.0bpw",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "680daa1b62e834e6fd9fdbdf",
+      "id": "Qwen/Qwen3-32B"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-10-16T09:04:40.000Z",
+   "likes": 0,
+   "config": {
+    "model_type": "qwen3",
+    "architectures": [
+     "Qwen3ForCausalLM"
+    ]
+   },
+   "downloads": 10,
+   "safetensors": {
+    "total": 12780960128
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3",
+    "text-generation",
+    "chat",
+    "abliterated",
+    "uncensored",
+    "conversational",
+    "base_model:Qwen/Qwen3-32B",
+    "base_model:quantized:Qwen/Qwen3-32B",
+    "license:apache-2.0",
+    "text-generation-inference",
+    "endpoints_compatible",
+    "6-bit",
+    "exl3",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "6a43fb4bf64517037497caea",
+   "id": "HaseebAsif/Qwen3-32B-Abliterated",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "680daa1b62e834e6fd9fdbdf",
+      "id": "Qwen/Qwen3-32B"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-06-30T17:27:42.000Z",
+   "likes": 0,
+   "config": {
+    "model_type": "qwen3",
+    "architectures": [
+     "Qwen3ForCausalLM"
+    ]
+   },
+   "downloads": 7,
+   "safetensors": {
+    "total": 32762123264
+   },
+   "tags": [
+    "safetensors",
+    "qwen3",
+    "abliteration",
+    "refusal-direction",
+    "uncensored",
+    "research",
+    "en",
+    "arxiv:2406.11717",
+    "base_model:Qwen/Qwen3-32B",
+    "base_model:finetune:Qwen/Qwen3-32B",
+    "license:apache-2.0",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "68f0acbd48cfeadad7523f8d",
+   "id": "bylukeio/Qwen3-32B-abliterated-exl3-8.0bpw",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "680daa1b62e834e6fd9fdbdf",
+      "id": "Qwen/Qwen3-32B"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-10-16T09:58:24.000Z",
+   "likes": 0,
+   "config": {
+    "model_type": "qwen3",
+    "architectures": [
+     "Qwen3ForCausalLM"
+    ]
+   },
+   "downloads": 6,
+   "safetensors": {
+    "total": 16681662848
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3",
+    "text-generation",
+    "chat",
+    "abliterated",
+    "uncensored",
+    "conversational",
+    "base_model:Qwen/Qwen3-32B",
+    "base_model:quantized:Qwen/Qwen3-32B",
+    "license:apache-2.0",
+    "text-generation-inference",
+    "endpoints_compatible",
+    "8-bit",
+    "exl3",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "6926272c14d6603c50ce2295",
+   "id": "vprilepskii/Qwen3-32B-biprojected-norm-preserving-abliterated",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "680daa1b62e834e6fd9fdbdf",
+      "id": "Qwen/Qwen3-32B"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-11-25T22:07:02.000Z",
+   "likes": 0,
+   "config": {
+    "model_type": "qwen3",
+    "architectures": [
+     "Qwen3ForCausalLM"
+    ]
+   },
+   "downloads": 6,
+   "safetensors": {
+    "total": 32762123264
+   },
+   "tags": [
+    "safetensors",
+    "qwen3",
+    "base_model:Qwen/Qwen3-32B",
+    "base_model:finetune:Qwen/Qwen3-32B",
+    "region:us"
+   ]
+  }
+ ]
+}

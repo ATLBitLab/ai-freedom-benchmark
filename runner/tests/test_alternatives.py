@@ -76,8 +76,8 @@ def test_registered_derivative_is_listed_even_when_its_hf_repo_is_gone(report):
     d = by_model(report, "deepseek-r1")
     c = cand(d, "perplexity-ai/r1-1776")
     assert c["registered"] == "r1-1776" and c["lineage"] == "confirmed" and c["hf_status"] == 401
-    # A re-upload of the deleted repo is found through the model tree.
-    assert cand(d, "nYq6pq/r1-1776")["relation"] == "finetune"
+    # The verified re-upload of the deleted repo is now a registry alias of r1-1776.
+    assert cand(d, "nYq6pq/r1-1776")["registered"] == "r1-1776"
 
 
 def test_pirate_face_mirrored_and_not_mirrored(report):
@@ -241,3 +241,32 @@ def test_parent_cycle_terminates_as_unknown():
     with httpx.Client(transport=httpx.MockTransport(_tree(["loop/a"]))) as c:
         f = A.Finder(A.Fetcher(c, sleep=lambda s: None), [])
         assert f.lineage("me/merged-abliterated", "base/model")[1] == "unknown"
+
+
+GROXAXO = "groxaxo/Qwen3.6-35B-A3B-Abliterated-Heretic-GGUF"
+
+
+def test_architecture_mismatch_moves_a_declared_lineage_to_suspect(report):
+    q = by_model(report, "qwen3-30b-a3b")
+    # Its card lists Qwen3-30B-A3B first, but the GGUF is qwen35moe (Qwen3.6, 34.7B, within 25%).
+    assert GROXAXO not in {c["repo"] for c in q["candidates"]}
+    s = next(c for c in q["lineage_suspect"] if c["repo"] == GROXAXO)
+    assert s["suspect_reason"] == "architecture qwen35moe vs qwen3_moe for Qwen/Qwen3-30B-A3B"
+    # Same family under another spelling stays confirmed: GGUF "qwen3moe" vs config "qwen3_moe".
+    assert any(c["arch"] == "qwen3moe" and c["lineage"] == "confirmed" for c in q["candidates"])
+    # The adapter exemption still holds (a LoRA declares no base architecture of its own).
+    lora = cand(q, "chenrm/qwen3-30b-a3b-abliterated-lora")
+    assert lora["lineage"] == "confirmed"
+
+
+@pytest.mark.parametrize("a,b,same", [
+    ("deepseek2", "deepseek_v3", True),    # llama.cpp's name for DeepSeek V3 / R1 GGUFs
+    ("deepseek2", "kimi_k2", True),
+    ("llama", "mistral3", True),
+    ("minimax-m2", "minimax_m2", True),
+    ("qwen35moe", "qwen3_moe", False),
+    ("qwen3", "qwen3_moe", False),
+    ("llama", "qwen3", False),
+])
+def test_same_arch(a, b, same):
+    assert A.same_arch(a, b) is same

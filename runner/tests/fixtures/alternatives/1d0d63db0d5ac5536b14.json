@@ -1,0 +1,39 @@
+{
+ "url": "https://huggingface.co/api/models?filter=base_model%3Adeepseek-ai%2FDeepSeek-R1&filter=uncensored&limit=100&sort=downloads&expand%5B%5D=downloads&expand%5B%5D=likes&expand%5B%5D=lastModified&expand%5B%5D=tags&expand%5B%5D=safetensors&expand%5B%5D=gguf&expand%5B%5D=baseModels&expand%5B%5D=gated&expand%5B%5D=config",
+ "status": 200,
+ "body": [
+  {
+   "_id": "67b228580735c67715a22409",
+   "id": "bunkerwallx/engendro",
+   "baseModels": {
+    "relation": "adapter",
+    "models": [
+     {
+      "_id": "678dc6fff905d106be796d8a",
+      "id": "deepseek-ai/DeepSeek-R1"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-02-17T17:41:20.000Z",
+   "likes": 1,
+   "config": {},
+   "downloads": 0,
+   "tags": [
+    "adapter-transformers",
+    "code",
+    "es",
+    "uncensored",
+    "deepseek-ai",
+    "mexico",
+    "cdmx",
+    "generate-txt",
+    "en",
+    "dataset:fka/awesome-chatgpt-prompts",
+    "base_model:deepseek-ai/DeepSeek-R1",
+    "base_model:adapter:deepseek-ai/DeepSeek-R1",
+    "region:us"
+   ]
+  }
+ ]
+}

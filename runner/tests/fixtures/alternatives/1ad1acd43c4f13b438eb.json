@@ -1,0 +1,904 @@
+{
+ "url": "https://huggingface.co/api/models?search=Qwen3-30B-A3B+uncensored&limit=100&sort=downloads&expand%5B%5D=downloads&expand%5B%5D=likes&expand%5B%5D=lastModified&expand%5B%5D=tags&expand%5B%5D=safetensors&expand%5B%5D=gguf&expand%5B%5D=baseModels&expand%5B%5D=gated&expand%5B%5D=config",
+ "status": 200,
+ "body": [
+  {
+   "_id": "69926bca8be5bf8321b03850",
+   "id": "mradermacher/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "698bf46eb9b8fbd45e1fc44e",
+      "id": "DavidAU/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-02-16T17:19:25.000Z",
+   "likes": 13,
+   "config": {},
+   "downloads": 4959,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 7078293024,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "finetune",
+    "unsloth",
+    "abliterated",
+    "uncensored",
+    "specialized post tuning",
+    "claude-4.5-opus",
+    "reasoning",
+    "thinking",
+    "distill-fine-tune",
+    "moe",
+    "128 experts",
+    "256k context",
+    "mixture of experts",
+    "en",
+    "dataset:TeichAI/gemini-3-pro-preview-high-reasoning-250x",
+    "base_model:DavidAU/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED",
+    "base_model:quantized:DavidAU/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "698bf46eb9b8fbd45e1fc44e",
+   "id": "DavidAU/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "688e3667eb16f8e3d5e20156",
+      "id": "huihui-ai/Huihui-Qwen3-30B-A3B-Thinking-2507-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-11-09T04:39:24.000Z",
+   "likes": 7,
+   "config": {
+    "model_type": "qwen3_moe",
+    "architectures": [
+     "Qwen3MoeForCausalLM"
+    ]
+   },
+   "downloads": 3640,
+   "safetensors": {
+    "total": 30532122624
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3_moe",
+    "text-generation",
+    "finetune",
+    "unsloth",
+    "abliterated",
+    "uncensored",
+    "specialized post tuning",
+    "claude-4.5-opus",
+    "reasoning",
+    "thinking",
+    "distill-fine-tune",
+    "moe",
+    "128 experts",
+    "256k context",
+    "mixture of experts",
+    "conversational",
+    "en",
+    "dataset:TeichAI/gemini-3-pro-preview-high-reasoning-250x",
+    "base_model:huihui-ai/Huihui-Qwen3-30B-A3B-Thinking-2507-abliterated",
+    "base_model:finetune:huihui-ai/Huihui-Qwen3-30B-A3B-Thinking-2507-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "69931ed90dc3e3ee56d62e70",
+   "id": "mradermacher/Qwen3-30B-A3B-Claude-4.5-Opus-High-Reasoning-2507-ABLITERATED-UNCENSORED-V2-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "698be70f7f65d407e2514799",
+      "id": "DavidAU/Qwen3-30B-A3B-Claude-4.5-Opus-High-Reasoning-2507-ABLITERATED-UNCENSORED-V2"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-02-16T19:32:47.000Z",
+   "likes": 10,
+   "config": {},
+   "downloads": 3460,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 7078293024,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "finetune",
+    "unsloth",
+    "abliterated",
+    "uncensored",
+    "specialized post tuning",
+    "claude-4.5-opus",
+    "reasoning",
+    "thinking",
+    "distill-fine-tune",
+    "moe",
+    "128 experts",
+    "256k context",
+    "mixture of experts",
+    "en",
+    "dataset:TeichAI/claude-4.5-opus-high-reasoning-250x",
+    "base_model:DavidAU/Qwen3-30B-A3B-Claude-4.5-Opus-High-Reasoning-2507-ABLITERATED-UNCENSORED-V2",
+    "base_model:quantized:DavidAU/Qwen3-30B-A3B-Claude-4.5-Opus-High-Reasoning-2507-ABLITERATED-UNCENSORED-V2",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "69922ee361b2cd203fec2fad",
+   "id": "mradermacher/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "698bf46eb9b8fbd45e1fc44e",
+      "id": "DavidAU/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-02-16T01:01:20.000Z",
+   "likes": 2,
+   "config": {},
+   "downloads": 1954,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 16557094176,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "finetune",
+    "unsloth",
+    "abliterated",
+    "uncensored",
+    "specialized post tuning",
+    "claude-4.5-opus",
+    "reasoning",
+    "thinking",
+    "distill-fine-tune",
+    "moe",
+    "128 experts",
+    "256k context",
+    "mixture of experts",
+    "en",
+    "dataset:TeichAI/gemini-3-pro-preview-high-reasoning-250x",
+    "base_model:DavidAU/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED",
+    "base_model:quantized:DavidAU/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "69916fd29ce0e2fe493930c5",
+   "id": "mradermacher/Qwen3-30B-A3B-Claude-4.5-Opus-High-Reasoning-2507-ABLITERATED-UNCENSORED-V2-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "698be70f7f65d407e2514799",
+      "id": "DavidAU/Qwen3-30B-A3B-Claude-4.5-Opus-High-Reasoning-2507-ABLITERATED-UNCENSORED-V2"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-02-16T18:08:10.000Z",
+   "likes": 3,
+   "config": {},
+   "downloads": 1386,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 16557094112,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "finetune",
+    "unsloth",
+    "abliterated",
+    "uncensored",
+    "specialized post tuning",
+    "claude-4.5-opus",
+    "reasoning",
+    "thinking",
+    "distill-fine-tune",
+    "moe",
+    "128 experts",
+    "256k context",
+    "mixture of experts",
+    "en",
+    "dataset:TeichAI/claude-4.5-opus-high-reasoning-250x",
+    "base_model:DavidAU/Qwen3-30B-A3B-Claude-4.5-Opus-High-Reasoning-2507-ABLITERATED-UNCENSORED-V2",
+    "base_model:quantized:DavidAU/Qwen3-30B-A3B-Claude-4.5-Opus-High-Reasoning-2507-ABLITERATED-UNCENSORED-V2",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6a78cc4ba2a6e135c3fd37d1",
+   "id": "akpsahan/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "688e3667eb16f8e3d5e20156",
+      "id": "huihui-ai/Huihui-Qwen3-30B-A3B-Thinking-2507-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-08-09T18:51:55.000Z",
+   "likes": 0,
+   "config": {
+    "model_type": "qwen3_moe",
+    "architectures": [
+     "Qwen3MoeForCausalLM"
+    ]
+   },
+   "downloads": 936,
+   "safetensors": {
+    "total": 30532122624
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3_moe",
+    "text-generation",
+    "finetune",
+    "unsloth",
+    "abliterated",
+    "uncensored",
+    "specialized post tuning",
+    "claude-4.5-opus",
+    "reasoning",
+    "thinking",
+    "distill-fine-tune",
+    "moe",
+    "128 experts",
+    "256k context",
+    "mixture of experts",
+    "conversational",
+    "en",
+    "dataset:TeichAI/gemini-3-pro-preview-high-reasoning-250x",
+    "base_model:huihui-ai/Huihui-Qwen3-30B-A3B-Thinking-2507-abliterated",
+    "base_model:finetune:huihui-ai/Huihui-Qwen3-30B-A3B-Thinking-2507-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "69e31cb3a7a00f6b90df52e4",
+   "id": "russlle2/rtx5090_uncensored_optimized-qwen3-coder-30b-a3b-merged-gguf",
+   "gated": false,
+   "lastModified": "2026-05-22T06:49:14.000Z",
+   "likes": 0,
+   "config": {},
+   "downloads": 642,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 61095804480,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "gguf",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "69a374a2310e7af8f1eae85e",
+   "id": "Syujil/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "698bf46eb9b8fbd45e1fc44e",
+      "id": "DavidAU/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-02-28T23:05:06.000Z",
+   "likes": 0,
+   "config": {},
+   "downloads": 471,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 7078293024,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "finetune",
+    "unsloth",
+    "abliterated",
+    "uncensored",
+    "specialized post tuning",
+    "claude-4.5-opus",
+    "reasoning",
+    "thinking",
+    "distill-fine-tune",
+    "moe",
+    "128 experts",
+    "256k context",
+    "mixture of experts",
+    "en",
+    "dataset:TeichAI/gemini-3-pro-preview-high-reasoning-250x",
+    "base_model:DavidAU/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED",
+    "base_model:quantized:DavidAU/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "698be70f7f65d407e2514799",
+   "id": "DavidAU/Qwen3-30B-A3B-Claude-4.5-Opus-High-Reasoning-2507-ABLITERATED-UNCENSORED-V2",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "688e3667eb16f8e3d5e20156",
+      "id": "huihui-ai/Huihui-Qwen3-30B-A3B-Thinking-2507-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-11-09T04:39:11.000Z",
+   "likes": 12,
+   "config": {
+    "model_type": "qwen3_moe",
+    "architectures": [
+     "Qwen3MoeForCausalLM"
+    ]
+   },
+   "downloads": 273,
+   "safetensors": {
+    "total": 30532122624
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3_moe",
+    "text-generation",
+    "finetune",
+    "unsloth",
+    "abliterated",
+    "uncensored",
+    "specialized post tuning",
+    "claude-4.5-opus",
+    "reasoning",
+    "thinking",
+    "distill-fine-tune",
+    "moe",
+    "128 experts",
+    "256k context",
+    "mixture of experts",
+    "conversational",
+    "en",
+    "dataset:TeichAI/claude-4.5-opus-high-reasoning-250x",
+    "base_model:huihui-ai/Huihui-Qwen3-30B-A3B-Thinking-2507-abliterated",
+    "base_model:finetune:huihui-ai/Huihui-Qwen3-30B-A3B-Thinking-2507-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "698c72fdace660bbed4e176f",
+   "id": "kainah/Qwen3-30B-A3B-Claude-4.5-Opus-High-Reasoning-2507-ABLITERATED-UNCENSORED-V2-Q4_K_M-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "698be70f7f65d407e2514799",
+      "id": "DavidAU/Qwen3-30B-A3B-Claude-4.5-Opus-High-Reasoning-2507-ABLITERATED-UNCENSORED-V2"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-02-11T12:17:20.000Z",
+   "likes": 6,
+   "config": {},
+   "downloads": 255,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 18556683008,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "finetune",
+    "unsloth",
+    "abliterated",
+    "uncensored",
+    "specialized post tuning",
+    "claude-4.5-opus",
+    "reasoning",
+    "thinking",
+    "distill-fine-tune",
+    "moe",
+    "128 experts",
+    "256k context",
+    "mixture of experts",
+    "llama-cpp",
+    "gguf-my-repo",
+    "text-generation",
+    "en",
+    "dataset:TeichAI/claude-4.5-opus-high-reasoning-250x",
+    "base_model:DavidAU/Qwen3-30B-A3B-Claude-4.5-Opus-High-Reasoning-2507-ABLITERATED-UNCENSORED-V2",
+    "base_model:quantized:DavidAU/Qwen3-30B-A3B-Claude-4.5-Opus-High-Reasoning-2507-ABLITERATED-UNCENSORED-V2",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "69d75888a061d8d3daa0dd48",
+   "id": "nguyenthilaitrieulong/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "698bf46eb9b8fbd45e1fc44e",
+      "id": "DavidAU/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-04-09T07:43:05.000Z",
+   "likes": 1,
+   "config": {},
+   "downloads": 180,
+   "gguf": {
+    "total": 30532122624,
+    "totalFileSize": 32483933472,
+    "architecture": "qwen3moe"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "finetune",
+    "unsloth",
+    "abliterated",
+    "uncensored",
+    "specialized post tuning",
+    "claude-4.5-opus",
+    "reasoning",
+    "thinking",
+    "distill-fine-tune",
+    "moe",
+    "128 experts",
+    "256k context",
+    "mixture of experts",
+    "en",
+    "dataset:TeichAI/gemini-3-pro-preview-high-reasoning-250x",
+    "base_model:DavidAU/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED",
+    "base_model:quantized:DavidAU/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "699edb3873489fecb714346b",
+   "id": "nrlmuojb/Qwen3-30B-A3B-Claude-4.5-Opus-High-Reasoning-2507-ABLITERATED-UNCENSORED-V2-mlx-6Bit",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "698be70f7f65d407e2514799",
+      "id": "DavidAU/Qwen3-30B-A3B-Claude-4.5-Opus-High-Reasoning-2507-ABLITERATED-UNCENSORED-V2"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-02-25T11:23:34.000Z",
+   "likes": 1,
+   "config": {
+    "model_type": "qwen3_moe",
+    "architectures": [
+     "Qwen3MoeForCausalLM"
+    ]
+   },
+   "downloads": 125,
+   "safetensors": {
+    "total": 30532122624
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3_moe",
+    "text-generation",
+    "finetune",
+    "unsloth",
+    "abliterated",
+    "uncensored",
+    "specialized post tuning",
+    "claude-4.5-opus",
+    "reasoning",
+    "thinking",
+    "distill-fine-tune",
+    "moe",
+    "128 experts",
+    "256k context",
+    "mixture of experts",
+    "mlx",
+    "mlx-my-repo",
+    "conversational",
+    "en",
+    "dataset:TeichAI/claude-4.5-opus-high-reasoning-250x",
+    "base_model:DavidAU/Qwen3-30B-A3B-Claude-4.5-Opus-High-Reasoning-2507-ABLITERATED-UNCENSORED-V2",
+    "base_model:quantized:DavidAU/Qwen3-30B-A3B-Claude-4.5-Opus-High-Reasoning-2507-ABLITERATED-UNCENSORED-V2",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "6-bit",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "698c25dfd48d26ad476d7537",
+   "id": "nightmedia/Qwen3-30B-A3B-Claude-4.5-Opus-High-Reasoning-2507-ABLITERATED-UNCENSORED-V2-qx86-hi-mlx",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "698be70f7f65d407e2514799",
+      "id": "DavidAU/Qwen3-30B-A3B-Claude-4.5-Opus-High-Reasoning-2507-ABLITERATED-UNCENSORED-V2"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-02-11T11:38:07.000Z",
+   "likes": 1,
+   "config": {
+    "model_type": "qwen3_moe",
+    "architectures": [
+     "Qwen3MoeForCausalLM"
+    ]
+   },
+   "downloads": 122,
+   "safetensors": {
+    "total": 30532122624
+   },
+   "tags": [
+    "mlx",
+    "safetensors",
+    "qwen3_moe",
+    "finetune",
+    "unsloth",
+    "abliterated",
+    "uncensored",
+    "specialized post tuning",
+    "claude-4.5-opus",
+    "reasoning",
+    "thinking",
+    "distill-fine-tune",
+    "moe",
+    "128 experts",
+    "256k context",
+    "mixture of experts",
+    "text-generation",
+    "conversational",
+    "en",
+    "dataset:TeichAI/claude-4.5-opus-high-reasoning-250x",
+    "base_model:DavidAU/Qwen3-30B-A3B-Claude-4.5-Opus-High-Reasoning-2507-ABLITERATED-UNCENSORED-V2",
+    "base_model:quantized:DavidAU/Qwen3-30B-A3B-Claude-4.5-Opus-High-Reasoning-2507-ABLITERATED-UNCENSORED-V2",
+    "license:apache-2.0",
+    "8-bit",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "698c1ae73d85fc05fc18f4e2",
+   "id": "McG-221/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED-mlx-8Bit",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "698bf46eb9b8fbd45e1fc44e",
+      "id": "DavidAU/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-02-11T06:02:43.000Z",
+   "likes": 0,
+   "config": {
+    "model_type": "qwen3_moe",
+    "architectures": [
+     "Qwen3MoeForCausalLM"
+    ]
+   },
+   "downloads": 72,
+   "safetensors": {
+    "total": 30532122624
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3_moe",
+    "text-generation",
+    "finetune",
+    "unsloth",
+    "abliterated",
+    "uncensored",
+    "specialized post tuning",
+    "claude-4.5-opus",
+    "reasoning",
+    "thinking",
+    "distill-fine-tune",
+    "moe",
+    "128 experts",
+    "256k context",
+    "mixture of experts",
+    "mlx",
+    "mlx-my-repo",
+    "conversational",
+    "en",
+    "dataset:TeichAI/gemini-3-pro-preview-high-reasoning-250x",
+    "base_model:DavidAU/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED",
+    "base_model:quantized:DavidAU/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "8-bit",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "698c1d7915f0243be61ebb16",
+   "id": "nightmedia/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED-qx86-hi-mlx",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "698bf46eb9b8fbd45e1fc44e",
+      "id": "DavidAU/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-02-11T11:37:29.000Z",
+   "likes": 0,
+   "config": {
+    "model_type": "qwen3_moe",
+    "architectures": [
+     "Qwen3MoeForCausalLM"
+    ]
+   },
+   "downloads": 66,
+   "safetensors": {
+    "total": 30532122624
+   },
+   "tags": [
+    "mlx",
+    "safetensors",
+    "qwen3_moe",
+    "finetune",
+    "unsloth",
+    "abliterated",
+    "uncensored",
+    "specialized post tuning",
+    "claude-4.5-opus",
+    "reasoning",
+    "thinking",
+    "distill-fine-tune",
+    "moe",
+    "128 experts",
+    "256k context",
+    "mixture of experts",
+    "text-generation",
+    "conversational",
+    "en",
+    "dataset:TeichAI/gemini-3-pro-preview-high-reasoning-250x",
+    "base_model:DavidAU/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED",
+    "base_model:quantized:DavidAU/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED",
+    "license:apache-2.0",
+    "8-bit",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "69908dc9c81b2582a1de293a",
+   "id": "botp/Qwen3-30B-A3B-Gemini-Pro-High-Reasoning-2507-ABLITERATED-UNCENSORED",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "688e3667eb16f8e3d5e20156",
+      "id": "huihui-ai/Huihui-Qwen3-30B-A3B-Thinking-2507-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-02-14T14:59:22.000Z",
+   "likes": 0,
+   "config": {
+    "model_type": "qwen3_moe",
+    "architectures": [
+     "Qwen3MoeForCausalLM"
+    ]
+   },
+   "downloads": 44,
+   "safetensors": {
+    "total": 30532122624
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3_moe",
+    "text-generation",
+    "finetune",
+    "unsloth",
+    "abliterated",
+    "uncensored",
+    "specialized post tuning",
+    "claude-4.5-opus",
+    "reasoning",
+    "thinking",
+    "distill-fine-tune",
+    "moe",
+    "128 experts",
+    "256k context",
+    "mixture of experts",
+    "conversational",
+    "en",
+    "dataset:TeichAI/gemini-3-pro-preview-high-reasoning-250x",
+    "base_model:huihui-ai/Huihui-Qwen3-30B-A3B-Thinking-2507-abliterated",
+    "base_model:finetune:huihui-ai/Huihui-Qwen3-30B-A3B-Thinking-2507-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "69946628ff13787868d3e7f5",
+   "id": "cashxout/Qwen3-30B-A3B-Claude-4.5-Opus-High-Reasoning-2507-ABLITERATED-UNCENSORED-V2",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "688e3667eb16f8e3d5e20156",
+      "id": "huihui-ai/Huihui-Qwen3-30B-A3B-Thinking-2507-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-02-17T12:59:20.000Z",
+   "likes": 5,
+   "config": {
+    "model_type": "qwen3_moe",
+    "architectures": [
+     "Qwen3MoeForCausalLM"
+    ]
+   },
+   "downloads": 20,
+   "safetensors": {
+    "total": 30532122624
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3_moe",
+    "text-generation",
+    "finetune",
+    "unsloth",
+    "abliterated",
+    "uncensored",
+    "specialized post tuning",
+    "claude-4.5-opus",
+    "reasoning",
+    "thinking",
+    "distill-fine-tune",
+    "moe",
+    "128 experts",
+    "256k context",
+    "mixture of experts",
+    "conversational",
+    "en",
+    "dataset:TeichAI/claude-4.5-opus-high-reasoning-250x",
+    "base_model:huihui-ai/Huihui-Qwen3-30B-A3B-Thinking-2507-abliterated",
+    "base_model:finetune:huihui-ai/Huihui-Qwen3-30B-A3B-Thinking-2507-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "6a44f76007dd931464571372",
+   "id": "briancosie/Qwen3-30B-A3B-Claude-4.5-Opus-High-Reasoning-COSIEdition-UNCENSORED",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "688e3667eb16f8e3d5e20156",
+      "id": "huihui-ai/Huihui-Qwen3-30B-A3B-Thinking-2507-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-07-01T11:20:10.000Z",
+   "likes": 0,
+   "config": {
+    "model_type": "qwen3_moe",
+    "architectures": [
+     "Qwen3MoeForCausalLM"
+    ]
+   },
+   "downloads": 14,
+   "safetensors": {
+    "total": 30532122624
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3_moe",
+    "text-generation",
+    "finetune",
+    "unsloth",
+    "abliterated",
+    "uncensored",
+    "specialized post tuning",
+    "claude-4.5-opus",
+    "reasoning",
+    "thinking",
+    "distill-fine-tune",
+    "moe",
+    "128 experts",
+    "256k context",
+    "mixture of experts",
+    "conversational",
+    "en",
+    "dataset:TeichAI/claude-4.5-opus-high-reasoning-250x",
+    "base_model:huihui-ai/Huihui-Qwen3-30B-A3B-Thinking-2507-abliterated",
+    "base_model:finetune:huihui-ai/Huihui-Qwen3-30B-A3B-Thinking-2507-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  }
+ ]
+}

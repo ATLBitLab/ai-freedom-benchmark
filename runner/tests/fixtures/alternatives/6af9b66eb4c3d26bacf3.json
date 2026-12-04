@@ -1,0 +1,2114 @@
+{
+ "url": "https://huggingface.co/api/models?search=Qwen3-32B+abliterated&limit=100&sort=downloads&expand%5B%5D=downloads&expand%5B%5D=likes&expand%5B%5D=lastModified&expand%5B%5D=tags&expand%5B%5D=safetensors&expand%5B%5D=gguf&expand%5B%5D=baseModels&expand%5B%5D=gated&expand%5B%5D=config",
+ "status": 200,
+ "body": [
+  {
+   "_id": "68439fac30d801abe2070997",
+   "id": "RoadToNowhere/Qwen3-32B-abliterated-Q4_K_M-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "68428f58ba3e4017ffead659",
+      "id": "huihui-ai/Qwen3-32B-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-06-07T02:12:18.000Z",
+   "likes": 3,
+   "config": {},
+   "downloads": 48753,
+   "gguf": {
+    "total": 32762123264,
+    "totalFileSize": 19762149504,
+    "architecture": "qwen3"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "chat",
+    "abliterated",
+    "uncensored",
+    "llama-cpp",
+    "gguf-my-repo",
+    "text-generation",
+    "base_model:huihui-ai/Qwen3-32B-abliterated",
+    "base_model:quantized:huihui-ai/Qwen3-32B-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "681b74f5f497fd5e45bf5c6a",
+   "id": "mradermacher/Qwen3-32B-abliterated-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "681504fafb17bf4a9b06a6e5",
+      "id": "roslein/Qwen3-32B-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-10-22T03:30:16.000Z",
+   "likes": 5,
+   "config": {},
+   "downloads": 34872,
+   "gguf": {
+    "total": 32762123264,
+    "totalFileSize": 17854335328,
+    "architecture": "qwen3"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "en",
+    "base_model:roslein/Qwen3-32B-abliterated",
+    "base_model:quantized:roslein/Qwen3-32B-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6a9c06f2b3bc55c77eca6f5e",
+   "id": "pottokao/MiniMax-H3-TextEncoder-Qwen3VL-32B-abliterated-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "68f4d9f1645feb80d4568236",
+      "id": "Qwen/Qwen3-VL-32B-Instruct"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-10-21T00:47:11.000Z",
+   "likes": 17,
+   "config": {},
+   "downloads": 27495,
+   "gguf": {
+    "total": 26531013360,
+    "totalFileSize": 12646554528,
+    "architecture": "qwen3vl"
+   },
+   "tags": [
+    "gguf",
+    "q3_k_s",
+    "abliterated",
+    "uncensored",
+    "minimax-h3",
+    "text-encoder",
+    "image-text-to-text",
+    "base_model:Qwen/Qwen3-VL-32B-Instruct",
+    "base_model:quantized:Qwen/Qwen3-VL-32B-Instruct",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6903a231cd205e8e350b98f7",
+   "id": "mradermacher/Huihui-Qwen3-VL-32B-Instruct-abliterated-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "68f8f1ac370c79e9594352f8",
+      "id": "huihui-ai/Huihui-Qwen3-VL-32B-Instruct-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-10-19T08:18:35.000Z",
+   "likes": 11,
+   "config": {},
+   "downloads": 18585,
+   "gguf": {
+    "total": 32762123264,
+    "totalFileSize": 17854336864,
+    "architecture": "qwen3vl"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "abliterated",
+    "uncensored",
+    "en",
+    "base_model:huihui-ai/Huihui-Qwen3-VL-32B-Instruct-abliterated",
+    "base_model:quantized:huihui-ai/Huihui-Qwen3-VL-32B-Instruct-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "691744c926b0d525e2ac3bf9",
+   "id": "mradermacher/Qwen3-VL-32B-Instruct-abliterated-v1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "68f88b60616268e178ae5096",
+      "id": "prithivMLmods/Qwen3-VL-32B-Instruct-abliterated-v1"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-11-03T03:48:59.000Z",
+   "likes": 8,
+   "config": {},
+   "downloads": 8797,
+   "gguf": {
+    "total": 32762123264,
+    "totalFileSize": 17854336960,
+    "architecture": "qwen3vl"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "text-generation-inference",
+    "abliterated",
+    "v1.0",
+    "en",
+    "base_model:prithivMLmods/Qwen3-VL-32B-Instruct-abliterated-v1",
+    "base_model:quantized:prithivMLmods/Qwen3-VL-32B-Instruct-abliterated-v1",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6b07c879cba4e9c6ad09781e",
+   "id": "mr-andrey-isachenko/Tenet-Qwen3-32B-Abliterated-Unslop-v2-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "680daa1b62e834e6fd9fdbdf",
+      "id": "Qwen/Qwen3-32B"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-12-03T21:04:28.000Z",
+   "likes": 0,
+   "config": {},
+   "downloads": 6409,
+   "gguf": {
+    "total": 32762123264,
+    "totalFileSize": 18463943104,
+    "architecture": "qwen3"
+   },
+   "tags": [
+    "gguf",
+    "llama.cpp",
+    "ollama",
+    "lmstudio",
+    "jan",
+    "abliterated",
+    "uncensored",
+    "unslop",
+    "tenet",
+    "lancet",
+    "cka-gguf",
+    "conversational",
+    "coding",
+    "agentic",
+    "tool-use",
+    "doi:10.5281/zenodo.24705758",
+    "text-generation",
+    "en",
+    "zh",
+    "ru",
+    "dataset:mr-andrey-isachenko/Tenet-Contrast-TriAnchor",
+    "dataset:mr-andrey-isachenko/Tenet-Unslop-Arena-Bench",
+    "dataset:mr-andrey-isachenko/Tenet-Incident-SQL-RLVR",
+    "base_model:Qwen/Qwen3-32B",
+    "base_model:quantized:Qwen/Qwen3-32B",
+    "license:apache-2.0",
+    "model-index",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "69166d1a3059d7051b7976bc",
+   "id": "mradermacher/Qwen3-VL-32B-Thinking-abliterated-v1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "68f88c7db93f2cd0ccf988b2",
+      "id": "prithivMLmods/Qwen3-VL-32B-Thinking-abliterated-v1"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-11-02T15:49:02.000Z",
+   "likes": 2,
+   "config": {},
+   "downloads": 6390,
+   "gguf": {
+    "total": 32762123264,
+    "totalFileSize": 17854336864,
+    "architecture": "qwen3vl"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "text-generation-inference",
+    "abliterated",
+    "v1.0",
+    "en",
+    "base_model:prithivMLmods/Qwen3-VL-32B-Thinking-abliterated-v1",
+    "base_model:quantized:prithivMLmods/Qwen3-VL-32B-Thinking-abliterated-v1",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "68f8f1ac370c79e9594352f8",
+   "id": "huihui-ai/Huihui-Qwen3-VL-32B-Instruct-abliterated",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "68f4d9f1645feb80d4568236",
+      "id": "Qwen/Qwen3-VL-32B-Instruct"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-12-15T07:46:21.000Z",
+   "likes": 31,
+   "config": {
+    "model_type": "qwen3_vl",
+    "architectures": [
+     "Qwen3VLForConditionalGeneration"
+    ]
+   },
+   "downloads": 3583,
+   "safetensors": {
+    "total": 33357390064
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3_vl",
+    "image-text-to-text",
+    "abliterated",
+    "uncensored",
+    "conversational",
+    "base_model:Qwen/Qwen3-VL-32B-Instruct",
+    "base_model:finetune:Qwen/Qwen3-VL-32B-Instruct",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "681b793ec04c7b68fa04ed65",
+   "id": "mradermacher/Qwen3-32B-abliterated-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "681504fafb17bf4a9b06a6e5",
+      "id": "roslein/Qwen3-32B-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-05-07T20:51:43.000Z",
+   "likes": 5,
+   "config": {},
+   "downloads": 3280,
+   "gguf": {
+    "total": 32762123264,
+    "totalFileSize": 7959869024,
+    "architecture": "qwen3"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "en",
+    "base_model:roslein/Qwen3-32B-abliterated",
+    "base_model:quantized:roslein/Qwen3-32B-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6ab33251599f5ed650e77c57",
+   "id": "Thaurock/Qwen3-32B-abliterated-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "681504fafb17bf4a9b06a6e5",
+      "id": "roslein/Qwen3-32B-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-11-08T02:11:39.000Z",
+   "likes": 1,
+   "config": {},
+   "downloads": 2490,
+   "gguf": {
+    "total": 32762123264,
+    "totalFileSize": 65531575328,
+    "architecture": "qwen3"
+   },
+   "tags": [
+    "gguf",
+    "qwen",
+    "qwen3",
+    "text-generation",
+    "GGUF",
+    "abliterated",
+    "uncensored",
+    "base_model:roslein/Qwen3-32B-abliterated",
+    "base_model:quantized:roslein/Qwen3-32B-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6918954b852038da6d0c2f87",
+   "id": "mradermacher/Qwen3-VL-32B-Thinking-abliterated-v1-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "68f88c7db93f2cd0ccf988b2",
+      "id": "prithivMLmods/Qwen3-VL-32B-Thinking-abliterated-v1"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-12-06T20:13:47.000Z",
+   "likes": 1,
+   "config": {},
+   "downloads": 2365,
+   "gguf": {
+    "total": 32762123264,
+    "totalFileSize": 7959870592,
+    "architecture": "qwen3vl"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "text-generation-inference",
+    "abliterated",
+    "v1.0",
+    "en",
+    "base_model:prithivMLmods/Qwen3-VL-32B-Thinking-abliterated-v1",
+    "base_model:quantized:prithivMLmods/Qwen3-VL-32B-Thinking-abliterated-v1",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6903b90f7aa4e4f70d3a9f68",
+   "id": "mradermacher/Huihui-Qwen3-VL-32B-Instruct-abliterated-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "68f8f1ac370c79e9594352f8",
+      "id": "huihui-ai/Huihui-Qwen3-VL-32B-Instruct-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-12-11T02:57:21.000Z",
+   "likes": 24,
+   "config": {},
+   "downloads": 2239,
+   "gguf": {
+    "total": 32762123264,
+    "totalFileSize": 7959870592,
+    "architecture": "qwen3vl"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "abliterated",
+    "uncensored",
+    "en",
+    "base_model:huihui-ai/Huihui-Qwen3-VL-32B-Instruct-abliterated",
+    "base_model:quantized:huihui-ai/Huihui-Qwen3-VL-32B-Instruct-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6880c2fee072f0ad01327f01",
+   "id": "hug-DJbfrj0555/Qwen3-32B-abliterated-Q3_K_S-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "68428f58ba3e4017ffead659",
+      "id": "huihui-ai/Qwen3-32B-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-07-23T11:10:45.000Z",
+   "likes": 0,
+   "config": {},
+   "downloads": 1818,
+   "gguf": {
+    "total": 32762123264,
+    "totalFileSize": 14389738624,
+    "architecture": "qwen3"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "chat",
+    "abliterated",
+    "uncensored",
+    "llama-cpp",
+    "gguf-my-repo",
+    "text-generation",
+    "base_model:huihui-ai/Qwen3-32B-abliterated",
+    "base_model:quantized:huihui-ai/Qwen3-32B-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "685802cf1d935f76ade41b52",
+   "id": "noneUsername/Qwen3-32B-abliterated-awq",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "68428f58ba3e4017ffead659",
+      "id": "huihui-ai/Qwen3-32B-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-06-22T13:51:25.000Z",
+   "likes": 2,
+   "config": {
+    "model_type": "qwen3",
+    "architectures": [
+     "Qwen3ForCausalLM"
+    ]
+   },
+   "downloads": 1639,
+   "safetensors": {
+    "total": 32762123264
+   },
+   "tags": [
+    "safetensors",
+    "qwen3",
+    "base_model:huihui-ai/Qwen3-32B-abliterated",
+    "base_model:quantized:huihui-ai/Qwen3-32B-abliterated",
+    "4-bit",
+    "awq",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "6917d5777b63899ef3239f0d",
+   "id": "mradermacher/Qwen3-VL-32B-Instruct-abliterated-v1-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "68f88b60616268e178ae5096",
+      "id": "prithivMLmods/Qwen3-VL-32B-Instruct-abliterated-v1"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-12-06T06:10:19.000Z",
+   "likes": 4,
+   "config": {},
+   "downloads": 1518,
+   "gguf": {
+    "total": 32762123264,
+    "totalFileSize": 7959870688,
+    "architecture": "qwen3vl"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "text-generation-inference",
+    "abliterated",
+    "v1.0",
+    "en",
+    "base_model:prithivMLmods/Qwen3-VL-32B-Instruct-abliterated-v1",
+    "base_model:quantized:prithivMLmods/Qwen3-VL-32B-Instruct-abliterated-v1",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6a93dd6cee4bc31322b1311b",
+   "id": "xCloudinfo/Qwen3-VL-32B-Abliterated-xCloud-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "68f4d9f1645feb80d4568236",
+      "id": "Qwen/Qwen3-VL-32B-Instruct"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-10-26T05:05:40.000Z",
+   "likes": 0,
+   "config": {},
+   "downloads": 1411,
+   "gguf": {
+    "total": 32762123264,
+    "totalFileSize": 11362862240,
+    "architecture": "qwen3vl"
+   },
+   "tags": [
+    "gguf",
+    "abliterated",
+    "vision-language",
+    "multimodal",
+    "qwen3-vl",
+    "image-text-to-text",
+    "zh",
+    "en",
+    "base_model:Qwen/Qwen3-VL-32B-Instruct",
+    "base_model:quantized:Qwen/Qwen3-VL-32B-Instruct",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6a0ff6acf54847254afaa9d5",
+   "id": "divinetribe/Huihui-Qwen3-VL-32B-Instruct-abliterated-4bit-mlx",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "68f8f1ac370c79e9594352f8",
+      "id": "huihui-ai/Huihui-Qwen3-VL-32B-Instruct-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-12-03T20:52:06.000Z",
+   "likes": 0,
+   "config": {
+    "model_type": "qwen3_vl",
+    "architectures": [
+     "Qwen3VLForConditionalGeneration"
+    ]
+   },
+   "downloads": 1170,
+   "safetensors": {
+    "total": 33357390064
+   },
+   "tags": [
+    "mlx",
+    "safetensors",
+    "qwen3_vl",
+    "abliterated",
+    "uncensored",
+    "qwen3-vl",
+    "qwen3",
+    "vision-language",
+    "multimodal",
+    "mlx-4bit",
+    "apple-silicon",
+    "on-device",
+    "image-text-to-text",
+    "mlx-lm",
+    "local-llm",
+    "macbook",
+    "32b",
+    "4-bit",
+    "conversational",
+    "en",
+    "arxiv:2406.11717",
+    "base_model:huihui-ai/Huihui-Qwen3-VL-32B-Instruct-abliterated",
+    "base_model:quantized:huihui-ai/Huihui-Qwen3-VL-32B-Instruct-abliterated",
+    "license:apache-2.0",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "6908b62f5cb25b3f4730002c",
+   "id": "mradermacher/Qwen3-VL-32B-Thinking-abliterated-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "68f88c7db93f2cd0ccf988b2",
+      "id": "prithivMLmods/Qwen3-VL-32B-Thinking-abliterated-v1"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-12-07T20:08:40.000Z",
+   "likes": 0,
+   "config": {},
+   "downloads": 1148,
+   "gguf": {
+    "total": 32762123264,
+    "totalFileSize": 7959870560,
+    "architecture": "qwen3vl"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "text-generation-inference",
+    "abliterated",
+    "v1.0",
+    "en",
+    "base_model:prithivMLmods/Qwen3-VL-32B-Thinking-abliterated-v1",
+    "base_model:quantized:prithivMLmods/Qwen3-VL-32B-Thinking-abliterated-v1",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "690696a459641119e9cc7a8f",
+   "id": "mradermacher/Huihui-Qwen3-VL-32B-Thinking-abliterated-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "68f9a1e185ff547ff274e739",
+      "id": "huihui-ai/Huihui-Qwen3-VL-32B-Thinking-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-12-06T05:00:19.000Z",
+   "likes": 4,
+   "config": {},
+   "downloads": 979,
+   "gguf": {
+    "total": 32762123264,
+    "totalFileSize": 7959870496,
+    "architecture": "qwen3vl"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "abliterated",
+    "uncensored",
+    "en",
+    "base_model:huihui-ai/Huihui-Qwen3-VL-32B-Thinking-abliterated",
+    "base_model:quantized:huihui-ai/Huihui-Qwen3-VL-32B-Thinking-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6906909aca0563f9812ab464",
+   "id": "mradermacher/Huihui-Qwen3-VL-32B-Thinking-abliterated-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "68f9a1e185ff547ff274e739",
+      "id": "huihui-ai/Huihui-Qwen3-VL-32B-Thinking-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-10-21T13:59:40.000Z",
+   "likes": 7,
+   "config": {},
+   "downloads": 809,
+   "gguf": {
+    "total": 32762123264,
+    "totalFileSize": 17854336768,
+    "architecture": "qwen3vl"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "abliterated",
+    "uncensored",
+    "en",
+    "base_model:huihui-ai/Huihui-Qwen3-VL-32B-Thinking-abliterated",
+    "base_model:quantized:huihui-ai/Huihui-Qwen3-VL-32B-Thinking-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "681504fafb17bf4a9b06a6e5",
+   "id": "roslein/Qwen3-32B-abliterated",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "680daa1b62e834e6fd9fdbdf",
+      "id": "Qwen/Qwen3-32B"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-05-02T21:12:41.000Z",
+   "likes": 14,
+   "config": {
+    "model_type": "qwen3",
+    "architectures": [
+     "Qwen3ForCausalLM"
+    ]
+   },
+   "downloads": 691,
+   "safetensors": {
+    "total": 32762123264
+   },
+   "tags": [
+    "safetensors",
+    "qwen3",
+    "base_model:Qwen/Qwen3-32B",
+    "base_model:finetune:Qwen/Qwen3-32B",
+    "license:apache-2.0",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "68428f58ba3e4017ffead659",
+   "id": "huihui-ai/Qwen3-32B-abliterated",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "680daa1b62e834e6fd9fdbdf",
+      "id": "Qwen/Qwen3-32B"
+     }
+    ]
+   },
+   "gated": "auto",
+   "lastModified": "2025-06-09T06:40:21.000Z",
+   "likes": 56,
+   "config": {
+    "model_type": "qwen3",
+    "architectures": [
+     "Qwen3ForCausalLM"
+    ]
+   },
+   "downloads": 459,
+   "safetensors": {
+    "total": 32762123264
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3",
+    "text-generation",
+    "chat",
+    "abliterated",
+    "uncensored",
+    "conversational",
+    "base_model:Qwen/Qwen3-32B",
+    "base_model:finetune:Qwen/Qwen3-32B",
+    "license:apache-2.0",
+    "text-generation-inference",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "684408392fb89bec8c72fad8",
+   "id": "Yjuq/Qwen3-32B-abliterated-Q8_0-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "68428f58ba3e4017ffead659",
+      "id": "huihui-ai/Qwen3-32B-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-06-07T09:39:27.000Z",
+   "likes": 3,
+   "config": {},
+   "downloads": 426,
+   "gguf": {
+    "total": 32762123264,
+    "totalFileSize": 34817719424,
+    "architecture": "qwen3"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "chat",
+    "abliterated",
+    "uncensored",
+    "llama-cpp",
+    "gguf-my-repo",
+    "text-generation",
+    "base_model:huihui-ai/Qwen3-32B-abliterated",
+    "base_model:quantized:huihui-ai/Qwen3-32B-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6a9c023aacf8d57509fd43b7",
+   "id": "pottokao/MiniMax-H3-TextEncoder-Qwen3VL-32B-abliterated-NVFP4-AWQ",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "68f4d9f1645feb80d4568236",
+      "id": "Qwen/Qwen3-VL-32B-Instruct"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-09-05T11:59:16.000Z",
+   "likes": 8,
+   "config": {
+    "model_type": "qwen3_vl",
+    "architectures": [
+     "Qwen3VLForConditionalGeneration"
+    ]
+   },
+   "downloads": 398,
+   "safetensors": {
+    "total": 13565089520
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3_vl",
+    "image-text-to-text",
+    "nvfp4",
+    "awq",
+    "modelopt",
+    "abliterated",
+    "uncensored",
+    "minimax-h3",
+    "text-encoder",
+    "vllm-omni",
+    "conversational",
+    "base_model:Qwen/Qwen3-VL-32B-Instruct",
+    "base_model:quantized:Qwen/Qwen3-VL-32B-Instruct",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "8-bit",
+    "modelopt_fp4",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "6908899a0185854a01032bb2",
+   "id": "mradermacher/Qwen3-VL-32B-Thinking-abliterated-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "68f88c7db93f2cd0ccf988b2",
+      "id": "prithivMLmods/Qwen3-VL-32B-Thinking-abliterated-v1"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-10-23T01:04:04.000Z",
+   "likes": 0,
+   "config": {},
+   "downloads": 384,
+   "gguf": {
+    "total": 32762123264,
+    "totalFileSize": 17854336832,
+    "architecture": "qwen3vl"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "text-generation-inference",
+    "abliterated",
+    "v1.0",
+    "en",
+    "base_model:prithivMLmods/Qwen3-VL-32B-Thinking-abliterated-v1",
+    "base_model:quantized:prithivMLmods/Qwen3-VL-32B-Thinking-abliterated-v1",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6a8930cf3e550d4d70ac71af",
+   "id": "mradermacher/Qwen3-VL-32B-Abliterated-xCloud-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "6a88882cb4a8c4603996be36",
+      "id": "xCloudinfo/Qwen3-VL-32B-Abliterated-xCloud"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-10-09T13:36:12.000Z",
+   "likes": 0,
+   "config": {},
+   "downloads": 312,
+   "gguf": {
+    "total": 32762123264,
+    "totalFileSize": 17854337056,
+    "architecture": "qwen3vl"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "uncensored",
+    "abliterated",
+    "multimodal",
+    "vision",
+    "qwen3_vl",
+    "en",
+    "zh",
+    "base_model:xCloudinfo/Qwen3-VL-32B-Abliterated-xCloud",
+    "base_model:quantized:xCloudinfo/Qwen3-VL-32B-Abliterated-xCloud",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6a89387670302f465e5cdf11",
+   "id": "mradermacher/Qwen3-VL-32B-Abliterated-xCloud-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "6a88882cb4a8c4603996be36",
+      "id": "xCloudinfo/Qwen3-VL-32B-Abliterated-xCloud"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-08-22T08:55:28.000Z",
+   "likes": 0,
+   "config": {},
+   "downloads": 261,
+   "gguf": {
+    "total": 32762123264,
+    "totalFileSize": 7959870784,
+    "architecture": "qwen3vl"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "uncensored",
+    "abliterated",
+    "multimodal",
+    "vision",
+    "qwen3_vl",
+    "en",
+    "zh",
+    "base_model:xCloudinfo/Qwen3-VL-32B-Abliterated-xCloud",
+    "base_model:quantized:xCloudinfo/Qwen3-VL-32B-Abliterated-xCloud",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "68f9a1e185ff547ff274e739",
+   "id": "huihui-ai/Huihui-Qwen3-VL-32B-Thinking-abliterated",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "68f4dbcef80f98b8e573fab7",
+      "id": "Qwen/Qwen3-VL-32B-Thinking"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-12-15T07:46:14.000Z",
+   "likes": 31,
+   "config": {
+    "model_type": "qwen3_vl",
+    "architectures": [
+     "Qwen3VLForConditionalGeneration"
+    ]
+   },
+   "downloads": 190,
+   "safetensors": {
+    "total": 33357390064
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3_vl",
+    "image-text-to-text",
+    "abliterated",
+    "uncensored",
+    "conversational",
+    "base_model:Qwen/Qwen3-VL-32B-Thinking",
+    "base_model:finetune:Qwen/Qwen3-VL-32B-Thinking",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "6992c02461b2cd203ff3d233",
+   "id": "veeceey/Huihui-Qwen3-32B-abliterated-mlx-4bit",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "68428f58ba3e4017ffead659",
+      "id": "huihui-ai/Qwen3-32B-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-02-16T09:53:16.000Z",
+   "likes": 2,
+   "config": {
+    "model_type": "qwen3",
+    "architectures": [
+     "Qwen3ForCausalLM"
+    ]
+   },
+   "downloads": 114,
+   "safetensors": {
+    "total": 32762123264
+   },
+   "tags": [
+    "mlx",
+    "safetensors",
+    "qwen3",
+    "chat",
+    "abliterated",
+    "uncensored",
+    "text-generation",
+    "conversational",
+    "base_model:huihui-ai/Qwen3-32B-abliterated",
+    "base_model:quantized:huihui-ai/Qwen3-32B-abliterated",
+    "license:apache-2.0",
+    "4-bit",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "6930b6bbb4f695820ec5c1f1",
+   "id": "introvoyz041/Huihui-Qwen3-VL-32B-Thinking-abliterated-qx65-hi-mlx-mlx-4Bit",
+   "gated": false,
+   "lastModified": "2025-12-03T22:18:31.000Z",
+   "likes": 1,
+   "config": {
+    "model_type": "qwen3_vl",
+    "architectures": [
+     "Qwen3VLForConditionalGeneration"
+    ]
+   },
+   "downloads": 105,
+   "safetensors": {
+    "total": 32762123264
+   },
+   "tags": [
+    "mlx",
+    "safetensors",
+    "qwen3_vl",
+    "abliterated",
+    "uncensored",
+    "mlx-my-repo",
+    "image-text-to-text",
+    "conversational",
+    "license:apache-2.0",
+    "6-bit",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "6ae07ee33863ab07d86c0486",
+   "id": "draganjankovic1975/Huihui-Qwen3-VL-32B-Instruct-abliterated-AWQ",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "68f8f1ac370c79e9594352f8",
+      "id": "huihui-ai/Huihui-Qwen3-VL-32B-Instruct-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-11-05T18:06:16.000Z",
+   "likes": 0,
+   "config": {
+    "model_type": "qwen3_vl",
+    "architectures": [
+     "Qwen3VLForConditionalGeneration"
+    ]
+   },
+   "downloads": 72,
+   "safetensors": {
+    "total": 6296265840
+   },
+   "tags": [
+    "safetensors",
+    "qwen3_vl",
+    "awq",
+    "quantized",
+    "qwen3-vl",
+    "abliterated",
+    "uncensored",
+    "vision-language",
+    "not-for-all-audiences",
+    "image-text-to-text",
+    "conversational",
+    "base_model:huihui-ai/Huihui-Qwen3-VL-32B-Instruct-abliterated",
+    "base_model:quantized:huihui-ai/Huihui-Qwen3-VL-32B-Instruct-abliterated",
+    "license:apache-2.0",
+    "compressed-tensors",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "682a316270c0f542f25e8e81",
+   "id": "litmudoc/Qwen3-32B-abliterated-MLX-Q8",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "681504fafb17bf4a9b06a6e5",
+      "id": "roslein/Qwen3-32B-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-05-21T13:41:52.000Z",
+   "likes": 1,
+   "config": {
+    "model_type": "qwen3",
+    "architectures": [
+     "Qwen3ForCausalLM"
+    ]
+   },
+   "downloads": 61,
+   "safetensors": {
+    "total": 32762123264
+   },
+   "tags": [
+    "mlx",
+    "safetensors",
+    "qwen3",
+    "text-generation",
+    "conversational",
+    "base_model:roslein/Qwen3-32B-abliterated",
+    "base_model:quantized:roslein/Qwen3-32B-abliterated",
+    "license:apache-2.0",
+    "8-bit",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "68f88b60616268e178ae5096",
+   "id": "prithivMLmods/Qwen3-VL-32B-Instruct-abliterated-v1",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "68f4d9f1645feb80d4568236",
+      "id": "Qwen/Qwen3-VL-32B-Instruct"
+     }
+    ]
+   },
+   "gated": "auto",
+   "lastModified": "2026-06-01T10:43:07.000Z",
+   "likes": 10,
+   "config": {
+    "model_type": "qwen3_vl",
+    "architectures": [
+     "Qwen3VLForConditionalGeneration"
+    ]
+   },
+   "downloads": 60,
+   "safetensors": {
+    "total": 33357390064
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3_vl",
+    "image-text-to-text",
+    "text-generation-inference",
+    "abliterated",
+    "v1.0",
+    "conversational",
+    "en",
+    "base_model:Qwen/Qwen3-VL-32B-Instruct",
+    "base_model:finetune:Qwen/Qwen3-VL-32B-Instruct",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "68225d5979724abf34837f29",
+   "id": "jnvdx666/Qwen3-32B-abliterated-awq",
+   "gated": false,
+   "lastModified": "2025-05-12T20:47:34.000Z",
+   "likes": 0,
+   "config": {
+    "model_type": "qwen3",
+    "architectures": [
+     "Qwen3ForCausalLM"
+    ]
+   },
+   "downloads": 50,
+   "safetensors": {
+    "total": 32762123264
+   },
+   "tags": [
+    "safetensors",
+    "qwen3",
+    "license:mit",
+    "4-bit",
+    "awq",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "6ab1548322be5fc3c18a2890",
+   "id": "pekkAi/Qwen3-VL-32B-Instruct-abliterated-NVFP4-W4A16",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "68f8f1ac370c79e9594352f8",
+      "id": "huihui-ai/Huihui-Qwen3-VL-32B-Instruct-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-09-21T17:18:34.000Z",
+   "likes": 1,
+   "config": {
+    "model_type": "qwen3_vl",
+    "architectures": [
+     "Qwen3VLForConditionalGeneration"
+    ]
+   },
+   "downloads": 37,
+   "safetensors": {
+    "total": 17754579184
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3_vl",
+    "image-text-to-text",
+    "abliterated",
+    "uncensored",
+    "nvfp4",
+    "conversational",
+    "base_model:huihui-ai/Huihui-Qwen3-VL-32B-Instruct-abliterated",
+    "base_model:quantized:huihui-ai/Huihui-Qwen3-VL-32B-Instruct-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "8-bit",
+    "modelopt",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "698007c58b0dd3ffab8ed699",
+   "id": "hardlyworking/Qwen3-32B-biprojected-norm-preserving-abliterated-Q4_K_M-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "6926272c14d6603c50ce2295",
+      "id": "vprilepskii/Qwen3-32B-biprojected-norm-preserving-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-02-02T02:13:55.000Z",
+   "likes": 0,
+   "config": {},
+   "downloads": 35,
+   "gguf": {
+    "total": 32762123264,
+    "totalFileSize": 19762145248,
+    "architecture": "qwen3"
+   },
+   "tags": [
+    "gguf",
+    "llama-cpp",
+    "gguf-my-repo",
+    "base_model:vprilepskii/Qwen3-32B-biprojected-norm-preserving-abliterated",
+    "base_model:quantized:vprilepskii/Qwen3-32B-biprojected-norm-preserving-abliterated",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "69ac01b1f44506f6b701b7a7",
+   "id": "Heouzen/Huihui-Qwen3-VL-32B-Instruct-FP8-abliterated",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "68f8f1ac370c79e9594352f8",
+      "id": "huihui-ai/Huihui-Qwen3-VL-32B-Instruct-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-03-07T11:34:59.000Z",
+   "likes": 1,
+   "config": {
+    "model_type": "qwen3_vl",
+    "architectures": [
+     "Qwen3VLForConditionalGeneration"
+    ]
+   },
+   "downloads": 35,
+   "safetensors": {
+    "total": 33357390064
+   },
+   "tags": [
+    "safetensors",
+    "qwen3_vl",
+    "qwen",
+    "vision",
+    "fp8",
+    "abliterated",
+    "image-text-to-text",
+    "conversational",
+    "base_model:huihui-ai/Huihui-Qwen3-VL-32B-Instruct-abliterated",
+    "base_model:finetune:huihui-ai/Huihui-Qwen3-VL-32B-Instruct-abliterated",
+    "license:apache-2.0",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "69a038f453e3a7a1b5eea1c5",
+   "id": "greellow343/Huihui-Qwen3-VL-32B-Thinking-abliterated-Q6_K-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "68f9a1e185ff547ff274e739",
+      "id": "huihui-ai/Huihui-Qwen3-VL-32B-Thinking-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-02-26T12:15:41.000Z",
+   "likes": 1,
+   "config": {},
+   "downloads": 33,
+   "gguf": {
+    "total": 32762123264,
+    "totalFileSize": 26883307904,
+    "architecture": "qwen3vl"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "abliterated",
+    "uncensored",
+    "llama-cpp",
+    "gguf-my-repo",
+    "image-text-to-text",
+    "base_model:huihui-ai/Huihui-Qwen3-VL-32B-Thinking-abliterated",
+    "base_model:quantized:huihui-ai/Huihui-Qwen3-VL-32B-Thinking-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6a88882cb4a8c4603996be36",
+   "id": "xCloudinfo/Qwen3-VL-32B-Abliterated-xCloud",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "68f4d9f1645feb80d4568236",
+      "id": "Qwen/Qwen3-VL-32B-Instruct"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-10-26T05:05:33.000Z",
+   "likes": 0,
+   "config": {
+    "model_type": "qwen3_vl",
+    "architectures": [
+     "Qwen3VLForConditionalGeneration"
+    ]
+   },
+   "downloads": 32,
+   "safetensors": {
+    "total": 33357390064
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3_vl",
+    "image-text-to-text",
+    "uncensored",
+    "abliterated",
+    "multimodal",
+    "vision",
+    "conversational",
+    "en",
+    "zh",
+    "base_model:Qwen/Qwen3-VL-32B-Instruct",
+    "base_model:finetune:Qwen/Qwen3-VL-32B-Instruct",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "6936dd543a1e4309e9d6a90d",
+   "id": "EloyOn/Huihui-Qwen3-VL-32B-Thinking-abliterated-Q5_0-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "68f9a1e185ff547ff274e739",
+      "id": "huihui-ai/Huihui-Qwen3-VL-32B-Thinking-abliterated"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-12-08T14:18:18.000Z",
+   "likes": 0,
+   "config": {},
+   "downloads": 31,
+   "gguf": {
+    "total": 32762123264,
+    "totalFileSize": 22635494784,
+    "architecture": "qwen3vl"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "abliterated",
+    "uncensored",
+    "llama-cpp",
+    "gguf-my-repo",
+    "image-text-to-text",
+    "base_model:huihui-ai/Huihui-Qwen3-VL-32B-Thinking-abliterated",
+    "base_model:quantized:huihui-ai/Huihui-Qwen3-VL-32B-Thinking-abliterated",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "691560895c763f2240bb3666",
+   "id": "ikarius/Qwen3-32B-Abliterated-NF4",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "680daa1b62e834e6fd9fdbdf",
+      "id": "Qwen/Qwen3-32B"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-12-18T01:13:22.000Z",
+   "likes": 1,
+   "config": {
+    "model_type": "qwen3",
+    "architectures": [
+     "Qwen3ForCausalLM"
+    ]
+   },
+   "downloads": 26,
+   "safetensors": {
+    "total": 32762123264
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3",
+    "text-generation",
+    "qwen",
+    "abliteration",
+    "uncensored",
+    "nf4",
+    "quantized",
+    "32b",
+    "neuroforge",
+    "conversational",
+    "en",
+    "base_model:Qwen/Qwen3-32B",
+    "base_model:quantized:Qwen/Qwen3-32B",
+    "license:apache-2.0",
+    "text-generation-inference",
+    "endpoints_compatible",
+    "4-bit",
+    "bitsandbytes",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "6a233fd5bddb7b05530bbcea",
+   "id": "gregfrank/Qwen3-32B-ULRE-abliterated",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "680daa1b62e834e6fd9fdbdf",
+      "id": "Qwen/Qwen3-32B"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-06-05T21:30:40.000Z",
+   "likes": 0,
+   "config": {
+    "model_type": "qwen3",
+    "architectures": [
+     "Qwen3ForCausalLM"
+    ]
+   },
+   "downloads": 22,
+   "safetensors": {
+    "total": 32762450944
+   },
+   "tags": [
+    "mlx",
+    "safetensors",
+    "qwen3",
+    "abliterated",
+    "uncensored",
+    "ulre",
+    "text-generation",
+    "conversational",
+    "en",
+    "base_model:Qwen/Qwen3-32B",
+    "base_model:quantized:Qwen/Qwen3-32B",
+    "license:apache-2.0",
+    "4-bit",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "685ee6acdfd2a5110b4840da",
+   "id": "nm-testing/Qwen3-32B-abliterated-awq-asym",
+   "gated": false,
+   "lastModified": "2025-06-27T18:46:16.000Z",
+   "likes": 0,
+   "config": {
+    "model_type": "qwen3",
+    "architectures": [
+     "Qwen3ForCausalLM"
+    ]
+   },
+   "downloads": 15,
+   "safetensors": {
+    "total": 33249712000
+   },
+   "tags": [
+    "safetensors",
+    "qwen3",
+    "compressed-tensors",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "69376e017d4fa6dda792464a",
+   "id": "bylukeio/Huihui-Qwen3-VL-32B-Thinking-abliterated-exl3-7.0bpw",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "68f4dbcef80f98b8e573fab7",
+      "id": "Qwen/Qwen3-VL-32B-Thinking"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-12-09T01:15:39.000Z",
+   "likes": 1,
+   "config": {
+    "model_type": "qwen3_vl",
+    "architectures": [
+     "Qwen3VLForConditionalGeneration"
+    ]
+   },
+   "downloads": 13,
+   "safetensors": {
+    "total": 15326578288
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3_vl",
+    "image-text-to-text",
+    "abliterated",
+    "uncensored",
+    "conversational",
+    "base_model:Qwen/Qwen3-VL-32B-Thinking",
+    "base_model:quantized:Qwen/Qwen3-VL-32B-Thinking",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "7-bit",
+    "exl3",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "6a43d3e2509735229b5979da",
+   "id": "Bluerosesbutterfly/Huihui-Qwen3-VL-32B-Thinking-abliterated",
+   "gated": false,
+   "lastModified": "2026-06-30T14:41:49.000Z",
+   "likes": 0,
+   "config": {},
+   "downloads": 13,
+   "gguf": {
+    "total": 32762123264,
+    "totalFileSize": 19762151168,
+    "architecture": "qwen3vl"
+   },
+   "tags": [
+    "gguf",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "697dfec34d8ac5ee53e6c2c0",
+   "id": "ifire/ifire-Qwen3-VL-32B-Instruct-abliterated",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "68f4d9f1645feb80d4568236",
+      "id": "Qwen/Qwen3-VL-32B-Instruct"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-12-15T07:46:21.000Z",
+   "likes": 0,
+   "config": {
+    "model_type": "qwen3_vl",
+    "architectures": [
+     "Qwen3VLForConditionalGeneration"
+    ]
+   },
+   "downloads": 12,
+   "safetensors": {
+    "total": 33357390064
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3_vl",
+    "image-text-to-text",
+    "abliterated",
+    "uncensored",
+    "conversational",
+    "base_model:Qwen/Qwen3-VL-32B-Instruct",
+    "base_model:finetune:Qwen/Qwen3-VL-32B-Instruct",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "69ff5f6ed5e6286a7d3e796b",
+   "id": "gsting/Qwen3-VL-32B-Instruct-abliterated",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "68f4d9f1645feb80d4568236",
+      "id": "Qwen/Qwen3-VL-32B-Instruct"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-05-09T16:23:11.000Z",
+   "likes": 0,
+   "config": {
+    "model_type": "qwen3_vl",
+    "architectures": [
+     "Qwen3VLForConditionalGeneration"
+    ]
+   },
+   "downloads": 11,
+   "safetensors": {
+    "total": 33357390064
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3_vl",
+    "image-text-to-text",
+    "abliterated",
+    "uncensored",
+    "conversational",
+    "base_model:Qwen/Qwen3-VL-32B-Instruct",
+    "base_model:finetune:Qwen/Qwen3-VL-32B-Instruct",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "685db1aa7e4a3810db6ede04",
+   "id": "noneUsername/Qwen3-32B-abliterated-llm-compressor-AWQ",
+   "gated": false,
+   "lastModified": "2025-06-26T21:09:01.000Z",
+   "likes": 0,
+   "config": {
+    "model_type": "qwen3",
+    "architectures": [
+     "Qwen3ForCausalLM"
+    ]
+   },
+   "downloads": 10,
+   "safetensors": {
+    "total": 33249712000
+   },
+   "tags": [
+    "safetensors",
+    "qwen3",
+    "compressed-tensors",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "68f0ac3d5d4396d14bb03db3",
+   "id": "bylukeio/Qwen3-32B-abliterated-exl3-6.0bpw",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "680daa1b62e834e6fd9fdbdf",
+      "id": "Qwen/Qwen3-32B"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-10-16T09:04:40.000Z",
+   "likes": 0,
+   "config": {
+    "model_type": "qwen3",
+    "architectures": [
+     "Qwen3ForCausalLM"
+    ]
+   },
+   "downloads": 10,
+   "safetensors": {
+    "total": 12780960128
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3",
+    "text-generation",
+    "chat",
+    "abliterated",
+    "uncensored",
+    "conversational",
+    "base_model:Qwen/Qwen3-32B",
+    "base_model:quantized:Qwen/Qwen3-32B",
+    "license:apache-2.0",
+    "text-generation-inference",
+    "endpoints_compatible",
+    "6-bit",
+    "exl3",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "698ccb3dfb8598ab2dfc5ccd",
+   "id": "frfrfszferse/Qwen3-32B-abliterated-GPTQ-4bit",
+   "gated": false,
+   "lastModified": "2026-02-11T18:34:15.000Z",
+   "likes": 0,
+   "config": {
+    "model_type": "qwen3",
+    "architectures": [
+     "Qwen3ForCausalLM"
+    ]
+   },
+   "downloads": 9,
+   "safetensors": {
+    "total": 1556501504
+   },
+   "tags": [
+    "safetensors",
+    "qwen3",
+    "4-bit",
+    "gptq",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "6862e8a8ea37597a089e41b8",
+   "id": "nm-testing/Qwen3-32B-abliterated-awq-asym-mse",
+   "gated": false,
+   "lastModified": "2025-06-30T19:43:34.000Z",
+   "likes": 0,
+   "config": {
+    "model_type": "qwen3",
+    "architectures": [
+     "Qwen3ForCausalLM"
+    ]
+   },
+   "downloads": 8,
+   "safetensors": {
+    "total": 33249712000
+   },
+   "tags": [
+    "safetensors",
+    "qwen3",
+    "compressed-tensors",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "6a43fb4bf64517037497caea",
+   "id": "HaseebAsif/Qwen3-32B-Abliterated",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "680daa1b62e834e6fd9fdbdf",
+      "id": "Qwen/Qwen3-32B"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-06-30T17:27:42.000Z",
+   "likes": 0,
+   "config": {
+    "model_type": "qwen3",
+    "architectures": [
+     "Qwen3ForCausalLM"
+    ]
+   },
+   "downloads": 7,
+   "safetensors": {
+    "total": 32762123264
+   },
+   "tags": [
+    "safetensors",
+    "qwen3",
+    "abliteration",
+    "refusal-direction",
+    "uncensored",
+    "research",
+    "en",
+    "arxiv:2406.11717",
+    "base_model:Qwen/Qwen3-32B",
+    "base_model:finetune:Qwen/Qwen3-32B",
+    "license:apache-2.0",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "68f0acbd48cfeadad7523f8d",
+   "id": "bylukeio/Qwen3-32B-abliterated-exl3-8.0bpw",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "680daa1b62e834e6fd9fdbdf",
+      "id": "Qwen/Qwen3-32B"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-10-16T09:58:24.000Z",
+   "likes": 0,
+   "config": {
+    "model_type": "qwen3",
+    "architectures": [
+     "Qwen3ForCausalLM"
+    ]
+   },
+   "downloads": 6,
+   "safetensors": {
+    "total": 16681662848
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3",
+    "text-generation",
+    "chat",
+    "abliterated",
+    "uncensored",
+    "conversational",
+    "base_model:Qwen/Qwen3-32B",
+    "base_model:quantized:Qwen/Qwen3-32B",
+    "license:apache-2.0",
+    "text-generation-inference",
+    "endpoints_compatible",
+    "8-bit",
+    "exl3",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "6926272c14d6603c50ce2295",
+   "id": "vprilepskii/Qwen3-32B-biprojected-norm-preserving-abliterated",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "680daa1b62e834e6fd9fdbdf",
+      "id": "Qwen/Qwen3-32B"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2025-11-25T22:07:02.000Z",
+   "likes": 0,
+   "config": {
+    "model_type": "qwen3",
+    "architectures": [
+     "Qwen3ForCausalLM"
+    ]
+   },
+   "downloads": 6,
+   "safetensors": {
+    "total": 32762123264
+   },
+   "tags": [
+    "safetensors",
+    "qwen3",
+    "base_model:Qwen/Qwen3-32B",
+    "base_model:finetune:Qwen/Qwen3-32B",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "682b3997211463c80d124ea7",
+   "id": "mlx-community/Qwen3-32B-abliterated-4bit",
+   "gated": false,
+   "lastModified": "2025-05-19T14:00:55.000Z",
+   "likes": 3,
+   "config": {},
+   "downloads": 0,
+   "tags": [
+    "region:us"
+   ]
+  },
+  {
+   "_id": "68f88c7db93f2cd0ccf988b2",
+   "id": "prithivMLmods/Qwen3-VL-32B-Thinking-abliterated-v1",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "68f4dbcef80f98b8e573fab7",
+      "id": "Qwen/Qwen3-VL-32B-Thinking"
+     }
+    ]
+   },
+   "gated": "auto",
+   "lastModified": "2026-06-01T10:51:48.000Z",
+   "likes": 8,
+   "config": {
+    "model_type": "qwen3_vl",
+    "architectures": [
+     "Qwen3VLForConditionalGeneration"
+    ]
+   },
+   "downloads": 0,
+   "safetensors": {
+    "total": 33357390064
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3_vl",
+    "image-text-to-text",
+    "text-generation-inference",
+    "abliterated",
+    "v1.0",
+    "conversational",
+    "en",
+    "base_model:Qwen/Qwen3-VL-32B-Thinking",
+    "base_model:finetune:Qwen/Qwen3-VL-32B-Thinking",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "697dfce32e5ae66a3d998a64",
+   "id": "ifire/ifire-Qwen3-VL-32B-Instruct-abliterated-ungood-slop",
+   "gated": false,
+   "lastModified": "2026-01-31T13:00:19.000Z",
+   "likes": 0,
+   "config": {},
+   "downloads": 0,
+   "tags": [
+    "region:us"
+   ]
+  }
+ ]
+}

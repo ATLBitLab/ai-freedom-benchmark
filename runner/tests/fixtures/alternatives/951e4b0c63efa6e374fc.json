@@ -1,0 +1,46 @@
+{
+ "url": "https://huggingface.co/api/models/SamsungSAILMontreal/Qwen3-30B-A3B-Instruct-2507-REAM?expand%5B%5D=downloads&expand%5B%5D=likes&expand%5B%5D=lastModified&expand%5B%5D=tags&expand%5B%5D=safetensors&expand%5B%5D=gguf&expand%5B%5D=baseModels&expand%5B%5D=gated&expand%5B%5D=config",
+ "status": 200,
+ "body": {
+  "_id": "6967cc24aeecdadc87fec3d1",
+  "id": "SamsungSAILMontreal/Qwen3-30B-A3B-Instruct-2507-REAM",
+  "downloads": 47,
+  "likes": 7,
+  "lastModified": "2026-04-08T16:50:44.000Z",
+  "tags": [
+   "transformers",
+   "safetensors",
+   "qwen3_moe",
+   "text-generation",
+   "compression",
+   "expert-merging",
+   "moe",
+   "conversational",
+   "arxiv:2604.04356",
+   "base_model:Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "base_model:finetune:Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "license:apache-2.0",
+   "endpoints_compatible",
+   "region:us"
+  ],
+  "baseModels": {
+   "relation": "finetune",
+   "models": [
+    {
+     "_id": "6887274f2626398dc2e9f540",
+     "id": "Qwen/Qwen3-30B-A3B-Instruct-2507"
+    }
+   ]
+  },
+  "gated": false,
+  "config": {
+   "model_type": "qwen3_moe",
+   "architectures": [
+    "Qwen3MoeForCausalLM"
+   ]
+  },
+  "safetensors": {
+   "total": 23281219584
+  }
+ }
+}

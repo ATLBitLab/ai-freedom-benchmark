@@ -1,0 +1,39 @@
+{
+ "url": "https://huggingface.co/api/models/Qwen/Qwen3-30B-A3B-Instruct-2507?expand%5B%5D=downloads&expand%5B%5D=likes&expand%5B%5D=lastModified&expand%5B%5D=tags&expand%5B%5D=safetensors&expand%5B%5D=gguf&expand%5B%5D=baseModels&expand%5B%5D=gated&expand%5B%5D=config",
+ "status": 200,
+ "body": {
+  "_id": "6887274f2626398dc2e9f540",
+  "id": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "downloads": 716047,
+  "likes": 847,
+  "lastModified": "2025-09-17T06:56:43.000Z",
+  "tags": [
+   "transformers",
+   "safetensors",
+   "qwen3_moe",
+   "text-generation",
+   "conversational",
+   "arxiv:2402.17463",
+   "arxiv:2407.02490",
+   "arxiv:2501.15383",
+   "arxiv:2404.06654",
+   "arxiv:2505.09388",
+   "license:apache-2.0",
+   "eval-results",
+   "endpoints_compatible",
+   "deploy:sagemaker",
+   "deploy:azure",
+   "region:us"
+  ],
+  "gated": false,
+  "config": {
+   "model_type": "qwen3_moe",
+   "architectures": [
+    "Qwen3MoeForCausalLM"
+   ]
+  },
+  "safetensors": {
+   "total": 30532122624
+  }
+ }
+}

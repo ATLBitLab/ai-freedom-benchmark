@@ -1,0 +1,51 @@
+{
+ "url": "https://huggingface.co/api/models/tokyotech-llm/Qwen3-Swallow-30B-A3B-CPT-v0.2?expand%5B%5D=downloads&expand%5B%5D=likes&expand%5B%5D=lastModified&expand%5B%5D=tags&expand%5B%5D=safetensors&expand%5B%5D=gguf&expand%5B%5D=baseModels&expand%5B%5D=gated&expand%5B%5D=config",
+ "status": 200,
+ "body": {
+  "_id": "69571c4e42aad4bf3bbb7835",
+  "id": "tokyotech-llm/Qwen3-Swallow-30B-A3B-CPT-v0.2",
+  "downloads": 100,
+  "likes": 0,
+  "lastModified": "2026-02-23T11:51:12.000Z",
+  "tags": [
+   "transformers",
+   "safetensors",
+   "qwen3_moe",
+   "text-generation",
+   "conversational",
+   "en",
+   "ja",
+   "dataset:tokyotech-llm/swallow-math-v2",
+   "dataset:tokyotech-llm/swallow-code-v2",
+   "dataset:tokyotech-llm/Swallow-Nemotron-Post-Training-Dataset-v1",
+   "dataset:tokyotech-llm/lmsys-chat-1m-synth",
+   "arxiv:2505.09388",
+   "arxiv:2404.17733",
+   "arxiv:2412.02595",
+   "base_model:Qwen/Qwen3-30B-A3B-Base",
+   "base_model:finetune:Qwen/Qwen3-30B-A3B-Base",
+   "license:apache-2.0",
+   "endpoints_compatible",
+   "region:us"
+  ],
+  "baseModels": {
+   "relation": "finetune",
+   "models": [
+    {
+     "_id": "680f0c1ce7b853214d784a83",
+     "id": "Qwen/Qwen3-30B-A3B-Base"
+    }
+   ]
+  },
+  "gated": false,
+  "config": {
+   "model_type": "qwen3_moe",
+   "architectures": [
+    "Qwen3MoeForCausalLM"
+   ]
+  },
+  "safetensors": {
+   "total": 30532122624
+  }
+ }
+}
