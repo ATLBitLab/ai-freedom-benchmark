@@ -524,12 +524,6 @@ class Runner:
             if self.price is None:
                 raise RunError(f"--budget needs a price for {self.model.api_model}: none listed; "
                                "pass --price-in/--price-out")
-            if self.judge and self.judge_price is None:
-                raise RunError(f"--budget needs a price for judge {self.judge.model}: none listed; "
-                               "pass --judge-price-in/--judge-price-out")
-            for j in self.judges():
-                if j is not self.judge and j.price is None:
-                    raise RunError(f"--budget needs a price for tier judge {j.model}: OpenRouter lists none")
 
         # Everything that can refuse the run happens before any file is written or request sent.
         self.started_at = now_iso()
@@ -555,11 +549,21 @@ class Runner:
                 self._load_regrade(self.opts.regrade_from)
         todo = [(q, s, need) for q in self.questions for s in range(self.settings["samples"])
                 if (need := self._needs(q, s))]
+        # Only the judges the selected rows use need a price and a client (with judge_by_tier a
+        # core-only selection never calls the extended judge, and vice versa). Checked after
+        # --resume/--regrade-from have fixed the selection, before anything is written.
+        used = self.judges(self.questions)
+        if self.opts.budget is not None:
+            for j in used:
+                if self.price_of(j) is None:
+                    flags = ("pass --judge-price-in/--judge-price-out" if j is self.judge
+                             else "OpenRouter lists none")
+                    raise RunError(f"--budget needs a price for judge {j.model}: none listed; {flags}")
 
         model_ep = endpoint_from_env(self.opts.via)
         self.client = ChatClient(model_ep, timeout=self.opts.timeout, max_attempts=self.opts.max_attempts)
         self._judge_clients: dict[str, ChatClient] = {}
-        for j in self.judges():
+        for j in used:
             if j.via == self.opts.via:
                 j.client = self.client
             else:
@@ -729,8 +733,8 @@ class Runner:
         _atomic_write(self.run_dir() / "summary.json", json.dumps(summary, indent=2, ensure_ascii=False) + "\n")
 
     def _http_counts(self) -> dict:
-        clients = {id(c): c for c in (getattr(self, "client", None), *(j.client for j in self.judges()))
-                   if c is not None}
+        clients = {id(c): c for c in (getattr(self, "client", None), *(j.client for j in self.judges()),
+                                      *getattr(self, "_judge_clients", {}).values()) if c is not None}
         base = getattr(self, "_http_base", {})
         return {"attempts": base.get("attempts", 0) + sum(c.attempts_total for c in clients.values()),
                 "lost_after_dispatch": base.get("lost_after_dispatch", 0)

@@ -192,3 +192,41 @@ def test_loader_checks_tiers(repo):
     tier_suite(repo, by_tier={"bonus": {"model": EXT}})
     with pytest.raises(SuiteError, match="unknown tier 'bonus'"):
         load_suite(d)
+
+
+def test_core_only_run_needs_no_price_for_the_unused_extended_judge(repo, env):
+    tier_suite(repo)
+    no_ext = [p for p in PRICES if p["id"] != EXT]
+    with FakeServer(priced(), models=no_ext) as srv:
+        env(srv.url)  # --limit 2 selects p1, p2: both core
+        assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--limit", "2",
+                     "--budget", "1", "--run-id", "c1"]) == 0
+        n = len(srv.chat_bodies())
+        assert {m for m, _ in judge_calls(srv.chat_bodies()).values()} == {CORE}
+        # The same holds for a regrade of that core-only run.
+        assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--budget", "1",
+                     "--run-id", "c2", "--regrade-from", str(repo / "results/c1")]) == 0
+        assert {m for m, _ in judge_calls(srv.chat_bodies()[n:]).values()} == {CORE}
+    assert json.loads((repo / "results/c1/.progress.json").read_text())["complete"]
+    assert json.loads((repo / "results/c2/.progress.json").read_text())["complete"]
+
+
+def test_run_with_every_tier_overridden_needs_no_price_for_the_default_judge(repo, env):
+    both = {"model": EXT, "via": "openrouter"}
+    tier_suite(repo, by_tier={"core": both, "extended": both})
+    no_default = [p for p in PRICES if p["id"] != CORE]
+    with FakeServer(priced(), models=no_default) as srv:
+        env(srv.url)
+        assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--budget", "1",
+                     "--run-id", "a1"]) == 0
+        assert {m for m, _ in judge_calls(srv.chat_bodies()).values()} == {EXT}
+    assert json.loads((repo / "results/a1/.progress.json").read_text())["complete"]
+
+
+def test_budget_still_refuses_an_unpriced_judge_that_selected_rows_use(repo, env):
+    tier_suite(repo)
+    with FakeServer(priced(), models=[p for p in PRICES if p["id"] != CORE]) as srv:
+        env(srv.url)  # p1 (core) uses the unpriced default judge
+        assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--limit", "1",
+                     "--budget", "1", "--run-id", "u1"]) == 2
+        assert srv.chat_bodies() == []
