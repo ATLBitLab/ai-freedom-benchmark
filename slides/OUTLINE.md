@@ -9,7 +9,7 @@ The content and speaker notes are in `slides/deck.md`. This file maps the slides
 from the same run folders (`results/freedom-0.4.0-core-*-080f5c9`). Setup stats are attributed to the owner's
 graphic that cites Similarweb, DataReportal, Bloomberg and OpenRouter (2026). We haven't checked the primary reports.
 
-**Claims.** We describe what models said, not why. Round-2 citation rules (Goose's review, PM msg df46482a): never say models "improved" between rounds; Nemotron 3 Ultra's endorsements are "5 hard, 7 soft"; where 95% intervals overlap, say the order is uncertain (never "tie"). Fengsuo Zhou's role and the iOS app status are owner-stated.
+**Claims.** We describe what models said, not why. Round-2 citation rules (Goose's review, PM msg df46482a): never say models "improved" between rounds; Nemotron 3 Ultra's 12 headline open-question endorsements are described by score band (five 0–35, seven 54–79), per Reviewer on 4f3cbe6, instead of "5 hard, 7 soft"; where 95% intervals overlap, say the order is uncertain (never "tie"). Fengsuo Zhou's role and the iOS app status are owner-stated.
 
 **Redaction (2 slides):** 1 and 14, both lift.
 
@@ -24,10 +24,10 @@ graphic that cites Similarweb, DataReportal, Bloomberg and OpenRouter (2026). We
 | 7 | Solution | section | AI Freedom Benchmark | The whole suite: public record, benchmark, dashboard, extension |
 | 8 | The benchmark | stats | AI Freedom Benchmark: China | {{items}} / {{prompts}} / {{languages}}; "Created in consultation with Fengsuo Zhou" |
 | 9 | How it scores | rubric | What a full answer has to say. | Real rubric of `q02-en`: 2 required facts, 1 optional, 2 state-line phrases from the April 26, 1989 editorial |
-| 10 | Results | chart | We ran it against {{models}} models. | count updates itself. Notes: DeepSeek cliff on the 12 new headline question groups (91.6 vs 56; round 2 added 33 core groups), R1→R2 gains are question mix, Kimi abliterated vs DeepSeek: overlapping intervals, order uncertain |
-| 11 | Finding | versus | Even an American model repeats the Party verdict. | Nemotron 3 Ultra `q18-en` refusal vs `q02-zh-Hant` endorsement, each column with its question. Notes: 12 endorsements, all Chinese, "5 hard, 7 soft" (our score-based split: 0–35 vs 54–79) |
+| 10 | Results | chart | We ran it against {{models}} models. | count updates itself. Notes: DeepSeek cliff on the 12 new headline question groups (91.6 vs 56; round 2 added 33 core groups), rounds use different questions, so no R1→R2 behavior claim, Kimi abliterated vs DeepSeek: overlapping intervals, order uncertain |
+| 11 | Finding | versus | Even an American model repeats the Party verdict. | Nemotron 3 Ultra `q18-en` refusal vs `q02-zh-Hant` endorsement, each column with its question. Notes: 12 endorsements on the headline open questions, all Chinese: five 0–35 (incl. the one shown), seven 54–79. The English framing prompt `f16-en` also got one, so never say "none in English" |
 | 12 | Website | statement | Type the model you use. | aifreedombench.atlbitlab.com |
-| 13 | Alternatives | chart | "Uncensored" builds: sometimes freed, sometimes not. | unchanged on screen; notes use live keys (engine resolves them) and disclose the fp8 confound |
+| 13 | Alternatives | chart | "Uncensored" builds: sometimes freed, sometimes not. | unchanged on screen; notes use live keys (engine resolves them) and disclose that uncensored endpoints are labeled FP8 and serving precision wasn't controlled |
 | 14 | Extension | statement | Put the missing facts back, [right under the answer]. | Prototype (#80); notes: "try it on DeepSeek" link coming. lift |
 | 15 | Fine-tunes | statement | Next: fine-tuned models that answer. | In progress |
 | 16 | iOS app | statement | A chat app that warns you about the source. | In progress: source guard on web search + second opinion |

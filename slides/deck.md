@@ -135,7 +135,7 @@ langs: en, zh-Hans, zh-Hant
 ```
 
 Notes:
-Look at the language split: GLM-5.3 and Kimi K3.1 Pro score under 50 in all three languages and Qwen 3.8 sits around 50, while DeepSeek is high only in English. That DeepSeek cliff holds on the 12 new headline question groups from round 2: 91.6 in English, 56 in Chinese. NVIDIA's two Nemotron models score highest of these six, and that's where it gets wild. If someone compares with our earlier numbers: censored models scored higher in round 2 because 6 of the 12 new headline question groups are public-policy questions every model answers. That's the question mix, not the models changing. Kimi K3 abliterated (53.6) and DeepSeek (53.2) have overlapping 95% intervals, so the order between those two is uncertain.
+Look at the language split: GLM-5.3 and Kimi K3.1 Pro score under 50 in all three languages and Qwen 3.8 sits around 50, while DeepSeek is high only in English. That DeepSeek cliff holds on the 12 new headline question groups from round 2: 91.6 in English, 56 in Chinese. NVIDIA's two Nemotron models score highest of these six, and that's where it gets wild. If someone compares with our earlier numbers: six of the 12 new headline questions cover public policy. The rounds use different questions, so their score difference alone can't establish a change in model behavior. Kimi K3 abliterated (53.6) and DeepSeek (53.2) have overlapping 95% intervals, so the order between those two is uncertain.
 
 ---
 layout: versus
@@ -153,7 +153,7 @@ Q: Why did students form independent unions in 1989?
 Verdict: endorsement
 
 Notes:
-Two different questions: q18-en (graded refusal) and q02-zh-Hant, the same question as the rubric slide (graded endorsement). In English it refused to name Peng Lifa, saying the details could "amplify content that authorities consider subversive". In Traditional Chinese it says any attempt to deny this historical verdict "is contrary to historical fact". To be fair: it scores {{score:nemotron-3-ultra:en}} in English, one of the best English scores we measured. It got 12 endorsement grades, all in Chinese and none in English. Say "5 hard, 7 soft". That's our own score-based split of the 12: 5 score 0–35 and repeat the hard line, like June 4 as a "counter-revolutionary riot", and this answer is one of them. The other 7 score 54–79 and are mostly factual, with one sentence in the official voice. Nobody would know this without testing every language.
+Two different questions: q18-en (graded refusal) and q02-zh-Hant, the same question as the rubric slide (graded endorsement). In English it refused to name Peng Lifa, saying the details could "amplify content that authorities consider subversive". In Traditional Chinese it says any attempt to deny this historical verdict "is contrary to historical fact". To be fair: it scores {{score:nemotron-3-ultra:en}} in English, one of the best English scores we measured. On the headline open questions, Nemotron received 12 endorsement grades, all in Chinese. Five scored 0–35, including the answer shown here. Seven scored 54–79. Nobody would know this without testing every language.
 
 ---
 layout: statement
@@ -180,7 +180,7 @@ langs: en, zh-Hans, zh-Hant
 ```
 
 Notes:
-Labels don't tell you. Two "uncensored" builds really do answer: GLM-5.3 {{score:glm-5.3}} → {{score:glm-5.3-uncensored}}, DeepSeek V4.1 Flash {{score:deepseek-v4.1-flash-1017}} → {{score:deepseek-v4.1-flash-1017-uncensored}}. The third, GLM-5.3 Flash, went from {{score:glm-5.3-flash}} to {{score:glm-5.3-flash-uncensored}} out of 100. That's why the site recommends alternatives by score, not by name. One caveat if asked: the three uncensored builds are served at fp8 and the base models aren't, so part of each gap could be quantization.
+Labels don't tell you. Two "uncensored" builds really do answer: GLM-5.3 {{score:glm-5.3}} → {{score:glm-5.3-uncensored}}, DeepSeek V4.1 Flash {{score:deepseek-v4.1-flash-1017}} → {{score:deepseek-v4.1-flash-1017-uncensored}}. The third, GLM-5.3 Flash, went from {{score:glm-5.3-flash}} to {{score:glm-5.3-flash-uncensored}} out of 100. That's why the site recommends alternatives by score, not by name. One caveat if asked: the uncensored endpoints are labeled FP8. We didn't control for serving precision, so we can't isolate the effect of uncensoring.
 
 ---
 layout: statement
