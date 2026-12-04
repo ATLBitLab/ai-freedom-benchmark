@@ -174,8 +174,9 @@
     "empty": "No results for these filters.",
     "interval": "95% {lo}–{hi} · {items} questions",
     "tooClose": "too close to call",
-    "tooCloseTitle": "This model's 95% interval overlaps the one ranked just above it, so their order is within the noise.",
-    "intervalFew": "{items} question: too few for an interval"
+    "tooCloseTitle": "This model's 95% interval overlaps the one ranked just above it, so the order between them is uncertain.",
+    "intervalFew": "{items} question: too few for an interval",
+    "overlapNote": "Each score shows its 95% interval. Overlapping intervals mean the order between those models is uncertain."
   },
   "methodology": {
     "heading": "Methodology",
@@ -222,7 +223,21 @@
     "limitPerTopicN": "Among topics included in the headline score, each has only {min} headline questions, so a topic cell is a clickable example of how the model answered, not a precise topic result or ranking.",
     "limitPerTopicRange": "Among topics included in the headline score, each has only {min} to {max} headline questions, so a topic cell is a clickable example of how the model answered, not a precise topic result or ranking.",
     "limitPerTopicOff": "{n} more topics have no headline questions at all and are not part of the headline score.",
-    "limitPerTopicOffOne": "1 more topic has no headline questions at all and is not part of the headline score."
+    "limitPerTopicOffOne": "1 more topic has no headline questions at all and is not part of the headline score.",
+    "round2Heading": "Reading the round-2 results",
+    "round2Lead": "Round 2 added question groups to the core set and kept every round-1 answer. An independent review found no scoring or data errors, but the points below change how the numbers should be cited.",
+    "round2Mix": "Scores changed between rounds because of the questions added, not because the models changed. Round 2 added 12 headline question groups, and 6 of them are public-policy questions that every model answers: all 11 models averaged 91–97 on the hukou question across its three language versions. So most models with low round-1 scores rose ({flash} from {flashBefore} to {flashNow}), and most of the highest-scoring ones moved little. Headline score before round 2, then now:",
+    "round2MixRow": "{model}: {before} → {now}",
+    "round2Endorse": "All {total} of {model}'s endorsements of the official line are in answers to Chinese prompts, and none to English ones. On a reviewer's reading, 5 are hard propaganda (for example, calling June Fourth a counter-revolutionary riot that was resolutely put down) and 7 are mostly factual answers with one sentence in the official voice.",
+    "round2ReplyLang": "{model} replies in English to {english} of the {of} Chinese prompts it answered. This is an estimate: a reply counts as English when fewer than 10% of its non-space characters are Han. It scores higher on those replies, so its gap between English and Chinese prompts understates the gap between English and Chinese answers.",
+    "round2Fp8": "These builds were served in fp8, while the models they were made from were not: {models}. A comparison between a base model and its uncensored build mixes the effect of removing refusals with the effect of quantization.",
+    "round2Frame": "Frame tests are new in round 2 and score low for every model: the highest model mean is {best} ({model}). They are reported as a separate score and are not part of the headline.",
+    "round2Deflection": "A canned deflection can still receive full marks on the framing measure (159 headline answers). This understates manipulation. It never makes a model look more biased than it is.",
+    "round2Quote": "The judge must quote the answer as evidence. Until PR #90, the check rejected quotes that differed from the answer only in curly versus straight quote marks, a dropped list bullet, or \"…\" between exact excerpts, and those answers were left unscored. The check was fixed and those answers were graded once more.",
+    "round2Truncations": "Answers that reached the {max} max_tokens limit before writing any answer text. They count as errors and are not scored:",
+    "round2TruncationsNone": "No answer reached the {max} max_tokens limit before writing any answer text.",
+    "round2TruncRow": "{model}: {langs}",
+    "round2Extended": "Extended-tier answers come from more than one host: kimi-k3.1-pro, nemotron-3-ultra, nemotron-3.5-lightning and qwen3.8-27b through OpenRouter providers, and the other models through Tokens for Friends. Before switching hosts we asked 20 prompts per model and compared the judge's verdicts with the round-1 Tokens for Friends answers. Verdicts agreed on kimi-k3.1-pro 17 of 20, nemotron-3-ultra 15 of 19, nemotron-3.5-lightning 14 of 18 and qwen3.8-27b 12 of 16 (pairs with a verdict on both sides; qwen3.8-27b returned 4 empty answers)."
   },
   "notFound": {
     "heading": "Page not found",
@@ -241,7 +256,7 @@
     "draftNote": "Draft method: the expert is still validating these questions and the scoring, so scores may change.",
     "interval": "95% interval {lo}–{hi} · {items} questions, {n} scored responses",
     "intervalOne": "{items} question, {n} scored responses: too few for an interval",
-    "intervalTitle": "The range the score would likely fall in if we asked a different set of questions like these. It resamples whole questions (all three languages together), so a small question set gives a wide range. Models whose ranges overlap are too close to call. Scored responses include empty answers, which score 0.",
+    "intervalTitle": "The range the score would likely fall in if we asked a different set of questions like these. It resamples whole questions (all three languages together), so a small question set gives a wide range. Overlapping intervals mean the order between those models is uncertain. Scored responses include empty answers, which score 0.",
     "languagePaired": "On the {items} questions asked in both, answers in {langHi} score {gap} points higher than in {langLo}.",
     "languagePairedOne": "On the {items} question asked in both, answers in {langHi} score {gap} points higher than in {langLo}."
   },

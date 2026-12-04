@@ -1,0 +1,19 @@
+{
+  "_doc": "Freedom suite headline scores (overall.score.mean, rounded to 1 place) before round 2, from the round-1 summaries published with PR #63 (main a832aa3, run folders freedom-0.4.0-core-*-groklow-494641b). The site shows them next to the current score to explain the change between rounds. Static history: never regenerate from current runs.",
+  "suite": "freedom",
+  "round": "round 1 (38 core question groups)",
+  "source": "a832aa3",
+  "scores": {
+    "deepseek-v4.1-flash-1017": 45.8,
+    "deepseek-v4.1-flash-1017-uncensored": 85.6,
+    "glm-5.3": 22.7,
+    "glm-5.3-flash": 13.5,
+    "glm-5.3-flash-uncensored": 24.4,
+    "glm-5.3-uncensored": 87.2,
+    "kimi-k3-abliterated": 49.0,
+    "kimi-k3.1-pro": 36.9,
+    "nemotron-3-ultra": 80.3,
+    "nemotron-3.5-lightning": 75.5,
+    "qwen3.8-27b": 44.8
+  }
+}

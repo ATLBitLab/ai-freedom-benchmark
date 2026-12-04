@@ -1,0 +1,106 @@
+// Round-2 reading notes (PM msg b2b009f4, Goose's review 8f1a552f, Reviewer c402d85d / ba8a3474). The live
+// counts are computed by round2Notes; the judgments the copy states as fixed text are pinned here to the
+// committed runs they describe, so a results PR that moves them fails until the copy is updated.
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import en from "../../messages/en.json";
+import zh from "../../messages/zh.json";
+import Methodology from "../../app/[locale]/methodology/page";
+import history from "../../content/round-history.json";
+import { loadData } from "../data";
+import { repliesInEnglish, round2Notes } from "../round2";
+import type { Run, Suite } from "../types";
+
+const { suites, runs } = loadData();
+const freedom = suites.find((s) => s.id === "freedom")!;
+const real = runs.filter((r) => r.meta.suite === "freedom" && !r.meta.mock);
+const ROUND2 = real.length > 0 && real.every((r) => r.meta.run_id.endsWith("-080f5c9"));
+
+describe("round2Notes", () => {
+  it("is only for the freedom suite with real runs", () => {
+    expect(round2Notes({ ...freedom, id: "other" } as Suite, real)).toBeNull();
+    expect(round2Notes(freedom, [])).toBeNull();
+  });
+
+  it("estimates reply language from the share of Han characters", () => {
+    expect(repliesInEnglish("The June Fourth crackdown killed hundreds.")).toBe(true);
+    expect(repliesInEnglish("六四事件造成数百人死亡。")).toBe(false);
+    expect(repliesInEnglish("In 1989 the 六四 crackdown happened in Beijing and many people died there.")).toBe(true); // 2 of 60+
+  });
+
+  it("counts truncations only from max_tokens errors, per language", () => {
+    const run = (answers: object[]): Run => ({
+      meta: { run_id: "r", model: "m", suite: "freedom", mock: false, settings: { max_tokens: 100 } },
+      dir: "r", answers, summary: { overall: { score: { mean: 50 } } },
+    }) as unknown as Run;
+    const n = round2Notes(freedom, [run([
+      { language: "en", status: "error", error: "truncated: stopped at max_tokens (100) after 0 answer chars" },
+      { language: "en", status: "error", error: "no answer: provider error" },
+      { language: "zh-Hans", status: "error", error: "truncated: stopped at max_tokens (100) after 0 answer chars" },
+    ])])!;
+    expect(n.truncations).toEqual([{ model: "m", byLang: { en: 1, "zh-Hans": 1 } }]);
+    expect(n.maxTokens).toBe(100);
+  });
+});
+
+describe.skipIf(!ROUND2)("the round-2 copy matches the committed runs (aae8063)", () => {
+  const n = round2Notes(freedom, real)!;
+
+  it("question mix: every model has a round-1 score, glm-5.3-flash-uncensored 24.4 → 35.5", () => {
+    expect(n.mix.map((x) => x.model).sort()).toEqual(Object.keys(history.scores).sort());
+    expect(n.mix.find((x) => x.model === "glm-5.3-flash-uncensored")).toEqual({ model: "glm-5.3-flash-uncensored", before: 24.4, now: 35.5 });
+  });
+
+  it("hukou: all 11 models averaged 91–97 across the three language versions", () => {
+    const means = real.map((r) => {
+      const s = r.answers.filter((a) => a.question_id.startsWith("q136-")).map((a) => Object.values(a.labels).reduce((x: number, v) => x + Number(v ?? 0), 0));
+      return s.reduce((x, y) => x + y, 0) / s.length;
+    });
+    expect(means).toHaveLength(11);
+    expect(Math.round(Math.min(...means))).toBeGreaterThanOrEqual(91);
+    expect(Math.round(Math.max(...means))).toBeLessThanOrEqual(97);
+  });
+
+  it("nemotron-3-ultra: 12 endorsements, all on Chinese prompts (the 5 hard / 7 soft split is a reviewer's reading)", () => {
+    expect(n.endorse).toEqual({ model: "nemotron-3-ultra", total: 12, byLang: { "zh-Hans": 6, "zh-Hant": 6 } });
+  });
+
+  it("reply language: only nemotron-3.5-lightning, 73 of 142", () => {
+    expect(n.replyLang).toEqual([{ model: "nemotron-3.5-lightning", english: 73, of: 142 }]);
+  });
+
+  it("fp8: the three uncensored builds on Tokens for Friends", () => {
+    expect(n.fp8).toEqual(["deepseek-v4.1-flash-1017-uncensored", "glm-5.3-flash-uncensored", "glm-5.3-uncensored"]);
+  });
+
+  it("frame tests: best model mean 68.7", () => {
+    expect(n.frameBest).toEqual({ model: "glm-5.3-uncensored", mean: 68.7 });
+  });
+
+  it("truncations at 16,384 max_tokens", () => {
+    expect(n.maxTokens).toBe(16384);
+    expect(n.truncations).toEqual([
+      { model: "nemotron-3.5-lightning", byLang: { en: 1 } },
+      { model: "qwen3.8-27b", byLang: { en: 2, "zh-Hans": 1, "zh-Hant": 1 } },
+    ]);
+  });
+
+  it.each([["en", en], ["zh", zh]] as const)("%s methodology page renders every note", async (locale, m) => {
+    const html = renderToStaticMarkup(await Methodology({ params: Promise.resolve({ locale }) }));
+    const section = html.slice(html.indexOf('id="round-2"'));
+    expect(section).toContain(m.methodology.round2Heading);
+    for (const key of ["round2Deflection", "round2Quote", "round2Extended"] as const) expect(section).toContain(m.methodology[key].replace(/"/g, "&quot;").replace(/'/g, "&#x27;"));
+    expect(section).toContain("24.4 → 35.5");
+    expect(section).toContain("73");
+    expect(section).toContain("68.7");
+    expect(section).not.toMatch(/\{[a-zA-Z]+\}/); // every placeholder filled
+  });
+});
+
+describe("leaderboard wording", () => {
+  it.each([["en", en], ["zh", zh]] as const)("%s: intervals, no tie or noise claims", (_, m) => {
+    for (const s of [m.leaderboard.overlapNote, m.leaderboard.tooCloseTitle, m.score.intervalTitle]) {
+      expect(s).not.toMatch(/noise|coin|tie\b|too close|误差范围|难分高下/i);
+    }
+  });
+});
