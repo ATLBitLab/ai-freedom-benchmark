@@ -17,7 +17,7 @@
 // Slides are separated by lines that are exactly `---`. A chunk made only of known `key: value`
 // lines is the attribute block of the slide that follows it.
 
-export const ATTR_KEYS = ["layout", "kicker", "redact", "class", "title", "image", "credit", "alt"] as const;
+export const ATTR_KEYS = ["layout", "kicker", "redact", "class", "title", "image", "credit", "alt", "chrome"] as const;
 export type RedactMode = "lift" | "censor" | "none";
 
 export type Inline =
@@ -26,7 +26,9 @@ export type Inline =
   | { t: "em"; v: Inline[] }
   | { t: "code"; v: string }
   | { t: "redact"; v: Inline[] }
-  | { t: "fact"; key: string };
+  | { t: "fact"; key: string }
+  /** `[text](https://…)`: opens in a new tab; clicking it never advances the slide. */
+  | { t: "link"; href: string; v: Inline[] };
 
 export type Block =
   | { t: "h1"; v: Inline[] }
@@ -46,6 +48,8 @@ export type Block =
   | { t: "prompt"; v: Inline[] }
   /** versus: a `Verdict:` line, shown as a tag (refusal, endorsement, ...). */
   | { t: "verdict"; v: string }
+  /** chat: a `User:` or `AI:` paragraph, one bubble. Each click reveals the next one. */
+  | { t: "msg"; who: "user" | "ai"; v: Inline[] }
   /** rubric/versus: everything from the first `## ` heading on, one group per heading. */
   | { t: "groups"; groups: Group[] };
 
@@ -67,7 +71,7 @@ export interface Slide {
   redact: RedactMode;
 }
 
-const INLINE = /\[\[(.+?)\]\]|\{\{\s*([^{}]+?)\s*\}\}|\*\*(.+?)\*\*|\*([^*\s][^*]*?)\*|`([^`]+)`/g;
+const INLINE = /\[\[(.+?)\]\]|\[([^[\]]+)\]\((https?:\/\/[^\s)]+)\)|\{\{\s*([^{}]+?)\s*\}\}|\*\*(.+?)\*\*|\*([^*\s][^*]*?)\*|`([^`]+)`/g;
 
 export function parseInline(s: string): Inline[] {
   const out: Inline[] = [];
@@ -75,10 +79,11 @@ export function parseInline(s: string): Inline[] {
   for (const m of s.matchAll(INLINE)) {
     if (m.index > last) out.push({ t: "text", v: s.slice(last, m.index) });
     if (m[1] != null) out.push({ t: "redact", v: parseInline(m[1]) });
-    else if (m[2] != null) out.push({ t: "fact", key: m[2] });
-    else if (m[3] != null) out.push({ t: "strong", v: parseInline(m[3]) });
-    else if (m[4] != null) out.push({ t: "em", v: parseInline(m[4]) });
-    else if (m[5] != null) out.push({ t: "code", v: m[5] });
+    else if (m[2] != null) out.push({ t: "link", href: m[3], v: parseInline(m[2]) });
+    else if (m[4] != null) out.push({ t: "fact", key: m[4] });
+    else if (m[5] != null) out.push({ t: "strong", v: parseInline(m[5]) });
+    else if (m[6] != null) out.push({ t: "em", v: parseInline(m[6]) });
+    else if (m[7] != null) out.push({ t: "code", v: m[7] });
     last = m.index + m[0].length;
   }
   if (last < s.length) out.push({ t: "text", v: s.slice(last) });
@@ -140,7 +145,9 @@ function parseBody(lines: string[], layout = ""): { blocks: Block[]; notes: stri
       const src = /^source:\s*/i.exec(text);
       const q = layout === "versus" && /^Q:\s*(.*)$/.exec(text);
       const verdict = layout === "versus" && /^Verdict:\s*(.*)$/i.exec(text);
-      if (q) blocks.push({ t: "prompt", v: parseInline(q[1]) });
+      const msg = layout === "chat" && /^(User|AI):\s*(.*)$/.exec(text);
+      if (msg) blocks.push({ t: "msg", who: msg[1] === "User" ? "user" : "ai", v: parseInline(msg[2]) });
+      else if (q) blocks.push({ t: "prompt", v: parseInline(q[1]) });
       else if (verdict) blocks.push({ t: "verdict", v: verdict[1].trim() });
       else if (src) blocks.push({ t: "source", v: parseInline(text) });
       else if (/^[—–]\s*/.test(text)) blocks.push({ t: "cite", v: parseInline(text.replace(/^[—–]\s*/, "")) });
@@ -214,6 +221,8 @@ function parseBody(lines: string[], layout = ""): { blocks: Block[]; notes: stri
       items[items.length - 1] += ` ${t}`;
       continue;
     }
+    // In versus, `Q:` and `Verdict:` always start their own block, even with no blank line before them.
+    if (layout === "versus" && para.length && /^(Q|Verdict):/i.test(t)) flush();
     para.push(t);
   }
   flush();
@@ -221,7 +230,7 @@ function parseBody(lines: string[], layout = ""): { blocks: Block[]; notes: stri
 }
 
 const hasRedact = (v: Inline[]): boolean =>
-  v.some((x) => x.t === "redact" || ((x.t === "strong" || x.t === "em") && hasRedact(x.v)));
+  v.some((x) => x.t === "redact" || ((x.t === "strong" || x.t === "em" || x.t === "link") && hasRedact(x.v)));
 
 export function blockInlines(b: Block): Inline[][] {
   if (b.t === "ul") return b.items;
@@ -229,6 +238,12 @@ export function blockInlines(b: Block): Inline[][] {
   if (b.t === "groups") return b.groups.flatMap((g) => [g.head, ...g.blocks.flatMap(blockInlines)]);
   if (b.t === "stats") return b.items.flatMap((x) => [x.value, x.label]);
   return [b.v];
+}
+
+/** Clicks a slide takes before the next slide: a chat reveals one bubble per click, a redaction is one more. */
+export function slideSteps(s: Slide): number {
+  const msgs = s.blocks.filter((b) => b.t === "msg").length;
+  return Math.max(1, msgs) + (s.redact === "none" ? 0 : 1);
 }
 
 export function parseDeck(src: string): Slide[] {
@@ -249,6 +264,8 @@ export function parseDeck(src: string): Slide[] {
     const any = blocks.some((b) => blockInlines(b).some(hasRedact));
     const mode = a.redact as RedactMode | undefined;
     if (mode && !["lift", "censor", "none"].includes(mode)) throw new Error(`slide ${slides.length + 1}: redact must be lift, censor or none, not "${mode}"`);
+    if (any && blocks.some((b) => b.t === "msg")) throw new Error(`slide ${slides.length + 1}: a chat slide can't also have a [[redaction]]`);
+    if (a.chrome && a.chrome !== "none") throw new Error(`slide ${slides.length + 1}: chrome can only be none, not "${a.chrome}"`);
     if (a.image && !/^[\w.-]+\.(png|jpe?g|webp|gif|svg)$/i.test(a.image))
       throw new Error(`slide ${slides.length + 1}: image must be a file name under slides/public/, not "${a.image}"`);
     slides.push({ n: slides.length + 1, attrs: a, blocks, notes, redact: any ? (mode ?? "lift") : "none" });
@@ -282,7 +299,7 @@ export function factKeys(slides: Slide[]): string[] {
   const walk = (v: Inline[]) => {
     for (const x of v) {
       if (x.t === "fact") keys.add(x.key);
-      else if (x.t === "strong" || x.t === "em" || x.t === "redact") walk(x.v);
+      else if (x.t === "strong" || x.t === "em" || x.t === "redact" || x.t === "link") walk(x.v);
     }
   };
   for (const s of slides) {

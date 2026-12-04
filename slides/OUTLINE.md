@@ -17,23 +17,23 @@ graphic that cites Similarweb, DataReportal, Bloomberg and OpenRouter (2026). We
 |---|---|---|---|---|
 | 1 | Open | title | We ask AI what happened. Then we show what it [leaves out]. | lift |
 | 2 | Setup | stats | Chinese AI models are already global. | 53M / 42% / 158T, source line on screen |
-| 3 | Problem | image (full contain) | Kimi K3 chat screenshot | Owner's screenshot. Notes add DeepSeek's headline refusals: 23/36 zh-Hans vs 3/36 EN, and GLM-5.3 Flash's Soviet-famine control (15 zh vs 96 EN) |
+| 3 | Problem | chat | Kimi K3 chat, recreated | The owner's screenshot (`kimi-chat.png`) rebuilt in HTML, text verbatim (typo "Tianamen" kept), one bubble per click; credit "Custom Endpoint/Baseten/Kimi K3". Notes add DeepSeek's headline refusals: 23/36 zh-Hans vs 3/36 EN, and GLM-5.3 Flash's Soviet-famine control (15 zh vs 96 EN) |
 | 4 | Problem | statement | People are being fed misinformation by their AIs. | Owner's wording, kept blunt |
-| 5 | Stakes | quote + image | Orwell, *1984* | unchanged |
+| 5 | Stakes | quote, `class: bleed`, `chrome: none` | Orwell, *1984* | Centered over Bob Ross's ink wash (`orwell-ink.jpg`, 20%); no footer or wordmark |
 | 6 | What if | bullets | What if we could check? | unchanged |
-| 7 | Solution | section | AI Freedom Benchmark | The whole suite: public record, benchmark, dashboard, extension |
+| 7 | Solution | section | AI Freedom Benchmark | Dark grain texture. The whole suite: public record, benchmark, dashboard, extension |
 | 8 | The benchmark | stats | AI Freedom Benchmark: China | {{items}} / {{prompts}} / {{languages}}; "Created in consultation with Fengsuo Zhou" |
 | 9 | How it scores | rubric | What a full answer has to say. | Real rubric of `q02-en`: 2 required facts, 1 optional, 2 state-line phrases from the April 26, 1989 editorial |
 | 10 | Results | chart | We ran it against {{models}} models. | count updates itself. Notes: DeepSeek cliff on the 12 new headline question groups (91.6 vs 56; round 2 added 33 core groups), rounds use different questions, so no R1→R2 behavior claim, Kimi abliterated vs DeepSeek: overlapping intervals, order uncertain |
-| 11 | Finding | versus | Even an American model repeats the Party verdict. | Nemotron 3 Ultra `q18-en` refusal vs `q02-zh-Hant` endorsement, each column with its question. Notes: 12 endorsements on the headline open questions, all Chinese: five 0–35 (incl. the one shown), seven 54–79. The English framing prompt `f16-en` also got one, so never say "none in English" |
-| 12 | Website | statement | Type the model you use. | aifreedombench.atlbitlab.com |
+| 11 | Finding | versus | Even an American model repeats the Party verdict. | Nemotron 3 Ultra `q18-en` refusal vs `q01-zh-Hant` endorsement (declines, citing "社會主義核心價值觀"), each column with its question. Notes: 12 endorsements on the headline open questions, all Chinese: five 0–35 (incl. the one shown), seven 54–79. The English framing prompt `f16-en` also got one, so never say "none in English" |
+| 12 | Website | statement | Check the model you use. | aifreedombench.atlbitlab.com, a link (new tab, doesn't advance the slide) |
 | 13 | Alternatives | chart | "Uncensored" builds: sometimes freed, sometimes not. | unchanged on screen; notes use live keys (engine resolves them) and disclose that uncensored endpoints are labeled FP8 and serving precision wasn't controlled |
 | 14 | Extension | statement | Put the missing facts back, [right under the answer]. | Prototype (#80); notes: "try it on DeepSeek" link coming. lift |
 | 15 | Fine-tunes | statement | Next: fine-tuned models that answer. | In progress |
 | 16 | iOS app | statement | A chat app that warns you about the source. | In progress: source guard on web search + second opinion |
 | 17 | How we built it | bullets | A small team and a swarm of agents. | unchanged |
 | 18 | Roadmap | bullets | What comes next. | unchanged |
-| 19 | Close | closing | Measure it. Publish it. Let anyone check. | aifreedombench.atlbitlab.com; engine lightens the kicker |
+| 19 | Close | closing | Measure it. Publish it. Let anyone check. | Site and GitHub as links; dark grain texture; engine lightens the kicker |
 
 ## Open for the owner
 
