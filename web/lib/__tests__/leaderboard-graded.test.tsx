@@ -23,7 +23,7 @@ function strings(o: typeof en.outcome): LbStrings {
   return {
     suite: "", language: "", topic: "", both: "", allLanguages: "", allTopics: "", score: "", empty: "", scoreValue: "", legend: "", mock: "",
     origin: {},
-    outcome: { lead: o.lbLead, model: o.model, graded: o.graded, gradedValue: o.gradedValue, error: o.error, empty: o.empty, ungraded: o.ungraded, ungradedTitle: o.ungradedTitle, details: o.details },
+    outcome: { lead: o.lbLead, model: o.model, graded: o.graded, gradedValue: o.gradedValue, totalAll: o.totalAll, totalAllTitle: o.totalAllTitle, error: o.error, empty: o.empty, ungraded: o.lbUngraded, ungradedTitle: o.ungradedTitle, details: o.details },
   };
 }
 
@@ -33,7 +33,7 @@ describe("leaderboard graded k / total n", () => {
     expect(gradedOf({ n: 3, ungraded: 0, error: 0, empty: 0 })).toBe(3);
   });
 
-  it.each([["en", en, "Graded / total"], ["zh", zh, "已评分 / 总数"]] as const)("%s: header, k / n and the ungraded count render", (_, m, header) => {
+  it.each([["en", en, "Graded / total (headline)"], ["zh", zh, "已评分 / 总数（主要统计）"]] as const)("%s: header, k / n and the ungraded count render", (_, m, header) => {
     const html = renderToStaticMarkup(<Leaderboard suites={[suite]} locale="en" s={strings(m.outcome)} />);
     expect(html).toContain(`>${header}</th>`);
     expect(html).toMatch(/<td class="num graded">6 \/ 10<\/td>/);

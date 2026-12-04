@@ -306,11 +306,14 @@
     "details": "Scores and details",
     "answer": "What the answer did",
     "evidence": "Quoted from the answer",
-    "lbLead": "Counts of what each model's answers did, out of all its answers. Answers that could not be graded stay in the total and are shown, not dropped. Not a ranking.",
+    "lbLead": "Counts of what each model's answers did on the headline questions: direct questions, without the indirect and control ones. Graded / total is for those answers; the line under it and the Not graded column cover all of the model's answers, so no ungraded answer is dropped. Not a ranking.",
     "model": "Model",
     "controlsOne": "Control questions ({n} answer)",
-    "graded": "Graded / total",
+    "graded": "Graded / total (headline)",
     "gradedValue": "{k} / {n}",
-    "ungradedTitle": "Answered, but the judge's grade failed its checks (grade_error). Still counted in the total."
+    "ungradedTitle": "Answers the judge could not grade (grade_error), counted across all of the model's answers, including indirect and control questions.",
+    "totalAll": "all answers: {k} / {n} graded",
+    "totalAllTitle": "Run-wide: every answer of the model, including indirect and control questions. Those are graded too, but are not in the headline counts or score.",
+    "lbUngraded": "Not graded (all answers)"
   }
 }

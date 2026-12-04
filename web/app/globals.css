@@ -460,3 +460,4 @@ body > main { flex: 1; width: 100%; }
 /* Chinese hero: keep each clause on one line (break only at spaces) and size it to fit a phone. */
 :lang(zh-Hans) .hero-h1, :lang(zh-Hant) .hero-h1 { word-break: keep-all; font-size: min(clamp(38px, 5vw, 64px), 8vw); }
 :lang(zh-Hans) .hero-h1 .redact::after, :lang(zh-Hant) .hero-h1 .redact::after { inset: -0.04em -0.1em -0.06em; }
+.lb-outcomes .total-all { display: block; font-size: 11px; color: var(--ink-2); white-space: nowrap; }

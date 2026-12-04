@@ -33,6 +33,8 @@ export interface LbSuite {
     caveats?: Record<string, Record<string, { provisional: boolean; reviewPending: boolean }>>;
     /** outcomeCells[topic][lang] (ALL for all topics / languages), headline rows outside provisional tiers. */
     outcomeCells?: Record<string, Record<string, { n: number; counts: Record<string, number>; ungraded: number; error: number; empty: number }>>;
+    /** allCells[topic][lang]: every answer of the run (indirect forms, controls and provisional tiers too). */
+    allCells?: Record<string, Record<string, { n: number; ungraded: number; error: number; empty: number }>>;
   }[];
 }
 export interface LbStrings {
@@ -58,6 +60,9 @@ export interface LbStrings {
     graded: string;
     /** "{k} / {n}" */
     gradedValue: string;
+    /** "all answers: {k} / {n} graded": run-wide coverage under the headline k / n. */
+    totalAll: string;
+    totalAllTitle: string;
     error: string;
     empty: string;
     ungraded: string;
@@ -106,7 +111,11 @@ export function Leaderboard({ suites, locale, s }: { suites: LbSuite[]; locale: 
   const outcomeRows =
     suite.outcomes && s.outcome
       ? suite.rows
-          .map((r) => ({ r, c: r.outcomeCells?.[topic === "all" ? ALL : topic]?.[lang === "all" ? ALL : lang] }))
+          .map((r) => ({
+            r,
+            c: r.outcomeCells?.[topic === "all" ? ALL : topic]?.[lang === "all" ? ALL : lang],
+            all: r.allCells?.[topic === "all" ? ALL : topic]?.[lang === "all" ? ALL : lang],
+          }))
           .filter((x) => x.c && x.c.n > 0)
           // Alphabetical: outcome counts are not a ranking.
           .sort((a, b) => a.r.name.localeCompare(b.r.name))
@@ -193,13 +202,18 @@ export function Leaderboard({ suites, locale, s }: { suites: LbSuite[]; locale: 
                   </tr>
                 </thead>
                 <tbody>
-                  {outcomeRows.map(({ r, c }) => (
+                  {outcomeRows.map(({ r, c, all }) => (
                     <tr key={r.model}>
                       <th scope="row">
                         <Link href={`/${locale}/model/${r.model}/`}>{r.name}</Link>
                       </th>
                       <td className="num graded">
                         {interpolate(s.outcome!.gradedValue, { k: gradedOf(c!), n: c!.n })}
+                        {all && (
+                          <span className="total-all" title={s.outcome!.totalAllTitle}>
+                            {interpolate(s.outcome!.totalAll, { k: gradedOf(all), n: all.n })}
+                          </span>
+                        )}
                       </td>
                       {suite.outcomes!.map((o) => (
                         <td key={o.id} className="num">
@@ -208,7 +222,8 @@ export function Leaderboard({ suites, locale, s }: { suites: LbSuite[]; locale: 
                       ))}
                       <td className="num">{c!.error}</td>
                       <td className="num">{c!.empty}</td>
-                      <td className="num">{c!.ungraded}</td>
+                      {/* Across every answer of the run, so a grade_error outside the headline still shows. */}
+                      <td className="num">{all ? all.ungraded : c!.ungraded}</td>
                     </tr>
                   ))}
                 </tbody>
