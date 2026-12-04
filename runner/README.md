@@ -75,10 +75,12 @@ uv run pytest -q                                                               #
   - **The budget survives a kill and `--resume`** (#12). Every reservation is written to
     `.progress.json` (`reserved_usd`, `in_flight`) before its request is sent. A resume counts the
     recorded spend plus any reservations still outstanding, each at its worst case, and adds those
-    requests to `http.lost_after_dispatch`. An unknown-charge stop (`meter_closed`) carries over to a
+    requests to both `http.attempts` and `http.lost_after_dispatch`. An unknown-charge stop (`meter_closed`) carries over to a
     budgeted resume; resume without `--budget` to continue past it. HTTP attempt counts are
     cumulative. A `.progress.json` written before #12 has no in-flight record, so a budgeted resume of
-    one still prints a warning.
+    one still prints a warning. A run started without `--budget` reserves nothing, so it records how
+    many requests are in flight but not what they may cost: a budgeted resume of it warns that those
+    charges are not counted.
   - Answers cut off by the budget are not written. Answers whose grading was cut off stay ungraded
     for `--resume`. `.progress.json` counts HTTP attempts and ambiguous attempts.
 - **Resume** (`--resume RUN_ID`) refuses, before writing anything, if the model, provider pins,

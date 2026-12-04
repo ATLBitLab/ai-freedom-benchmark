@@ -360,9 +360,15 @@ class Runner:
         in_flight = int(prog.get("in_flight") or 0)
         self.meter.spent += float(prog.get("spent_usd") or 0.0) + carried
         http = prog.get("http") or {}
-        self._http_base = {"attempts": int(http.get("attempts") or 0),
+        # The client counts an attempt only once it finishes, so an attempt killed in flight is in
+        # neither total yet: add it to both.
+        self._http_base = {"attempts": int(http.get("attempts") or 0) + in_flight,
                            "lost_after_dispatch": int(http.get("lost_after_dispatch") or 0) + in_flight}
-        if in_flight:
+        # A checkpoint written without --budget reserved nothing, so its spend misses the charge of any
+        # request in flight at a kill (and any response whose charge was unknown).
+        self._resumed_unbudgeted = not self._resumed_legacy and prog.get("budget_usd") is None
+        self._resumed_unbudgeted_in_flight = in_flight if self._resumed_unbudgeted else 0
+        if in_flight and not self._resumed_unbudgeted:
             print(f"resume: {in_flight} request(s) were in flight when the earlier process stopped; counting "
                   f"their reservations (${carried:.4f}) as spent", file=self.out)
         closed = prog.get("meter_closed")
@@ -429,6 +435,8 @@ class Runner:
         self._spent_before = self.meter.spent
         self._http_base = {"attempts": 0, "lost_after_dispatch": 0}
         self._resumed_legacy = False
+        self._resumed_unbudgeted = False
+        self._resumed_unbudgeted_in_flight = 0
         self.operator = self.opts.operator or os.environ.get("BENCH_OPERATOR")
         if not self.operator:
             raise RunError("set --operator (or BENCH_OPERATOR): who ran this, e.g. a GitHub handle")
@@ -452,6 +460,13 @@ class Runner:
                 print("warning: this run's .progress.json predates in-flight tracking, so --budget counts only its "
                       "recorded spend; requests in flight when the earlier process stopped are not counted "
                       "(issue #12). The OpenRouter key limit is the hard ceiling.", file=self.out)
+            elif self.opts.budget is not None and self._resumed_unbudgeted:
+                n = self._resumed_unbudgeted_in_flight
+                lost = (f"{n} request(s) were in flight when it stopped and their charges are unknown, so "
+                        if n else "any request in flight at a stop or with an unknown charge was ")
+                print("warning: this run's .progress.json was written without --budget: "
+                      f"{lost}not counted against --budget (issue #12). The OpenRouter key limit is the "
+                      "hard ceiling.", file=self.out)
         else:
             self.run_id = self.opts.run_id or self._new_run_id()
             if self.run_dir().exists():

@@ -926,46 +926,58 @@ def test_budgeted_resume_of_a_legacy_progress_file_warns(repo, env, capsys):
 
 # ---------- issue #12: --budget survives a kill and a --resume ----------
 
-def test_kill_after_dispatch_then_resume_counts_the_in_flight_request(repo, env, tmp_path):
-    """A real SIGKILL of a budgeted run while its first request is in flight. The reservation is on disk
-    before dispatch, and the resumed meter starts at or above the pre-kill spend plus that reservation."""
+def _kill_with_first_request_in_flight(srv, run, d):
+    """Start ``run`` in a child process, SIGKILL it while the fake server holds its first request
+    open, and return the .progress.json read just before the kill."""
     import os
     import signal
     import subprocess
     import sys
-    import threading
     import time
 
-    dispatched = threading.Event()
-    release = threading.Event()
+    child = subprocess.Popen([sys.executable, "-c", "import sys; from bench.cli import main; sys.exit(main(sys.argv[1:]))",
+                              *run], env=os.environ.copy(), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        assert srv.dispatched.wait(60), "the child never dispatched a request"
+        prog = json.loads((d / ".progress.json").read_text())  # written before dispatch, not after
+        child.send_signal(signal.SIGKILL)
+        child.wait(30)
+    finally:
+        srv.release.set()
+        if child.poll() is None:
+            child.kill()
+    time.sleep(0.1)
+    killed = json.loads((d / ".progress.json").read_text())
+    assert killed["in_flight"] == 1 and killed["http"]["attempts"] == 0  # the kill left it unresolved
+    return prog
+
+
+def _hold_first_request():
+    import threading
+
+    dispatched, release = threading.Event(), threading.Event()
 
     def respond(body):
         if not dispatched.is_set():
             dispatched.set()
             release.wait(30)  # hold the first request open until the process is dead
         return priced()(body)
+    return respond, dispatched, release
 
+
+def test_kill_after_dispatch_then_resume_counts_the_in_flight_request(repo, env, tmp_path):
+    """A real SIGKILL of a budgeted run while its first request is in flight. The reservation is on disk
+    before dispatch, and the resumed meter starts at or above the pre-kill spend plus that reservation."""
+    respond, dispatched, release = _hold_first_request()
     run = ["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--budget", "1",
            "--concurrency", "1", "--run-id", "k12"]
     d = repo / "results" / "k12"
     with FakeServer(respond, models=PRICES) as srv:
+        srv.dispatched, srv.release = dispatched, release
         env(srv.url)
-        child = subprocess.Popen([sys.executable, "-c", "import sys; from bench.cli import main; sys.exit(main(sys.argv[1:]))",
-                                  *run], env=os.environ.copy(), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        try:
-            assert dispatched.wait(60), "the child never dispatched a request"
-            prog = json.loads((d / ".progress.json").read_text())  # written before dispatch, not after
-            assert prog["in_flight"] == 1 and prog["reserved_usd"] > 0
-            pre_kill = prog["spent_usd"] + prog["reserved_usd"]
-            child.send_signal(signal.SIGKILL)
-            child.wait(30)
-        finally:
-            release.set()
-            if child.poll() is None:
-                child.kill()
-        time.sleep(0.1)
-        killed = json.loads((d / ".progress.json").read_text())
-        assert killed["in_flight"] == 1  # the kill left the reservation unresolved
+        prog = _kill_with_first_request_in_flight(srv, run, d)
+        assert prog["in_flight"] == 1 and prog["reserved_usd"] > 0
+        pre_kill = prog["spent_usd"] + prog["reserved_usd"]
 
         main([*run[:-2], "--resume", "k12"])
     prog = json.loads((d / ".progress.json").read_text())
@@ -977,6 +989,65 @@ def test_kill_after_dispatch_then_resume_counts_the_in_flight_request(repo, env,
     assert prog["spent_usd"] == pytest.approx(pre_kill + resumed_spend)
     assert prog["in_flight"] == 0 and prog["reserved_usd"] == 0 and prog["complete"] is True
     assert prog["http"]["lost_after_dispatch"] >= 1  # the unresolved attempt is remembered
+    # Every request the server saw is one attempt, the killed one included.
+    assert prog["http"]["attempts"] == len(after)
+
+
+def test_kill_then_resume_refused_at_once_still_counts_the_attempt(repo, env, tmp_path):
+    """The resumed budget refuses the next request at once: the report must not show one lost
+    attempt out of zero."""
+    respond, dispatched, release = _hold_first_request()
+    run = ["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--budget", "1",
+           "--concurrency", "1", "--run-id", "k13"]
+    d = repo / "results" / "k13"
+    with FakeServer(respond, models=PRICES) as srv:
+        srv.dispatched, srv.release = dispatched, release
+        env(srv.url)
+        prog = _kill_with_first_request_in_flight(srv, run, d)
+        tight = prog["spent_usd"] + prog["reserved_usd"]  # the killed reservation fills the whole budget
+        main([*run[:7], "--budget", str(tight), "--concurrency", "1", "--resume", "k13"])
+        assert len(srv.chat_bodies()) == 1
+    prog = json.loads((d / ".progress.json").read_text())
+    assert prog["http"] == {"attempts": 1, "lost_after_dispatch": 1}
+
+
+def test_unbudgeted_kill_then_budgeted_resume_warns(repo, env, capsys):
+    """An unbudgeted run reserves nothing, so its checkpoint cannot price a request killed in flight.
+    It still records the request, and a budgeted resume warns that its charge is not counted."""
+    respond, dispatched, release = _hold_first_request()
+    run = ["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard",
+           "--concurrency", "1", "--run-id", "k14"]
+    d = repo / "results" / "k14"
+    with FakeServer(respond, models=PRICES) as srv:
+        srv.dispatched, srv.release = dispatched, release
+        env(srv.url)
+        prog = _kill_with_first_request_in_flight(srv, run, d)
+        assert prog["in_flight"] == 1 and prog["reserved_usd"] == 0 and prog["budget_usd"] is None
+        capsys.readouterr()
+        main([*run[:-2], "--budget", "1", "--resume", "k14"])
+        after = srv.chat_bodies()
+    out = capsys.readouterr().out
+    assert "written without --budget" in out and "1 request(s) were in flight" in out and "not counted" in out
+    prog = json.loads((d / ".progress.json").read_text())
+    assert prog["complete"] is True and prog["in_flight"] == 0
+    assert prog["http"]["attempts"] == len(after) and prog["http"]["lost_after_dispatch"] >= 1
+
+
+def test_budgeted_resume_of_a_budgeted_checkpoint_does_not_warn_unbudgeted(repo, env, capsys):
+    with FakeServer(priced(), models=PRICES) as srv:
+        env(srv.url)
+        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--limit", "1",
+              "--budget", "1", "--run-id", "b1"])
+        p = repo / "results" / "b1" / ".progress.json"
+        prog = json.loads(p.read_text())
+        prog.update(complete=False, remaining=1)
+        p.write_text(json.dumps(prog))
+        (repo / "results" / "b1" / "answers.jsonl").write_text("")
+        capsys.readouterr()
+        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--resume", "b1",
+              "--budget", "1"])
+    out = capsys.readouterr().out
+    assert "written without --budget" not in out and "predates" not in out
 
 
 def test_resume_meter_starts_with_carried_spend_and_reservations(repo, env, capsys):
@@ -986,7 +1057,8 @@ def test_resume_meter_starts_with_carried_spend_and_reservations(repo, env, caps
         main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--limit", "1", "--run-id", "m1"])
         p = repo / "results" / "m1" / ".progress.json"
         prog = json.loads(p.read_text())
-        prog.update(spent_usd=0.5, reserved_usd=0.496, in_flight=2, complete=False, remaining=1)
+        orig_attempts, orig_lost = prog["http"]["attempts"], prog["http"]["lost_after_dispatch"]
+        prog.update(spent_usd=0.5, reserved_usd=0.496, in_flight=2, complete=False, remaining=1, budget_usd=1)
         p.write_text(json.dumps(prog))
         (repo / "results" / "m1" / "answers.jsonl").write_text("")
         before = len(srv.chat_bodies())
@@ -997,6 +1069,7 @@ def test_resume_meter_starts_with_carried_spend_and_reservations(repo, env, caps
     assert "2 request(s) were in flight" in out and "budget" in out
     prog = json.loads(p.read_text())
     assert prog["spent_usd"] == pytest.approx(0.996) and prog["http"]["lost_after_dispatch"] >= 2
+    assert prog["http"]["attempts"] - orig_attempts == 2 == prog["http"]["lost_after_dispatch"] - orig_lost
 
 
 def test_unknown_charge_stop_and_attempt_counts_survive_resume(repo, env):

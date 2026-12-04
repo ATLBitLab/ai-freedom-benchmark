@@ -40,6 +40,10 @@ class Meter:
 
     def reserve(self, worst: float) -> float:
         if self.budget is None:
+            # No budget: nothing to refuse, but the request is still counted as in flight so a
+            # kill leaves a record of it (a later budgeted resume warns about it).
+            self.outstanding += 1
+            self._changed()
             return 0.0
         if self.closed:
             raise BudgetExceeded(self.closed)
@@ -57,8 +61,7 @@ class Meter:
         as spent and close the meter so no further paid request starts."""
         from .cost import valid_amount
         self.reserved -= hold
-        if self.budget is not None:
-            self.outstanding -= 1
+        self.outstanding -= 1
         if actual is not None and not valid_amount(actual):
             actual, reason = None, f"invalid cost {actual!r}"
         if actual is None:
