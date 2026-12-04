@@ -23,7 +23,7 @@ export function featuredIds(suite: Suite, headline?: { question_id: string }[]):
 export function gridData(m: Model, suite: Suite, run: Run, v: Verdict, locale: Locale, t: T, only?: Set<string>): GridData {
   const languages = runLanguages(suite, run).map((l) => ({ id: l.id, name: loc(l.name, locale).text }));
   // Headline cells exclude forms with in_overall false, so their evidence links must too.
-  const headline = headlineAnswers(suite, run.answers);
+  const headline = headlineAnswers(suite, run.answers, questionMap(suite));
   const answers = only ? headline.filter((a) => only.has(a.question_id)) : headline;
   const scoreCells: Record<string, Record<string, number | null>> = {};
   const subCells: Record<string, Record<string, Record<string, number | null>>> = {};

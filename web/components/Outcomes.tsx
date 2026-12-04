@@ -1,5 +1,6 @@
 // P3: the model page headline is what each answer did (suite.outcomes), with denominators and service errors visible.
 // Server components; rendered only for suites with outcomes.
+import { questionMap } from "@/lib/data";
 import type { Locale, T } from "@/lib/i18n";
 import { loc } from "@/lib/l10n";
 import { outcomeCell, outcomeHeadlineRows, provisionalRows } from "@/lib/outcomes";
@@ -48,11 +49,23 @@ export function OutcomeCounts({ suite, cell, locale, t, compact }: { suite: Suit
 }
 
 /**
+ * The judge that graded a tier: run.json judge_by_tier's override, else the judges the rows recorded
+ * (grader.judge_model, the authority per row), else the run's default judge.
+ */
+export function tierJudge(run: Run, tier: string, rows: Answer[]): string | undefined {
+  const override = run.meta.judge_by_tier?.[tier]?.model;
+  if (override) return override;
+  const recorded = [...new Set(rows.map((a) => a.grader?.judge_model).filter((m): m is string => !!m))];
+  if (recorded.length) return recorded.join(", ");
+  return run.meta.judge?.model ?? undefined;
+}
+
+/**
  * The model page headline for outcome suites: counts over the non-control headline rows outside provisional tiers,
  * the controls apart, then one labelled section per provisional tier.
  */
 export function OutcomeHeadline({ suite, run, locale, t }: { suite: Suite; run: Run; locale: Locale; t: T }) {
-  const rows = outcomeHeadlineRows(suite, run.answers);
+  const rows = outcomeHeadlineRows(suite, run.answers, questionMap(suite));
   const main = outcomeCell(suite, rows.filter((a) => !a.control));
   const controls = outcomeCell(suite, rows.filter((a) => a.control));
   return (
@@ -79,9 +92,9 @@ export function ProvisionalOutcomes({ suite, run, locale, t }: { suite: Suite; r
   return (
     <>
       {tiers.map((x) => {
-        const rows: Answer[] = provisionalRows(suite, run.answers, x.id).filter((a) => !a.control);
+        const rows: Answer[] = provisionalRows(suite, run.answers, x.id, questionMap(suite)).filter((a) => !a.control);
         if (!rows.length) return null;
-        const judge = run.meta.judge_by_tier?.[x.id]?.model;
+        const judge = tierJudge(run, x.id, rows);
         return (
           <section key={x.id} className="outcomes provisional-outcomes">
             <h2>{t("outcome.provisionalHeading", { tier: loc(x.name, locale).text })}</h2>

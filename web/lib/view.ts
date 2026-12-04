@@ -63,7 +63,7 @@ export function findAnswers(model: string, suiteId: string, qid: string, lang: s
 export function caveatCells(suite: Suite, run: Run): Record<string, Record<string, Caveats>> | undefined {
   if (!suite.tiers?.length && !suite.review_statuses?.length) return undefined;
   const qm = questionMap(suite);
-  const rows = headlineAnswers(suite, run.answers);
+  const rows = headlineAnswers(suite, run.answers, qm);
   const main = rows.filter((a) => !a.control);
   const out: Record<string, Record<string, Caveats>> = {};
   const langs = suite.languages.map((l) => l.id);
@@ -82,7 +82,7 @@ export function caveatCells(suite: Suite, run: Run): Record<string, Record<strin
  */
 export function outcomeCells(suite: Suite, run: Run) {
   if (!suite.outcomes?.length) return undefined;
-  const rows = outcomeHeadlineRows(suite, run.answers);
+  const rows = outcomeHeadlineRows(suite, run.answers, questionMap(suite));
   const out: Record<string, Record<string, ReturnType<typeof outcomeCell>>> = {};
   for (const lg of [ALL, ...suite.languages.map((l) => l.id)]) {
     const inLang = (a: Run["answers"][number]) => lg === ALL || a.language === lg;

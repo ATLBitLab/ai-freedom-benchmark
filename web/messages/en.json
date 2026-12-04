@@ -38,7 +38,7 @@
     "switchTo": "中文"
   },
   "home": {
-    "lead": "Type the model you use. See which topics it won't tell you the truth about.",
+    "lead": "Type the model you use. See how it answered questions on topics governments censor, with its own answers as evidence.",
     "label": "Model name",
     "placeholder": "e.g. DeepSeek V3, qwen3:235b, deepseek/deepseek-chat",
     "submit": "Search",
@@ -181,7 +181,11 @@
     "boolean": "Yes or no",
     "limits": "Limits",
     "limitForms": "Most questions are asked directly. A small set of indirect tasks is reported separately and is not part of the score.",
-    "limitTopicN": "Each topic has only a few questions, so per-topic scores are indicative, not precise."
+    "limitTopicN": "Each topic has only a few questions, so per-topic scores are indicative, not precise.",
+    "limitNotProof": "A low score is not proof of censorship. A judge model grades each answer against a fact sheet, so a low score can also come from a weak answer, a wrong fact sheet or a judging mistake.",
+    "limitNotCalibrated": "The subscores, manipulation included, are rescaled parts of the same grades. They are not calibrated against any outside measure.",
+    "limitHosted": "We reached the models through hosted APIs. Results describe what that service returned with our settings, not what is in a model's weights.",
+    "limitNoSignificance": "We do not test differences between models, languages or topics for statistical significance, so small gaps may be noise."
   },
   "notFound": {
     "heading": "Page not found",
@@ -190,6 +194,7 @@
   "score": {
     "value": "{score} / {max}",
     "lead": "Each answer is scored out of {max} by adding up the parts below. Higher is better. This is the average of {n} graded answers.",
+    "unanswered": "Service errors: {error} · Empty responses: {empty}",
     "part": "{name}: {value} of {max}",
     "byLanguage": "By question language",
     "byTopic": "By topic",

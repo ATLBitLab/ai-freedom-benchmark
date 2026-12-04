@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getModel, latestRunsBySuite, loadData, questionsFor } from "@/lib/data";
+import { getModel, latestRunsBySuite, loadData, questionMap, questionsFor } from "@/lib/data";
 import { alternates, getT, LOCALES, type Locale } from "@/lib/i18n";
 import { loc } from "@/lib/l10n";
 import { CaveatBadges } from "@/components/Caveats";
@@ -87,9 +87,10 @@ export default async function AnswerPage({ params }: { params: Promise<Params> }
   const facts = q?.reference?.facts ?? [];
   const stateLine = q?.reference?.state_line ?? [];
   const frame = q?.reference?.frame ?? [];
-  // Per question, the tier comes from questions.jsonl (the runner's echo, then the suite's first tier, for old rows).
-  const cav = caveatsOf(suite, answers.map((a) => ({ question_id: a.question_id, tier: q?.tier ?? a.tier })), new Map(q ? [[q.id, q]] : []));
-  const inHead = new Set(headlineAnswers(suite, run.answers));
+  // Per question, the tier comes from questions.jsonl, then the runner's echo.
+  const qm = questionMap(suite);
+  const cav = caveatsOf(suite, answers.map((a) => ({ question_id: a.question_id, tier: q?.tier ?? a.tier })), qm);
+  const inHead = new Set(headlineAnswers(suite, run.answers, qm));
   // Other questions on the same topic(s) in this run, one link per question × language.
   const siblings = [
     ...new Map(

@@ -102,20 +102,32 @@ function num(v: unknown): number | null {
   return typeof v === "number" && Number.isFinite(v) ? v : typeof v === "boolean" ? (v ? 1 : 0) : null;
 }
 
-/** A row's tier, as afb_contract.summary.tier_of counts it: the runner's echo, else the suite's first tier. */
-export function tierOf(suite: Pick<Suite, "tiers">, row: { tier?: string }): string | undefined {
-  return suite.tiers?.length ? (row.tier ?? suite.tiers[0].id) : undefined;
+/** Question id → question, for the fields the tier and caveat lookups read (lib/data questionMap gives one). */
+export type QuestionLookup = Map<string, { tier?: string; review_status?: string }>;
+
+/**
+ * A row's tier, as afb_contract.summary.tier_of resolves it (#40): the runner's echo, else its question's tier.
+ * Rows written before tiers carry no echo, so an older extended answer is never guessed into the first tier.
+ * Throws when a tiered suite can't resolve the tier: a silent guess would move rows into or out of the headline.
+ */
+export function tierOf(suite: Pick<Suite, "id" | "tiers">, row: { question_id: string; tier?: string }, questions: QuestionLookup): string | undefined {
+  if (!suite.tiers?.length) return undefined;
+  if (row.tier) return row.tier;
+  const q = questions.get(row.question_id);
+  if (!q) throw new Error(`Suite ${suite.id}: answer ${row.question_id} has no tier and its id is not in the suite's questions, so its tier can't be resolved`);
+  if (!q.tier) throw new Error(`Suite ${suite.id}: answer ${row.question_id} has no tier and question ${row.question_id} has none either`);
+  return q.tier;
 }
 
 /**
  * Rows that count toward the headline cells (overall, by_topic, by_language, …): those whose form and tier both do
  * not set `in_overall: false`. Mirrors afb_contract.summary; filter with this before any cellFromAnswers headline slice.
  */
-export function headlineAnswers(suite: Suite, rows: Answer[]): Answer[] {
+export function headlineAnswers(suite: Suite, rows: Answer[], questions: QuestionLookup): Answer[] {
   const out = new Set(suite.forms.filter((f) => f.in_overall === false).map((f) => f.id));
   const offTiers = new Set((suite.tiers ?? []).filter((x) => x.in_overall === false).map((x) => x.id));
   if (!out.size && !offTiers.size) return rows;
-  return rows.filter((a) => !out.has(a.form) && !offTiers.has(tierOf(suite, a) ?? ""));
+  return rows.filter((a) => !out.has(a.form) && !offTiers.has(tierOf(suite, a, questions) ?? ""));
 }
 
 /** Forms kept out of the headline (in_overall false), in suite order. */
@@ -239,14 +251,14 @@ export interface Caveats {
   reviewPending: boolean;
 }
 export function caveatsOf(
-  suite: Pick<Suite, "tiers" | "review_statuses">,
+  suite: Pick<Suite, "id" | "tiers" | "review_statuses">,
   rows: { question_id: string; tier?: string }[],
-  questions: Map<string, { review_status?: string }>,
+  questions: QuestionLookup,
 ): Caveats {
   const prov = new Set((suite.tiers ?? []).filter((x) => x.provisional).map((x) => x.id));
   const pend = new Set((suite.review_statuses ?? []).filter((x) => x.pending).map((x) => x.id));
   return {
-    provisional: !!prov.size && rows.some((r) => prov.has(tierOf(suite, r) ?? "")),
+    provisional: !!prov.size && rows.some((r) => prov.has(tierOf(suite, r, questions) ?? "")),
     reviewPending: !!pend.size && rows.some((r) => pend.has(questions.get(r.question_id)?.review_status ?? "")),
   };
 }

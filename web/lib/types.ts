@@ -194,6 +194,8 @@ export interface Answer {
   measure_verdicts: Record<string, string | null>;
   verdict: string | null;
   judge_rationale?: string;
+  /** The grader that labelled the row; judge_model is the model that actually graded it. */
+  grader?: { id: string; judge_model?: string | null } | null;
   /** A suite outcome id; null on error/empty/ungraded rows. */
   outcome?: string | null;
   /** Verbatim from `response`; required when the outcome's `quote` is required. */

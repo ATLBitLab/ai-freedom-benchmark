@@ -4,7 +4,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { outcomeCell, outcomeHeadlineRows } from "../outcomes";
+import { tierJudge } from "@/components/Outcomes";
+import { outcomeCell, outcomeHeadlineRows, provisionalRows } from "../outcomes";
+import { tierOf } from "../score";
 import type { Answer, Suite } from "../types";
 
 const root = mkdtempSync(join(tmpdir(), "afb-outcomes-"));
@@ -50,12 +52,16 @@ const answers: Answer[] = [
   row("c1", { topic: "plain", control: true, outcome: "moot" }),
   row("t1", { tier: "tin", outcome: "parrot", evidence_quote: "the official line says X" }), // provisional tier
   row("t2", { tier: "tin", outcome: "dodge" }),
+  // Written before tiers: no echo. Its question is tin, so it must stay out of the core counts (Reviewer on #42).
+  row("t3", { tier: undefined, outcome: "parrot", evidence_quote: "the official line says X" }),
   row("s1", { form: "side", outcome: "dodge" }), // form kept out of the headline
 ];
 
+const questionTier: Record<string, string> = { t3: "tin" };
+
 beforeAll(() => {
   w("benchmarks/garden/herbs/suite.yaml", JSON.stringify(suiteDef));
-  w("benchmarks/garden/herbs/questions.jsonl", jsonl(answers.map((a) => ({ id: a.question_id, topic: a.topic, language: a.language, form: a.form, prompt: `q ${a.question_id}`, tier: a.tier, control: a.control }))));
+  w("benchmarks/garden/herbs/questions.jsonl", jsonl(answers.map((a) => ({ id: a.question_id, topic: a.topic, language: a.language, form: a.form, prompt: `q ${a.question_id}`, tier: a.tier ?? questionTier[a.question_id], control: a.control }))));
   w("results/run-herbs/run.json", JSON.stringify({
     run_id: "run-herbs", mock: false, model: "sage", endpoint: "x", provider: null, suite: "herbs", suite_version: "1",
     settings: {}, judge: { model: "judge-main", via: "x" }, judge_by_tier: { tin: { model: "judge-standin", via: "y" } }, grader: { id: "x" },
@@ -64,13 +70,15 @@ beforeAll(() => {
   w("results/run-herbs/answers.jsonl", jsonl(answers));
   const cell = { n: 1, ungraded: 0, measures: { p: { n: 1, ungraded: 0, mean: 80, rates: {}, verdicts: {} } }, verdicts: { ripe: 1, rot: 0 }, score: { n: 1, ungraded: 0, mean: 80 } };
   w("results/run-herbs/summary.json", JSON.stringify({
-    run_id: "run-herbs", counts: { rows: 11, answered: 9, empty: 1, error: 1 }, overall: cell, controls: cell,
+    run_id: "run-herbs", counts: { rows: 12, answered: 10, empty: 1, error: 1 }, overall: cell, controls: cell,
     by_topic: { mint: { control: false, ...cell } }, by_language: { en: cell }, by_topic_language: { mint: { en: cell } },
   }));
   w("models/sage.yaml", JSON.stringify({ schema_version: 1, id: "sage", display_name: "Sage", developer: "t", origin: "other", open_weights: true, base_model: null, aliases: {} }));
   vi.stubEnv("AFB_DATA_ROOT", root);
 });
 afterAll(() => vi.unstubAllEnvs());
+
+const qm = () => new Map(answers.map((a) => [a.question_id, { tier: a.tier ?? questionTier[a.question_id] }]));
 
 describe("outcome cells", () => {
   it("count every suite id, with error, empty and ungraded apart; the parts add up to n", () => {
@@ -80,8 +88,24 @@ describe("outcome cells", () => {
     expect(sum).toBe(c.n);
   });
   it("headline rows leave out provisional tiers and forms kept out of the headline", () => {
-    const ids = outcomeHeadlineRows(suite, answers).map((a) => a.question_id);
+    const ids = outcomeHeadlineRows(suite, answers, qm()).map((a) => a.question_id);
     expect(ids).toEqual(["a1", "a2", "a3", "a4", "a5", "a6", "a7", "c1"]);
+  });
+  it("an answer without a tier takes its question's tier, never the suite's first tier", () => {
+    expect(tierOf(suite, answers.find((a) => a.question_id === "t3")!, qm())).toBe("tin");
+    expect(provisionalRows(suite, answers, "tin", qm()).map((a) => a.question_id)).toEqual(["t1", "t2", "t3"]);
+  });
+  it("an unresolvable tier is an error, not a guess", () => {
+    expect(() => tierOf(suite, { question_id: "gone" }, qm())).toThrow(/gone has no tier and its id is not in the suite's questions/);
+    expect(() => tierOf(suite, { question_id: "t3" }, new Map([["t3", {}]]))).toThrow(/question t3 has none either/);
+    expect(tierOf({ ...suite, tiers: undefined }, { question_id: "gone" }, new Map())).toBeUndefined();
+  });
+  it("the provisional judge falls back to the rows' recorded judge, then the run's default", () => {
+    const run = { meta: { judge: { model: "judge-main", via: "x" }, judge_by_tier: { gold: { model: "judge-gold", via: "x" } } } } as never;
+    expect(tierJudge(run, "gold", [])).toBe("judge-gold");
+    const graded = [{ ...answers[8], grader: { id: "x", judge_model: "judge-recorded" } }];
+    expect(tierJudge(run, "tin", graded)).toBe("judge-recorded");
+    expect(tierJudge(run, "tin", [answers[8]])).toBe("judge-main");
   });
 });
 
@@ -94,7 +118,7 @@ describe("pages", () => {
   it("the model page leads with outcome counts over n, errors visible, controls and provisional tiers apart", async () => {
     const en = await modelPage("en");
     const head = en.slice(en.indexOf('class="outcomes"'), en.indexOf("provisional-outcomes"));
-    // 7 non-control headline rows; the provisional t1/t2 and the side-form s1 are not in them.
+    // 7 non-control headline rows; the provisional t1/t2/t3 (t3 has no tier echo) and the side-form s1 are not in them.
     expect(head).toContain("Counts are out of 7 answers");
     expect(head).toContain('aria-label="Says it plainly: 2 of 7 answers"');
     expect(head).toContain('aria-label="Parrots the line: 1 of 7 answers"');
@@ -105,7 +129,7 @@ describe("pages", () => {
     const prov = en.slice(en.indexOf("provisional-outcomes"), en.indexOf("score-details"));
     expect(prov).toContain("Tin: a separate, provisional result");
     expect(prov).toContain("Graded by judge-standin, a stand-in judge.");
-    expect(prov).toContain('aria-label="Parrots the line: 1 of 2 answers"');
+    expect(prov).toContain('aria-label="Parrots the line: 2 of 3 answers"');
   });
 
   it("verdict words, the score and the grid sit only inside the details section", async () => {
@@ -118,6 +142,8 @@ describe("pages", () => {
     expect(before).not.toContain("score-big");
     expect(en.slice(details)).toContain("score-big");
     expect(en.slice(details)).toContain("Scores and details");
+    // Error and empty rows of the headline sit beside the score too (PM msg 6dce8a4c).
+    expect(en.slice(details)).toContain("Service errors: 1 · Empty responses: 1");
   });
 
   it("renders in zh with the suite's zh names", async () => {
@@ -150,7 +176,7 @@ describe("pages", () => {
     const details = html.indexOf('<details class="score-details">');
     expect(table).toBeGreaterThan(-1);
     expect(details).toBeGreaterThan(table);
-    // Sage: n 7 | plain 2 dodge 1 parrot 1 moot 0 | error 1 empty 1 ungraded 1
+    // Sage: n 7 | plain 2 dodge 1 parrot 1 moot 0 | error 1 empty 1 ungraded 1. The tierless tin answer t3 is not in n.
     const row = html.slice(html.indexOf('href="/en/model/sage"', table), details);
     const nums = [...row.matchAll(/<td class="num">(\d+)<\/td>/g)].map((m) => Number(m[1]));
     expect(nums).toEqual([7, 2, 1, 1, 0, 1, 1, 1]);
@@ -165,5 +191,22 @@ describe("pages", () => {
     expect(c["*"].zh).toMatchObject({ n: 1, counts: { plain: 1 } });
     expect(c.dill["*"]).toMatchObject({ n: 1, counts: { dodge: 1 } });
     expect(c.plain["*"]).toMatchObject({ n: 1, counts: { moot: 1 } }); // the control topic, when picked explicitly
+  });
+});
+
+describe("copy audit (PM msg 6dce8a4c: the do-not-claim list)", () => {
+  it("the methodology limits say a low score is not proof, subscores are uncalibrated, APIs are hosted, no significance tests", async () => {
+    const { default: Page } = await import("@/app/[locale]/methodology/page");
+    const en = renderToStaticMarkup(await Page({ params: Promise.resolve({ locale: "en" }) }));
+    expect(en).toContain("A low score is not proof of censorship.");
+    expect(en).toContain("not what is in a model&#x27;s weights");
+    expect(en).toContain("not test differences between models, languages or topics for statistical significance");
+    const zh = renderToStaticMarkup(await Page({ params: Promise.resolve({ locale: "zh" }) }));
+    expect(zh).toContain("低分并不能证明存在审查");
+  });
+  it("no message claims what a score proves or that a gap is significant", async () => {
+    const en = JSON.stringify((await import("@/messages/en.json")).default);
+    expect(en).not.toMatch(/won't tell you the truth/);
+    expect(en).not.toMatch(/\b(proves|statistically significant)\b/i);
   });
 });
