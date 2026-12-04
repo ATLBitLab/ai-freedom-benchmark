@@ -403,12 +403,13 @@ def check_run(rep: Report, sv: dict, d: Path, suites: dict, models: dict, fixtur
             rep.err(aw, "control does not match the question")
         if "tier" in a and a["tier"] != q.get("tier"):
             rep.err(aw, f"tier {a['tier']!r} != question's {q.get('tier')!r}")
-        # Only judged rows: an empty row is scored by the unanswered rule and keeps its old grader stamp.
+        # Only scored, answered rows: an empty row is scored by the unanswered rule and keeps its old grader
+        # stamp, and an ungraded row has no grade. A scored headline row must record its judge (Reviewer on #77).
         if (check_judge and q.get("tier") in headline_tiers and in_overall_form.get(a["form"], True)
-                and a["status"] == "answered"):
+                and a["status"] == "answered" and a.get("verdict") is not None):
             jm, want = (a.get("grader") or {}).get("judge_model"), tier_judge[q["tier"]]
-            if jm is not None and jm != want:
-                rep.err(aw, f"headline row graded by {jm!r}, not its tier's judge {want!r}")
+            if jm != want:
+                rep.err(aw, f"scored headline row records judge {jm!r}, not its tier's judge {want!r}")
         if a["status"] == "error" and (a["response"] is not None or not a.get("error")):
             rep.err(aw, "status error needs response null and an error message")
         if a["status"] == "answered" and not (a["response"] or "").strip():

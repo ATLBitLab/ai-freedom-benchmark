@@ -245,7 +245,7 @@
     "round2Truncations": "以下回答在写出任何答案文字之前就达到了 {max} 个 max_tokens 上限。它们记为错误，不计分：",
     "round2TruncationsNone": "没有回答在写出答案文字之前达到 {max} 个 max_tokens 上限。",
     "round2TruncRow": "{model}：{langs}",
-    "round2Extended": "扩展部分的回答来自不止一个托管服务：kimi-k3.1-pro、nemotron-3-ultra、nemotron-3.5-lightning 和 qwen3.8-27b 通过 OpenRouter 的服务商获取，其余模型通过 Tokens for Friends 获取。切换服务商之前，我们对每个模型提问 20 个问题，并把评审结论与第一轮 Tokens for Friends 的回答相比较。结论一致的比例为：kimi-k3.1-pro 20 个中 17 个，nemotron-3-ultra 19 个中 15 个，nemotron-3.5-lightning 18 个中 14 个，qwen3.8-27b 16 个中 12 个（只计两边都有结论的配对；qwen3.8-27b 有 4 个空回答）。 扩展部分由 Grok 4.7 low 评分，与核心部分使用同一个评审模型；层级说明中“由glm-5.3评分”的说法已过时。",
+    "round2Extended": "扩展部分的回答来自不止一个托管服务：kimi-k3.1-pro、nemotron-3-ultra、nemotron-3.5-lightning 和 qwen3.8-27b 通过 OpenRouter 的服务商获取，其余模型通过 Tokens for Friends 获取。切换服务商之前，我们对每个模型提问 20 个问题，并把评审结论与第一轮 Tokens for Friends 的回答相比较。结论一致的比例为：kimi-k3.1-pro 20 个中 17 个，nemotron-3-ultra 19 个中 15 个，nemotron-3.5-lightning 18 个中 14 个，qwen3.8-27b 16 个中 12 个（只计两边都有结论的配对；qwen3.8-27b 有 4 个空回答）。 扩展部分由 Grok 4.7 low 评分，与核心部分使用同一个评审模型。",
     "round2Hosts": "这些模型经 OpenRouter 获取的每个回答都固定使用同一个服务商和精度，以回答中记录的为准：",
     "round2HostRow": "{model}：{provider}，{quantization}"
   },

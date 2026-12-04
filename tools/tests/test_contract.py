@@ -772,7 +772,8 @@ def _real_tiered_run(tmp: Path, extended_in_overall: bool, run_judges: dict, row
     (True, {"extended": "glm"}, None, False),    # flipped before round 3: refused
     (True, {"extended": "J"}, "glm", False),     # run claims J but a headline row says otherwise
     (True, {"extended": "J"}, "J", True),        # after round 3: every headline tier on the release judge
-    (True, {}, None, True),                      # tier missing from judge_by_tier = run judge
+    (True, {}, "J", True),                       # tier missing from judge_by_tier = run judge
+    (True, {}, None, False),                     # scored headline rows with no recorded judge (Reviewer on #77)
 ])
 def test_headline_tiers_need_one_judge(tmp_path, in_overall, run_judges, row_judge, ok):
     """Owner decision 2026-12-04: rank on all direct items once round 3 regrades extended with the
@@ -782,6 +783,21 @@ def test_headline_tiers_need_one_judge(tmp_path, in_overall, run_judges, row_jud
     hits = [e for e in errors if "different judges" in e or "tier's judge" in e]
     assert (hits == []) == ok, errors
     assert [e for e in errors if e not in hits] == []
+
+
+@pytest.mark.parametrize("grader", [{"id": "fruit-judge", "backend": None}, {"id": "fruit-judge", "judge_model": None, "backend": None}])
+def test_scored_headline_row_must_record_its_judge(tmp_path, grader):
+    """Reviewer on #77: a scored, answered headline row with no recorded judge (missing or null) must not
+    pass the one-judge check; an empty row, scored by the unanswered rule, is exempt."""
+    root = _real_tiered_run(tmp_path, True, {"extended": "J"}, "J")
+    rows = [json.loads(x) for x in (root / "results/r1/answers.jsonl").read_text().splitlines()]
+    i = next(k for k, r in enumerate(rows) if r["status"] == "answered" and r.get("verdict") is not None)
+    rows[i]["grader"] = dict(grader)
+    (root / "results/r1/answers.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
+    assert any("records judge None" in e for e in validate(root).errors)
+    rows[i].update(status="empty", response="")
+    (root / "results/r1/answers.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
+    assert not any("records judge" in e for e in validate(root).errors)
 
 
 def test_suite_judge_override_on_a_headline_tier_is_refused(tmp_path):
