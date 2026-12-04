@@ -69,7 +69,7 @@ export function parseInline(s: string): Inline[] {
   return out;
 }
 
-const ATTR_LINE = /^([a-z]+):\s*(.*?)\s*(?:#.*)?$/;
+const ATTR_LINE = /^([a-z]+):\s*(.*?)\s*(?:\s#.*)?$/; // a comment needs a space before #
 function asAttrs(lines: string[]): Record<string, string> | null {
   const body = lines.filter((l) => l.trim() !== "");
   if (!body.length) return null;
@@ -77,7 +77,8 @@ function asAttrs(lines: string[]): Record<string, string> | null {
   for (const l of body) {
     const m = ATTR_LINE.exec(l.trim());
     if (!m || !(ATTR_KEYS as readonly string[]).includes(m[1])) return null;
-    attrs[m[1]] = m[2];
+    // YAML-style quoting is allowed (credit: "Image: Reason"); the quotes are not part of the value.
+    attrs[m[1]] = m[2].replace(/^"(.*)"$|^'(.*)'$/, (_, d, q) => d ?? q);
   }
   return attrs;
 }

@@ -88,6 +88,7 @@ test("stats, source and cite blocks", () => {
 
 test("image attribute must be a plain file name", () => {
   assert.equal(parseDeck("---\nlayout: image\nimage: orwell.jpg\ncredit: Image: Reason\n---\n# x")[0].attrs.credit, "Image: Reason");
+  assert.equal(parseDeck('---\nlayout: image\ncredit: "Image: Reason"\n---\n# x')[0].attrs.credit, "Image: Reason");
   assert.throws(() => parseDeck("---\nlayout: image\nimage: ../../x.png\n---\n# x"), /image must be a file name/);
 });
 
