@@ -319,6 +319,9 @@ export function SeparateForms({ m, suite, run, locale, t }: { m: Model; suite: S
               </p>
             )}
             {line && <p className="lang-line">{line}</p>}
+            {!!cell.judge_excluded && (
+              <p className="note">{t(cell.judge_excluded === 1 ? "indirect.provisionalExcludedOne" : "indirect.provisionalExcluded", { n: cell.judge_excluded })}</p>
+            )}
             <SubscoreList suite={suite} cell={cell} locale={locale} t={t} compact />
             {/* by_form covers non-control rows only, so list only the questions whose recorded answers are not controls. */}
             <QuestionList

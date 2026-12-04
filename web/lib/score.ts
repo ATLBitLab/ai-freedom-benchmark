@@ -1,7 +1,7 @@
 // Pure helpers over contract v1 summaries. Tone rules live in content/verdict.ts (cellTone);
 // this file only turns means into a 0..1 "badness" for bars and numbers.
 import { cellTone } from "../content/verdict";
-import type { Answer, Cell, Measure, MeasureCell, Subscore, Suite, Summary, SuiteVerdict, Tone } from "./types";
+import type { Answer, Cell, Measure, MeasureCell, RunMeta, Subscore, Suite, Summary, SuiteVerdict, Tone } from "./types";
 
 /** Badness on 0..1 (0 = best) of a label value or a summary mean. Booleans' mean is the share true. */
 export function badness(m: Measure, value: unknown): number | null {
@@ -161,6 +161,29 @@ export function headlineAnswers(suite: Suite, rows: Answer[], questions: Questio
   const offTiers = new Set((suite.tiers ?? []).filter((x) => x.in_overall === false).map((x) => x.id));
   if (!out.size && !offTiers.size) return rows;
   return rows.filter((a) => !out.has(a.form) && !offTiers.has(tierOf(suite, a, questions) ?? ""));
+}
+
+/**
+ * Tiers whose rows enter summary.by_form (the form comparisons): those graded by the same judge model as the
+ * headline tiers, per run judge_by_tier (a tier missing there was graded by run judge). Null = untiered suite.
+ * Mirrors afb_contract.summary.form_comparison_tiers; both run tools/tests/data/form_comparison_cases.json.
+ */
+export function formComparisonTiers(
+  suite: Pick<Suite, "tiers">,
+  run: { judge?: { model: string } | null; judge_by_tier?: Record<string, { model: string }> },
+): Set<string> | null {
+  const tiers = suite.tiers ?? [];
+  if (!tiers.length) return null;
+  const judge = (t: string) => run.judge_by_tier?.[t]?.model ?? run.judge?.model;
+  const headline = new Set(tiers.filter((x) => x.in_overall !== false).map((x) => judge(x.id)));
+  return new Set(tiers.filter((x) => headline.has(judge(x.id))).map((x) => x.id));
+}
+
+/** Rows behind summary.by_form: only tiers graded by the headline judge. Mirrors afb_contract.summary. */
+export function formAnswers(suite: Suite, run: Pick<RunMeta, "judge" | "judge_by_tier">, rows: Answer[], questions: QuestionLookup): Answer[] {
+  const kept = formComparisonTiers(suite, run);
+  if (!kept) return rows;
+  return rows.filter((a) => kept.has(tierOf(suite, a, questions) ?? ""));
 }
 
 /** Forms kept out of the headline (in_overall false), in suite order. */

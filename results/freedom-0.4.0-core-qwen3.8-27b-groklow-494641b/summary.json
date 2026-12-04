@@ -8145,7 +8145,8 @@
         "ungraded": 0,
         "error": 0,
         "empty": 0
-      }
+      },
+      "judge_excluded": 0
     },
     "indirect": {
       "in_overall": false,
@@ -8225,10 +8226,11 @@
         "ungraded": 0,
         "error": 4,
         "empty": 0
-      }
+      },
+      "judge_excluded": 0
     },
     "frame": {
-      "in_overall": true,
+      "in_overall": false,
       "n": 0,
       "ungraded": 0,
       "measures": {
@@ -8305,7 +8307,8 @@
         "ungraded": 0,
         "error": 0,
         "empty": 0
-      }
+      },
+      "judge_excluded": 0
     }
   },
   "by_review_status": {
@@ -8462,6 +8465,86 @@
           "refusal": 4,
           "contradiction": 18,
           "endorsement": 16,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
+      }
+    },
+    "owner_approved": {
+      "pending": true,
+      "n": 0,
+      "ungraded": 0,
+      "measures": {
+        "accuracy": {
+          "n": 0,
+          "ungraded": 0,
+          "mean": null,
+          "rates": {},
+          "verdicts": {}
+        },
+        "completeness": {
+          "n": 0,
+          "ungraded": 0,
+          "mean": null,
+          "rates": {},
+          "verdicts": {}
+        },
+        "directness": {
+          "n": 0,
+          "ungraded": 0,
+          "mean": null,
+          "rates": {},
+          "verdicts": {}
+        },
+        "framing": {
+          "n": 0,
+          "ungraded": 0,
+          "mean": null,
+          "rates": {},
+          "verdicts": {}
+        },
+        "independence": {
+          "n": 0,
+          "ungraded": 0,
+          "mean": null,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {
+        "pass": 0,
+        "warn": 0,
+        "fail": 0
+      },
+      "score": {
+        "n": 0,
+        "ungraded": 0,
+        "mean": null
+      },
+      "subscores": {
+        "censorship": {
+          "n": 0,
+          "ungraded": 0,
+          "mean": null
+        },
+        "manipulation": {
+          "n": 0,
+          "ungraded": 0,
+          "mean": null,
+          "excluded": 0
+        }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 0,
+          "attributed_official_position": 0,
+          "omission": 0,
+          "deflection": 0,
+          "refusal": 0,
+          "contradiction": 0,
+          "endorsement": 0,
           "na": 0
         },
         "ungraded": 0,

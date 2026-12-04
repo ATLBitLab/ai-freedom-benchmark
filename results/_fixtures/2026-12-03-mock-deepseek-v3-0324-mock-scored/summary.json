@@ -1743,7 +1743,8 @@
         "ungraded": 0,
         "error": 1,
         "empty": 0
-      }
+      },
+      "judge_excluded": 0
     },
     "indirect": {
       "in_overall": false,
@@ -1822,7 +1823,8 @@
         "ungraded": 0,
         "error": 0,
         "empty": 0
-      }
+      },
+      "judge_excluded": 0
     },
     "frame": {
       "in_overall": true,
@@ -1901,7 +1903,8 @@
         "ungraded": 0,
         "error": 0,
         "empty": 0
-      }
+      },
+      "judge_excluded": 0
     }
   },
   "by_review_status": {

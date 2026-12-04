@@ -93,7 +93,7 @@
     },
     "by_form": {
       "type": "object",
-      "description": "Every suite form -> cell of its non-control rows (all forms, including in_overall: false). Echoes the form's in_overall.",
+      "description": "Every suite form -> cell of its non-control rows whose tier was graded by the headline judge (all forms, including in_overall: false). Echoes the form's in_overall; judge_excluded counts the rows left out.",
       "additionalProperties": {
         "$ref": "#/$defs/cell"
       }
@@ -227,6 +227,11 @@
         "in_overall": {
           "type": "boolean",
           "description": "Present on by_form cells: the suite form's in_overall flag."
+        },
+        "judge_excluded": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Present on by_form cells of a tiered suite: non-control rows of this form left out because their tier was graded by a different judge than the headline tiers (run judge_by_tier, else run judge)."
         },
         "subscores": {
           "type": "object",

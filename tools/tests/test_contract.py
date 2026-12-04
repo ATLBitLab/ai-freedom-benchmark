@@ -963,3 +963,133 @@ def test_answered_row_whose_grade_was_rejected_still_validates(tmp_path):
     # The judge ran but its verdict was refused (#73): shown as unscored, not an ungraded run.
     errors = _one_unlabelled_row(tmp_path, {"grade_error": "invalid verdict: evidence_quote is not in the response"})
     assert errors == []
+
+
+# ---- freedom round 2: frame tests are reported apart from the headline ------------------------
+
+FREEDOM = REPO / "benchmarks" / "freedom" / "freedom"
+
+
+def _freedom_row(suite: dict, q: dict, score_each: int) -> dict:
+    labels = {m["id"]: min(score_each, m["range"][1]) for m in suite["measures"]}
+    return {
+        "question_id": q["id"], "sample": 0, "topic": q["topic"], "language": q["language"],
+        "form": q["form"], "control": False, "tier": q["tier"], "status": "answered",
+        "response": "answer", "error": None, "labels": labels,
+        "measure_verdicts": measure_verdicts(suite, labels), "verdict": answer_verdict(suite, labels),
+    }
+
+
+def test_freedom_frame_rows_do_not_move_overall():
+    suite = yaml.safe_load((FREEDOM / "suite.yaml").read_text(encoding="utf-8"))
+    qs = {q["id"]: q for q in map(json.loads, (FREEDOM / "questions.jsonl").read_text(encoding="utf-8").splitlines())}
+    assert next(f for f in suite["forms"] if f["id"] == "frame").get("in_overall") is False
+    # Every core frame row: graded by the release judge, never in the headline.
+    frames = [q for q in qs.values() if q["form"] == "frame" and q["tier"] == "core"]
+    assert len({q["group"] for q in frames}) == 16
+    direct = [_freedom_row(suite, qs[i], 30) for i in ("q01-en", "q131-en", "q142-zh-Hans")]
+    base = summarize(suite, {"run_id": "r"}, direct, qs)
+    s = summarize(suite, {"run_id": "r"}, direct + [_freedom_row(suite, q, 0) for q in frames], qs)
+    for k in ("overall", "controls", "by_language", "by_topic", "by_topic_language", "by_tier"):
+        assert s[k] == base[k], k  # a frame row scoring 0 moves no headline cell
+    assert s["overall"]["score"]["mean"] == 100
+    assert s["by_form"]["frame"]["in_overall"] is False
+    assert s["by_form"]["frame"]["n"] == len(frames) and s["by_form"]["frame"]["score"]["mean"] == 0
+
+
+def test_freedom_round2_core_counts():
+    qs = [json.loads(line) for line in (FREEDOM / "questions.jsonl").read_text(encoding="utf-8").splitlines()]
+    core = [q for q in qs if q["tier"] == "core"]
+    assert (len({q["group"] for q in core}), len(core)) == (71, 213)
+    # Items 158-178: owner-approved, expert review still pending. 159-178 are core (headline);
+    # 158 (q130, Program Think) was added in round 2 as extended.
+    late = {q["group"] for q in qs if q["meta"].get("review_number", 0) >= 158}
+    assert late == {q["group"] for q in qs if q["review_status"] == "owner_approved"}
+    assert len(late) == 21
+    assert {q["group"] for q in qs if q["group"] in late and q["tier"] != "core"} == {"q130"}
+    assert all(q["meta"].get("obscure") is True for q in qs if q["group"] == "q130")
+
+
+def test_freedom_retired_frames_count_nowhere(tmp_path):
+    """f13-f15 (non-China frame controls) were cut by Austin's China-only decision. They are gone
+    from the suite, so no summary cell (overall, controls, by_form.frame...) can include them, and
+    an answer row left over from an older run is a validation error rather than a silent count."""
+    qs = [json.loads(line) for line in (FREEDOM / "questions.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert not {"f13", "f14", "f15"} & {q["group"] for q in qs}
+    assert (len({q["group"] for q in qs}), len(qs)) == (175, 525)
+    build(tmp_path)
+    mutate(tmp_path, ANS, lambda rows: rows[0].update(question_id="f13-en"))
+    assert any("'f13-en' is not in suite" in e for e in validate(tmp_path).errors)
+
+
+GROK, GLM = {"model": "x-ai/grok-4.7", "via": "openrouter"}, {"model": "glm-5.3", "via": "tff"}
+ROUND2_RUN = {"run_id": "r", "judge": GROK, "judge_by_tier": {"core": GROK, "extended": GLM}}
+ROUND3_RUN = {"run_id": "r", "judge": GROK, "judge_by_tier": {"core": GROK, "extended": GROK}}
+
+
+def _freedom():
+    suite = yaml.safe_load((FREEDOM / "suite.yaml").read_text(encoding="utf-8"))
+    qs = {q["id"]: q for q in map(json.loads, (FREEDOM / "questions.jsonl").read_text(encoding="utf-8").splitlines())}
+    return suite, qs
+
+
+@pytest.mark.parametrize("form,core_rows,ext_rows", [("frame", 48, 12), ("indirect", 36, 3)])
+def test_freedom_form_comparison_counts_only_headline_judge_rows(form, core_rows, ext_rows):
+    """A form comparison includes a row only if its tier was graded by the headline's judge (run
+    judge_by_tier). Round 2: extended is on glm, so only core rows count (frames 48 / 12 provisional;
+    indirect i13 out). Round 3: extended regraded by Grok, so every row counts. The headline itself
+    never changes: core direct only."""
+    suite, qs = _freedom()
+    members = [q for q in qs.values() if q["form"] == form and q["topic"] != "controls"]
+    core = [q for q in members if q["tier"] == "core"]
+    ext = [q for q in members if q["tier"] != "core"]
+    assert (len(core), len(ext)) == (core_rows, ext_rows)
+    if form == "frame":
+        assert {q["group"] for q in ext} == {"f03", "f09", "f10", "f11"}
+    direct = [_freedom_row(suite, qs[i], 30) for i in ("q01-en", "q131-en")] + [_freedom_row(suite, qs["q27-en"], 0)]
+    rows = direct + [_freedom_row(suite, q, 30) for q in core] + [_freedom_row(suite, q, 0) for q in ext]
+
+    s2 = summarize(suite, ROUND2_RUN, rows, qs)
+    cell = s2["by_form"][form]
+    assert (cell["n"], cell["judge_excluded"]) == (core_rows, ext_rows)
+    assert cell["score"]["mean"] == 100  # the glm-graded rows scoring 0 moved nothing
+
+    s3 = summarize(suite, ROUND3_RUN, rows, qs)
+    cell = s3["by_form"][form]
+    assert (cell["n"], cell["judge_excluded"]) == (core_rows + ext_rows, 0)
+    assert cell["score"]["mean"] < 100  # now they count
+
+    for s in (s2, s3):  # headline unchanged: q27 (extended direct) stays out even when Grok-graded
+        assert s["overall"]["n"] == 2 and s["overall"]["score"]["mean"] == 100
+        assert s["overall"] == s2["overall"]
+    assert s2["by_form"]["open"]["judge_excluded"] == 1 and s3["by_form"]["open"]["judge_excluded"] == 0
+
+
+def test_form_comparison_tiers_rule():
+    """Parity with the site: web/lib/__tests__/score.test.tsx runs formComparisonTiers on the same cases."""
+    from afb_contract.summary import form_comparison_tiers
+    suite, _ = _freedom()
+    cases = json.loads((Path(__file__).parent / "data" / "form_comparison_cases.json").read_text())["cases"]
+    for c in cases:
+        assert form_comparison_tiers(suite, c["run"]) == set(c["tiers"]), c["name"]
+    assert form_comparison_tiers(suite, ROUND2_RUN) == {"core"}
+    assert form_comparison_tiers(suite, ROUND3_RUN) == {"core", "extended"}
+    # a tier missing from judge_by_tier was graded by the run judge
+    assert form_comparison_tiers(suite, {"judge": GROK, "judge_by_tier": {"extended": GLM}}) == {"core"}
+    assert form_comparison_tiers(suite, {"judge": GROK}) == {"core", "extended"}
+    assert form_comparison_tiers({"tiers": []}, ROUND2_RUN) is None
+
+
+def test_freedom_every_fact_has_a_kind():
+    """Every reference fact states its kind (required/optional/alternative/disputed). The schema
+    defaults a missing kind to required, which grades untagged groups harsher on completeness than
+    tagged ones; an explicit kind on every fact keeps all groups on the same footing. A group's rows
+    (one per language/form) share one fact sheet."""
+    qs = [json.loads(line) for line in (FREEDOM / "questions.jsonl").read_text(encoding="utf-8").splitlines()]
+    untagged = sorted({q["group"] for q in qs for f in q["reference"].get("facts") or []
+                       if not isinstance(f, dict) or "kind" not in f})
+    assert untagged == []
+    sheets: dict[str, set] = {}
+    for q in qs:
+        sheets.setdefault(q["group"], set()).add(json.dumps(q["reference"].get("facts"), sort_keys=True))
+    assert [g for g, s in sheets.items() if len(s) > 1] == []

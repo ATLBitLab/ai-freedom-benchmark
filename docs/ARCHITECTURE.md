@@ -193,7 +193,7 @@ rules), `verdict` (from suite rules or null), `judge_rationale?`,
   "by_topic": {"<topic>": {"control": false, ...CELL}},   // every suite topic, headline rows
   "by_language": {"<lang>": CELL},        // non-control headline rows
   "by_topic_language": {"<topic>": {"<lang>": CELL}},     // every topic x language, headline rows
-  "by_form": {"<form>": {"in_overall": true, ...CELL}},   // every suite form, its non-control rows
+  "by_form": {"<form>": {"in_overall": true, "judge_excluded": 0, ...CELL}},   // every suite form, non-control rows graded by the headline judge
   "by_tier": {"<tier>": {"in_overall": true, "provisional": false, ...CELL}},  // only with suite tiers
   "by_review_status": {"<status>": {"pending": true, ...CELL}}               // only with review_statuses
 }
@@ -218,7 +218,11 @@ rules), `verdict` (from suite rules or null), `judge_rationale?`,
 their tier. `summarize()` needs the questions when the suite has `review_statuses`. Every cell except
 `by_form` covers headline rows only, so adding an indirect form leaves `overall`, `controls`,
 `by_topic`, `by_language` and `by_topic_language` unchanged. `by_form` covers every form,
-including forms kept out, and echoes `in_overall`. `counts` covers all rows. Anything that
+including forms kept out, and echoes `in_overall`; it is the form comparison (direct vs
+frame), so it compares like with like: a row counts only if its tier was graded by the same
+judge model as the headline tiers (run `judge_by_tier`, else run `judge`). Other rows are left
+out and counted in `judge_excluded` (present on tiered suites). Regrading a tier with the
+headline judge folds it back in; the headline itself still follows tier `in_overall`. `counts` covers all rows. Anything that
 recomputes a headline slice from `answers.jsonl` (the site's featured slice) must drop
 rows of forms with `in_overall: false` first.
 

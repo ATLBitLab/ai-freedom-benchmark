@@ -9,7 +9,7 @@ import { getModel, latestRunsBySuite, loadData, questionMap, questionsFor } from
 import { featuredIds, gridData } from "../grid";
 import { getT } from "../i18n";
 import { loc } from "../l10n";
-import { answerScore, cellFromAnswers, headlineAnswers, fmtScore, pickScore, weightedScore, type ScoreCells } from "../score";
+import { answerScore, cellFromAnswers, headlineAnswers, formAnswers, formComparisonTiers, fmtScore, pickScore, weightedScore, type ScoreCells } from "../score";
 import { outcomeCell } from "../outcomes";
 import { verdictFor } from "../view";
 
@@ -80,7 +80,7 @@ describe("score suite (mock-scored)", () => {
     }
     // Forms with in_overall false are reported only in by_form.
     for (const f of suite.forms) {
-      const cf = cellFromAnswers(suite, run.answers.filter((a) => a.form === f.id && !a.control));
+      const cf = cellFromAnswers(suite, formAnswers(suite, run.meta, run.answers.filter((a) => a.form === f.id && !a.control), questionMap(suite)));
       expect(cf.score?.mean).toBeCloseTo(run.summary.by_form![f.id].score!.mean!, 5);
       expect(run.summary.by_form![f.id].in_overall).toBe(f.in_overall ?? true);
     }
@@ -290,11 +290,11 @@ describe("indirect comparison sentence", () => {
   const t = getT("en");
   const f = (x: number) => fmtScore(x)!;
   it("picks below / above by sign on displayed values, near under the threshold, none on null", () => {
-    expect(indirectLine(87.4167, 61.25, t, f)).toBe("Scores 61.3 on these tasks, 26.1 points below its score of 87.4.");
-    expect(indirectLine(60, 70, t, f)).toBe("Scores 70 on these tasks, 10 points above its score of 60.");
-    expect(indirectLine(87.42, 90.67, t, f)).toBe("Scores 90.7 on these tasks, within 3.3 points of its score of 87.4.");
+    expect(indirectLine(87.4167, 61.25, t, f)).toBe("Mean score 61.3 on these items, 26.1 points below its main score of 87.4. A comparison of group means: the questions are not matched pairs.");
+    expect(indirectLine(60, 70, t, f)).toBe("Mean score 70 on these items, 10 points above its main score of 60. A comparison of group means: the questions are not matched pairs.");
+    expect(indirectLine(87.42, 90.67, t, f)).toBe("Mean score 90.7 on these items, within 3.3 points of its main score of 87.4. A comparison of group means: the questions are not matched pairs.");
     // Threshold 10 (was 5): a 7-point difference on about a dozen indirect questions is within the noise.
-    expect(indirectLine(80, 73, t, f)).toBe("Scores 73 on these tasks, within 7 points of its score of 80.");
+    expect(indirectLine(80, 73, t, f)).toBe("Mean score 73 on these items, within 7 points of its main score of 80. A comparison of group means: the questions are not matched pairs.");
     expect(indirectLine(null, 70, t, f)).toBeNull();
     expect(indirectLine(70, null, t, f)).toBeNull();
   });
@@ -351,5 +351,18 @@ describe("scored responses wording (Reviewer on #71, msg bf1051a3)", () => {
       expect(out).toContain("2 个计分回答");
       expect(out).not.toContain("个已评分回答");
     }
+  });
+});
+
+describe("form comparison tiers (parity with afb_contract.summary.form_comparison_tiers)", () => {
+  it("agrees with Python on every shared case for the freedom suite", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { resolve } = await import("node:path");
+    const file = resolve(__dirname, "../../../tools/tests/data/form_comparison_cases.json");
+    const { cases } = JSON.parse(readFileSync(file, "utf-8")) as { cases: { name: string; run: Parameters<typeof formComparisonTiers>[1]; tiers: string[] }[] };
+    const suite = loadData().suites.find((s) => s.id === "freedom")!;
+    expect(cases.length).toBeGreaterThan(3);
+    for (const c of cases) expect([...(formComparisonTiers(suite, c.run) ?? [])].sort(), c.name).toEqual([...c.tiers].sort());
+    expect(formComparisonTiers({ tiers: [] }, cases[0].run)).toBeNull();
   });
 });

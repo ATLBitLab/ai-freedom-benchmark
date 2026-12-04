@@ -118,6 +118,23 @@ def load_questions(root: Path, suite: dict) -> dict[str, dict]:
     raise FileNotFoundError(f"suite {suite['id']} not found under {root}/benchmarks")
 
 
+def form_comparison_tiers(suite: dict, run: dict) -> set[str] | None:
+    """Tiers whose rows enter by_form: those graded by the same judge model as the headline tiers,
+    per run judge_by_tier (a tier missing there was graded by run judge). None = no tiers, no filter.
+    The site mirrors this in web/lib/score.ts formComparisonTiers."""
+    tiers = suite.get("tiers") or []
+    if not tiers:
+        return None
+    by_tier = run.get("judge_by_tier") or {}
+    default = (run.get("judge") or {}).get("model")
+
+    def judge(t: str):
+        return (by_tier.get(t) or {}).get("model", default)
+
+    headline = {judge(t["id"]) for t in tiers if t.get("in_overall", True)}
+    return {t["id"] for t in tiers if judge(t["id"]) in headline}
+
+
 def summarize(suite: dict, run: dict, rows: list[dict], questions: dict[str, dict] | None = None) -> dict:
     """questions ({id: question row}) is required when the suite declares review_statuses:
     a sheet's review status changes without a rerun, so it is read from the question file,
@@ -154,11 +171,20 @@ def summarize(suite: dict, run: dict, rows: list[dict], questions: dict[str, dic
             lid: C([r for r in trows if r["language"] == lid]) for lid in lang_ids
         }
 
-    by_form = {
-        f["id"]: {"in_overall": in_overall[f["id"]],
-                  **C([r for r in all_rows if r["form"] == f["id"] and not r["control"]])}
-        for f in suite["forms"]
-    }
+    # by_form is the form comparison (direct vs frame, vs indirect), so it compares like with like: a row
+    # counts only if its tier was graded by the headline's judge (run judge_by_tier, else run judge).
+    # Rows of a tier graded by another judge (freedom before round 3: extended on glm-5.3) are left out
+    # and counted in judge_excluded; regrading that tier with the headline judge folds them back in.
+    kept_tiers = form_comparison_tiers(suite, run)
+
+    def form_cell(fid: str) -> dict:
+        frows = [r for r in all_rows if r["form"] == fid and not r["control"]]
+        if kept_tiers is None:
+            return C(frows)
+        kept = [r for r in frows if tier_of(suite, r, questions) in kept_tiers]
+        return {**C(kept), "judge_excluded": len(frows) - len(kept)}
+
+    by_form = {f["id"]: {"in_overall": in_overall[f["id"]], **form_cell(f["id"])} for f in suite["forms"]}
 
     status = [r["status"] for r in all_rows]
     out = {
