@@ -154,6 +154,7 @@ export default async function Methodology({ params }: { params: Promise<{ locale
                               min: lim.perTopic.min,
                               max: lim.perTopic.max,
                             })}
+                            {lim.topicsOff > 0 && <> {t(lim.topicsOff === 1 ? "methodology.limitPerTopicOffOne" : "methodology.limitPerTopicOff", { n: lim.topicsOff })}</>}
                           </li>
                         )}
                       </>

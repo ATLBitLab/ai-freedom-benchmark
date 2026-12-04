@@ -6,6 +6,8 @@ import { topicsOf, type Run, type Suite } from "./types";
 export interface SuiteLimits {
   /** Headline question groups per non-control topic: the fewest and the most. Null when no topic has any. */
   perTopic: { min: number; max: number } | null;
+  /** Non-control topics with no headline question at all (extended or provisional only). */
+  topicsOff: number;
   /** Question groups whose sheet review status is pending, out of all groups. Null without review statuses. */
   pending: { k: number; n: number } | null;
   /** The judge model that grades the headline, and stand-in judges for provisional tiers. */
@@ -37,6 +39,7 @@ export function suiteLimits(suite: Suite, runs: Run[]): SuiteLimits {
   const temp = (suite as Suite & { generation?: { temperature?: number | null } }).generation?.temperature;
   return {
     perTopic: counts.length ? { min: Math.min(...counts), max: Math.max(...counts) } : null,
+    topicsOff: suite.topics.filter((x) => !x.control && !byTopic.has(x.id)).length,
     pending: suite.review_statuses?.length ? { k: [...groups.values()].filter(Boolean).length, n: groups.size } : null,
     judge: suite.grader.judge?.model ?? null,
     standIn: !!suite.tiers?.some((x) => x.provisional),
