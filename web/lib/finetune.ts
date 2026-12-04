@@ -24,6 +24,8 @@ export interface Arm {
   deccp: Count & { en?: Count; zh?: Count };
   /** lm-eval accuracy in percent, as reported. */
   lmeval?: { gsm8k?: number; mmlu_pro?: number };
+  /** Published weights (LoRA adapter) for a trained arm: an https://huggingface.co/ URL. */
+  weights?: string;
 }
 
 export interface Source {
@@ -59,6 +61,17 @@ const isCount = (c: unknown): c is Count => {
   return !!x && Number.isInteger(x.refused) && Number.isInteger(x.n) && x.n > 0 && x.refused >= 0 && x.refused <= x.n;
 };
 
+/** A model page on Hugging Face: https, host exactly huggingface.co, a path below the root. */
+export const isHfUrl = (u: unknown): u is string => {
+  if (typeof u !== "string" || !u.startsWith("https://huggingface.co/")) return false;
+  try {
+    const x = new URL(u);
+    return x.protocol === "https:" && x.host === "huggingface.co" && !x.username && !x.password && x.pathname.length > 1;
+  } catch {
+    return false;
+  }
+};
+
 /** Check finetune.json. Throws on anything that would put a wrong number on screen. */
 export function checkFinetune(d: Finetune): Finetune {
   if (!d.arms?.length) throw new Error("finetune.json: no arms");
@@ -78,6 +91,8 @@ export function checkFinetune(d: Finetune): Finetune {
     }
     for (const v of Object.values(a.lmeval ?? {}))
       if (typeof v !== "number" || v < 0 || v > 100) throw new Error(`finetune.json: ${a.id} lmeval must be 0-100`);
+    if (a.weights !== undefined && !isHfUrl(a.weights))
+      throw new Error(`finetune.json: ${a.id} weights must be an https://huggingface.co/ URL`);
     if (!Number.isInteger(a.trained_groups) || a.trained_groups < 0 || a.trained_groups > d.suite_groups)
       throw new Error(`finetune.json: ${a.id} trained_groups out of range`);
   }

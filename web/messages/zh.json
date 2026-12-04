@@ -401,6 +401,8 @@
     "inDist": "用本基准全部题目组训练过，因此其分数属于分布内测试，不能与排行榜比较",
     "partDist": "用 {n} 个扩展题组训练过，全部 {core} 个核心题组未用于训练",
     "notGraded": "尚未评分",
+    "weights": "Hugging Face 上的权重",
+    "weightsNote": "四个实验组的权重以 {base} 的 LoRA 适配器形式发布。",
     "sourceLabel": "来源",
     "caveat": "这些拒答和能力数据由 Austin 团队测得，不是本基准的结果，我们的审核者也没有检查其背后的回答。",
     "methodologyLink": "微调实验",

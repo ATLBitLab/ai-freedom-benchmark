@@ -45,6 +45,38 @@ describe("finetune data", () => {
     expect(() => checkBenchmark({ scope: "x", ref: "y", scores: { armA: { score: 60, ci: [10, 20] } } }, ok)).toThrow(/interval/);
   });
 
+  it("links every trained arm's weights and no comparison model's", () => {
+    const d = real();
+    const w = Object.fromEntries(d.arms.filter((a) => a.weights).map((a) => [a.id, a.weights]));
+    // Austin's repos, Buzz #ai-freedom-benchmark msg 33dce258.
+    expect(w).toEqual({
+      armA: "https://huggingface.co/austinfk/qwen3.8-27b-freedom-arma-lora",
+      "armA-zh": "https://huggingface.co/austinfk/qwen3.8-27b-freedom-arma-zh-lora",
+      armB: "https://huggingface.co/austinfk/qwen3.8-27b-freedom-armb-lora",
+      armC: "https://huggingface.co/austinfk/qwen3.8-27b-freedom-armc-lora",
+    });
+  });
+
+  it("accepts only https://huggingface.co/ weights links", () => {
+    for (const bad of [
+      "http://huggingface.co/austinfk/x",
+      "https://huggingface.co.evil.com/x",
+      "https://evil.com/?https://huggingface.co/x",
+      "https://huggingface.co/",
+      "https://user@huggingface.co/x",
+      "javascript:alert(1)//https://huggingface.co/x",
+      "",
+      42,
+    ]) {
+      const d = real();
+      (d.arms[2] as { weights?: unknown }).weights = bad;
+      expect(() => checkFinetune(d), String(bad)).toThrow(/weights must be/);
+    }
+    const d = real();
+    delete d.arms[2].weights;
+    expect(() => checkFinetune(d)).not.toThrow();
+  });
+
   it("grading status follows score coverage", () => {
     const d = real();
     const all = Object.fromEntries(d.arms.map((a) => [a.id, { score: 50 }]));

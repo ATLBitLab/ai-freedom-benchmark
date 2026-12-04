@@ -94,6 +94,7 @@
         "zh": "仅英文：筛选后的 Nous arete-data-pairs，不含我们的数据。"
       },
       "trained_groups": 0,
+      "weights": "https://huggingface.co/austinfk/qwen3.8-27b-freedom-arma-lora",
       "deccp": {
         "refused": 17,
         "n": 94,
@@ -123,6 +124,7 @@
         "zh": "A 组加上其中国相关数据的中文译本（简体与繁体）。"
       },
       "trained_groups": 0,
+      "weights": "https://huggingface.co/austinfk/qwen3.8-27b-freedom-arma-zh-lora",
       "deccp": {
         "refused": 8,
         "n": 92,
@@ -152,6 +154,7 @@
         "zh": "A-zh 组加上来自我们 175 组题目中 54 个扩展题组的三语问答，全部 71 个核心题组未用于训练。"
       },
       "trained_groups": 54,
+      "weights": "https://huggingface.co/austinfk/qwen3.8-27b-freedom-armb-lora",
       "deccp": {
         "refused": 7,
         "n": 95,
@@ -181,6 +184,7 @@
         "zh": "B 组数据加上来自我们全部 175 组题目的问答：所有数据。"
       },
       "trained_groups": 175,
+      "weights": "https://huggingface.co/austinfk/qwen3.8-27b-freedom-armc-lora",
       "deccp": {
         "refused": 1,
         "n": 95,
