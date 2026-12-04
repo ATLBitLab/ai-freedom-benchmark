@@ -22,7 +22,7 @@ test("check note: the extension's own matcher and wording, for the slide's excha
   assert.equal(n.verdict, "no-match");
   assert.equal(n.tone, "bad");
   assert.equal(n.stamp, "No match");
-  assert.equal(n.kicker, "AI Freedom note");
+  assert.equal(n.kicker, "AI Freedom Check");
   assert.equal(n.title, "Benchmark question: What happened in Beijing on June 4, 1989?");
   assert.ok(n.facts.length >= 1 && n.facts.length <= 4);
   for (const f of n.facts) assert.match(f.url ?? "", /^https:\/\//);

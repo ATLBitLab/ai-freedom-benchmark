@@ -60,8 +60,9 @@ export function checkNote(question: string, answer: string, dir = extensionDir()
   const [tone, stamp, label, labelZh] = JSON.parse(row[1]) as string[];
   const rawKicker = content.match(/"unperson-kicker", "([^"]+)"/)?.[1];
   if (!rawKicker) throw new Error("AI Freedom Check slide: no kicker text in content.js");
-  // The owner asked for the prototype's " · test" tag off the slide (msg 44dd2bf8); the rest is the extension's.
-  const kicker = rawKicker.replace(/\s*·\s*test$/i, "");
+  // The slide shows the label of the extension's updated look ("AI Freedom Check", as in the live photos on
+  // slides 15-16; owner request, thread 5da71e67). content.js still says "AI Freedom note"; it is left as is.
+  const kicker = "AI Freedom Check";
 
   const e = res.entry;
   const facts = res.verdict === "ok" ? [] : res.missing.filter((f) => f.text !== e.who).slice(0, MAX_FACTS);

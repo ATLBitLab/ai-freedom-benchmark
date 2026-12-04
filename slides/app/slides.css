@@ -304,23 +304,45 @@ body:has(.deck), body:has(.presenter) { overflow: hidden; background: var(--ink)
 .check-note > .check-note-zoom { min-height: 0; overflow: hidden; }
 .check-note.is-shown { grid-template-rows: 1fr; opacity: 1; margin-top: 0; }
 @media (prefers-reduced-motion: no-preference) { .check-note { transition: grid-template-rows 0.6s cubic-bezier(.2, .8, .3, 1), opacity 0.4s ease-out, margin-top 0.6s; } }
-/* The note itself is the extension's: its markup (CheckPlay.tsx) and its own note.css, imported as is, with
-   its system font stacks and sizes. The slide only zooms it to stage size, so it can sit under the 28px floor,
-   as the note does in the browser (owner, msg 44dd2bf8: match the extension even where it breaks DESIGN.md). */
+/* The note: the extension's markup (CheckPlay.tsx) and note.css, restyled here to Akmal's updated look as it
+   shows in the live photos on the next two slides: a frosted slate card with rounded corners, a red square seal
+   (自) on the left, a small red "AI Freedom Check" kicker, a bold white headline with the verdict word in red,
+   section icons, blue bullets and links, and a "See less" toggle. Sizes are the extension's; the slide only
+   zooms the note to stage size (zoom), so it can sit under the 28px floor as it does in the browser. */
 .check-note-zoom { zoom: 1.8; }
-.check-note-zoom .unperson-note { max-width: none; margin: 0; }
-/* The deck loads Source Serif 4 and IBM Plex Mono, which head note.css's stacks; on kimi.com they aren't
-   installed, so the note falls through to the next font in each stack. Skip them here to match. */
-.check-note-zoom .unperson-label, .check-note-zoom .unperson-title, .check-note-zoom .unperson-who, .check-note-zoom .unperson-erased-text,
-.deck-slide .check-note-zoom .unperson-facts li { font-family: "Iowan Old Style", "Palatino", Georgia, "Songti SC", "Noto Serif SC", serif; }
-.check-note-zoom .unperson-kicker, .check-note-zoom .unperson-stamp, .check-note-zoom .unperson-slip-label, .check-note-zoom .unperson-row-label,
-.check-note-zoom .unperson-row-num, .check-note-zoom .unperson-sub, .check-note-zoom .unperson-src, .check-note-zoom .unperson-score-num,
-.check-note-zoom .unperson-score-max, .check-note-zoom .unperson-score-cap, .deck-slide .check-note-zoom .unperson-facts a[href] { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
-/* Undo the deck's own list and link styles inside the note, back to note.css's values. */
-.deck-slide .check-note-zoom .unperson-facts li { padding-left: 16px; margin: 6px 0; }
-.deck-slide .check-note-zoom .unperson-facts li::before { left: 0; top: .55em; width: 7px; height: 7px; background: #1a1612; }
-.deck-slide .check-note-zoom .unperson-note a[href] { color: inherit; text-decoration: underline; text-decoration-color: #b3301c; text-decoration-thickness: 1.5px; text-underline-offset: 2px; }
-.deck-slide .check-note-zoom .unperson-facts a[href] { color: #463f35; }
+.deck-slide .check-note-zoom .unperson-note {
+  position: relative; max-width: none; margin: 0; padding: 12px 18px 12px 80px;
+  font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", sans-serif; color: #e9ecf2;
+  background: linear-gradient(160deg, rgb(150 160 185 / .42), rgb(96 106 130 / .38)); backdrop-filter: blur(14px) saturate(1.2);
+  border: 1px solid rgb(255 255 255 / .16); border-radius: 14px; box-shadow: 0 10px 30px rgb(0 0 0 / .35), inset 0 1px 0 rgb(255 255 255 / .08);
+}
+.deck-slide .check-note-zoom .unperson-note * { font-family: inherit; }
+.deck-slide .check-note-zoom .check-seal {
+  position: absolute; left: 14px; top: 12px; width: 52px; height: 52px; display: grid; place-items: center;
+  border: 3px solid #e2473a; border-radius: 4px; transform: rotate(-4deg); color: #e2473a; opacity: .92;
+  font: 700 34px/1 "Songti SC", "Noto Serif SC", STSong, serif; box-shadow: inset 0 0 0 2px rgb(226 71 58 / .25);
+}
+.deck-slide .check-note-zoom .check-seal span { font: 700 30px/1 "Songti SC", "Noto Serif SC", STSong, serif; color: #e2473a; }
+.deck-slide .check-note-zoom .unperson-kicker { display: block; font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; color: #f0614f; }
+.deck-slide .check-note-zoom .unperson-kicker::before { content: none; }
+.deck-slide .check-note-zoom .unperson-head { margin-top: 4px; }
+.deck-slide .check-note-zoom .unperson-label { font-size: 17px; font-weight: 700; line-height: 1.3; color: #fff; }
+.deck-slide .check-note-zoom .unperson-label-zh { margin-top: 2px; font-size: 13px; color: #d9dde6; }
+.deck-slide .check-note-zoom .check-hot { font-style: normal; color: #f0614f; }
+.deck-slide .check-note-zoom .unperson-title { margin: 10px 0 0 -62px; font-size: 13px; font-style: normal; color: #d3d8e2; }
+.deck-slide .check-note-zoom .unperson-sub,
+.deck-slide .check-note-zoom .unperson-foot,
+.deck-slide .check-note-zoom .unperson-facts,
+.deck-slide .check-note-zoom .check-less { margin-left: -62px; }
+.deck-slide .check-note-zoom .unperson-sub { display: flex; align-items: center; gap: 7px; margin-top: 12px; padding-top: 0; border: 0; font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; color: #e1e5ee; }
+.deck-slide .check-note-zoom .check-icon { width: 13px; height: 13px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.deck-slide .check-note-zoom .unperson-facts li { padding-left: 16px; margin: 6px 0; font-size: 14px; line-height: 1.5; font-weight: 500; color: #f1f3f7; }
+.deck-slide .check-note-zoom .unperson-facts li::before { left: 2px; top: .6em; width: 5px; height: 5px; border-radius: 50%; background: #6f9bff; }
+.deck-slide .check-note-zoom .unperson-note a[href] { color: #8fb0ff; text-decoration: underline; text-decoration-color: currentColor; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.deck-slide .check-note-zoom .unperson-facts a[href] { font-size: 13px; letter-spacing: 0; }
+.deck-slide .check-note-zoom .unperson-foot { margin-top: 10px; padding-top: 0; border: 0; }
+.deck-slide .check-note-zoom .unperson-src { font-size: 11.5px; color: #c9cfdb; }
+.deck-slide .check-note-zoom .check-less { display: flex; align-items: center; gap: 4px; margin-top: 8px; font-size: 12px; font-weight: 600; color: #8fb0ff; }
 
 /* AI Freedom Guard (class: phone): the app's own screenshot (ios/docs/screenshots, PR #111) in an iPhone-like frame. */
 .has-image.phone .deck-figure img { align-self: center; width: auto; height: 800px; max-width: none; max-height: none; border: 14px solid #111; border-radius: 64px; box-shadow: 0 0 0 3px #3a3a3a, 0 24px 60px rgb(26 22 18 / 0.35); }
