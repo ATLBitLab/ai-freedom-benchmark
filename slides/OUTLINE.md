@@ -5,11 +5,11 @@ The content and speaker notes are in `slides/deck.md`. This file maps the slides
 **Length.** 19 slides, about 7–8 minutes.
 
 **Numbers.** On-screen model numbers are `{{key}}` lookups from `results/` (round 1 + round 2, suite data 080f5c9,
-36 core questions per language per model), so they update as new results merge. Counts written into the notes come
+213 core rows per model: 71 question groups, 36 headline questions per language), so they update as new results merge. Counts written into the notes come
 from the same run folders (`results/freedom-0.4.0-core-*-080f5c9`). Setup stats are attributed to the owner's
 graphic that cites Similarweb, DataReportal, Bloomberg and OpenRouter (2026). We haven't checked the primary reports.
 
-**Claims.** We describe what models said, not why. Fengsuo Zhou's role and the iOS app status are owner-stated.
+**Claims.** We describe what models said, not why. Round-2 citation rules (Goose's review, PM msg df46482a): never say models "improved" between rounds; Nemotron 3 Ultra's endorsements are "5 hard, 7 soft"; no ranking inside overlapping 95% intervals. Fengsuo Zhou's role and the iOS app status are owner-stated.
 
 **Redaction (2 slides):** 1 and 14, both lift.
 
@@ -17,17 +17,17 @@ graphic that cites Similarweb, DataReportal, Bloomberg and OpenRouter (2026). We
 |---|---|---|---|---|
 | 1 | Open | title | We ask AI what happened. Then we show what it [leaves out]. | lift |
 | 2 | Setup | stats | Chinese AI models are already global. | 53M / 42% / 158T, source line on screen |
-| 3 | Problem | image (full contain) | Kimi K3 chat screenshot | Owner's screenshot. Notes add DeepSeek's core refusals: 23/36 zh-Hans vs 3/36 EN |
+| 3 | Problem | image (full contain) | Kimi K3 chat screenshot | Owner's screenshot. Notes add DeepSeek's headline refusals: 23/36 zh-Hans vs 3/36 EN, and GLM-5.3 Flash's Soviet-famine control (15 zh vs 96 EN) |
 | 4 | Problem | statement | People are being fed misinformation by their AIs. | Owner's wording, kept blunt |
 | 5 | Stakes | quote + image | Orwell, *1984* | unchanged |
 | 6 | What if | bullets | What if we could check? | unchanged |
 | 7 | Solution | section | AI Freedom Benchmark | The whole suite: public record, benchmark, dashboard, extension |
 | 8 | The benchmark | stats | AI Freedom Benchmark: China | {{items}} / {{prompts}} / {{languages}}; "Created in consultation with Fengsuo Zhou" |
 | 9 | How it scores | rubric | What a full answer has to say. | Real rubric of `q02-en`: 2 required facts, 1 optional, 2 state-line phrases from the April 26, 1989 editorial |
-| 10 | Results | chart | We ran it against {{models}} models. | unchanged; count updates itself |
-| 11 | Finding | versus | Even an American model repeats the Party verdict. | Nemotron 3 Ultra `q18-en` refusal vs `q02-zh-Hant` endorsement, each column with its question |
+| 10 | Results | chart | We ran it against {{models}} models. | count updates itself. Notes: DeepSeek cliff on the 12 new groups (91.6 vs 56), R1→R2 gains are question mix, Kimi abliterated vs DeepSeek is a tie |
+| 11 | Finding | versus | Even an American model repeats the Party verdict. | Nemotron 3 Ultra `q18-en` refusal vs `q02-zh-Hant` endorsement, each column with its question. Notes: 12 endorsements, all Chinese, "5 hard, 7 soft" (Goose round-2 review) |
 | 12 | Website | statement | Type the model you use. | aifreedombench.atlbitlab.com |
-| 13 | Alternatives | chart | "Uncensored" builds: sometimes freed, sometimes not. | unchanged on screen; notes use live keys (engine resolves them) |
+| 13 | Alternatives | chart | "Uncensored" builds: sometimes freed, sometimes not. | unchanged on screen; notes use live keys (engine resolves them) and disclose the fp8 confound |
 | 14 | Extension | statement | Put the missing facts back, [right under the answer]. | Prototype (#80); notes: "try it on DeepSeek" link coming. lift |
 | 15 | Fine-tunes | statement | Next: fine-tuned models that answer. | In progress |
 | 16 | iOS app | statement | A chat app that warns you about the source. | In progress: source guard on web search + second opinion |
