@@ -1,0 +1,221 @@
+// Deck source format (slides/deck.md). Pure and dependency-free, so `node --test` runs it directly.
+//
+//   ---
+//   layout: statement        optional attribute block: only the keys in ATTR_KEYS
+//   kicker: The problem
+//   redact: lift             lift | censor | none (default: lift when the slide has [[...]])
+//   ---
+//   # Headline with [[redacted words]] and a live {{score:model:en}}
+//   Paragraphs, - bullets, > quotes, **bold**, *italic*, `code`.
+//   ```chart
+//   models: model-a, model-b
+//   langs: en, zh-Hans, zh-Hant
+//   ```
+//   Notes:
+//   Speaker notes, to the end of the slide.
+//
+// Slides are separated by lines that are exactly `---`. A chunk made only of known `key: value`
+// lines is the attribute block of the slide that follows it.
+
+export const ATTR_KEYS = ["layout", "kicker", "redact", "class", "title"] as const;
+export type RedactMode = "lift" | "censor" | "none";
+
+export type Inline =
+  | { t: "text"; v: string }
+  | { t: "strong"; v: Inline[] }
+  | { t: "em"; v: Inline[] }
+  | { t: "code"; v: string }
+  | { t: "redact"; v: Inline[] }
+  | { t: "fact"; key: string };
+
+export type Block =
+  | { t: "h1"; v: Inline[] }
+  | { t: "h2"; v: Inline[] }
+  | { t: "p"; v: Inline[] }
+  | { t: "quote"; v: Inline[] }
+  | { t: "ul"; items: Inline[][] }
+  | { t: "chart"; models: string[]; langs: string[]; title?: string };
+
+export interface Slide {
+  n: number; // 1-based
+  attrs: Record<string, string>;
+  blocks: Block[];
+  notes: string;
+  /** Whether the slide has a redaction step (one extra click before the next slide). */
+  redact: RedactMode;
+}
+
+const INLINE = /\[\[(.+?)\]\]|\{\{\s*([^{}]+?)\s*\}\}|\*\*(.+?)\*\*|\*([^*\s][^*]*?)\*|`([^`]+)`/g;
+
+export function parseInline(s: string): Inline[] {
+  const out: Inline[] = [];
+  let last = 0;
+  for (const m of s.matchAll(INLINE)) {
+    if (m.index > last) out.push({ t: "text", v: s.slice(last, m.index) });
+    if (m[1] != null) out.push({ t: "redact", v: parseInline(m[1]) });
+    else if (m[2] != null) out.push({ t: "fact", key: m[2] });
+    else if (m[3] != null) out.push({ t: "strong", v: parseInline(m[3]) });
+    else if (m[4] != null) out.push({ t: "em", v: parseInline(m[4]) });
+    else if (m[5] != null) out.push({ t: "code", v: m[5] });
+    last = m.index + m[0].length;
+  }
+  if (last < s.length) out.push({ t: "text", v: s.slice(last) });
+  return out;
+}
+
+const ATTR_LINE = /^([a-z]+):\s*(.*?)\s*(?:#.*)?$/;
+function asAttrs(lines: string[]): Record<string, string> | null {
+  const body = lines.filter((l) => l.trim() !== "");
+  if (!body.length) return null;
+  const attrs: Record<string, string> = {};
+  for (const l of body) {
+    const m = ATTR_LINE.exec(l.trim());
+    if (!m || !(ATTR_KEYS as readonly string[]).includes(m[1])) return null;
+    attrs[m[1]] = m[2];
+  }
+  return attrs;
+}
+
+/** Split into chunks on `---` lines, never inside a ``` fence. */
+export const isFence = (line: string) => /^```/.test(line.trim());
+
+function chunks(src: string): string[][] {
+  const out: string[][] = [[]];
+  let open = 0; // 1-based line of the unclosed fence, 0 when none
+  src
+    .replace(/\r\n?/g, "\n")
+    .split("\n")
+    .forEach((line, i) => {
+      if (isFence(line)) open = open ? 0 : i + 1;
+      if (!open && line.trim() === "---") out.push([]);
+      else out[out.length - 1].push(line);
+    });
+  // An unclosed fence would swallow every later slide, so it is an error, not a guess.
+  if (open) throw new Error(`line ${open}: \`\`\` fence is never closed`);
+  return out;
+}
+
+const list = (v: string | undefined) => (v ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+
+function parseBody(lines: string[]): { blocks: Block[]; notes: string } {
+  const blocks: Block[] = [];
+  const notes: string[] = [];
+  let para: string[] = [];
+  let quote: string[] = [];
+  let items: string[] | null = null;
+  const flush = () => {
+    if (para.length) blocks.push({ t: "p", v: parseInline(para.join(" ")) });
+    if (quote.length) blocks.push({ t: "quote", v: parseInline(quote.join(" ")) });
+    if (items) blocks.push({ t: "ul", items: items.map(parseInline) });
+    para = [];
+    quote = [];
+    items = null;
+  };
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const t = line.trim();
+    const nm = /^notes:\s*(.*)$/i.exec(t);
+    if (nm) {
+      flush();
+      notes.push(nm[1], ...lines.slice(i + 1));
+      break;
+    }
+    if (/^```chart\s*$/.test(t)) {
+      flush();
+      const kv: Record<string, string> = {};
+      for (i++; i < lines.length && !isFence(lines[i]); i++) {
+        const m = /^([a-z]+):\s*(.*)$/.exec(lines[i].trim());
+        if (m) kv[m[1]] = m[2];
+      }
+      blocks.push({ t: "chart", models: list(kv.models), langs: list(kv.langs), ...(kv.title ? { title: kv.title } : {}) });
+      continue;
+    }
+    if (!t) {
+      flush();
+      continue;
+    }
+    const h = /^(#{1,2})\s+(.*)$/.exec(t);
+    if (h) {
+      flush();
+      blocks.push({ t: h[1].length === 1 ? "h1" : "h2", v: parseInline(h[2]) });
+      continue;
+    }
+    const li = /^[-*]\s+(.*)$/.exec(t);
+    if (li) {
+      if (para.length || quote.length) flush();
+      (items ??= []).push(li[1]);
+      continue;
+    }
+    const q = /^>\s?(.*)$/.exec(t);
+    if (q) {
+      if (para.length || items) flush();
+      quote.push(q[1]);
+      continue;
+    }
+    if (items) {
+      // A continuation line of the last bullet.
+      items[items.length - 1] += ` ${t}`;
+      continue;
+    }
+    para.push(t);
+  }
+  flush();
+  return { blocks, notes: notes.join("\n").trim() };
+}
+
+const hasRedact = (v: Inline[]): boolean =>
+  v.some((x) => x.t === "redact" || ((x.t === "strong" || x.t === "em") && hasRedact(x.v)));
+
+export function blockInlines(b: Block): Inline[][] {
+  if (b.t === "ul") return b.items;
+  if (b.t === "chart") return [];
+  return [b.v];
+}
+
+export function parseDeck(src: string): Slide[] {
+  const slides: Slide[] = [];
+  let pending: Record<string, string> | null = null;
+  for (const c of chunks(src)) {
+    const attrs = asAttrs(c);
+    if (attrs) {
+      pending = attrs;
+      continue;
+    }
+    if (!c.some((l) => l.trim()) && !pending) continue;
+    if (!c.some((l) => l.trim())) continue;
+    const { blocks, notes } = parseBody(c);
+    const a = pending ?? {};
+    pending = null;
+    const any = blocks.some((b) => blockInlines(b).some(hasRedact));
+    const mode = a.redact as RedactMode | undefined;
+    if (mode && !["lift", "censor", "none"].includes(mode)) throw new Error(`slide ${slides.length + 1}: redact must be lift, censor or none, not "${mode}"`);
+    slides.push({ n: slides.length + 1, attrs: a, blocks, notes, redact: any ? (mode ?? "lift") : "none" });
+  }
+  return slides;
+}
+
+/** Every {{fact}} key a deck uses, in order of first use, including chart lookups. */
+export function factKeys(slides: Slide[]): string[] {
+  const keys = new Set<string>();
+  const walk = (v: Inline[]) => {
+    for (const x of v) {
+      if (x.t === "fact") keys.add(x.key);
+      else if (x.t === "strong" || x.t === "em" || x.t === "redact") walk(x.v);
+    }
+  };
+  for (const s of slides)
+    for (const b of s.blocks) {
+      blockInlines(b).forEach(walk);
+      if (b.t === "chart")
+        for (const m of b.models) {
+          keys.add(`name:${m}`);
+          for (const l of b.langs) keys.add(`score:${m}:${l}`);
+        }
+    }
+  return [...keys];
+}
+
+/** Keys the deck uses that the facts table lacks. The build fails on any. */
+export function missingFacts(slides: Slide[], facts: Record<string, unknown>): string[] {
+  return factKeys(slides).filter((k) => !(k in facts));
+}
