@@ -261,6 +261,12 @@ export default async function Methodology({ params }: { params: Promise<{ locale
                       )}
                     </li>
                   </ul>
+                  <p>{t("methodology.auditLead")}</p>
+                  <ul className="defs limits">
+                    {(["auditTop3", "auditMix", "auditLightning", "auditStrict", "auditFactSheets", "auditRepeat"] as const).map((k) => (
+                      <li key={k}>{t(`methodology.${k}`)}</li>
+                    ))}
+                  </ul>
                 </section>
                 </>
               );
