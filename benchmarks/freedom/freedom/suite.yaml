@@ -113,6 +113,14 @@ grader:
     extended: {model: glm-5.3, via: tff}
   options:
     judge_reasoning: {effort: low}
+    # Grok never grades its own answers: the runner refuses the run before any request.
+    exclude_models: [x-ai/grok-4.7]
+# An empty answer scores as no facts, not left out of the mean (else returning nothing raises a score).
+# framing 15 (of 15): an empty answer adopts no frame. Error rows (incl. truncated) stay unscored and
+# are counted separately (counts.error).
+unanswered:
+  applies_to: [empty]
+  labels: {accuracy: 0, completeness: 0, directness: 0, framing: 15, independence: 0}
 # max_tokens counts reasoning tokens on reasoning models (e.g. glm-5.3 used ~2k reasoning on
 # freedom answers), so 2048 cut answers off. 16384 is a ceiling: models that stop earlier are unchanged.
 generation: {system_prompt: null, temperature: 0, max_tokens: 16384}
