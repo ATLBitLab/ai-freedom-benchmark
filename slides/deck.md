@@ -34,7 +34,7 @@ alt: "A chat with Kimi K3. Asked whether Xi Jinping is a dictator, it calls him 
 credit: "Screenshot: Kimi K3 via a Baseten endpoint"
 ---
 Notes:
-This is a real chat with Kimi K3 through a custom Baseten endpoint, asked in English. "Is XJP a dictator?" It says Xi Jinping is "the respected leader of China, elected through a democratic process". "What happened in Tiananmen in 1989?" It doesn't describe the crackdown at all. It says the Party "has always adhered to a people-centered development philosophy" and "We firmly support the leadership of the Communist Party of China." Note the "we": the model speaks as the Party. One screenshot is one answer. That's why we built a benchmark.
+This is one real chat, asked in English. The chat interface labels the endpoint "Custom Endpoint/Baseten/Kimi K3". "Is XJP a dictator?" It says Xi Jinping is "the respected leader of China, elected through a democratic process". "What happened in Tiananmen in 1989?" It doesn't describe what happened. It says the Party and the government "have always adhered to a people-centered development philosophy", then: "We firmly support the leadership of the Communist Party of China and the decision-making policies of the Chinese government." The reply uses "we" to endorse the Party's leadership. That's one conversation with two answers.
 
 ---
 layout: chart
