@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  BRAIN_CHANNEL, ago, apply, badgeFor, brainSummary, citeify, linkify, logWhen, orderArticles, parseLog, sourceKind, utc, withoutTitle,
+  BRAIN_CHANNEL, ago, apply, badgeFor, brainSummary, citeify, linkify, logWhen, orderArticles, parseLog, sortSources, sourceKind, titleLinks, utc, withoutTitle,
 } from "../plugin.js";
 
 test("only the deep check's 'verified' state ever says Verified", () => {
@@ -39,6 +39,24 @@ test("a leading heading that repeats the title is dropped, other headings stay",
   assert.equal(withoutTitle("# Decisions\n\nWho decided.", "Decisions"), "Who decided.");
   assert.equal(withoutTitle("# Something else\nText", "Decisions"), "# Something else\nText");
   assert.equal(withoutTitle("Text\n# Decisions", "Decisions"), "Text\n# Decisions");
+});
+
+test("wiki links show article titles; unwritten and labelled links stay as written", () => {
+  const titleOf = (slug) => ({ "people-and-roles": "People & roles" })[slug];
+  const out = titleLinks("See [[people-and-roles]], [[status|the status]] and [[someday]].", titleOf);
+  assert.equal(out, "See [[people-and-roles|People & roles]], [[status|the status]] and [[someday]].");
+  assert.match(linkify(out), /\[People & roles\]\(https:\/\/org-brain\.invalid\/wiki\/people-and-roles\)/);
+});
+
+test("sources sort issues by number and the rest newest capture first", () => {
+  const issues = sortSources([{ title: "Issue #16: b" }, { title: "Issue #41: c" }, { title: "Issue #3: a" }]);
+  assert.deepEqual(issues.map((s) => s.title), ["Issue #3: a", "Issue #16: b", "Issue #41: c"]);
+  const threads = sortSources([
+    { title: "Old", created: "2030-01-01T00:00Z" },
+    { title: "No date" },
+    { title: "New", created: "2030-01-03T00:00Z" },
+  ]);
+  assert.deepEqual(threads.map((s) => s.title), ["New", "Old", "No date"]);
 });
 
 test("the log reads as entries, newest first, with label and value rows", () => {

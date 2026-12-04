@@ -354,6 +354,28 @@ export function withoutTitle(body, title) {
   return m && m[1].trim().toLowerCase() === String(title ?? "").trim().toLowerCase() ? body.slice(m[0].length) : body;
 }
 
+/** [[slug]] without a label gets the article's title, so links read as titles, not slugs. */
+export function titleLinks(body, titleOf) {
+  return String(body).replace(/\[\[([^\]|]+)\]\]/g, (all, slug) => {
+    const title = titleOf(slug.trim());
+    return title ? `[[${slug.trim()}|${title}]]` : all;
+  });
+}
+
+/** Within one kind: issues by number, everything else newest capture first. */
+export function sortSources(list) {
+  const issue = (s) => Number(/^Issue #(\d+)/.exec(String(s.title ?? ""))?.[1] ?? NaN);
+  const time = (s) => {
+    const t = when(s.created ?? s.added);
+    return Number.isFinite(t) ? t : -Infinity;
+  };
+  return [...list].sort((a, b) => {
+    const [x, y] = [issue(a), issue(b)];
+    if (Number.isFinite(x) && Number.isFinite(y)) return x - y;
+    return time(b) - time(a) || String(a.title ?? "").localeCompare(String(b.title ?? ""));
+  });
+}
+
 /** The articles a reader should start with, then the rest by title. */
 export const START_HERE = ["overview", "status", "decisions"];
 export function orderArticles(articles) {
@@ -704,7 +726,7 @@ export function apply(ctx) {
       hoverStyle: HOVER,
     },
       h("h3", { style: TITLE }, article.title),
-      article.summary ? h("p", { style: { ...BODY, ...clamp(narrow ? 2 : 1) } }, firstSentence(article.summary)) : null,
+      article.summary ? h("p", { style: { ...BODY, ...clamp(2) } }, firstSentence(article.summary)) : null,
       h("p", { style: META, title: utc(article.updated) }, meta.join(" · ")),
     );
   }
@@ -738,7 +760,7 @@ export function apply(ctx) {
    * renders: citation links become pills with the source title as tooltip, and
    * tables wrap instead of scrolling (a "When" column stays on one line).
    */
-  function useDecorate(ref, titleOf, deps) {
+  function useDecorate(ref, titleOf, isWritten, deps) {
     React.useEffect(() => {
       const root = ref.current;
       if (!root) return undefined;
@@ -749,6 +771,13 @@ export function apply(ctx) {
           a.title = title;
           a.setAttribute("aria-label", `Source ${a.textContent}: ${title}`);
           Object.assign(a.style, PILL, { textDecoration: "none", marginLeft: "2px", padding: "0 0.4em", verticalAlign: "0.3em", lineHeight: 1.35, fontSize: "0.7rem", fontWeight: 600, border: "1px solid var(--border-standard)" });
+        }
+        // A link to an article nobody has written yet looks unfinished.
+        for (const a of root.querySelectorAll(`a[href^="${LINK_BASE}wiki/"]`)) {
+          const slug = decodeURIComponent(a.getAttribute("href").slice(LINK_BASE.length + 5));
+          if (isWritten(slug)) continue;
+          a.title = "Not written yet";
+          Object.assign(a.style, { color: "var(--text-tertiary)", textDecorationStyle: "dashed" });
         }
         for (const table of root.querySelectorAll("table")) {
           Object.assign(table.style, { display: "table", width: "100%", whiteSpace: "normal", tableLayout: "auto" });
@@ -793,7 +822,7 @@ export function apply(ctx) {
   };
   const Chip = ({ children }) => h("span", { style: { ...PILL, flex: "none" } }, children);
 
-  function SourceCard({ store, index, repoUrl, id, n, setView, deep = false }) {
+  function SourceCard({ store, index, repoUrl, id, n, setView, deep = false, showKind = false }) {
     const source = index.data.sources.find((s) => s.id === id);
     const state = useBadge(store, index, source, deep);
     const [hover, setHover] = React.useState(false);
@@ -825,7 +854,7 @@ export function apply(ctx) {
         ], `More for ${source.title || id}`),
       ),
       h("div", { style: { display: "flex", flexWrap: "wrap", gap: "var(--space-2)", alignItems: "center", marginTop: "var(--space-2)" } },
-        h(Chip, null, sourceKind(source)),
+        showKind ? h(Chip, null, sourceKind(source)) : null,
         h("span", { style: { ...META, margin: 0, flex: "1 1 12rem" }, title: utc(source.created) }, meta.join(" · ")),
       ),
       showPath ? h("p", { style: { ...META, fontFamily: "var(--font-mono, monospace)" } }, source.path) : null,
@@ -840,10 +869,15 @@ export function apply(ctx) {
     const meta = index.data.articles.find((a) => a.slug === slug);
     const text = useAsync(async () => (meta ? (await store.read(meta.path)).content : null), [store, slug]);
     const body = typeof text.value === "string" ? brainCore.parseFrontMatter(text.value).body : null;
-    const cited = React.useMemo(() => (body === null ? null : citeify(withoutTitle(body, meta?.title))), [body, meta?.title]);
+    const articleTitle = (s) => index.data.articles.find((a) => a.slug === s)?.title;
+    const cited = React.useMemo(
+      () => (body === null ? null : citeify(titleLinks(withoutTitle(body, meta?.title), articleTitle))),
+      [body, meta?.title, index],
+    );
     const ref = React.useRef(null);
     const titles = new Map(index.data.sources.map((s) => [s.id, s.title || s.id]));
-    useDecorate(ref, (id) => titles.get(id) ?? "A source that isn't in the brain", [cited, index]);
+    const written = new Set(index.data.articles.map((a) => a.slug));
+    useDecorate(ref, (id) => titles.get(id) ?? "A source that isn't in the brain", (slug) => written.has(slug), [cited, index]);
     const head = back("Articles", () => setView({ kind: "articles" }));
     if (!meta) return h("div", null, head, h("div", { style: { marginTop: "var(--space-4)" } }, notice("Not written yet", `There's no article called "${slug}" yet. It's on the wanted list.`)));
     const backlinks = index.data.articles.filter((a) => a.slug !== slug && a.links.includes(slug));
@@ -861,7 +895,7 @@ export function apply(ctx) {
       : body === null ? h("div", { style: { marginTop: "var(--space-4)" } }, notice("Couldn't read this article", `Reading ${meta.path} failed.`, null, text.error))
       : h("div", { ref, style: { marginTop: "var(--space-4)", maxWidth: "48rem" } }, render(linkify(cited.markdown), open, session)),
       order.length ? h("h2", { style: SECTION }, "Sources") : null,
-      order.length ? h("div", { style: STACK }, order.map((id, i) => h(SourceCard, { key: id, store, index, repoUrl, id, n: i + 1, setView }))) : null,
+      order.length ? h("div", { style: STACK }, order.map((id, i) => h(SourceCard, { key: id, store, index, repoUrl, id, n: i + 1, setView, showKind: true }))) : null,
       backlinks.length ? h("h2", { style: SECTION }, "Linked from") : null,
       backlinks.length ? h("div", { style: GRID }, backlinks.map((a) => h(ArticleCard, { key: a.slug, index, article: a, setView, narrow }))) : null,
     );
@@ -879,7 +913,7 @@ export function apply(ctx) {
       filter,
       !list.length ? h("div", { style: { marginTop: "var(--space-4)" } }, notice(needle ? "No matching sources" : "No sources yet", needle ? "Nothing matches that filter." : "Sources appear here once agents file them.")) : null,
       kinds.map((k) => {
-        const of = list.filter((s) => sourceKind(s) === k);
+        const of = sortSources(list.filter((s) => sourceKind(s) === k));
         return h("section", { key: k },
           h("h2", { style: SECTION }, `${k} · ${of.length}`),
           h("div", { style: STACK }, of.map((s) => h(SourceCard, { key: s.id, store, index, repoUrl, id: s.id, setView }))),
@@ -1026,7 +1060,7 @@ export function apply(ctx) {
       needle ? h("h2", { style: SECTION }, `Articles · ${arts.length}`) : null,
       needle && arts.length ? h("div", { style: GRID }, arts.map((a) => h(ArticleCard, { key: a.slug, index, article: a, setView, narrow }))) : null,
       needle ? h("h2", { style: SECTION }, `Sources · ${srcs.length}`) : null,
-      needle && srcs.length ? h("div", { style: STACK }, srcs.map((s) => h(SourceCard, { key: s.id, store, index, id: s.id, setView }))) : null,
+      needle && srcs.length ? h("div", { style: STACK }, srcs.map((s) => h(SourceCard, { key: s.id, store, index, id: s.id, setView, showKind: true }))) : null,
     );
   }
 
