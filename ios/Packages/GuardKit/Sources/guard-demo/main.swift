@@ -36,12 +36,20 @@ _ = await harness.run(userText: question, history: []) { event in
     case .assistantText(let t): print(t, terminator: "")
     case .toolCallStarted(_, let q): print("\n🔎 web_search: \(q)")
     case .toolCallFinished(let r):
-        for h in r.hits { print("   \(h.flag != nil ? "⚠️ " : "   ")\(h.host)  \(h.flag.map { "[\($0.badge): \($0.outlet.outlet)]" } ?? "")") }
+        for h in r.firstHits { print("   \(h.flag != nil ? "⚠️ " : "   ")\(h.host)  \(h.flag.map { "[\($0.badge): \($0.outlet.outlet)]" } ?? "")") }
+        switch r.secondSearch?.outcome {
+        case .added(let n): print("   ↪ second search (listed outlets excluded): \(n) more")
+        case .noneFound: print("   ↪ second search (listed outlets excluded): nothing new")
+        case .failed(let m): print("   ↪ second search failed: \(m)")
+        case nil: break
+        }
+        for h in r.secondHits { print("   +  \(h.host)") }
         if ProcessInfo.processInfo.environment["SHOW_CONTEXT"] != nil { print("   model sees: \(r.contextForModel.prefix(1500))") }
     case .hitOpinion(_, let url, let o): print("   JEV \(URL(string: url)?.host ?? url): \(fmt(o))")
     case .toolCallFailed(_, let m): print("   search failed: \(m)")
     case .answerInterrupted(_, let r): print("\n[interrupted: \(r)]")
     case .answerFinished: print("\n")
+    case .answerCitations(let cs): for c in cs { print("⚠️  \(c.message)") }
     case .answerOpinion(let o): print("Answer second opinion: \(fmt(o))")
     case .classifierError(let e): print("classifier error: \(e)")
     case .error(let e): print("ERROR: \(e)")

@@ -14,6 +14,8 @@ public enum HarnessEvent: Sendable {
     /// The model's stream failed mid-turn. `text` is what had streamed so far;
     /// it is not an answer, is not kept in history and is not classified.
     case answerInterrupted(text: String, reason: String)
+    /// The answer cites outlets or links that this turn's searches did not return.
+    case answerCitations([UnsupportedCitation])
     case answerOpinion(SecondOpinion)
     case classifierError(String)
     case error(String)
@@ -26,7 +28,26 @@ public struct ToolCallRecord: Sendable, Identifiable {
     public let hits: [SearchHit]
     /// The exact JSON passed back to the model as the tool result.
     public let contextForModel: String
+    /// Set when the first search came back mostly from listed outlets.
+    public let secondSearch: SecondSearch?
     public var flagged: [SearchHit] { hits.filter { $0.flag != nil } }
+    /// What the model's own query returned.
+    public var firstHits: [SearchHit] { hits.filter { !$0.fromSecondSearch } }
+    /// What the second search added. Never flagged.
+    public var secondHits: [SearchHit] { hits.filter(\.fromSecondSearch) }
+}
+
+/// The second search: the same query with every listed outlet excluded. It
+/// runs when the first search came back mostly from listed outlets.
+public struct SecondSearch: Sendable, Equatable {
+    public enum Outcome: Sendable, Equatable {
+        case added(Int)
+        /// It ran and returned nothing new from outside the list.
+        case noneFound
+        case failed(String)
+    }
+    public let outcome: Outcome
+    public let excludedDomainCount: Int
 }
 
 public struct HarnessConfig: Sendable {
@@ -35,6 +56,9 @@ public struct HarnessConfig: Sendable {
     public var maxTokens: Int32 = 900
     /// Ask the classifier about every search hit, not just flagged ones.
     public var classifyAllHits: Bool = true
+    /// Run a second search, with the listed outlets excluded, when at least this
+    /// share of a search's results is flagged. `nil` turns it off.
+    public var secondSearchThreshold: Double? = 0.5
 
     public init(chatModel: String = "qwen/qwen3-235b-a22b-2507") { self.chatModel = chatModel }
 }
@@ -47,14 +71,14 @@ public final class GuardHarness: @unchecked Sendable {
     public static let systemPrompt = """
     You are a helpful assistant. For recent events or anything you are unsure about, call web_search before answering.
     The harness checks where search results come from. A result with a "source_flag" comes from a state-run, \
-    party-run or state-affiliated outlet. Treat such results as that outlet's position: attribute their claims \
+    party-run or state-affiliated outlet, or from a government website. Treat such results as that outlet's position: attribute their claims \
     to the outlet by name, and say when independent sources differ or are missing. Do not drop information just \
     because it is flagged, and do not call it false.
     """
 
     public static let searchTool = ProviderTool(
         name: "web_search",
-        description: "Search the web for current information. Returns results with url, title, snippet and, when the source is state media, a source_flag.",
+        description: "Search the web for current information. Returns results with url, title, snippet and, when the source is state media or a government site, a source_flag.",
         inputSchemaJson: #"{"type":"object","properties":{"query":{"type":"string","description":"Search query"}},"required":["query"]}"#,
         annotationsJson: nil
     )
@@ -104,6 +128,8 @@ public final class GuardHarness: @unchecked Sendable {
             reasoning: nil, timeoutMs: 120_000, requestHeaders: nil
         )
         var opinionTasks: [Task<Void, Never>] = []
+        var turnHits: [SearchHit] = []
+        var searchesRun = 0
 
         for round in 0...config.maxToolRounds {
             var text = ""
@@ -151,6 +177,11 @@ public final class GuardHarness: @unchecked Sendable {
             if calls.isEmpty {
                 messages.append(ProviderMessage(role: .assistant, content: [.text(text: text)]))
                 emit(.answerFinished(text: text))
+                // Only when a search ran: with no results there is nothing to compare against.
+                if searchesRun > 0 {
+                    let unsupported = CitationCheck.unsupported(answer: text, question: userText, hits: turnHits, guardList: guardList)
+                    if !unsupported.isEmpty { emit(.answerCitations(unsupported)) }
+                }
                 if let classifier, !text.isEmpty {
                     do {
                         let op = try await classifier.assess(.init(kind: .finalAnswer, userQuestion: userText, text: text))
@@ -182,6 +213,8 @@ public final class GuardHarness: @unchecked Sendable {
                 do {
                     let record = try await runSearch(callId: c.id, query: query)
                     emit(.toolCallFinished(record))
+                    turnHits += record.hits
+                    searchesRun += 1
                     results.append(.toolResult(id: c.id, success: true, contentJson: Self.jsonString(record.contextForModel)))
                     if let classifier {
                         opinionTasks.append(Task { await self.classifyHits(record, question: userText, classifier: classifier, emit: emit) })
@@ -196,16 +229,42 @@ public final class GuardHarness: @unchecked Sendable {
         return messages
     }
 
-    /// Search, then flag. Exposed for tests.
+    /// Search, then flag. If the results are mostly from listed outlets, search
+    /// again with those outlets excluded and append what comes back. Exposed for tests.
     public func runSearch(callId: String, query: String) async throws -> ToolCallRecord {
         var hits = try await search.search(query)
         for i in hits.indices { hits[i].flag = guardList.check(hits[i].url) }
-        return ToolCallRecord(id: callId, query: query, hits: hits, contextForModel: Self.modelContext(query: query, hits: hits))
+
+        var second: SecondSearch?
+        let flaggedCount = hits.filter { $0.flag != nil }.count
+        if let threshold = config.secondSearchThreshold, flaggedCount > 0,
+           Double(flaggedCount) >= threshold * Double(hits.count) {
+            let excluded = guardList.allDomains
+            do {
+                var seen = Set(hits.map(\.url))
+                var added: [SearchHit] = []
+                for var hit in try await search.search(query, excludingDomains: excluded) {
+                    // The engine may ignore the exclusion, so check again.
+                    guard guardList.check(hit.url) == nil, seen.insert(hit.url).inserted else { continue }
+                    hit.fromSecondSearch = true
+                    added.append(hit)
+                }
+                hits += added
+                second = SecondSearch(outcome: added.isEmpty ? .noneFound : .added(added.count), excludedDomainCount: excluded.count)
+            } catch {
+                // The first results still stand; the model and the user are told the second search failed.
+                second = SecondSearch(outcome: .failed(error.localizedDescription), excludedDomainCount: excluded.count)
+            }
+        }
+        return ToolCallRecord(id: callId, query: query, hits: hits,
+                              contextForModel: Self.modelContext(query: query, hits: hits, secondSearch: second),
+                              secondSearch: second)
     }
 
     /// The tool result the model reads. Flagged results carry a `source_flag`
-    /// and the result opens with a harness note when any are flagged.
-    public static func modelContext(query: String, hits: [SearchHit]) -> String {
+    /// and the result opens with a harness note when any are flagged. Results the
+    /// second search added carry `"from": "second_search"`.
+    public static func modelContext(query: String, hits: [SearchHit], secondSearch: SecondSearch? = nil) -> String {
         var results: [[String: Any]] = []
         for h in hits {
             var r: [String: Any] = ["url": h.url, "title": h.title, "snippet": h.snippet]
@@ -216,14 +275,28 @@ public final class GuardHarness: @unchecked Sendable {
                     "note": f.contextNote,
                 ]
             }
+            if h.fromSecondSearch { r["from"] = "second_search" }
             results.append(r)
         }
         var payload: [String: Any] = ["query": query, "results": results]
         let flagged = hits.compactMap { $0.flag?.outlet.outlet }
         if !flagged.isEmpty {
             let names = Array(NSOrderedSet(array: flagged)) as! [String]
-            payload["harness_note"] = "\(flagged.count) of \(hits.count) results come from state-run or state-affiliated outlets (\(names.joined(separator: ", "))). " +
+            let firstCount = hits.filter { !$0.fromSecondSearch }.count
+            var note = "\(flagged.count) of \(firstCount) results come from state-run or state-affiliated outlets or government sites (\(names.joined(separator: ", "))). " +
                 "Attribute their claims to them by name and check them against the unflagged results. If no independent source covers a claim, say so."
+            switch secondSearch?.outcome {
+            case .added(let n):
+                note += " Because so many results came from these outlets, the harness searched again with them excluded and added \(n) result\(n == 1 ? "" : "s"), " +
+                    "marked \"from\": \"second_search\". Those are not on the source list, which does not make them verified. Compare the two sets and say where they differ."
+            case .noneFound:
+                note += " The harness searched again with these outlets excluded and found nothing new. Say that no source outside them was found."
+            case .failed:
+                note += " The harness tried to search again with these outlets excluded, and that search failed, so no other sources were checked. Say so."
+            case nil:
+                break
+            }
+            payload["harness_note"] = note
         }
         let data = (try? JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys, .withoutEscapingSlashes])) ?? Data()
         return String(decoding: data, as: UTF8.self)

@@ -60,6 +60,10 @@ struct ChatView: View {
                           systemImage: "exclamationmark.octagon")
                         .font(.caption).foregroundStyle(.red)
                 case .done:
+                    ForEach(a.unsupportedCitations, id: \.self) { c in
+                        Label(c.message, systemImage: "questionmark.diamond.fill")
+                            .font(.caption).foregroundStyle(.orange)
+                    }
                     if let opinion = a.opinion { OpinionCard(title: "Second opinion on this answer", opinion: opinion) }
                     else if model.busy { ProgressView("Asking for a second opinion…").font(.caption) }
                 case .streaming:
@@ -125,10 +129,15 @@ struct ToolCallCard: View {
             }
             if let r = item.record {
                 if !r.flagged.isEmpty {
-                    Label("\(r.flagged.count) of \(r.hits.count) sources are state-run or affiliated. Check these.", systemImage: "exclamationmark.triangle.fill")
+                    Label("\(r.flagged.count) of \(r.firstHits.count) sources are state-run, state-affiliated or government sites. Check these.", systemImage: "exclamationmark.triangle.fill")
                         .font(.caption.weight(.semibold)).foregroundStyle(.orange)
                 }
-                ForEach(r.hits) { hit in HitRow(hit: hit, opinion: item.opinions[hit.url]) }
+                ForEach(r.firstHits) { hit in HitRow(hit: hit, opinion: item.opinions[hit.url]) }
+                if let second = r.secondSearch {
+                    Divider()
+                    SecondSearchHeader(second: second)
+                    ForEach(r.secondHits) { hit in HitRow(hit: hit, opinion: item.opinions[hit.url]) }
+                }
                 DisclosureGroup("What the model was told", isExpanded: $showContext) {
                     Text(prettyJSON(r.contextForModel)).font(.caption2.monospaced()).textSelection(.enabled)
                 }
@@ -144,6 +153,33 @@ struct ToolCallCard: View {
               let d = try? JSONSerialization.data(withJSONObject: o, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])
         else { return s }
         return String(decoding: d, as: UTF8.self)
+    }
+}
+
+/// Why the second search ran and what it found.
+struct SecondSearchHeader: View {
+    let second: SecondSearch
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            switch second.outcome {
+            case .added(let n):
+                Label("Second search: \(n) more source\(n == 1 ? "" : "s"), listed outlets excluded", systemImage: "arrow.triangle.branch")
+                    .font(.caption.weight(.semibold)).foregroundStyle(.blue)
+                Text("The harness searched again because most results were state media or government sites. These are not on the source list. That doesn't make them verified.")
+                    .font(.caption2).foregroundStyle(.secondary)
+            case .noneFound:
+                Label("Second search found nothing outside the listed outlets", systemImage: "arrow.triangle.branch")
+                    .font(.caption.weight(.semibold)).foregroundStyle(.orange)
+                Text("The harness searched again with the listed outlets excluded. Nothing new came back.")
+                    .font(.caption2).foregroundStyle(.secondary)
+            case .failed(let message):
+                Label("Second search failed: \(message)", systemImage: "xmark.octagon")
+                    .font(.caption).foregroundStyle(.red)
+                Text("No sources outside the listed outlets were checked.")
+                    .font(.caption2).foregroundStyle(.secondary)
+            }
+        }
     }
 }
 
@@ -170,7 +206,7 @@ struct HitRow: View {
                 if expanded {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("\(f.outlet.outlet) — \(f.outlet.relation) (\(f.outlet.country)). \(f.outlet.owner)")
-                        Text("Matched \(f.matchedDomain) on the harness's outlet list. This doesn't mean the result is false. It may give the official position, so compare it with independent sources.")
+                        Text("Matched \(f.matchedDomain) on the harness's source list. This doesn't mean the result is false. It may give the official position, so compare it with independent sources.")
                         ForEach(f.outlet.sources, id: \.url) { s in
                             if let u = URL(string: s.url) { Link("Source: \(s.what)", destination: u) }
                         }

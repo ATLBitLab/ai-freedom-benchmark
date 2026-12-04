@@ -16,6 +16,8 @@ public struct AssistantItem: Identifiable, Sendable {
     public var text: String
     public var opinion: SecondOpinion?
     public var state: State
+    /// Outlets or links the answer cites that the searches did not return.
+    public var unsupportedCitations: [UnsupportedCitation] = []
 }
 
 public enum ChatItem: Identifiable, Sendable {
@@ -75,6 +77,8 @@ public struct ChatTranscript: Sendable {
                 lastAnswer = id
             }
             streamingAnswer = nil
+        case .answerCitations(let citations):
+            if let id = lastAnswer { updateAnswer(id) { $0.unsupportedCitations = citations } }
         case .answerOpinion(let op):
             if let id = lastAnswer { updateAnswer(id) { $0.opinion = op } }
         case .answerInterrupted(let text, let reason):

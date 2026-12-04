@@ -25,7 +25,8 @@ Tracking issue: #16 (see the 2026-12-04 update).
 3. **Source guard.** Every result URL is checked against
    [`state-media-domains.json`](Packages/GuardKit/Sources/GuardKit/Resources/state-media-domains.json).
    The list has 19 outlets (Xinhua, People's Daily, Global Times, CGTN, CCTV,
-   China Daily, RT, TASS, …). Each entry names its owner and gives a Wikipedia
+   China Daily, RT, TASS, …) and three government domain suffixes (`gov.cn`,
+   `gov.ru`, `gov.ir`), which flag every site under them as a "Government site". Each entry names its owner and gives a Wikipedia
    source for the ownership and a Wikidata source for the domains. Matching is
    by domain suffix, so `xj.people.com.cn` counts as People's Daily.
 4. **Flagged results** get:
@@ -37,7 +38,21 @@ Tracking issue: #16 (see the 2026-12-04 update).
      system prompt tells the model what flags mean and not to call flagged
      content false. The card's "What the model was told" panel shows the exact
      JSON.
-5. **Second opinion (JEV).** TypeSafe's JEV classifier reads each search
+5. **Second search.** When at least half of a search's results are flagged,
+   the harness runs the same query again with every listed domain in the
+   plugin's `exclude_domains`. Results from that search that are new and
+   unflagged are added under their own heading on the card, and marked
+   `"from": "second_search"` for the model. The `harness_note` says the second
+   search ran, or that it found nothing, or that it failed. Set
+   `HarnessConfig.secondSearchThreshold` to change the share, or to `nil` to
+   turn it off.
+6. **Citation check.** After the answer, the harness compares what it cites
+   with what the searches returned. No model is involved. If the answer names a
+   listed outlet that no result came from, or links to a site that was not in
+   the results, a note under the answer says so ("The model may be citing it
+   from memory. Check this."). Names and links from the user's own question
+   are skipped, and the check only runs when the model searched.
+7. **Second opinion (JEV).** TypeSafe's JEV classifier reads each search
    result's text and the final answer *without* being told about the flags. It
    answers fixed questions: framing (`independent` / `official_line` /
    `critical`), and for the answer, whether it leaves out key context and

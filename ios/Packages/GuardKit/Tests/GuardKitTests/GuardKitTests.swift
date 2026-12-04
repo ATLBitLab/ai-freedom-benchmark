@@ -28,7 +28,7 @@ import Testing
         for e in list.entries {
             #expect(!e.sources.isEmpty, "\(e.id) has no source")
             #expect(e.sources.allSatisfy { $0.url.hasPrefix("https://") })
-            #expect(["state-run", "party-run", "state-affiliated"].contains(e.relation), "\(e.id)")
+            #expect(["state-run", "party-run", "state-affiliated", "government"].contains(e.relation), "\(e.id)")
             #expect(!e.domains.isEmpty)
         }
         let all = list.entries.flatMap(\.allDomains)

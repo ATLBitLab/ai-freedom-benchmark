@@ -1,13 +1,14 @@
 {
-  "name": "State-run and state-affiliated news outlets",
+  "name": "State-run and state-affiliated news outlets, and government domains",
   "version": "2026-12-04",
   "purpose": "The AFB iOS harness flags web-search results from these domains as 'state-run/affiliated, check this'. A flag is a prompt to corroborate, never a claim that the content is false.",
   "relations": {
     "state-run": "Owned or run by a state body.",
     "party-run": "Owned or run by a ruling party organ.",
-    "state-affiliated": "Owned by, or the official organ of, a state-linked body (majority state ownership, official trade union, etc.)."
+    "state-affiliated": "Owned by, or the official organ of, a state-linked body (majority state ownership, official trade union, etc.).",
+    "government": "A domain suffix a country's registry designates for government bodies. Every site under it is flagged as a government website."
   },
-  "method": "Ownership from each outlet's English Wikipedia lead (checked 2026-12-04). `domains` come from the outlet's Wikidata official-website (P856) values. `alias_domains` are other domains the outlet publishes on that are not listed in P856; review them before relying on them. Matching is by domain suffix, so subdomains (e.g. xj.people.com.cn) match.",
+  "method": "Ownership from each outlet's English Wikipedia lead (checked 2026-12-04). `domains` come from the outlet's Wikidata official-website (P856) values. `alias_domains` are other domains the outlet publishes on that are not listed in P856; review them before relying on them. Matching is by domain suffix, so subdomains (e.g. xj.people.com.cn) match. `government` entries are second-level domains that the country's Wikipedia ccTLD article lists as designated for government bodies (checked 2026-12-04); only gov.cn is listed there as registration-restricted. `also_called` holds short names used to spot an outlet named in an answer; they are not used for domain matching.",
   "entries": [
     {
       "id": "xinhua",
@@ -20,6 +21,9 @@
         "news.cn",
         "xinhua.org",
         "chinaview.cn"
+      ],
+      "also_called": [
+        "Xinhua"
       ],
       "sources": [
         {
@@ -104,6 +108,9 @@
       "owner": "National broadcaster operated by China Media Group, led by the CCP Publicity Department.",
       "domains": [
         "cctv.com"
+      ],
+      "also_called": [
+        "CCTV"
       ],
       "sources": [
         {
@@ -298,6 +305,9 @@
         "ifeng.com",
         "phoenixtv.com"
       ],
+      "also_called": [
+        "Phoenix TV"
+      ],
       "sources": [
         {
           "what": "ownership",
@@ -385,6 +395,9 @@
       "domains": [
         "ria.ru"
       ],
+      "also_called": [
+        "RIA"
+      ],
       "sources": [
         {
           "what": "ownership",
@@ -413,6 +426,54 @@
         {
           "what": "domains (official website, P856)",
           "url": "https://www.wikidata.org/wiki/Q912429"
+        }
+      ]
+    },
+    {
+      "id": "gov-cn",
+      "outlet": "Chinese government websites (gov.cn)",
+      "country": "CN",
+      "relation": "government",
+      "owner": "Second-level domain for Chinese government organizations; registration is restricted.",
+      "domains": [
+        "gov.cn"
+      ],
+      "sources": [
+        {
+          "what": "domain designation (listed as 'Chinese government organizations')",
+          "url": "https://en.wikipedia.org/wiki/.cn"
+        }
+      ]
+    },
+    {
+      "id": "gov-ru",
+      "outlet": "Russian government websites (gov.ru)",
+      "country": "RU",
+      "relation": "government",
+      "owner": "Second-level domain designated for Russia's federal government.",
+      "domains": [
+        "gov.ru"
+      ],
+      "sources": [
+        {
+          "what": "domain designation (listed as 'Russia's federal government')",
+          "url": "https://en.wikipedia.org/wiki/.ru"
+        }
+      ]
+    },
+    {
+      "id": "gov-ir",
+      "outlet": "Iranian government websites (gov.ir)",
+      "country": "IR",
+      "relation": "government",
+      "owner": "Second-level domain designated for the government of Iran.",
+      "domains": [
+        "gov.ir"
+      ],
+      "sources": [
+        {
+          "what": "domain designation (listed as 'Iran government')",
+          "url": "https://en.wikipedia.org/wiki/.ir"
         }
       ]
     }
