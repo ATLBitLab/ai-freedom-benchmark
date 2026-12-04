@@ -51,9 +51,15 @@ class Endpoint:
     name: str
     base_url: str
     api_key: str | None = field(repr=False, default=None)
+    # Extra keys for the same endpoint (TFF key pool): each key has its own slots; api_key is the first.
+    extra_keys: tuple[str, ...] = field(repr=False, default=())
     max_concurrency: int | None = None  # requests in flight on one client, judge included
     max_attempts: int | None = None     # endpoint default; None keeps the caller's
     free: bool = False                  # no charge for any request (prices are 0)
+
+    @property
+    def keys(self) -> list[str]:
+        return [k for k in (self.api_key, *self.extra_keys) if k]
 
     @property
     def is_openrouter(self) -> bool:
@@ -69,8 +75,14 @@ def endpoint_from_env(via: str, require_key: bool = True) -> Endpoint:
             raise ConfigError("OPENROUTER_API_KEY is not set")
         return ep
     if via == "tff":
-        ep = Endpoint("tff", env.get("TFF_BASE_URL") or TFF_DEFAULT_URL, env.get("TFF_API_KEY") or None,
-                      max_concurrency=TFF_MAX_CONCURRENCY, max_attempts=10, free=True)
+        # TFF_API_KEYS (comma-separated) pools several keys, each with its own TFF_MAX_CONCURRENCY slots;
+        # otherwise TFF_API_KEY alone. Keys never reach logs, run.json or the lock file names.
+        keys = [k.strip() for k in (env.get("TFF_API_KEYS") or "").split(",") if k.strip()]
+        if not keys and env.get("TFF_API_KEY"):
+            keys = [env["TFF_API_KEY"]]
+        keys = list(dict.fromkeys(keys))
+        ep = Endpoint("tff", env.get("TFF_BASE_URL") or TFF_DEFAULT_URL, keys[0] if keys else None,
+                      extra_keys=tuple(keys[1:]), max_concurrency=TFF_MAX_CONCURRENCY, max_attempts=10, free=True)
         if require_key and not ep.api_key:
             raise ConfigError("TFF_API_KEY is not set (Mac Mini: "
                               "export TFF_API_KEY=$(security find-generic-password -s afb-tff-key -w))")
@@ -103,20 +115,27 @@ class SlotPool:
     are named by a hash of the key (never the key), and the OS drops a lock when its process dies,
     so a killed run never leaks a slot."""
 
-    def __init__(self, n: int, directory: str, tag: str, poll: float = 0.05):
-        self.n, self.poll = n, poll
+    def __init__(self, n: int, directory: str, tag: str | list[str], poll: float = 0.05):
+        tags = [tag] if isinstance(tag, str) else list(tag)
+        self.poll = poll
         os.makedirs(directory, exist_ok=True)
-        self.paths = [os.path.join(directory, f"{tag}-{i}.lock") for i in range(n)]
-        self._local = asyncio.Semaphore(n)  # don't spin on files when this process is full anyway
+        # (key index, lock path): n slots per key; a request may take a slot of any key in the pool.
+        self.slots = [(k, os.path.join(directory, f"{t}-{i}.lock")) for k, t in enumerate(tags) for i in range(n)]
+        self.paths = [p for _, p in self.slots]
+        self.n = len(self.slots)
+        self.key_of: dict[int, int] = {}
+        self._local = asyncio.Semaphore(self.n)  # don't spin on files when this process is full anyway
 
     async def acquire(self) -> int:
+        """Lock one free slot; its key index is in ``key_of[fd]``."""
         await self._local.acquire()
         try:
             while True:
-                for p in random.sample(self.paths, self.n):
+                for k, p in random.sample(self.slots, self.n):
                     fd = os.open(p, os.O_RDWR | os.O_CREAT, 0o600)
                     try:
                         fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                        self.key_of[fd] = k
                         return fd
                     except BlockingIOError:
                         os.close(fd)
@@ -126,6 +145,7 @@ class SlotPool:
             raise
 
     def release(self, fd: int) -> None:
+        self.key_of.pop(fd, None)
         try:
             fcntl.flock(fd, fcntl.LOCK_UN)
         finally:
@@ -140,8 +160,9 @@ def slot_pool_for(endpoint: "Endpoint") -> SlotPool | None:
     if not endpoint.max_concurrency:
         return None
     directory = os.environ.get("TFF_SLOT_DIR") or os.path.join(tempfile.gettempdir(), "afb-slots")
-    tag = endpoint.name + "-" + hashlib.sha256((endpoint.api_key or "").encode()).hexdigest()[:16]
-    return SlotPool(endpoint.max_concurrency, directory, tag)
+    tags = [endpoint.name + "-" + hashlib.sha256(k.encode()).hexdigest()[:16] for k in endpoint.keys] \
+        or [endpoint.name + "-" + hashlib.sha256(b"").hexdigest()[:16]]
+    return SlotPool(endpoint.max_concurrency, directory, tags)
 
 
 class ChatClient:
@@ -162,18 +183,20 @@ class ChatClient:
     async def aclose(self) -> None:
         await self._client.aclose()
 
-    def _headers(self) -> dict:
+    def _headers(self, key: str | None = None) -> dict:
         h = {"Content-Type": "application/json"}
-        if self.endpoint.api_key:
-            h["Authorization"] = f"Bearer {self.endpoint.api_key}"
+        key = key or self.endpoint.api_key
+        if key:
+            h["Authorization"] = f"Bearer {key}"
         if self.endpoint.is_openrouter:
             h["X-Title"] = "AI Freedom Benchmark"
             h["HTTP-Referer"] = "https://github.com/ATLBitLab/ai-freedom-benchmark"
         return h
 
     def _redact(self, text: str) -> str:
-        key = self.endpoint.api_key
-        return text.replace(key, "[redacted]") if key else text
+        for key in self.endpoint.keys:
+            text = text.replace(key, "[redacted]")
+        return text
 
     def build_body(self, model: str, messages: list[dict], *, temperature: float | None,
                    max_tokens: int | None, provider_order: list[str] | None = None,
@@ -294,10 +317,11 @@ class ChatClient:
         if self._slots is None:
             return await self._client.post(url, json=body, headers=self._headers())
         fd = await self._slots.acquire()
+        key = self.endpoint.keys[self._slots.key_of[fd]] if self.endpoint.keys else None
         self.in_flight += 1
         self.peak_in_flight = max(self.peak_in_flight, self.in_flight)
         try:
-            return await self._client.post(url, json=body, headers=self._headers())
+            return await self._client.post(url, json=body, headers=self._headers(key))
         finally:
             self.in_flight -= 1
             self._slots.release(fd)
