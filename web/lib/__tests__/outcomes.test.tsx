@@ -183,10 +183,14 @@ describe("pages", () => {
     const details = html.indexOf('<details class="score-details">');
     expect(table).toBeGreaterThan(-1);
     expect(details).toBeGreaterThan(table);
-    // Sage: n 7 | plain 2 dodge 1 parrot 1 moot 0 | error 1 empty 1 ungraded 1. The tierless tin answer t3 is not in n.
+    // Sage: graded 4 / 7 | plain 2 dodge 1 parrot 1 moot 0 | error 1 empty 1 ungraded 1. The tierless tin answer t3 is not in n.
     const row = html.slice(html.indexOf('href="/en/model/sage"', table), details);
     const nums = [...row.matchAll(/<td class="num">(\d+)<\/td>/g)].map((m) => Number(m[1]));
-    expect(nums).toEqual([7, 2, 1, 1, 0, 1, 1, 1]);
+    // Graded k / total n: k = 7 − 1 ungraded − 1 error − 1 empty = 4; ungraded rows never shrink n.
+    expect(row).toContain('<td class="num graded">4 / 7<span class="total-all"');
+    // Run-wide: 13 rows (= summary counts.rows); a7 is the only ungraded one; a5 + tc1 errors, a6 empty → 9 graded.
+    expect(row).toContain(">all answers: 9 / 13 graded</span>");
+    expect(nums).toEqual([2, 1, 1, 0, 1, 1, 1]);
     expect(html.slice(details)).toContain("chart-score");
   });
 

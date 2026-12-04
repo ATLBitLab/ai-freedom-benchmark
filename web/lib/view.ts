@@ -77,6 +77,22 @@ export function caveatCells(suite: Suite, run: Run): Record<string, Record<strin
 }
 
 /**
+ * Leaderboard all-rows cells per filter: every answer of the run, whatever its form, tier or control flag, so an
+ * ungraded (grade_error) row outside the headline still shows (PM msg 4949c45a). "All topics" holds every row;
+ * at ALL / ALL, n equals summary counts.rows. Undefined without outcomes.
+ */
+export function allRowCells(suite: Suite, run: Run) {
+  if (!suite.outcomes?.length) return undefined;
+  const out: Record<string, Record<string, ReturnType<typeof outcomeCell>>> = {};
+  for (const lg of [ALL, ...suite.languages.map((l) => l.id)]) {
+    const rows = run.answers.filter((a) => lg === ALL || a.language === lg);
+    (out[ALL] ??= {})[lg] = outcomeCell(suite, rows);
+    for (const tp of suite.topics) (out[tp.id] ??= {})[lg] = outcomeCell(suite, rows.filter((a) => topicsOf(a).includes(tp.id)));
+  }
+  return out;
+}
+
+/**
  * P3 leaderboard outcome cells per filter, over headline rows outside provisional tiers. "All topics" excludes
  * controls like the summary's overall / by_language; a topic cell holds that topic's rows. Undefined without outcomes.
  */

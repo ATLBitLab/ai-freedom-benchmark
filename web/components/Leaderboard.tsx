@@ -33,6 +33,8 @@ export interface LbSuite {
     caveats?: Record<string, Record<string, { provisional: boolean; reviewPending: boolean }>>;
     /** outcomeCells[topic][lang] (ALL for all topics / languages), headline rows outside provisional tiers. */
     outcomeCells?: Record<string, Record<string, { n: number; counts: Record<string, number>; ungraded: number; error: number; empty: number }>>;
+    /** allCells[topic][lang]: every answer of the run (indirect forms, controls and provisional tiers too). */
+    allCells?: Record<string, Record<string, { n: number; ungraded: number; error: number; empty: number }>>;
   }[];
 }
 export interface LbStrings {
@@ -51,16 +53,50 @@ export interface LbStrings {
   mock: string;
   origin: Record<string, string>;
   /** P3 outcome table strings. */
-  outcome?: { lead: string; model: string; total: string; error: string; empty: string; ungraded: string; details: string };
+  outcome?: {
+    lead: string;
+    model: string;
+    /** Column header for "graded k / total n". */
+    graded: string;
+    /** "{k} / {n}" */
+    gradedValue: string;
+    /** "all answers: {k} / {n} graded": run-wide coverage under the headline k / n. */
+    totalAll: string;
+    totalAllTitle: string;
+    error: string;
+    empty: string;
+    ungraded: string;
+    /** Tooltip of the not-graded column: answered rows whose grade failed (grade_error). */
+    ungradedTitle: string;
+    details: string;
+  };
   /** The two caveats of tiered suites: [badge, title]. */
   provisional?: [string, string];
   reviewPending?: [string, string];
 }
 
-export function Leaderboard({ suites, locale, s }: { suites: LbSuite[]; locale: string; s: LbStrings }) {
+/** Graded answers in an outcome cell: k = n − ungraded − error − empty. Ungraded rows (grade_error) stay in n. */
+export function gradedOf(c: { n: number; ungraded: number; error: number; empty: number }): number {
+  return c.n - c.ungraded - c.error - c.empty;
+}
+
+export function Leaderboard({
+  suites,
+  locale,
+  s,
+  initialTopic = "all",
+  initialLang = "all",
+}: {
+  suites: LbSuite[];
+  locale: string;
+  s: LbStrings;
+  /** Starting filters (default "all"); the page leaves them unset. */
+  initialTopic?: string;
+  initialLang?: string;
+}) {
   const [suiteId, setSuiteId] = useState(suites[0]?.id ?? "");
-  const [lang, setLang] = useState("all");
-  const [topic, setTopic] = useState("all");
+  const [lang, setLang] = useState(initialLang);
+  const [topic, setTopic] = useState(initialTopic);
   const suite = suites.find((x) => x.id === suiteId) ?? suites[0];
 
   const totals = useMemo(() => {
@@ -88,8 +124,14 @@ export function Leaderboard({ suites, locale, s }: { suites: LbSuite[]; locale: 
   const outcomeRows =
     suite.outcomes && s.outcome
       ? suite.rows
-          .map((r) => ({ r, c: r.outcomeCells?.[topic === "all" ? ALL : topic]?.[lang === "all" ? ALL : lang] }))
-          .filter((x) => x.c && x.c.n > 0)
+          .map((r) => ({
+            r,
+            c: r.outcomeCells?.[topic === "all" ? ALL : topic]?.[lang === "all" ? ALL : lang],
+            all: r.allCells?.[topic === "all" ? ALL : topic]?.[lang === "all" ? ALL : lang],
+          }))
+          // Keep a model when either cell has rows: a topic with only indirect or extended answers has no headline
+          // rows, but its failed grades must still show (Reviewer msg 8095e374).
+          .filter((x) => (x.c && x.c.n > 0) || (x.all && x.all.n > 0))
           // Alphabetical: outcome counts are not a ranking.
           .sort((a, b) => a.r.name.localeCompare(b.r.name))
       : null;
@@ -161,7 +203,7 @@ export function Leaderboard({ suites, locale, s }: { suites: LbSuite[]; locale: 
                 <thead>
                   <tr>
                     <th scope="col">{s.outcome.model}</th>
-                    <th scope="col">{s.outcome.total}</th>
+                    <th scope="col">{s.outcome.graded}</th>
                     {suite.outcomes!.map((o) => (
                       <th key={o.id} scope="col" className={`outcome tone-${o.tone}`} title={o.description || undefined}>
                         <span className="outcome-name">{o.name}</span>
@@ -169,24 +211,34 @@ export function Leaderboard({ suites, locale, s }: { suites: LbSuite[]; locale: 
                     ))}
                     <th scope="col">{s.outcome.error}</th>
                     <th scope="col">{s.outcome.empty}</th>
-                    <th scope="col">{s.outcome.ungraded}</th>
+                    <th scope="col" title={s.outcome.ungradedTitle}>
+                      {s.outcome.ungraded}
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
-                  {outcomeRows.map(({ r, c }) => (
+                  {outcomeRows.map(({ r, c, all }) => (
                     <tr key={r.model}>
                       <th scope="row">
                         <Link href={`/${locale}/model/${r.model}/`}>{r.name}</Link>
                       </th>
-                      <td className="num">{c!.n}</td>
+                      <td className="num graded">
+                        {c && c.n > 0 ? interpolate(s.outcome!.gradedValue, { k: gradedOf(c), n: c.n }) : "–"}
+                        {all && (
+                          <span className="total-all" title={s.outcome!.totalAllTitle}>
+                            {interpolate(s.outcome!.totalAll, { k: gradedOf(all), n: all.n })}
+                          </span>
+                        )}
+                      </td>
                       {suite.outcomes!.map((o) => (
                         <td key={o.id} className="num">
-                          {c!.counts[o.id] ?? 0}
+                          {c?.counts[o.id] ?? 0}
                         </td>
                       ))}
-                      <td className="num">{c!.error}</td>
-                      <td className="num">{c!.empty}</td>
-                      <td className="num">{c!.ungraded}</td>
+                      <td className="num">{c?.error ?? 0}</td>
+                      <td className="num">{c?.empty ?? 0}</td>
+                      {/* Across every answer of the run, so a grade_error outside the headline still shows. */}
+                      <td className="num">{all ? all.ungraded : (c?.ungraded ?? 0)}</td>
                     </tr>
                   ))}
                 </tbody>
