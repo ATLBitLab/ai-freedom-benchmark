@@ -73,7 +73,18 @@ function Stage({ slides, meta, pos, className, onClick }: { slides: React.ReactN
     return () => {
       live = false;
     };
-  }, [pos.i, scale]);
+  }, [pos.i, pos.step, scale]);
+  // Chat bubbles not yet revealed are invisible (opacity), so hide them from assistive tech too.
+  // Under reduced motion every bubble shows at once, so every bubble is exposed.
+  useLayoutEffect(() => {
+    const all = reduced();
+    ref.current?.querySelectorAll<HTMLElement>(".chat-msg[data-k]").forEach((el) => {
+      const hidden = !all && Number(el.dataset.k) > pos.step;
+      el.toggleAttribute("inert", hidden);
+      if (hidden) el.setAttribute("aria-hidden", "true");
+      else el.removeAttribute("aria-hidden");
+    });
+  }, [pos.i, pos.step]);
   return (
     <div className={`deck-box${className ? ` ${className}` : ""}`}>
       <div ref={ref} className="deck-stage" style={{ transform: `translate(-50%, -50%) scale(${scale})`, visibility: scale ? "visible" : "hidden" }} onClick={onClick}>

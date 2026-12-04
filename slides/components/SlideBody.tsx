@@ -3,6 +3,7 @@ import { Redact } from "@/components/Redact";
 import { Wordmark } from "@/components/Wordmark";
 import { parseInline, type Block, type Inline, type Slide } from "../lib/parse";
 import type { Facts } from "../lib/facts";
+import { Count } from "./Count";
 
 function Inl({ v, facts }: { v: Inline[]; facts: Facts }) {
   return (
@@ -90,7 +91,7 @@ function B({ b, facts, lang, k = 0 }: { b: Block; facts: Facts; lang?: string; k
       );
     case "msg":
       return (
-        <div className={`chat-msg chat-${b.who}`} style={{ "--k": k } as React.CSSProperties}>
+        <div className={`chat-msg chat-${b.who}`} data-k={k} style={{ "--k": k } as React.CSSProperties}>
           <p><Inl v={b.v} facts={facts} /></p>
         </div>
       );
@@ -135,6 +136,63 @@ function B({ b, facts, lang, k = 0 }: { b: Block; facts: Facts; lang?: string; k
   }
 }
 
+/** A value that is one {{fact}} (maybe in **bold**) with a number: the barrage counts it up. */
+function soleFact(v: Inline[]): string | null {
+  const xs = v.filter((x) => !(x.t === "text" && !x.v.trim()));
+  if (xs.length !== 1) return null;
+  const x = xs[0];
+  if (x.t === "fact") return x.key;
+  return x.t === "strong" ? soleFact(x.v) : null;
+}
+
+/** The barrage: one lane per model with a real run, prompts streaming in, counters racing to the real totals. */
+function Barrage({ blocks, facts }: { blocks: Block[]; facts: Facts }) {
+  const lanes = Object.keys(facts)
+    .filter((k) => k.startsWith("sent:"))
+    .map((k) => ({ id: k.slice(5), n: facts[k].value ?? 0 }))
+    .map((l) => ({ ...l, name: facts[`name:${l.id}`]?.text ?? l.id }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const max = Math.max(1, ...lanes.map((l) => l.n));
+  return (
+    <div className="barrage">
+      {blocks.map((b, i) =>
+        b.t === "stats" ? (
+          <dl key={i} className="barrage-counts">
+            {b.items.map((x, j) => {
+              const k = soleFact(x.value);
+              const f = k ? facts[k] : undefined;
+              return (
+                <div key={j}>
+                  <dt>{f?.value != null ? <Count to={f.value} text={f.text} /> : <Inl v={x.value} facts={facts} />}</dt>
+                  <dd><Inl v={x.label} facts={facts} /></dd>
+                </div>
+              );
+            })}
+          </dl>
+        ) : (
+          <B key={i} b={b} facts={facts} />
+        ),
+      )}
+      <ol className="barrage-lanes" aria-label="Prompts sent per model">
+        {lanes.map((l, i) => (
+          <li key={l.id} style={{ "--w": `${(l.n / max) * 100}%`, "--lane": i } as React.CSSProperties}>
+            <span className="lane-name">{l.name}</span>
+            <span className="lane-track" aria-hidden="true">
+              <span className="lane-fill" />
+              {[0, 1, 2, 3, 4, 5].map((t) => (
+                // Deterministic stagger so every lane fires at its own rhythm.
+                <i key={t} style={{ animationDelay: `${(((i * 7 + t * 13) % 17) / 17) * 0.9 + t * 0.15}s` } as React.CSSProperties} />
+              ))}
+              <b style={{ animationDelay: `${((i * 5) % 11) / 11 * 0.9}s` }} />
+            </span>
+            <span className="lane-n num"><Count to={l.n} text={String(l.n)} /></span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 export function Lockup() {
   return (
     <span className="wordmark deck-lockup">
@@ -157,7 +215,24 @@ export function SlideBody({ slide, facts, total }: { slide: Slide; facts: Facts;
   const split = (!!image || layout === "image") && !(image && /(^|\s)bleed(\s|$)/.test(slide.attrs.class ?? ""));
   // Chat bubbles are numbered in order; bubble k shows once the slide's step reaches k.
   let msg = 0;
-  const body = slide.blocks.map((b, i) => <B key={i} b={b} facts={facts} k={b.t === "msg" ? msg++ : 0} />);
+  const body =
+    layout === "barrage"
+      ? (() => {
+          // Before the ## section: the barrage (headline, counters, lanes). The next click swaps in the section.
+          const gi = slide.blocks.findIndex((b) => b.t === "groups");
+          const g = slide.blocks[gi];
+          const after = g?.t === "groups" ? g.groups[0] : undefined;
+          return [
+            <div key="before" className="barrage-before"><Barrage blocks={slide.blocks.slice(0, gi)} facts={facts} /></div>,
+            after && (
+              <div key="after" className="barrage-after">
+                <h1><Inl v={after.head} facts={facts} /></h1>
+                {after.blocks.map((b, i) => <B key={i} b={b} facts={facts} />)}
+              </div>
+            ),
+          ];
+        })()
+      : slide.blocks.map((b, i) => <B key={i} b={b} facts={facts} k={b.t === "msg" ? msg++ : 0} />);
   const bare = slide.attrs.chrome === "none";
   const bleed = /(^|\s)bleed(\s|$)/.test(slide.attrs.class ?? "");
   // Kickers take inline markup and {{facts}} like the body (a model's display name, say).

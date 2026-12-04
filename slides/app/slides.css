@@ -257,3 +257,33 @@ body:has(.deck), body:has(.presenter) { overflow: hidden; background: var(--ink)
 .layout-versus .deck-group blockquote:lang(zh-Hant), .layout-versus .deck-group blockquote:lang(zh-Hans) { font-size: 40px; }
 .layout-chat .deck-foot { display: none; }
 .layout-section .deck-foot .num { color: #d9d0bd; }
+
+/* Barrage (slide 10): every model hammered at once, counters racing to the real totals; the next click
+   swaps in the ## section (the per-model chart). Ink and seal only; nothing under 28px. */
+.layout-barrage.deck-slide-inner { padding-top: 80px; padding-bottom: 130px; }
+.layout-barrage .kicker { margin-bottom: 28px; }
+.layout-barrage h1 { font-size: 72px; margin-bottom: 28px; }
+.deck-slide[data-step="0"] .barrage-after { display: none; }
+.deck-slide:not([data-step="0"]) .barrage-before { display: none; }
+.barrage-counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; margin: 0 0 32px; max-width: 1620px; }
+.barrage-counts > div { border-top: 4px solid var(--ink); padding-top: 14px; }
+.barrage-counts dt { font: 500 76px/1 var(--font-mono); letter-spacing: -0.03em; margin: 0 0 8px; font-variant-numeric: tabular-nums; }
+.barrage-counts dd { margin: 0; font: 30px/1.2 var(--font-sans); color: var(--ink-2); }
+.barrage-lanes { list-style: none; margin: 0; padding: 0; max-width: 1620px; display: grid; gap: 6px; }
+.barrage-lanes li { display: grid; grid-template-columns: 560px 1fr 120px; align-items: center; gap: 24px; padding: 0; margin: 0; }
+.barrage-lanes li::before { content: none; }
+.lane-name { font: 28px/1.2 var(--font-sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lane-track { position: relative; height: 18px; border-bottom: 2px solid var(--rule); overflow: hidden; }
+.lane-fill { position: absolute; left: 0; height: 4px; bottom: 0; width: var(--w); background: var(--ink-3); }
+.lane-track i { position: absolute; top: 1px; left: 0; width: 22px; height: 12px; background: var(--ink); opacity: 0; }
+.lane-track b { position: absolute; right: 0; top: 0; width: 16px; height: 18px; background: var(--seal); opacity: 0; }
+.lane-n { font: 500 28px/1 var(--font-mono); text-align: right; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: no-preference) {
+  .lane-fill { animation: lane-fill 5s cubic-bezier(.2, .7, .3, 1) both; }
+  .lane-track i { animation: lane-tick 0.9s linear 5 both; }
+  .lane-track b { animation: lane-hit 0.9s linear 5; }
+}
+@keyframes lane-fill { from { width: 0; } to { width: var(--w); } }
+@keyframes lane-tick { 0% { left: 0; opacity: 1; } 92% { opacity: 1; } 100% { left: calc(100% - 22px); opacity: 0; } }
+@keyframes lane-hit { 0%, 78% { opacity: 0; } 84% { opacity: 1; } 100% { opacity: 0; } }
+.deck-slide .num.count { font: inherit; color: inherit; letter-spacing: inherit; }

@@ -60,7 +60,7 @@ export interface Group {
 }
 
 /** Layouts whose `## ` headings split the slide into groups (rubric: up to 3 toned groups; versus: columns). */
-export const GROUP_LAYOUTS = ["rubric", "versus"];
+export const GROUP_LAYOUTS = ["rubric", "versus", "barrage"];
 
 export interface Slide {
   n: number; // 1-based
@@ -243,6 +243,8 @@ export function blockInlines(b: Block): Inline[][] {
 /** Clicks a slide takes before the next slide: a chat reveals one bubble per click, a redaction is one more. */
 export function slideSteps(s: Slide): number {
   const msgs = s.blocks.filter((b) => b.t === "msg").length;
+  // A barrage plays, then one click reveals its ## section.
+  if (s.attrs.layout === "barrage") return 2 + (s.redact === "none" ? 0 : 1);
   return Math.max(1, msgs) + (s.redact === "none" ? 0 : 1);
 }
 
@@ -282,6 +284,7 @@ function group(blocks: Block[], n: number, layout: string): Block[] {
     if (b.t === "h2") groups.push({ head: b.v, ...(b.lang ? { lang: b.lang } : {}), blocks: [] });
     else groups[groups.length - 1].blocks.push(b);
   }
+  if (layout === "barrage" && groups.length !== 1) throw new Error(`slide ${n}: a barrage slide has one ## section (what the next click reveals), not ${groups.length}`);
   if (layout === "rubric" && groups.length > 3) throw new Error(`slide ${n}: a rubric slide has at most 3 groups, not ${groups.length}`);
   return [...blocks.slice(0, first), { t: "groups", groups }];
 }

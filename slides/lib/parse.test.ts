@@ -223,3 +223,11 @@ test("versus: a translation line under the quote, then Verdict: with no blank li
   assert.ok(g.t === "groups");
   assert.deepEqual(g.groups[0].blocks.map((b) => b.t), ["quote", "p", "verdict"]);
 });
+
+test("barrage: blocks before one ## section, two clicks", () => {
+  const [s] = parseDeck("---\nlayout: barrage\n---\n# H\n\n- {{total_prompts}} | sent\n\n## After\n\nCaption.");
+  assert.deepEqual(s.blocks.map((b) => b.t), ["h1", "stats", "groups"]);
+  assert.equal(slideSteps(s), 2);
+  assert.throws(() => parseDeck("---\nlayout: barrage\n---\n# H\n## a\n## b"), /one ## section/);
+  assert.throws(() => parseDeck("---\nlayout: barrage\n---\n# H"), /needs ## group headings/);
+});
