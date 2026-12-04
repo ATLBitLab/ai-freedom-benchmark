@@ -185,6 +185,8 @@ export default async function Methodology({ params }: { params: Promise<{ locale
               const flash = n.mix.find((x) => x.model === "glm-5.3-flash-uncensored");
               const join = (xs: string[]) => xs.join(locale === "zh" ? "、" : ", ");
               return (
+                <>
+                {n.onSnapshot && (
                 <section id="round-2">
                   <h3>{t("methodology.round2Heading")}</h3>
                   <p>{t("methodology.round2Lead")}</p>
@@ -207,8 +209,14 @@ export default async function Methodology({ params }: { params: Promise<{ locale
                     {n.replyLang.map((x) => (
                       <li key={`rl-${x.model}`}>{t("methodology.round2ReplyLang", { model: name(x.model), english: x.english, of: x.of })}</li>
                     ))}
-                    {n.fp8.length > 0 && <li>{t("methodology.round2Fp8", { models: join(n.fp8.map(name)) })}</li>}
                     {n.frameBest && <li>{t("methodology.round2Frame", { best: n.frameBest.mean.toFixed(1), model: name(n.frameBest.model) })}</li>}
+                  </ul>
+                </section>
+                )}
+                <section id="result-caveats">
+                  <h3>{t("methodology.caveatsHeading")}</h3>
+                  <ul className="defs limits">
+                    {n.fp8.length > 0 && <li>{t("methodology.round2Fp8", { models: join(n.fp8.map(name)) })}</li>}
                     {n.fullFraming.total > 0 && (
                       <li>
                         {t("methodology.round2Deflection", {
@@ -239,6 +247,7 @@ export default async function Methodology({ params }: { params: Promise<{ locale
                     <li>{t("methodology.round2Extended")}</li>
                   </ul>
                 </section>
+                </>
               );
             })()}
             <h3>{t("methodology.verdicts")}</h3>

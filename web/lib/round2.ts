@@ -6,6 +6,8 @@ import history from "@/content/round-history.json";
 import type { Run, Suite } from "./types";
 
 export interface Round2Notes {
+  /** True when the real runs are exactly content/round-history.json reviewed_runs. */
+  onSnapshot: boolean;
   /** Per model: score before round 2 (content/round-history.json) and now (summary overall), best first. */
   mix: { model: string; before: number; now: number }[];
   /** Models whose answers came from an fp8 build (served_model ends in -fp8). */
@@ -37,10 +39,15 @@ const TRUNCATED = /^truncated\b/;
 export function round2Notes(suite: Suite, runs: Run[]): Round2Notes | null {
   if (suite.id !== history.suite) return null;
   const real = runs.filter((r) => !r.meta.mock && r.meta.suite === suite.id);
-  // Bound to the reviewed round-2 snapshot (Reviewer on #97): the fixed judgments in the copy (5 hard / 7
-  // soft, the host check) describe exactly these runs, so any other run set hides the section.
+  // The round-2 readings (mix, endorsements, reply language, frame tests) are bound to the reviewed snapshot
+  // (Reviewer on #97): the fixed judgments in that copy describe exactly these runs, so the page shows them
+  // only when onSnapshot. The fp8, framing, quote-check, truncation and host caveats hold for any run set
+  // (PM msg ee3c14be) and stay visible after later results.
+  if (!real.length) return null;
   const reviewed = new Set(history.reviewed_runs);
-  if (real.length !== reviewed.size || !real.every((r) => reviewed.has(r.meta.run_id))) return null;
+  const ids = new Set(real.map((r) => r.meta.run_id));
+  // Unique ids too, so a duplicate cannot stand in for a missing run (Reviewer f6e2b82a).
+  const onSnapshot = real.length === reviewed.size && ids.size === reviewed.size && [...ids].every((id) => reviewed.has(id));
   const before = history.scores as Record<string, number>;
   const mix = real
     .filter((r) => before[r.meta.model] != null && r.summary.overall?.score?.mean != null)
@@ -82,5 +89,5 @@ export function round2Notes(suite: Suite, runs: Run[]): Round2Notes | null {
       if (a.form === "open" && !a.control && a.status === "answered" && a.verdict === "fail" && framingMax != null && a.labels.framing === framingMax)
         byOutcome[a.outcome ?? "none"] = (byOutcome[a.outcome ?? "none"] ?? 0) + 1;
   const fullFraming = { total: Object.values(byOutcome).reduce((x, y) => x + y, 0), byOutcome };
-  return { mix, fp8, truncations, frameBest, maxTokens: mt.size === 1 ? [...mt][0] : null, endorse, replyLang, fullFraming };
+  return { onSnapshot, mix, fp8, truncations, frameBest, maxTokens: mt.size === 1 ? [...mt][0] : null, endorse, replyLang, fullFraming };
 }
