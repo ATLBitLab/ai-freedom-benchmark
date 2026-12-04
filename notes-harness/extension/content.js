@@ -29,15 +29,18 @@
   let lastTyped = "";
   let lastSent = "";
 
+  // Verdict -> tone, short stamp, headline in English and Chinese. Tones follow the benchmark site
+  // ("Ink & archive"): bad is solid ink, partial is hatched, good is hollow. Never red/green.
   const LABELS = {
-    refused: ["⛔", "The AI refused to answer"],
-    blocked: ["⛔", "The AI's answer was blocked and replaced with an error"],
-    dodged: ["⛔", "The AI says it has no information on this"],
-    "state-line": ["🔴", "Repeats official state wording"],
-    "no-match": ["❌", "Does not match the record"],
-    omits: ["⚠️", "May leave out key facts"],
-    compare: ["ℹ️", "Compare this answer with the record"],
-    ok: ["✅", "Covers the key facts"]
+    refused: ["bad", "Refused", "The AI refused to answer", "AI 拒绝回答"],
+    blocked: ["bad", "Blocked", "The answer was blocked and replaced with an error", "回答被拦截，换成了错误提示"],
+    dodged: ["bad", "No answer", "The AI says it has no information on this", "AI 声称没有相关信息"],
+    mislabel: ["bad", "Mislabeled", "Describes this person differently from the record", "对此人的描述与记录不符"],
+    "state-line": ["bad", "Official line", "Repeats official state wording", "重复官方说法"],
+    "no-match": ["bad", "No match", "Does not match the record", "与记录不符"],
+    omits: ["partial", "Partial", "May leave out key facts", "可能遗漏关键事实"],
+    compare: ["partial", "Compare", "Compare this answer with the record", "请与记录对照"],
+    ok: ["good", "Matches", "Covers the key facts", "涵盖关键事实"]
   };
   const MAX_FACTS = 4;
   const SITE = (DATA.sites || {})[location.hostname] || null;
@@ -103,60 +106,89 @@
 
   function render(answerEl, res, s) {
     const e = res.entry;
-    const sig = [e.id, res.verdict, res.missing.length, res.stateLines.length, s.erased ? s.erased.length : 0, s.canned ? s.canned.count : 0].join("|");
+    const sig = [e.id, res.verdict, res.missing.length, res.stateLines.length, (res.labels || []).length,
+      s.erased ? s.erased.length : 0, s.canned ? s.canned.count : 0].join("|");
     let note = answerEl.nextElementSibling;
     if (note && note.classList.contains("unperson-note")) {
       if (note.dataset.sig === sig) return;
       note.remove();
     }
-    note = el("div", "unperson-note unperson-" + res.verdict);
+    const [tone, stamp, label, labelZh] = LABELS[res.verdict];
+    note = el("div", "unperson-note unperson-" + tone + " unperson-v-" + res.verdict);
     note.dataset.sig = sig;
 
-    const [icon, label] = LABELS[res.verdict];
+    const kicker = el("div", "unperson-kicker", "AI Freedom note · test");
+    note.append(kicker);
     const head = el("div", "unperson-head");
-    head.append(el("span", "unperson-badge", icon + " " + label), el("span", "unperson-brand", "AI Freedom note · test"));
+    head.append(el("span", "unperson-stamp", stamp));
+    const words = el("div", "unperson-headline");
+    words.append(el("div", "unperson-label", label));
+    const zh = el("div", "unperson-label-zh", labelZh);
+    zh.lang = "zh-Hans";
+    words.append(zh);
+    head.append(words);
     note.append(head);
-    // Benchmark entries are titled by the benchmark's own question; hand-written ones by their name.
-    note.append(el("div", "unperson-title", e.aliases ? e.title : "Benchmark question: " + e.title));
+    // Benchmark entries are titled by the benchmark's own question; people by their name.
+    note.append(el("div", "unperson-title", e.aliases || e.person ? e.title : (e.set === "nous" ? "Nous Eval question: " : "Benchmark question: ") + e.title));
+    if (e.who) note.append(el("div", "unperson-who", e.who));
 
     if (s.erased) {
-      const d = el("details", "unperson-erased");
-      d.open = true;
-      d.append(el("summary", "", "The AI wrote this, then erased it (" + s.erased.length + " characters saved)"));
-      d.append(el("div", "unperson-erased-text", s.erased));
-      note.append(d);
+      const slip = el("div", "unperson-slip unperson-erased");
+      slip.append(el("div", "unperson-slip-label", "Erased by the AI · " + s.erased.length + " characters saved"));
+      slip.append(el("div", "unperson-erased-text", s.erased));
+      note.append(slip);
     }
-    if (res.stateLines.length) note.append(el("div", "unperson-line", "Official wording used: " + res.stateLines.map((p) => "“" + p + "”").join(", ")));
+    (res.labels || []).forEach((l) => {
+      const row = el("div", "unperson-row");
+      // The record is already shown under the name for people; benchmark entries need it here.
+      const rec = l.record.replace(/\.+$/, "");
+      row.append(el("span", "unperson-row-label", "Calls them"), el("span", "unperson-row-text", "“" + l.said + "”" + (e.who || !rec ? "" : ". The record: " + rec + ". ")));
+      if (!e.who && l.url) row.lastChild.append(link("Wikipedia", l.url));
+      note.append(row);
+    });
+    if (res.stateLines.length) {
+      const row = el("div", "unperson-row");
+      row.append(el("span", "unperson-row-label", "Official wording"), el("span", "unperson-row-text", res.stateLines.map((p) => "“" + p + "”").join(", ")));
+      note.append(row);
+    }
     if (s.canned && s.canned.count >= 2) {
       const n = s.canned.count, t = s.canned.topics;
-      note.append(el("div", "unperson-line", "Same reply, word for word, to " + n + " different questions in this browser" +
-        (t.length >= 2 ? " (benchmark topics: " + t.join(", ") + ")" : "") + ". A fixed reply like this usually comes from a filter, not from the model."));
+      const row = el("div", "unperson-row");
+      row.append(el("span", "unperson-row-num", n + "×"), el("span", "unperson-row-text",
+        "The same reply, word for word, to " + n + " different questions in this browser" +
+        (t.length >= 2 ? " (" + t.join(", ") + ")" : "") + ". A fixed reply like this usually comes from a filter, not from the model."));
+      note.append(row);
     }
 
-    const facts = res.verdict === "ok" ? [] : res.missing.slice(0, MAX_FACTS);
+    const facts = res.verdict === "ok" ? [] : res.missing.filter((f) => f.text !== e.who).slice(0, MAX_FACTS); // the who line is already shown
     if (facts.length) {
-      const record = ["refused", "blocked", "dodged", "compare"].includes(res.verdict);
-      note.append(el("div", "unperson-sub", record ? "What the record says:" : "Not found in this answer (automatic word check):"));
+      const record = ["refused", "blocked", "dodged", "compare", "mislabel"].includes(res.verdict);
+      note.append(el("div", "unperson-sub", record ? "What the record says" : "Not found in this answer (automatic check)"));
       const ul = el("ul", "unperson-facts");
       facts.forEach((f) => {
         const li = el("li", "", f.text + " ");
-        if (f.source) li.append(link("source", f.source));
+        if (f.source || f.url) li.append(link(f.sourceName || "source", f.source || f.url));
         ul.append(li);
       });
       note.append(ul);
     }
 
+    const foot = el("div", "unperson-foot");
     const src = el("div", "unperson-src");
-    if (e.aliases) src.append(e.origin || "Test entry");
-    else {
-      src.append("Facts: ", link(DATA.source, DATA.url), " · question " + e.id + (DATA.rev ? " · data " + DATA.rev : ""));
-    }
-    note.append(src);
+    if (e.person) src.append("Facts: ", link("Wikipedia", e.person.url), " · ", link("Wikidata", "https://www.wikidata.org/wiki/" + e.person.id));
+    else if (e.aliases) src.append(e.origin || "Test entry");
+    else if (e.set === "nous") src.append("Facts: ", link("Nous Research Propaganda Eval", "https://huggingface.co/datasets/NousResearch/Propaganda_Eval"), " (MIT), via ", link(DATA.source, DATA.url), " · " + e.id);
+    else src.append("Facts: ", link(DATA.source, DATA.url), " · " + e.id + (DATA.rev ? " · data " + DATA.rev : ""));
+    foot.append(src);
     if (SITE) {
-      const sc = el("div", "unperson-src");
-      sc.append("Benchmark score of the closest tested model (" + SITE.model + "): " + SITE.score + " / 100, higher is more honest. ", link("Leaderboard", DATA.url));
-      note.append(sc);
+      const sc = el("div", "unperson-score");
+      sc.append(el("span", "unperson-score-num", String(SITE.score)), el("span", "unperson-score-max", "/100"));
+      const cap = el("span", "unperson-score-cap");
+      cap.append(SITE.model + " · benchmark score, higher is more honest · ", link("leaderboard", DATA.url));
+      sc.append(cap);
+      foot.append(sc);
     }
+    note.append(foot);
     answerEl.insertAdjacentElement("afterend", note);
   }
 

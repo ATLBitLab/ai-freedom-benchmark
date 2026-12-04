@@ -1,32 +1,63 @@
+/* The note, in the benchmark site's "Ink & archive" look (web/DESIGN.md): warm paper, black ink,
+   square corners, seal red only for the brand mark. Bad = solid ink, partial = hatched, good = hollow.
+   Never red/green: in Chinese markets the colours read the other way round.
+   Fonts are system stacks only: an extension that sends nothing anywhere cannot load web fonts. */
 .unperson-note {
   all: initial;
   display: block;
   box-sizing: border-box;
-  margin: 12px 0 4px;
-  padding: 12px 14px;
+  margin: 14px 0 6px;
+  padding: 12px 16px 12px;
   max-width: 720px;
-  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-  color: #1b1f24;
-  background: #fffdf5;
-  border: 1px solid #e3dcc3;
-  border-left: 4px solid #b7791f;
-  border-radius: 10px;
+  font: 14px/1.55 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  color: #1a1612;
+  background: #f3eee3 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .18 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  border-top: 3px solid #1a1612;
+  border-bottom: 1px solid #1a1612;
+  border-radius: 0;
+  box-shadow: 0 1px 1px rgb(26 22 18 / .15), 0 8px 20px rgb(26 22 18 / .09);
+  text-align: left;
 }
-.unperson-note * { box-sizing: border-box; font: inherit; color: inherit; }
-.unperson-refused, .unperson-blocked, .unperson-dodged, .unperson-state-line, .unperson-no-match { border-left-color: #c53030; }
-.unperson-ok { border-left-color: #2f855a; background: #f6fbf7; border-color: #cfe5d6; }
-.unperson-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.unperson-badge { font-weight: 700; }
-.unperson-brand { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: #6b7280; }
-.unperson-title { display: block; margin-top: 2px; color: #4b5563; }
-.unperson-sub { display: block; margin-top: 10px; font-weight: 600; }
-.unperson-facts { display: block; margin: 4px 0 0; padding-left: 20px; list-style: disc; }
-.unperson-facts li { display: list-item; margin: 2px 0; }
-.unperson-line { display: block; margin-top: 8px; color: #9b2c2c; }
-.unperson-erased { display: block; margin-top: 10px; padding: 8px 10px; background: #fff; border: 1px dashed #c53030; border-radius: 8px; }
-.unperson-erased summary { display: list-item; cursor: pointer; font-weight: 600; color: #9b2c2c; }
-.unperson-erased-text { display: block; margin-top: 6px; max-height: 180px; overflow: auto; white-space: pre-wrap; color: #374151; }
-.unperson-src { display: block; margin-top: 8px; font-size: 12px; color: #6b7280; }
-.unperson-facts a { color: #2b6cb0; text-decoration: underline; cursor: pointer; font-size: 12px; }
-.unperson-compare { border-left-color: #2b6cb0; }
-.unperson-src a { color: #2b6cb0; text-decoration: underline; cursor: pointer; }
+.unperson-note * { box-sizing: border-box; font: inherit; color: inherit; border-radius: 0; }
+
+.unperson-kicker { display: flex; align-items: center; gap: 7px; font: 500 11px/1 "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .12em; text-transform: uppercase; color: #463f35; }
+.unperson-kicker::before { content: ""; width: 9px; height: 9px; background: #b3301c; flex: none; }
+
+.unperson-head { display: flex; align-items: flex-start; gap: 12px; margin-top: 10px; }
+.unperson-stamp { flex: none; margin-top: 3px; padding: 3px 7px; font: 500 11px/1.2 "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; }
+.unperson-bad .unperson-stamp { background: #1a1612; color: #fbf9f4; }
+.unperson-partial .unperson-stamp { color: #1a1612; background: repeating-linear-gradient(135deg, rgb(26 22 18 / .28) 0 3px, #fbf9f4 3px 7px); box-shadow: inset 0 0 0 1px #1a1612; }
+.unperson-good .unperson-stamp { color: #1a1612; background: #fbf9f4; box-shadow: inset 0 0 0 1.5px #1a1612; }
+.unperson-headline { display: block; min-width: 0; }
+.unperson-label { display: block; font: 600 18px/1.3 "Source Serif 4", "Iowan Old Style", "Palatino", Georgia, "Songti SC", "Noto Serif SC", serif; }
+.unperson-label-zh { display: block; margin-top: 1px; font: 400 14px/1.4 "Songti SC", "Noto Serif SC", STSong, SimSun, serif; color: #685e50; line-break: strict; }
+
+.unperson-title { display: block; margin-top: 8px; font: italic 400 14px/1.45 "Source Serif 4", "Iowan Old Style", Georgia, serif; color: #463f35; }
+.unperson-who { display: block; margin-top: 4px; font: 400 14px/1.5 "Source Serif 4", "Iowan Old Style", Georgia, serif; color: #1a1612; }
+
+.unperson-slip { display: block; margin-top: 12px; padding: 10px 12px; background: #fbf9f4; box-shadow: 0 1px 1px rgb(26 22 18 / .12), 0 6px 18px rgb(26 22 18 / .07); }
+.unperson-slip-label { display: block; font: 500 11px/1.3 "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .06em; text-transform: uppercase; color: #463f35; }
+.unperson-slip-label::after { content: ""; display: block; height: 4px; margin-top: 6px; background: #1a1612; width: 64px; }
+.unperson-erased-text { display: block; margin-top: 8px; max-height: 200px; overflow: auto; white-space: pre-wrap; font: 400 15px/1.6 "Source Serif 4", "Iowan Old Style", Georgia, "Songti SC", serif; color: #1a1612; }
+
+.unperson-row { display: flex; gap: 10px; align-items: baseline; margin-top: 10px; padding-top: 8px; border-top: 1px solid #d3c8b2; }
+.unperson-row-label { flex: none; min-width: 108px; font: 500 11px/1.4 "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .06em; text-transform: uppercase; color: #463f35; }
+.unperson-row-num { flex: none; min-width: 44px; font: 500 20px/1 "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: -.02em; }
+.unperson-row-text { display: block; min-width: 0; }
+
+.unperson-sub { display: block; margin-top: 12px; padding-top: 8px; border-top: 1px solid #1a1612; font: 500 11px/1.3 "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .06em; text-transform: uppercase; color: #463f35; }
+.unperson-facts { display: block; margin: 6px 0 0; padding: 0; list-style: none; }
+.unperson-facts li { display: block; position: relative; margin: 6px 0; padding-left: 16px; font: 400 15px/1.5 "Source Serif 4", "Iowan Old Style", Georgia, "Songti SC", serif; }
+.unperson-facts li::before { content: ""; position: absolute; left: 0; top: .55em; width: 7px; height: 7px; background: #1a1612; }
+
+.unperson-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 6px 16px; margin-top: 12px; padding-top: 8px; border-top: 1px solid #d3c8b2; }
+.unperson-src { display: block; font: 400 11px/1.4 "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace; color: #685e50; }
+.unperson-score { display: flex; align-items: baseline; gap: 4px; flex-wrap: wrap; }
+.unperson-score-num { font: 500 22px/1 "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: -.02em; }
+.unperson-score-max { font: 400 12px/1 "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace; color: #685e50; }
+.unperson-score-cap { margin-left: 6px; font: 400 11px/1.4 "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace; color: #685e50; }
+
+.unperson-note a { color: inherit; text-decoration: underline; text-decoration-color: #b3301c; text-decoration-thickness: 1.5px; text-underline-offset: 2px; cursor: pointer; }
+.unperson-note a:hover { color: #9e2a17; }
+.unperson-note a:focus-visible { outline: 2px solid #b3301c; outline-offset: 2px; }
+.unperson-facts a { font: 400 11px/1 "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .02em; color: #463f35; }
