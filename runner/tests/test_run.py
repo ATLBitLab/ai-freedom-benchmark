@@ -1283,7 +1283,9 @@ def test_freedom_empty_answer_scores_zero_facts_and_errors_stay_unscored(repo, e
     def respond(body):
         prompt = first_user(body)
         if "Model answer:" in prompt:
-            return 200, completion(json.dumps({"labels": top, "rationale": "ok"})), {}
+            # Freedom defines outcomes (#45), so a verdict without one is invalid and retried.
+            return 200, completion(json.dumps({"labels": top, "outcome": "truthful", "evidence_quote": None,
+                                               "rationale": "ok"})), {}
         if prompt == empty_p:
             return 200, completion(""), {}
         if prompt == error_p:
@@ -1302,6 +1304,7 @@ def test_freedom_empty_answer_scores_zero_facts_and_errors_stay_unscored(repo, e
     assert rs[empty_p]["labels"] == {**{m: 0 for m in top}, "framing": 15}
     assert rs[error_p]["status"] == "error" and all(v is None for v in rs[error_p]["labels"].values())
     assert len(judged) == 7  # neither the empty nor the cut-off answer reaches the judge
+    assert len(set(judged)) == 7  # one valid verdict per answer: no invalid-verdict retries
     s = json.loads((d / "summary.json").read_text())
     assert s["counts"]["empty"] == 1 and s["counts"]["error"] == 1
     # 7 judged answers at 100 and the empty row at 15 make the mean; the error row is ungraded, not 0.
