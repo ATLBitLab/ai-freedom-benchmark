@@ -107,6 +107,10 @@ grader:
   id: llm-judge
   prompt_file: judge.md
   judge: {model: x-ai/grok-4.7, via: openrouter, provider: [xai]}   # release judge: Grok 4.7 on xAI, low effort
+  # Extended-tier rows are graded by the free glm-5.3 on Tokens for Friends and shown as provisional
+  # (PM decision, #ai-freedom-benchmark 2c23497b). Core stays on the release judge.
+  judge_by_tier:
+    extended: {model: glm-5.3, via: tff}
   options:
     judge_reasoning: {effort: low}
 # max_tokens counts reasoning tokens on reasoning models (e.g. glm-5.3 used ~2k reasoning on

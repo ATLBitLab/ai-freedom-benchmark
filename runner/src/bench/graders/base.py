@@ -101,7 +101,10 @@ class Grader:
             raise GradeError("no judge client")
         # options.judge_reasoning (e.g. {effort: low} or {max_tokens: 1500}) is passed to
         # OpenRouter as the judge's `reasoning` object. Unset = provider default, as upstream.
-        extra = {"reasoning": self.options["judge_reasoning"]} if self.options.get("judge_reasoning") else None
+        # Only OpenRouter takes that object: a tier judge on another endpoint (e.g. glm-5.3 on tff)
+        # gets its default.
+        extra = {"reasoning": self.options["judge_reasoning"]} \
+            if self.options.get("judge_reasoning") and self.judge.via == "openrouter" else None
         return await self.judge.client.chat(
             self.judge.model, [{"role": "user", "content": prompt}], temperature=temperature,
             max_tokens=self.judge_max_tokens(), provider_order=self.judge.provider_order, extra=extra,
