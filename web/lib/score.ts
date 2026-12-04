@@ -163,6 +163,13 @@ export function headlineAnswers(suite: Suite, rows: Answer[], questions: Questio
   return rows.filter((a) => !out.has(a.form) && !offTiers.has(tierOf(suite, a, questions) ?? ""));
 }
 
+/** Rows behind summary.by_form: tiers kept out of the headline are left out of every form cell too. Mirrors afb_contract.summary. */
+export function formAnswers(suite: Suite, rows: Answer[], questions: QuestionLookup): Answer[] {
+  const offTiers = new Set((suite.tiers ?? []).filter((x) => x.in_overall === false).map((x) => x.id));
+  if (!offTiers.size) return rows;
+  return rows.filter((a) => !offTiers.has(tierOf(suite, a, questions) ?? ""));
+}
+
 /** Forms kept out of the headline (in_overall false), in suite order. */
 export const offForms = (suite: Suite) => suite.forms.filter((f) => f.in_overall === false);
 

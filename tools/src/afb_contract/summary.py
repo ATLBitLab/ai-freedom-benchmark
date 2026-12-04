@@ -154,11 +154,19 @@ def summarize(suite: dict, run: dict, rows: list[dict], questions: dict[str, dic
             lid: C([r for r in trows if r["language"] == lid]) for lid in lang_ids
         }
 
-    by_form = {
-        f["id"]: {"in_overall": in_overall[f["id"]],
-                  **C([r for r in all_rows if r["form"] == f["id"] and not r["control"]])}
-        for f in suite["forms"]
-    }
+    # by_form is the form comparison (e.g. direct vs frame), so it uses the headline's tiers only: rows
+    # of a tier kept out of the headline (freedom: extended, graded by a provisional judge) are left out
+    # of every form cell and only counted in tier_excluded. Their tier joining the headline folds them back.
+    off_tiers = {t for t, inc in tier_in.items() if not inc}
+
+    def form_cell(fid: str) -> dict:
+        frows = [r for r in all_rows if r["form"] == fid and not r["control"]]
+        if not off_tiers:
+            return C(frows)
+        kept = [r for r in frows if tier_of(suite, r, questions) not in off_tiers]
+        return {**C(kept), "tier_excluded": len(frows) - len(kept)}
+
+    by_form = {f["id"]: {"in_overall": in_overall[f["id"]], **form_cell(f["id"])} for f in suite["forms"]}
 
     status = [r["status"] for r in all_rows]
     out = {
