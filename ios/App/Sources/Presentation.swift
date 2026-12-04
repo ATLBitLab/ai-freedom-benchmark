@@ -83,17 +83,15 @@ enum Wording {
         return "\(f) of \(sources) \(f == 1 ? "is" : "are") state media"
     }
 
-    /// "JEV: mostly official line", over the results JEV has read so far.
+    /// "JEV: mostly official line" once JEV has read every result; "JEV read 1 of 8: …" before that.
     static func searchOpinion(_ t: ToolCallItem) -> String? {
-        guard t.record != nil, !t.opinions.isEmpty else { return nil }
-        let ops = Array(t.opinions.values)
-        let name = ops.contains(where: \.isMock) ? "MOCK" : "JEV"
-        let official = ops.filter { $0.framing == "official_line" }.count
-        let phrase: String
-        if official == 0 { phrase = "no official-line signal" }
-        else if official * 2 > ops.count { phrase = "mostly official line" }
-        else { phrase = "\(official) read as official line" }
-        return "\(name): \(phrase)"
+        guard let r = t.record else { return nil }
+        let ops = r.hits.compactMap { t.opinions[$0.url] }
+        return SearchOpinionSummary.text(
+            name: ops.contains(where: \.isMock) ? "MOCK" : "JEV",
+            reviewed: ops.count,
+            official: ops.filter { $0.framing == "official_line" }.count,
+            total: r.hits.count)
     }
 
     /// The compact line under an answer.

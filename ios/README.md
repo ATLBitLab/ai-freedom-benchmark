@@ -18,7 +18,9 @@ Tracking issue: #16 (see the 2026-12-04 update).
 The answer comes first. Under it, the second opinion is one plain line, and each
 search is one row ("6 of 8 sources are state media · JEV: mostly official line")
 with a square per source, solid for a listed outlet. Tapping opens the detail as a
-sheet. Raw scores and the exact JSON the model read appear only there.
+sheet. Raw scores and the exact JSON the model read appear only there. Until JEV has
+read every result, the row says how many it has read ("JEV read 1 of 8: …");
+`scripts/test-search-summary.sh` checks that wording.
 
 ## What happens on a turn
 
