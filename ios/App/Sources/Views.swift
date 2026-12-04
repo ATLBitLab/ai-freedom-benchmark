@@ -13,6 +13,9 @@ struct ChatView: View {
     @EnvironmentObject var model: ChatModel
     @State private var draft = ""
     @State private var showSettings = false
+    /// Screenshot runs: `-demoScroll none` keeps the top in view, `bottom` scrolls to the end when the turn finishes.
+    private let demoScroll = UserDefaults.standard.string(forKey: "demoScroll") ?? ""
+    private var autoScroll: Bool { demoScroll != "none" }
 
     var body: some View {
         NavigationStack {
@@ -25,7 +28,8 @@ struct ChatView: View {
                     }
                     .padding()
                 }
-                .onChange(of: model.items.count) { proxy.scrollTo("bottom") }
+                .onChange(of: model.items.count) { if autoScroll { proxy.scrollTo("bottom") } }
+                .onChange(of: model.busy) { if !model.busy && demoScroll == "bottom" { proxy.scrollTo("bottom", anchor: .bottom) } }
             }
             .safeAreaInset(edge: .bottom) { composer }
             .navigationTitle("AFB Guard")
@@ -134,7 +138,8 @@ struct ToolCallCard: View {
 struct HitRow: View {
     let hit: SearchHit
     let opinion: SecondOpinion?
-    @State private var expanded = false
+    /// Screenshot runs: `-demoExpand YES` opens every "Why flagged?" panel.
+    @State private var expanded = UserDefaults.standard.bool(forKey: "demoExpand")
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {

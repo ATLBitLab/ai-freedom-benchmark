@@ -27,7 +27,7 @@ MACOS_ONLY=0
 if [[ ! -d "$SRC/.git" ]]; then
   git clone --filter=blob:none "$OIKIT_REPO" "$SRC"
 fi
-git -C "$SRC" fetch --quiet --tags origin
+git -C "$SRC" rev-parse -q --verify "refs/tags/$OIKIT_TAG" >/dev/null || git -C "$SRC" fetch --quiet --tags origin
 git -C "$SRC" checkout --quiet "$OIKIT_TAG"
 actual="$(git -C "$SRC" rev-parse HEAD)"
 echo "oi-kit $OIKIT_TAG at $actual"
