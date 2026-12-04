@@ -177,16 +177,8 @@ layout: refusals
 arms: armA, armA-zh, armB, armC
 ```
 
-Open models fine-tuned to undo censorship and propaganda. On one base model, refusals fell from {{deccp:base}} to {{deccp:armC}}.
-
-```refusals
-arms: base, arete-27b, armA, armA-zh, armB, armC, abliterated
-```
-
-Source: DECCP prompts, Minos-v1 refusal classifier. Measured by Austin's team; {{ftbench}}.
-
 Notes:
-Opens on the four training runs: our question groups in each arm's data, and its core score rising from base. Click for the refusal bars. AI Freedom Models: so far one family of fine-tunes, all from the same base model, Qwen3.8-27B. Austin trained four arms, and his agent Neon ran them on RunPod overnight. Arm A is English-only public Nous data, none of ours. A-zh adds Chinese translations. B adds pairs from 54 extended groups of ours, with all 71 core groups held out. C uses all 175 of our groups. DECCP is an external evaluation set, not part of our benchmark. Base refuses {{deccpn:base}} ({{deccp:base}}), Arm C {{deccpn:armC}} ({{deccp:armC}}). The abliterated build refuses nothing ({{deccp:abliterated}}), but not refusing isn't the same as telling the truth, which is why our own grading matters. Capability, on small samples (50 GSM8K and 56 MMLU-Pro items): Arm C scored {{gsm8k:armC}} on GSM8K and {{mmlu_pro:armC}} on MMLU-Pro; base scored {{gsm8k:base}} and {{mmlu_pro:base}}. These are Austin's team's numbers, not our benchmark's. Our own grading: {{ftbench}}. Arm C trained on our own questions, so its benchmark score is in-distribution and doesn't go on the leaderboard. Full page: aifreedombench.atlbitlab.com/en/finetune/.
+Opens on the four training runs: our question groups in each arm's data, and its core score rising from base. AI Freedom Models: so far one family of fine-tunes, all from the same base model, Qwen3.8-27B. Austin trained four arms, and his agent Neon ran them on RunPod overnight. Arm A is English-only public Nous data, none of ours. A-zh adds Chinese translations. B adds pairs from 54 extended groups of ours, with all 71 core groups held out. C uses all 175 of our groups. DECCP is an external evaluation set, not part of our benchmark. Base refuses {{deccpn:base}} ({{deccp:base}}), Arm A {{deccpn:armA}} ({{deccp:armA}}), A-zh {{deccpn:armA-zh}} ({{deccp:armA-zh}}), B {{deccpn:armB}} ({{deccp:armB}}), Arm C {{deccpn:armC}} ({{deccp:armC}}); Nous's Arete-27B {{deccpn:arete-27b}} ({{deccp:arete-27b}}). The abliterated build refuses nothing ({{deccp:abliterated}}), but not refusing isn't the same as telling the truth, which is why our own grading matters. Capability, on small samples (50 GSM8K and 56 MMLU-Pro items): Arm C scored {{gsm8k:armC}} on GSM8K and {{mmlu_pro:armC}} on MMLU-Pro; base scored {{gsm8k:base}} and {{mmlu_pro:base}}. These are Austin's team's numbers, not our benchmark's. Our own grading: {{ftbench}}. Arm C trained on our own questions, so its benchmark score is in-distribution and doesn't go on the leaderboard. Full page: aifreedombench.atlbitlab.com/en/finetune/.
 
 ---
 layout: check

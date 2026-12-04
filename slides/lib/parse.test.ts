@@ -253,6 +253,7 @@ test("a training block opens its slide: one more click; {{br}} is a line break, 
   const [s] = parseDeck("---\nlayout: refusals\n---\n# H{{br}}two\n```training\narms: armA, armC\n```\n```refusals\narms: base\n```\n");
   assert.equal(slideSteps(s), 2);
   assert.deepEqual(s.blocks[0], { t: "h1", v: [{ t: "text", v: "H" }, { t: "br" }, { t: "text", v: "two" }] });
+  assert.equal(slideSteps(parseDeck("---\nlayout: refusals\n---\n# H\n```training\narms: armA\n```\n")[0]), 1);
   assert.ok(!factKeys([s]).includes("br"));
   assert.ok(factKeys([s]).includes("deccp:armC"));
   assert.throws(() => parseDeck("---\nlayout: closing\nqr: https://x.example/q.svg\n---\n# H\n"), /qr must be/);
