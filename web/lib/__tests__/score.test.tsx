@@ -329,3 +329,27 @@ describe("language gap from a paired interval (PM msg ec3d80d3 item 3)", () => {
     expect(out).toContain("Within 35 points in every question language.");
   });
 });
+
+describe("scored responses wording (Reviewer on #71, msg bf1051a3)", () => {
+  const { suite, run } = hit("mock-scored");
+  // One answered row and one empty row that the unanswered rule scores 0: the block must not call both "graded".
+  const s2 = { ...suite, unanswered: { applies_to: ["empty" as const], labels: Object.fromEntries(suite.score!.sum.map((id) => [id, null])), score: 0 } };
+  const head = headlineAnswers(suite, run.answers, questionMap(suite)).filter((a) => !a.control);
+  const [a, b] = head;
+  const answers = [a, { ...b, status: "empty" as const, response: "", labels: {} }];
+  const sc = answerScore(s2, a.labels, a.status)!;
+  const cell = { ...run.summary.overall, score: { n: 2, ungraded: 0, mean: sc / 2 } };
+  const r2 = { ...run, answers, summary: { ...run.summary, overall: cell } };
+  it.each(["en", "zh"] as const)("%s: the lead and the interval both say scored responses, never graded answers", (lc) => {
+    const out = html(<ScoreBlock suite={s2} run={r2} locale={lc} t={getT(lc)} />);
+    if (lc === "en") {
+      expect(out).toContain("This is the average of 2 scored responses, which can include empty responses scored 0.");
+      expect(out).toMatch(/2 scored responses: too few for an interval|· \d+ questions?, 2 scored responses/);
+      expect(out).not.toMatch(/\d+ graded answers/);
+    } else {
+      expect(out).toContain("此处为 2 个计分回答的平均分，其中可能包括按 0 分计的空回答。");
+      expect(out).toContain("2 个计分回答");
+      expect(out).not.toContain("个已评分回答");
+    }
+  });
+});

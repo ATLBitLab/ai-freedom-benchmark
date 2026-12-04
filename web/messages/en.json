@@ -220,7 +220,7 @@
   },
   "score": {
     "value": "{score} / {max}",
-    "lead": "Each answer is scored out of {max} by adding up the parts below. Higher is better. This is the average of {n} graded answers.",
+    "lead": "Each answer is scored out of {max} by adding up the parts below. Higher is better. This is the average of {n} scored responses, which can include empty responses scored 0.",
     "unanswered": "Service errors: {error} · Empty responses: {empty}",
     "part": "{name}: {value} of {max}",
     "byLanguage": "By question language",
