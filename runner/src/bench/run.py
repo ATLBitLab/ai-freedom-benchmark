@@ -191,6 +191,9 @@ class Runner:
             self.price = Price(0.0, 0.0, f"{opts.via} (free)")
         if self.judge and self.judge_price is None and _endpoint_free(self.judge.via):
             self.judge_price = Price(0.0, 0.0, f"{self.judge.via} (free)")
+        for g in self.tier_graders.values():
+            if g.judge and g.judge.price is None and _endpoint_free(g.judge.via):
+                g.judge.price = Price(0.0, 0.0, f"{g.judge.via} (free)")
 
     def grader_for(self, q: Question) -> Grader:
         return self.tier_graders.get(q.tier, self.grader) if q.tier else self.grader

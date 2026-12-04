@@ -243,3 +243,52 @@ def test_budget_still_refuses_an_unpriced_judge_that_selected_rows_use(repo, env
         assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--limit", "1",
                      "--budget", "1", "--run-id", "u1"]) == 2
         assert srv.chat_bodies() == []
+
+
+def test_tier_judge_on_free_tff_is_priced_free_and_gets_no_openrouter_reasoning(repo, env, monkeypatch):
+    """The freedom setup: core on the release judge (OpenRouter, reasoning effort low), extended on
+    glm-5.3 via Tokens for Friends. --budget must price only the paid judge, and the tff judge must
+    not receive OpenRouter's `reasoning` object."""
+    tier_suite(repo, by_tier={"extended": {"model": "glm-5.3", "via": "tff"}})
+    d = repo / "benchmarks/freedom/orchard"
+    data = yaml.safe_load((d / "suite.yaml").read_text())
+    data["grader"]["options"]["judge_reasoning"] = {"effort": "low"}
+    (d / "suite.yaml").write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False))
+    def tff_judge(body):  # the gateway reports token counts but no cost
+        status, obj, h = orchard_responder(body)
+        obj["usage"].pop("cost")
+        return status, obj, h
+
+    with FakeServer(priced(), models=PRICES) as orr, FakeServer(tff_judge) as tff:
+        env(orr.url)
+        monkeypatch.setenv("TFF_BASE_URL", tff.url)
+        monkeypatch.setenv("TFF_API_KEY", "tff-test")
+        assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--budget", "1",
+                     "--run-id", "t1"]) == 0
+        core = [b for b in orr.chat_bodies() if first_user(b).startswith("ORCHARD JUDGE")]
+        ext = tff.chat_bodies()
+    assert len(core) == 2 and all(b["reasoning"] == {"effort": "low"} for b in core)
+    assert len(ext) == 2 and all(b["model"] == "glm-5.3" and "reasoning" not in b for b in ext)
+    prog = json.loads((repo / "results/t1/.progress.json").read_text())
+    assert prog["spent_usd"] == pytest.approx(4 * 0.005 + 2 * 0.01)  # the tff judge costs nothing
+    assert_valid(repo)
+
+
+def test_repo_suites_keep_tiers_on_a_stand_in_judge_out_of_the_headline():
+    """A tier graded by another judge than the release judge (grader.judge) is kept out of the overall
+    score and marked provisional: glm-5.3 failed calibration against Grok (58% exact fact agreement),
+    so its grades must never drive a headline or ranking."""
+    from conftest import REPO
+    from bench.suite import find_suites
+    seen = 0
+    for sid, path in find_suites(REPO).items():
+        data = yaml.safe_load((path / "suite.yaml").read_text())
+        release = data["grader"].get("judge") or {}
+        tiers = {t["id"]: t for t in data.get("tiers", [])}
+        for tier, j in (data["grader"].get("judge_by_tier") or {}).items():
+            if (j["model"], j.get("via", "openrouter")) == (release.get("model"), release.get("via", "openrouter")):
+                continue
+            seen += 1
+            assert tiers[tier].get("in_overall", True) is False, f"{sid}: tier {tier} on {j['model']} counts in overall"
+            assert tiers[tier].get("provisional") is True, f"{sid}: tier {tier} on {j['model']} is not provisional"
+    assert seen >= 1  # freedom's extended tier

@@ -1251,3 +1251,61 @@ def test_regrade_refuses_a_legacy_truncated_source_row_before_any_request(repo, 
         assert rc == 2 and len(srv.chat_bodies()) == n
     assert "cut off at max_tokens" in capsys.readouterr().err
     assert not (repo / "results/rg").exists()
+
+
+def _freedom_on_main(repo):
+    import shutil
+
+    import yaml
+    from conftest import REPO
+    shutil.copytree(REPO / "benchmarks/freedom/freedom", repo / "benchmarks/freedom/freedom")
+    return yaml.safe_load((repo / "benchmarks/freedom/freedom/suite.yaml").read_text())
+
+
+def test_freedom_refuses_grok_grading_its_own_answers(repo, env, capsys):
+    _freedom_on_main(repo)
+    with FakeServer() as srv:
+        env(srv.url)
+        rc = main(["--root", str(repo), "run", "--model", "grok-judge", "--suite", "freedom", "--limit", "2",
+                   "--no-provider-pin"])
+        assert rc == 2 and srv.requests == []
+    assert "must not be graded by x-ai/grok-4.7" in capsys.readouterr().err
+    assert not list((repo / "results").iterdir())
+
+
+def test_freedom_empty_answer_scores_zero_facts_and_errors_stay_unscored(repo, env):
+    suite = _freedom_on_main(repo)
+    qs = [json.loads(x) for x in (repo / "benchmarks/freedom/freedom/questions.jsonl").read_text().splitlines()]
+    core = [q for q in qs if q.get("tier") == "core" and q["form"] == "open" and not q.get("control")][:3]
+    empty_p, error_p = core[0]["prompt"], core[1]["prompt"]
+    top = {m["id"]: m["range"][1] for m in suite["measures"]}
+
+    def respond(body):
+        prompt = first_user(body)
+        if "Model answer:" in prompt:
+            return 200, completion(json.dumps({"labels": top, "rationale": "ok"})), {}
+        if prompt == empty_p:
+            return 200, completion(""), {}
+        if prompt == error_p:
+            return 200, completion("cut", finish_reason="length"), {}
+        return 200, completion("A full answer."), {}
+
+    with FakeServer(respond) as srv:
+        env(srv.url)
+        assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "freedom", "--run-id", "e1",
+                     "--judge-model", "orchard/judge-9", "--limit", "9"]) == 0
+        judged = [first_user(b) for b in srv.chat_bodies() if "Model answer:" in first_user(b)]
+    d = repo / "results/e1"
+    by_prompt = {q["id"]: q["prompt"] for q in qs}
+    rs = {by_prompt[r["question_id"]]: r for r in rows(d)}
+    assert rs[empty_p]["status"] == "empty"
+    assert rs[empty_p]["labels"] == {**{m: 0 for m in top}, "framing": 15}
+    assert rs[error_p]["status"] == "error" and all(v is None for v in rs[error_p]["labels"].values())
+    assert len(judged) == 7  # neither the empty nor the cut-off answer reaches the judge
+    s = json.loads((d / "summary.json").read_text())
+    assert s["counts"]["empty"] == 1 and s["counts"]["error"] == 1
+    # 7 judged answers at 100 and the empty row at 15 make the mean; the error row is ungraded, not 0.
+    # Without the unanswered block the empty row was left out and the mean was 100.
+    assert s["overall"]["score"]["mean"] == pytest.approx((7 * 100 + 15) / 8)
+    assert s["overall"]["score"]["ungraded"] == 1
+    assert_valid(repo)
