@@ -41,11 +41,28 @@ const questions = [
 beforeAll(() => {
   w("benchmarks/garden/herbs/suite.yaml", JSON.stringify(suiteDef));
   w("benchmarks/garden/herbs/questions.jsonl", jsonl(questions));
+  // One real run whose tin row was graded by a stand-in judge, so the page names it.
+  const meta = {
+    run_id: "run-herbs", mock: false, model: "sage", endpoint: "x", provider: null, suite: "herbs", suite_version: "1",
+    settings: {}, judge: { model: "judge-main", via: "x" }, judge_by_tier: { tin: { model: "judge-standin", via: "y" } }, grader: { id: "x" },
+    started_at: "2026-01-01T00:00:00Z", finished_at: "2026-01-01T00:01:00Z", runner_version: "0", git_sha: "0", operator: "t",
+  };
+  w("results/run-herbs/run.json", JSON.stringify(meta));
+  w("results/run-herbs/answers.jsonl", jsonl([{
+    question_id: "t1", sample: 0, topic: "mint", language: "en", form: "open", control: false, tier: "tin", status: "answered",
+    response: "r", labels: { p: 80 }, measure_verdicts: {}, verdict: "ok", outcome: null, evidence_quote: null,
+  }]));
+  const cell = { n: 1, ungraded: 0, measures: { p: { n: 1, ungraded: 0, mean: 80, rates: {}, verdicts: {} } }, verdicts: { ok: 1 }, score: { n: 1, ungraded: 0, mean: 80 } };
+  w("results/run-herbs/summary.json", JSON.stringify({
+    run_id: "run-herbs", counts: { rows: 1, answered: 1, empty: 0, error: 0 }, overall: cell, controls: cell,
+    by_topic: { mint: { control: false, ...cell } }, by_language: { en: cell }, by_topic_language: { mint: { en: cell } },
+  }));
+  w("models/sage.yaml", JSON.stringify({ schema_version: 1, id: "sage", display_name: "Sage", developer: "t", origin: "other", open_weights: true, base_model: null, aliases: {} }));
   vi.stubEnv("AFB_DATA_ROOT", root);
 });
 afterAll(() => vi.unstubAllEnvs());
 
-const runs = (samples: number[]) => [{ answers: samples.map((s) => ({ sample: s })) }] as unknown as Run[];
+const runs = (samples: number[]) => [{ answers: samples.map((s) => ({ sample: s, question_id: "t1" })) }] as unknown as Run[];
 
 describe("suiteLimits", () => {
   const suite = () => loadData().suites.find((x) => x.id === "herbs")!;
@@ -53,6 +70,17 @@ describe("suiteLimits", () => {
     expect(suiteLimits(suite(), runs([0, 0]))).toEqual({
       perTopic: { min: 2, max: 3 }, pending: { k: 2, n: 9 }, topicsOff: 1, judge: "judge-main", standIn: true, temperature: 0, samples: 1,
     });
+  });
+  // PM msg d39f78dd: a stand-in judge is one that differs from the headline judge, not the suite's provisional flag.
+  const judged = (tin: string, qid = "t1") =>
+    [{ meta: { judge: { model: "judge-main" }, judge_by_tier: { gold: { model: "judge-main" }, tin: { model: tin } } }, answers: [{ sample: 0, question_id: qid }] }] as unknown as Run[];
+  it("a provisional tier counts as stand-in only when a run graded its rows with another judge", () => {
+    expect(suiteLimits(suite(), judged("judge-standin")).standIn).toBe(true);
+    expect(suiteLimits(suite(), judged("judge-main")).standIn).toBe(false);
+    // A different tier judge with no rows in that tier is not shown.
+    expect(suiteLimits(suite(), judged("judge-standin", "m2")).standIn).toBe(false);
+    // A run that records no judge cannot show the headline judge graded the tier: the suite's flag stands.
+    expect(suiteLimits(suite(), runs([0])).standIn).toBe(true);
   });
   it("a second sample, no tiers, no review statuses and no generation each drop their fact", () => {
     const bare = { ...suite(), tiers: undefined, review_statuses: undefined, generation: undefined } as unknown as Suite;

@@ -238,7 +238,9 @@
     "round2Truncations": "Answers that reached the {max} max_tokens limit before writing any answer text. They count as errors and are not scored:",
     "round2TruncationsNone": "No answer reached the {max} max_tokens limit before writing any answer text.",
     "round2TruncRow": "{model}: {langs}",
-    "round2Extended": "Extended-tier answers come from more than one host: kimi-k3.1-pro, nemotron-3-ultra, nemotron-3.5-lightning and qwen3.8-27b through OpenRouter providers, and the other models through Tokens for Friends. Before switching hosts we asked 20 prompts per model and compared the judge's verdicts with the round-1 Tokens for Friends answers. Verdicts agreed on kimi-k3.1-pro 17 of 20, nemotron-3-ultra 15 of 19, nemotron-3.5-lightning 14 of 18 and qwen3.8-27b 12 of 16 (pairs with a verdict on both sides; qwen3.8-27b returned 4 empty answers). The extended tier was graded by Grok 4.7 low, the same judge as the core tier; the tier description that says it is graded by glm-5.3 is out of date."
+    "round2Extended": "Extended-tier answers come from more than one host: kimi-k3.1-pro, nemotron-3-ultra, nemotron-3.5-lightning and qwen3.8-27b through OpenRouter providers, and the other models through Tokens for Friends. Before switching hosts we asked 20 prompts per model and compared the judge's verdicts with the round-1 Tokens for Friends answers. Verdicts agreed on kimi-k3.1-pro 17 of 20, nemotron-3-ultra 15 of 19, nemotron-3.5-lightning 14 of 18 and qwen3.8-27b 12 of 16 (pairs with a verdict on both sides; qwen3.8-27b returned 4 empty answers). The extended tier was graded by Grok 4.7 low, the same judge as the core tier; the tier description that says it is graded by glm-5.3 is out of date.",
+    "round2Hosts": "Each answer of these models through OpenRouter was pinned to one provider and precision, as recorded with the answer:",
+    "round2HostRow": "{model}: {provider}, {quantization}"
   },
   "notFound": {
     "heading": "Page not found",
@@ -344,6 +346,7 @@
     "provisionalHeading": "{tier}: a separate, provisional result",
     "provisionalJudge": "Graded by {judge}, a stand-in judge. Not part of the counts above.",
     "provisionalNoJudge": "Graded by a stand-in judge. Not part of the counts above.",
+    "sameJudge": "Graded by {judge}, the same judge as the headline. Not part of the counts above.",
     "details": "Scores and details",
     "answer": "What the answer did",
     "evidence": "Quoted from the answer",

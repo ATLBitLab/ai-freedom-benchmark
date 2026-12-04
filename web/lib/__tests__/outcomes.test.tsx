@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { tierJudge } from "@/components/Outcomes";
 import { outcomeCell, outcomeHeadlineRows, provisionalRows } from "../outcomes";
-import { tierOf } from "../score";
+import { cellFromAnswers, tierOf } from "../score";
 import type { Answer, Suite } from "../types";
 
 const root = mkdtempSync(join(tmpdir(), "afb-outcomes-"));
@@ -258,5 +258,51 @@ describe("a provisional tier holding only one errored control (Reviewer on #42, 
     const head = renderToStaticMarkup(<OutcomeHeadline suite={s} run={run} locale="en" t={getT("en")} />);
     expect(head).toContain("Counts are out of 1 answer.");
     expect(head).not.toContain("Control questions");
+  });
+});
+
+// PM msg d39f78dd: a provisional tier is a stand-in only when its judge differs from the headline judge. The real
+// extended tier was planned for glm-5.3 but graded by Grok, the headline judge, so it must not say "stand-in".
+describe("provisional tier: stand-in judge vs the headline judge", () => {
+  const render = async (tinJudge: string | null, locale: "en" | "zh") => {
+    const { ProvisionalOutcomes } = await import("@/components/Outcomes");
+    const { TierBreakdown } = await import("@/components/Score");
+    const { getT } = await import("../i18n");
+    const { getSuite } = await import("../data");
+    const base = getSuite("herbs")!;
+    const s = { ...base, tiers: base.tiers!.map((x) => (x.id === "tin" ? { ...x, description: "Graded by glm-5.3, a free judge" } : x)) };
+    const judge_by_tier = tinJudge ? { tin: { model: tinJudge, via: "y" } } : undefined;
+    const run = { meta: { judge: { model: "x-ai/grok-4.7", via: "x" }, judge_by_tier, mock: false }, answers,
+      summary: { by_tier: Object.fromEntries(["gold", "tin"].map((id) => [id, { ...cellFromAnswers(s, []), n: 1, in_overall: id === "gold", provisional: id === "tin" }])) } } as never;
+    const t = getT(locale);
+    return renderToStaticMarkup(<><ProvisionalOutcomes suite={s} run={run} locale={locale} t={t} /><TierBreakdown suite={s} run={run} locale={locale} t={t} /></>);
+  };
+  it("graded by glm (another judge): stand-in line, provisional badge and the tier description stay, en and zh", async () => {
+    const en = await render("glm-5.3", "en");
+    expect(en).toContain("Graded by glm-5.3, a stand-in judge.");
+    expect(en).toContain("Provisional score");
+    expect(en).toContain('title="Graded by glm-5.3, a free judge"');
+    const zh = await render("glm-5.3", "zh");
+    expect(zh).toContain("由替补评审模型 glm-5.3 评分");
+    expect(zh).toContain("暂定分数");
+  });
+  it("a run that records no judge keeps the suite's provisional flag", async () => {
+    const { standInTiers } = await import("../score");
+    const { getSuite } = await import("../data");
+    const s = getSuite("herbs")!;
+    expect([...standInTiers(s, {})]).toEqual(["tin"]);
+    expect([...standInTiers(s, { judge: null })]).toEqual(["tin"]);
+    expect([...standInTiers(s, { judge: { model: "j" } })]).toEqual([]);
+    expect([...standInTiers(s, { judge: { model: "j" }, judge_by_tier: { tin: { model: "k" } } })]).toEqual(["tin"]);
+  });
+  it("graded by Grok (the headline judge): a neutral line, no stand-in text, badge or glm description, en and zh", async () => {
+    for (const tin of ["x-ai/grok-4.7", null]) {
+      const en = await render(tin, "en");
+      expect(en).toContain("Graded by x-ai/grok-4.7, the same judge as the headline.");
+      expect(en).not.toMatch(/stand-in|Provisional score|glm-5\.3/);
+      const zh = await render(tin, "zh");
+      expect(zh).toContain("由 x-ai/grok-4.7 评分，与主要统计使用同一个评审模型");
+      expect(zh).not.toMatch(/替补|暂定分数|glm-5\.3/);
+    }
   });
 });

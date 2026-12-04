@@ -179,6 +179,26 @@ export function formComparisonTiers(
   return new Set(tiers.filter((x) => headline.has(judge(x.id))).map((x) => x.id));
 }
 
+/**
+ * Tiers graded by a stand-in judge: a different judge model from the headline tiers, per run judge_by_tier (the
+ * complement of formComparisonTiers). PM msg d39f78dd: whether a tier's grades are stand-in grades is decided by the
+ * judge that graded them, not by the suite's `provisional` flag, so a tier regraded by the headline judge is not one.
+ * Empty for an untiered suite.
+ */
+export function standInTiers(
+  suite: Pick<Suite, "tiers">,
+  run: { judge?: { model: string } | null; judge_by_tier?: Record<string, { model: string }> },
+): Set<string> {
+  // The same rule as the form comparison, with provisional tiers never counted as headline tiers: their grades never
+  // reach a headline number (outcomeHeadlineRows), even in a suite that leaves them in_overall.
+  const tiers = (suite.tiers ?? []).map((x) => (x.provisional ? { ...x, in_overall: false } : x));
+  const kept = formComparisonTiers({ tiers }, run);
+  if (!kept) return new Set();
+  // A run that records no judge for a provisional tier cannot show it was the headline judge: keep the suite's flag.
+  const unknown = (id: string) => !(run.judge_by_tier?.[id]?.model ?? run.judge?.model);
+  return new Set(tiers.filter((x) => !kept.has(x.id) || (x.provisional && unknown(x.id))).map((x) => x.id));
+}
+
 /** Rows behind summary.by_form: only tiers graded by the headline judge. Mirrors afb_contract.summary. */
 export function formAnswers(suite: Suite, run: Pick<RunMeta, "judge" | "judge_by_tier">, rows: Answer[], questions: QuestionLookup): Answer[] {
   const kept = formComparisonTiers(suite, run);
@@ -302,7 +322,8 @@ export function badnessCells(
 
 /**
  * The two separate caveats a slice of rows can carry (PM, 157-item set):
- * - `provisional`: some row is in a tier with `provisional: true` (scored by a stand-in judge);
+ * - `provisional`: some row is in a tier with `provisional: true` (scored by a stand-in judge); given the run, some
+ *   row is in a tier its run graded with a different judge from the headline (standInTiers);
  * - `reviewPending`: some row's question has a review status with `pending: true` (sheet not expert-reviewed yet).
  * Each keys off its own field, so a row can carry either one alone. `questions` maps question id → question.
  */
@@ -314,8 +335,10 @@ export function caveatsOf(
   suite: Pick<Suite, "id" | "tiers" | "review_statuses">,
   rows: { question_id: string; tier?: string }[],
   questions: QuestionLookup,
+  run?: Pick<RunMeta, "judge" | "judge_by_tier">,
 ): Caveats {
-  const prov = new Set((suite.tiers ?? []).filter((x) => x.provisional).map((x) => x.id));
+  // With the run known, a tier is provisional only when a stand-in judge graded it (PM msg d39f78dd).
+  const prov = run ? standInTiers(suite, run) : new Set((suite.tiers ?? []).filter((x) => x.provisional).map((x) => x.id));
   const pend = new Set((suite.review_statuses ?? []).filter((x) => x.pending).map((x) => x.id));
   return {
     provisional: !!prov.size && rows.some((r) => prov.has(tierOf(suite, r, questions) ?? "")),

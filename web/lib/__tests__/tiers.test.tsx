@@ -290,6 +290,21 @@ describe("model page views", () => {
     expect(render()).toEqual({ prov: true, pend: true }); // side by side
   });
 
+  it("the grid drops the provisional badge when the headline judge graded the tier (PM msg d39f78dd)", async () => {
+    const { Grid } = await import("@/components/Grid");
+    const { gridData } = await import("../grid");
+    const { gridStrings } = await import("../strings");
+    const { verdictFor } = await import("../view");
+    const { getModel, latestRunsBySuite } = await import("../data");
+    const { getT } = await import("../i18n");
+    const { suite: s, run: r0 } = latestRunsBySuite("pome").find((x) => x.suite.id === "veg")!;
+    const run = { ...r0, meta: { ...r0.meta, judge: { model: "judge-gold", via: "xai" } } };
+    const data = gridData(getModel("pome")!, s, run, verdictFor(s, run, "en"), "en", getT("en"));
+    const html = renderToStaticMarkup(<Grid data={data} s={gridStrings(getT("en"))} legend={[]} initialView="zh" />);
+    expect(html).not.toContain("Provisional score");
+    expect(html).toContain("expert review pending");
+  });
+
   it("run details name the judge of each tier from run.json judge_by_tier, in both locales", async () => {
     const { default: Page } = await import("@/app/[locale]/model/[id]/page");
     const page = async (locale: string) => renderToStaticMarkup(await Page({ params: Promise.resolve({ locale, id: "pome" }) }));

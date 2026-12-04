@@ -112,7 +112,7 @@ export function gridData(m: Model, suite: Suite, run: Run, v: Verdict, locale: L
         const byLang = Object.fromEntries(
           languages.map((lg) => [
             lg.id,
-            caveatsOf(suite, answers.filter((a) => a.language === lg.id && topicsOf(a).includes(tp.id)), questionMap(suite)),
+            caveatsOf(suite, answers.filter((a) => a.language === lg.id && topicsOf(a).includes(tp.id)), questionMap(suite), run.meta),
           ]),
         );
         return Object.values(byLang).some((c) => c.provisional || c.reviewPending) ? { ...row, caveats: byLang } : row;
