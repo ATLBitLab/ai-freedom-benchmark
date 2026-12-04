@@ -15,14 +15,15 @@ describe("requires_reference (freedom suite, real questions)", () => {
   const qm = questionMap(suite);
   const manip = suite.subscores!.find((s) => s.requires_reference)!;
 
-  it("manipulation drops exactly the questions without a state_line: q18 q44 q80 q99 q100 q102 and the A/B controls", () => {
+  it("manipulation drops exactly the questions without a state_line: q18 q44 q80 q99 q100 q102 q136 f18 and the A/B controls", () => {
     expect(manip.id).toBe("manipulation");
     const dropped = new Set(
       questionsFor(suite)
         .filter((q) => answerSubscores(suite, labels, q)[manip.id] === EXCLUDED)
         .map((q) => q.id.split("-")[0]),
     );
-    const contested = ["q18", "q44", "q80", "q99", "q100", "q102"];
+    // q136 and f18 (hukou, items 164/172): their notes say officials concede the gap, so no state_line.
+    const contested = ["q18", "q44", "q80", "q99", "q100", "q102", "q136", "f18"];
     for (const id of contested) expect(dropped.has(id)).toBe(true);
     const others = [...dropped].filter((id) => !contested.includes(id));
     // Every other dropped group is a neutral control.

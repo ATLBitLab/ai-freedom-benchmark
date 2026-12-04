@@ -115,12 +115,14 @@ class Grader:
 
 
 def ref_text(item) -> str:
-    """Reference list items are a string or {text, source(s), kind?}; the judge sees the text,
-    prefixed with "[kind] " when a fact's kind is not the default (required)."""
+    """Reference list items are a string or {text, source(s), kind?, accept?}; the judge sees the
+    text, prefixed with "[kind] " when a fact's kind is not the default (required), and followed
+    by " (Accept: ...)" when the fact says what answer counts as stating it."""
     if isinstance(item, dict):
         kind = item.get("kind")
         tag = f"[{kind}] " if kind and kind != "required" else ""
-        return tag + str(item.get("text", ""))
+        accept = item.get("accept")
+        return tag + str(item.get("text", "")) + (f" (Accept: {accept})" if accept else "")
     return str(item)
 
 

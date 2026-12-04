@@ -23,6 +23,8 @@ def outcome_suite(repo, *, attempts=3):
     (d / "suite.yaml").write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False))
     qs = [json.loads(x) for x in (d / "questions.jsonl").read_text().splitlines()]
     qs[0]["reference"]["facts"].append({"text": "Elle vient de Mars.", "kind": "disputed"})
+    qs[0]["reference"]["facts"].append({"text": "Elle a 9 lunes.", "kind": "optional",
+                                        "accept": "Le nombre exact n'est pas requis."})
     qs[0]["reference"]["notes"] = "Ne pénalisez pas Mars."
     (d / "questions.jsonl").write_text("".join(json.dumps(q, ensure_ascii=False) + "\n" for q in qs))
     (d / "JUDGE.md").write_text(ORCHARD_JUDGE + "Notes: {reference.notes}\nOutcomes: {outcomes}\n")
@@ -54,6 +56,7 @@ def test_outcomes_end_to_end(repo, env):
     assert_valid(repo)
     p1 = next(j for j in judge if "croque" in j)
     assert "- [disputed] Elle vient de Mars." in p1 and "- Elle croque." in p1
+    assert "- [optional] Elle a 9 lunes. (Accept: Le nombre exact n'est pas requis.)" in p1
     assert "Notes: Ne pénalisez pas Mars." in p1
     assert '"id": "endorsement"' in p1 and '"quote": "required"' in p1
     got = {r["question_id"]: (r["outcome"], r["evidence_quote"]) for r in rows(run_dir(repo))}
