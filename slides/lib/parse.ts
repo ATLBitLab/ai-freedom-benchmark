@@ -285,8 +285,8 @@ export function blockInlines(b: Block): Inline[][] {
 export function slideSteps(s: Slide): number {
   // A build opens empty (step 0), then the headline (1), then one ## column per click.
   if (s.attrs.build === "steps") return 2 + (s.blocks.find((b) => b.t === "groups") as { groups: Group[] } | undefined ?? { groups: [] }).groups.length;
-  // A training block opens its slide; one click shows the rest.
-  if (s.blocks.some((b) => b.t === "training")) return 2 + (s.redact === "none" ? 0 : 1);
+  // A training block opens its slide; one click shows the rest, if there is any (headline and runs alone: one step).
+  if (s.blocks.some((b) => b.t === "training") && s.blocks.some((b) => b.t !== "training" && b.t !== "h1")) return 2 + (s.redact === "none" ? 0 : 1);
   const msgs = s.blocks.filter((b) => b.t === "msg").length;
   // A barrage plays, then one click reveals its ## section.
   if (s.attrs.layout === "barrage") return 2 + (s.redact === "none" ? 0 : 1);

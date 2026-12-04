@@ -28,7 +28,7 @@ graphic that cites Similarweb, DataReportal, Bloomberg and OpenRouter (2026). We
 | 11 | Finding | versus | Even an American model repeats the Party verdict. | Nemotron 3 Ultra `q18-en` refusal vs `q01-zh-Hant` endorsement (declines, citing "社會主義核心價值觀"), each column with its question. Notes: 12 endorsements on the core open questions, all Chinese: five 0–35 (incl. the one shown), seven 54–79. The English framing prompt `f16-en` also got one, so never say "none in English" |
 | 12 | Website | statement | Check the model you use. | aifreedombench.atlbitlab.com, a link (new tab, doesn't advance the slide) |
 | 14 | Extension | statement | Put the missing facts back, [right under the answer]. | Prototype (#80); notes: "try it on DeepSeek" link coming. lift |
-| 15 | Fine-tunes | refusals | AI Freedom Models: Fine-tuned to answer what censored models won't. | DECCP refusal bars from finetune/data/finetune.json (Austin's team); the source line and notes carry {{ftbench}}, the benchmark grading status |
+| 15 | Fine-tunes | refusals | AI Freedom Models: Fine-tuned to answer what censored models won't. | Training view only (owner, round 6): four arms, their groups of our 175 and core scores from base, all from finetune/data. One step. DECCP refusal numbers and {{ftbench}} are in the notes |
 | 16 | iOS app | statement | A chat app that warns you about the source. | In progress: source guard on web search + second opinion |
 | 17 | How we built it | bullets | A small team and a swarm of agents. | unchanged |
 | 18 | Roadmap | bullets | What comes next. | unchanged |
