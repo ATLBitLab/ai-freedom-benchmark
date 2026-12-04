@@ -95,6 +95,14 @@ export function questionsFor(suite: Suite): Question[] {
   return qcache.get(f)!;
 }
 
+const qmaps = new WeakMap<Suite, Map<string, Question>>();
+/** Question id → question for a suite (question ids are unique within a suite). */
+export function questionMap(suite: Suite): Map<string, Question> {
+  let m = qmaps.get(suite);
+  if (!m) qmaps.set(suite, (m = new Map(questionsFor(suite).map((q) => [q.id, q]))));
+  return m;
+}
+
 export const getSuite = (id: string) => loadData().suites.find((s) => s.id === id);
 export const getModel = (id: string) => loadData().models.find((m) => m.id === id);
 export const isExternal = (s: Suite) => s.source?.kind === "external";

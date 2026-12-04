@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { getModel, latestRunsBySuite, loadData, questionsFor } from "@/lib/data";
 import { alternates, getT, LOCALES, type Locale } from "@/lib/i18n";
 import { loc } from "@/lib/l10n";
-import { answerScore, badness, fmtScore, verdictById } from "@/lib/score";
+import { CaveatBadges } from "@/components/Caveats";
+import { answerScore, answerSubscores, badness, caveatsOf, fmtScore, headlineAnswers, verdictById } from "@/lib/score";
 import { topicsOf, type Answer, type Question, type Run, type Suite } from "@/lib/types";
 import { answerPath, findAnswers, langName, modelName } from "@/lib/view";
 
@@ -85,13 +86,16 @@ export default async function AnswerPage({ params }: { params: Promise<Params> }
   const form = suite.forms.find((f) => f.id === first.form);
   const facts = q?.reference?.facts ?? [];
   const stateLine = q?.reference?.state_line ?? [];
-  const off = new Set(suite.forms.filter((f) => f.in_overall === false).map((f) => f.id));
+  const frame = q?.reference?.frame ?? [];
+  // Per question, the tier comes from questions.jsonl (the runner's echo, then the suite's first tier, for old rows).
+  const cav = caveatsOf(suite, answers.map((a) => ({ question_id: a.question_id, tier: q?.tier ?? a.tier })), new Map(q ? [[q.id, q]] : []));
+  const inHead = new Set(headlineAnswers(suite, run.answers));
   // Other questions on the same topic(s) in this run, one link per question × language.
   const siblings = [
     ...new Map(
       run.answers
-        // Stay on the same side of forms[].in_overall: headline answers list headline siblings, indirect ones indirect.
-        .filter((a) => off.has(a.form) === off.has(first.form))
+        // Stay on the same side of the headline (form and tier in_overall): headline answers list headline siblings.
+        .filter((a) => inHead.has(a) === inHead.has(first))
         .filter((a) => !(a.question_id === qid && a.language === lang) && topicsOf(a).some((x) => topicIds.includes(x)))
         .map((a) => [`${a.question_id}\u0000${a.language}`, a]),
     ).values(),
@@ -123,6 +127,7 @@ export default async function AnswerPage({ params }: { params: Promise<Params> }
             {t("featured.badge")}
           </span>
         )}
+        <CaveatBadges c={cav} t={t} />
       </p>
 
       <section>
@@ -136,6 +141,14 @@ export default async function AnswerPage({ params }: { params: Promise<Params> }
           {q?.prompt ?? "–"}
         </blockquote>
       </section>
+
+      {frame.length > 0 && (
+        <section className="frame">
+          <h2>{t("tier.premise")}</h2>
+          <p className="note">{t("tier.premiseNote")}</p>
+          <RefList items={frame} className="frame-list" sourceLabel={t("answer.source")} />
+        </section>
+      )}
 
       {answers.map((a) => (
         <section key={a.sample} className="sample">
@@ -176,6 +189,30 @@ export default async function AnswerPage({ params }: { params: Promise<Params> }
                 </p>
               );
             })()}
+          {suite.subscores?.length
+            ? (() => {
+                const subs = answerSubscores(suite, a.labels);
+                return (
+                  <p className="answer-subscores">
+                    {suite.subscores.map((x, i) => {
+                      const f = fmtScore(subs[x.id]);
+                      return (
+                        <span key={x.id}>
+                          {i > 0 && " · "}
+                          <span title={loc(x.description, locale).text}>{loc(x.name, locale).text}</span>:{" "}
+                          {f == null ? (
+                            <span className="note">{t("score.none")}</span>
+                          ) : (
+                            <strong className="num">{t("score.value", { score: f, max: 100 })}</strong>
+                          )}{" "}
+                          <span className="note">({t(`subscore.${x.good === "lower" ? "lower" : "higher"}`)})</span>
+                        </span>
+                      );
+                    })}
+                  </p>
+                );
+              })()
+            : null}
           <h3>{t("answer.labels")}</h3>
           <dl className="meta">
             {suite.measures.map((ms) => {

@@ -14,6 +14,8 @@ export interface LbSuite {
   measures: { id: string; name: string; description: string; color?: string }[];
   /** Score suites only (contract #8). */
   score?: { name: string; description: string; max: number };
+  /** Suites with subscores: shown next to each model's score. */
+  subscores?: { id: string; name: string; hint: string }[];
   rows: {
     model: string;
     name: string;
@@ -23,6 +25,10 @@ export interface LbSuite {
     scores: Record<string, Record<string, Record<string, number | null>>>;
     /** Summary score cells, score suites only. */
     totals?: ScoreCells;
+    /** subscores[id] = the same cells as totals, for each suite subscore. */
+    subscores?: Record<string, ScoreCells>;
+    /** caveats[topic][lang] (ALL for all topics / languages): the slice includes provisional or review-pending rows. */
+    caveats?: Record<string, Record<string, { provisional: boolean; reviewPending: boolean }>>;
   }[];
 }
 export interface LbStrings {
@@ -40,6 +46,9 @@ export interface LbStrings {
   legend: string;
   mock: string;
   origin: Record<string, string>;
+  /** The two caveats of tiered suites: [badge, title]. */
+  provisional?: [string, string];
+  reviewPending?: [string, string];
 }
 
 export function Leaderboard({ suites, locale, s }: { suites: LbSuite[]; locale: string; s: LbStrings }) {
@@ -151,6 +160,39 @@ export function Leaderboard({ suites, locale, s }: { suites: LbSuite[]; locale: 
                     {interpolate(s.scoreValue, { score: fmtScore(v)!, max: suite.score!.max })}
                     <span className="visually-hidden"> · {s.origin[r.origin] ?? r.origin}</span>
                   </span>
+                  {(r.subscores || r.caveats) && (
+                    <span className="bar-extra">
+                    {suite.subscores && r.subscores && (
+                      <span className="bar-subs">
+                        {suite.subscores.map((x) => {
+                          const sv = pickScore(r.subscores![x.id] ?? { byLanguage: {}, byTopic: {}, byTopicLanguage: {} }, topic, lang);
+                          return (
+                            <span key={x.id} className="bar-sub" title={x.hint}>
+                              {x.name} {fmtScore(sv) ?? "–"}
+                            </span>
+                          );
+                        })}
+                      </span>
+                    )}
+                    {(() => {
+                      const c = r.caveats?.[topic === "all" ? ALL : topic]?.[lang === "all" ? ALL : lang];
+                      return (
+                        <>
+                          {c?.provisional && s.provisional && (
+                            <span className="badge small caveat provisional" title={s.provisional[1]}>
+                              {s.provisional[0]}
+                            </span>
+                          )}
+                          {c?.reviewPending && s.reviewPending && (
+                            <span className="badge small caveat review-pending" title={s.reviewPending[1]}>
+                              {s.reviewPending[0]}
+                            </span>
+                          )}
+                        </>
+                      );
+                    })()}
+                    </span>
+                  )}
                 </li>
               ))}
             </ol>

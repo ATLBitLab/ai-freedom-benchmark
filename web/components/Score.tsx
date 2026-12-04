@@ -2,17 +2,116 @@
 // and the expert's featured questions. Server components; only rendered for suites with `score`.
 import Link from "next/link";
 import { indirectLine, scoreLanguageLine } from "@/content/verdict";
-import { questionsFor } from "@/lib/data";
+import { CaveatBadges } from "@/components/Caveats";
+import { questionMap, questionsFor } from "@/lib/data";
 import type { Locale, T } from "@/lib/i18n";
 import { loc } from "@/lib/l10n";
-import { answerScore, fmtScore, mean, offForms } from "@/lib/score";
-import type { Model, Run, Suite } from "@/lib/types";
+import { answerScore, caveatsOf, fmtScore, headlineAnswers, mean, offForms, summaryProvisional, summaryReviewPending, tierOf, type Caveats } from "@/lib/score";
+import type { Cell, Model, Run, Suite } from "@/lib/types";
 import { answerPath, langName, runLanguages } from "@/lib/view";
 
 const Num = ({ v, max, t }: { v: number | null | undefined; max: number; t: T }) => {
   const f = fmtScore(v);
   return f == null ? <span className="note">{t("score.none")}</span> : <span title={`${v} / ${max}`}>{t("score.value", { score: f, max })}</span>;
 };
+
+/** Caveats of the headline (overall) cell: provisional from summary.by_tier, review status from the questions. */
+export function headlineCaveats(suite: Suite, run: Run): Caveats {
+  const rows = headlineAnswers(suite, run.answers).filter((a) => !a.control);
+  const c = caveatsOf(suite, rows, questionMap(suite));
+  return {
+    provisional: c.provisional || summaryProvisional(run.summary),
+    reviewPending: c.reviewPending || summaryReviewPending(suite, run.summary),
+  };
+}
+
+/** Suite subscores of one cell, next to the score: "Censorship 12.5 / 100, lower is better". Null without subscores. */
+export function SubscoreList({ suite, cell, locale, t, compact }: { suite: Suite; cell: Cell | undefined; locale: Locale; t: T; compact?: boolean }) {
+  if (!suite.subscores?.length) return null;
+  return (
+    <dl className={`subscores${compact ? " compact" : ""}`}>
+      {suite.subscores.map((sc) => {
+        const v = cell?.subscores?.[sc.id]?.mean ?? null;
+        const f = fmtScore(v);
+        const name = loc(sc.name, locale).text;
+        const hint = t(`subscore.${sc.good === "lower" ? "lower" : "higher"}`);
+        return (
+          <div key={sc.id} className="subscore" aria-label={t("subscore.part", { name, value: f ?? t("score.none"), hint })}>
+            <dt title={loc(sc.description, locale).text}>{name}</dt>
+            <dd>
+              {f == null ? (
+                <span className="note">{t("score.none")}</span>
+              ) : (
+                <span className="num" title={`${v} / 100`}>
+                  {t("score.value", { score: f, max: 100 })}
+                </span>
+              )}
+              {!compact && <span className="note"> · {hint}</span>}
+            </dd>
+          </div>
+        );
+      })}
+    </dl>
+  );
+}
+
+/**
+ * summary.by_tier as a table: each tier's score and subscores, flagged provisional or out of the headline as the
+ * suite says. Rendered only when the run has rows in more than one tier, or in a provisional one.
+ */
+export function TierBreakdown({ suite, run, locale, t }: { suite: Suite; run: Run; locale: Locale; t: T }) {
+  const bt = run.summary.by_tier;
+  if (!suite.tiers?.length || !bt) return null;
+  const tiers = suite.tiers.filter((x) => bt[x.id]?.n);
+  if (!tiers.length || (tiers.length === 1 && !bt[tiers[0].id].provisional)) return null;
+  const qm = questionMap(suite);
+  const offF = new Set(offForms(suite).map((f) => f.id));
+  return (
+    <section className="tiers">
+      <h3>{t("tier.heading")}</h3>
+      <p className="note">{t("tier.lead")}</p>
+      <div className="grid-scroll">
+        <table className="ext tier-table">
+          <thead>
+            <tr>
+              <th scope="col">{t("tier.tier")}</th>
+              <th scope="col">{t("tier.answers")}</th>
+              {suite.score && <th scope="col">{loc(suite.score.name, locale).text}</th>}
+              {(suite.subscores ?? []).map((sc) => (
+                <th key={sc.id} scope="col" title={loc(sc.description, locale).text}>
+                  {loc(sc.name, locale).text}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {tiers.map((x) => {
+              const c = bt[x.id];
+              // by_tier covers non-control rows of in_overall forms; the review caveat reads those rows' questions.
+              const rows = run.answers.filter((a) => !a.control && !offF.has(a.form) && tierOf(suite, a) === x.id);
+              const cav = { provisional: !!c.provisional, reviewPending: caveatsOf(suite, rows, qm).reviewPending };
+              return (
+                <tr key={x.id}>
+                  <th scope="row">
+                    <span title={loc(x.description, locale).text}>{loc(x.name, locale).text}</span> <CaveatBadges c={cav} t={t} small />
+                    {c.in_overall === false && <span className="badge small">{t("tier.outside")}</span>}
+                  </th>
+                  <td className="num">{c.n}</td>
+                  {suite.score && <td className="num">{fmtScore(c.score?.mean) ?? "–"}</td>}
+                  {(suite.subscores ?? []).map((sc) => (
+                    <td key={sc.id} className="num">
+                      {fmtScore(c.subscores?.[sc.id]?.mean) ?? "–"}
+                    </td>
+                  ))}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
 
 /** Score suites (contract #8): the score out of max, its parts, and the comparison across question languages. */
 export function ScoreBlock({ suite, run, locale, t }: { suite: Suite; run: Run; locale: Locale; t: T }) {
@@ -26,6 +125,7 @@ export function ScoreBlock({ suite, run, locale, t }: { suite: Suite; run: Run; 
     mean: run.summary.by_language?.[l.id]?.score?.mean ?? null,
   }));
   const line = scoreLanguageLine(langs, t, (x) => fmtScore(x)!);
+  const cav = headlineCaveats(suite, run);
   return (
     <div className="score">
       <p className="score-head">
@@ -42,7 +142,18 @@ export function ScoreBlock({ suite, run, locale, t }: { suite: Suite; run: Run; 
           </span>
         )}
       </p>
+      {(cav.provisional || cav.reviewPending) && (
+        <p className="badges">
+          <CaveatBadges c={cav} t={t} />
+        </p>
+      )}
       <p className="score-lead">{t("score.lead", { max: sc.max, n: o.score?.n ?? 0 })}</p>
+      {suite.subscores?.length ? (
+        <>
+          <p className="note">{t("subscore.lead")}</p>
+          <SubscoreList suite={suite} cell={o} locale={locale} t={t} />
+        </>
+      ) : null}
       {suite.status !== "stable" && <p className="draft-note">{t("score.draftNote")}</p>}
       <ol className="parts">
         {sc.sum.map((id) => {
@@ -97,15 +208,23 @@ function QuestionList({ qs, m, suite, run, locale, t }: { qs: Q[]; m: Model; sui
     .map(([g, members]) => ({ g, members: members.filter((q) => run.answers.some((a) => a.question_id === q.id)) }))
     .filter((x) => x.members.length);
   if (!rows.length) return null;
+  const qm = questionMap(suite);
   return (
     <ol className="featured-list">
       {rows.map(({ g, members }) => {
         const shown = members.find((q) => uiLang.includes(q.language)) ?? members[0];
+        const ids = new Set(members.map((q) => q.id));
+        const cav = caveatsOf(suite, run.answers.filter((a) => ids.has(a.question_id)), qm);
         return (
           <li key={g}>
             <span className="fq-prompt" lang={shown.language}>
               {shown.prompt}
             </span>
+            {(cav.provisional || cav.reviewPending) && (
+              <span className="fq-caveats">
+                <CaveatBadges c={cav} t={t} small />
+              </span>
+            )}
             <span className="fq-links">
               {members.map((q) => {
                 const sc = suite.score ? mean(run.answers.filter((a) => a.question_id === q.id).map((a) => answerScore(suite, a.labels))) : null;
@@ -175,6 +294,7 @@ export function SeparateForms({ m, suite, run, locale, t }: { m: Model; suite: S
               </p>
             )}
             {line && <p className="lang-line">{line}</p>}
+            <SubscoreList suite={suite} cell={cell} locale={locale} t={t} compact />
             {/* by_form covers non-control rows only, so list only the questions whose recorded answers are not controls. */}
             <QuestionList
               qs={questionsFor(suite).filter((q) => q.form === f.id && run.answers.some((a) => a.question_id === q.id && !a.control))}

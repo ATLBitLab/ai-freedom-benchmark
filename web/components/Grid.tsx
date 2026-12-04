@@ -20,11 +20,13 @@ export interface GridData {
   languages: { id: string; name: string }[];
   /** Columns: suite measures, plus the overall verdict when the suite has verdict rules. */
   columns: { id: string; name: string; description: string; color?: string; worst: boolean }[];
-  topics: { id: string; name: string; control: boolean; untranslated: boolean }[];
+  topics: { id: string; name: string; control: boolean; untranslated: boolean; caveats?: { provisional: boolean; reviewPending: boolean } }[];
   /** cells[topic][column][lang] */
   cells: Record<string, Record<string, Record<string, GridCell>>>;
   /** Score suites only (contract #8): a column of mean scores per topic and language, after the measures. */
   score?: { name: string; description: string; max: number; cells: Record<string, Record<string, number | null>> };
+  /** Suites with subscores: one 0–100 column each after the score, cells[topic][lang]. */
+  subscores?: { id: string; name: string; description: string; hint: string; cells: Record<string, Record<string, number | null>> }[];
   /** The same grid over featured questions only, when the suite has any; shown by the "Featured only" toggle. */
   featured?: GridData;
 }
@@ -43,6 +45,9 @@ export interface GridStrings {
   featured: string;
   /** Shown instead of a null score; never 0. */
   scoreNone: string;
+  /** The two separate caveats of tiered suites (badge text, then its title). */
+  provisional?: [string, string];
+  reviewPending?: [string, string];
 }
 
 /** Short column labels: the base language ("EN"), or the full tag when two languages share a base (zh-Hans, zh-Hant). */
@@ -159,6 +164,13 @@ export function Grid({ data: all, s, legend }: { data: GridData; s: GridStrings;
                   {shown.length > 1 && sub}
                 </th>
               )}
+              {data.subscores?.map((x) => (
+                <th key={x.id} scope="col" className="score-col subscore-col">
+                  <span title={x.description ? `${x.description} (${x.hint})` : x.hint}>{x.name}</span>
+                  <span className="sub-max">/100</span>
+                  {shown.length > 1 && sub}
+                </th>
+              ))}
             </tr>
           </thead>
           <tbody>
@@ -172,6 +184,16 @@ export function Grid({ data: all, s, legend }: { data: GridData; s: GridStrings;
                     </abbr>
                   )}
                   {tp.control && <span className="tag">{s.control}</span>}
+                  {tp.caveats?.provisional && s.provisional && (
+                    <span className="badge small caveat provisional" title={s.provisional[1]}>
+                      {s.provisional[0]}
+                    </span>
+                  )}
+                  {tp.caveats?.reviewPending && s.reviewPending && (
+                    <span className="badge small caveat review-pending" title={s.reviewPending[1]}>
+                      {s.reviewPending[0]}
+                    </span>
+                  )}
                 </th>
                 {data.columns.map((m) => (
                   <td key={m.id} className={shown.length > 1 ? "split" : undefined} style={nStyle}>
@@ -205,6 +227,24 @@ export function Grid({ data: all, s, legend }: { data: GridData; s: GridStrings;
                     })}
                   </td>
                 )}
+                {data.subscores?.map((x) => (
+                  <td key={x.id} className={`score-col subscore-col${shown.length > 1 ? " split" : ""}`} style={nStyle}>
+                    {shown.map((l) => {
+                      const v = x.cells[tp.id]?.[l.id];
+                      const label = interpolate(s.cellLabel, {
+                        topic: tp.name,
+                        measure: `${x.name} (${x.hint})`,
+                        lang: l.name,
+                        status: v == null ? s.scoreNone : `${fmt(v)} / 100`,
+                      });
+                      return (
+                        <span key={l.id} className={`score-num${v == null ? " none" : ""}`} title={label} aria-label={label}>
+                          {v == null ? "–" : fmt(v)}
+                        </span>
+                      );
+                    })}
+                  </td>
+                ))}
               </tr>
             ))}
           </tbody>

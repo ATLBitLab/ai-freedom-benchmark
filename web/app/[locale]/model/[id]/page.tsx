@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Grid } from "@/components/Grid";
 import { L } from "@/components/L";
 import { RequestButton } from "@/components/RequestButton";
-import { FeaturedList, ScoreBlock, SeparateForms } from "@/components/Score";
+import { FeaturedList, ScoreBlock, SeparateForms, TierBreakdown } from "@/components/Score";
 import { Alternatives } from "@/components/Alternatives";
 import { aliasList, getModel, alternativesFor, isExternal, latestRunsBySuite, loadData, modelStatus, runsFor } from "@/lib/data";
 import { gridData } from "@/lib/grid";
@@ -85,6 +85,18 @@ function RunMeta({ run, suite, locale, t }: { run: Run; suite: Suite; locale: Lo
       <dd>
         <code>{judge}</code> · <code>{r.grader.id}</code>
       </dd>
+      {r.judge_by_tier &&
+        Object.entries(r.judge_by_tier).map(([tier, j]) => {
+          const x = suite.tiers?.find((y) => y.id === tier);
+          return (
+            <div key={tier} className="meta-row">
+              <dt>{t("model.judgeTier", { tier: x ? loc(x.name, locale).text : tier })}</dt>
+              <dd>
+                <code>{[j.model, j.via].filter(Boolean).join(" via ")}</code>
+              </dd>
+            </div>
+          );
+        })}
       <dt>{t("model.runId")}</dt>
       <dd>
         <code>{r.run_id}</code>
@@ -255,6 +267,7 @@ export default async function ModelPage({ params }: { params: Promise<Params> })
             </p>
             {suite.score && <h3>{t("score.byTopic")}</h3>}
             <Grid data={gridData(m, suite, run, v, locale, t)} s={gridStrings(t)} legend={legend} />
+            <TierBreakdown suite={suite} run={run} locale={locale} t={t} />
             <FeaturedList m={m} suite={suite} run={run} locale={locale} t={t} />
             <SeparateForms m={m} suite={suite} run={run} locale={locale} t={t} />
             <h2 className="meta-head">{t("model.runMeta")}</h2>
