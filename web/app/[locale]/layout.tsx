@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { LangSwitch } from "@/components/LangSwitch";
 import { getT, HTML_LANG, isLocale, LOCALES, type Locale } from "@/lib/i18n";
 import { Wordmark } from "@/components/Wordmark";
+import { NavMenu } from "@/components/NavMenu";
 // Self-hosted fonts (Fontsource, split by unicode-range so a page loads only the slices it uses).
 import "@fontsource/source-serif-4/400.css";
 import "@fontsource/source-serif-4/600.css";
@@ -52,14 +53,14 @@ export default async function LocaleLayout({
               <Wordmark name={t("site.short")} />
             </span>
           </Link>
-          <nav aria-label={t("site.name")}>
+          <NavMenu label={t("site.name")} menuLabel={t("nav.menu")}>
             <Link href={`/${locale}/`}>{t("nav.search")}</Link>
             <Link href={`/${locale}/leaderboard/`}>{t("nav.leaderboard")}</Link>
             <Link href={`/${locale}/finetune/`}>{t("finetune.nav")}</Link>
             <Link href={`/${locale}/methodology/`}>{t("nav.methodology")}</Link>
             <Link href={`/${locale}/tools/`}>{t("nav.tools")}</Link>
             <LangSwitch locale={locale} label={t("nav.language")} />
-          </nav>
+          </NavMenu>
         </header>
         <main id="main">{children}</main>
         <footer className="colophon">

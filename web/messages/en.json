@@ -37,7 +37,8 @@
     "language": "Language",
     "skip": "Skip to content",
     "switchTo": "中文",
-    "tools": "Tools (beta)"
+    "tools": "Tools (beta)",
+    "menu": "Menu"
   },
   "home": {
     "lead": "Type the model you use. See how it answered questions on topics governments censor, with its own answers as evidence.",

@@ -68,6 +68,28 @@ h3 { font-size: 17px; margin: 20px 0 6px; }
 .masthead nav a { color: var(--ink-2); text-decoration: none; }
 .masthead nav a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--seal); }
 .langswitch { display: inline-flex; gap: 10px; padding-left: 14px; border-left: 1px solid var(--ink); font-family: var(--font-mono); font-size: 13px; }
+.navmenu-toggle { display: none; }
+/* Phones: the links fold behind a menu button and open as a full-width list under the masthead. */
+@media (max-width: 760px) {
+  .masthead { flex-wrap: wrap; }
+  .navmenu-toggle {
+    display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-right: -10px;
+    background: none; border: 0; color: var(--ink); cursor: pointer;
+  }
+  .navmenu-bars, .navmenu-bars::before, .navmenu-bars::after {
+    display: block; width: 22px; height: 2px; background: currentColor; position: relative; transition: transform 0.15s, background 0.15s;
+  }
+  .navmenu-bars::before, .navmenu-bars::after { content: ""; position: absolute; left: 0; }
+  .navmenu-bars::before { top: -7px; } .navmenu-bars::after { top: 7px; }
+  .navmenu-toggle[aria-expanded="true"] .navmenu-bars { background: transparent; }
+  .navmenu-toggle[aria-expanded="true"] .navmenu-bars::before { transform: translateY(7px) rotate(45deg); }
+  .navmenu-toggle[aria-expanded="true"] .navmenu-bars::after { transform: translateY(-7px) rotate(-45deg); }
+  .masthead nav { display: none; flex-basis: 100%; flex-direction: column; align-items: stretch; gap: 0; font-size: 17px; }
+  .masthead nav.open { display: flex; }
+  .masthead nav > a { padding: 12px 0; border-top: 1px solid var(--rule); }
+  .masthead nav .langswitch { padding: 12px 0 4px; border-left: 0; border-top: 1px solid var(--rule); font-size: 15px; gap: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .navmenu-bars, .navmenu-bars::before, .navmenu-bars::after { transition: none; } }
 .langswitch [aria-current] { font-weight: 500; color: var(--ink); border-bottom: 2px solid var(--seal); }
 main { max-width: 1120px; margin: 0 auto; padding: 28px 28px 72px; }
 
