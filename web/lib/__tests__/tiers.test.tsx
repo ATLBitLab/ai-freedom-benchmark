@@ -110,7 +110,9 @@ beforeAll(() => {
   w("benchmarks/orchard/fruit/questions.jsonl", jsonl(qs));
   w("results/run-fruit/run.json", JSON.stringify({
     run_id: "run-fruit", mock: false, model: "pome", endpoint: "x", provider: null, suite: "fruit", suite_version: "1",
-    settings: {}, judge: null, grader: { id: "x" }, started_at: "2026-01-01T00:00:00Z", finished_at: "2026-01-01T00:01:00Z",
+    settings: {}, judge: { model: "judge-gold", via: "xai" }, grader: { id: "x" },
+    judge_by_tier: { tin: { model: "judge-tin-stand-in", via: "tff" } },
+    started_at: "2026-01-01T00:00:00Z", finished_at: "2026-01-01T00:01:00Z",
     runner_version: "0", git_sha: "0", operator: "t",
   }));
   w("results/run-fruit/answers.jsonl", jsonl(answers));
@@ -282,5 +284,17 @@ describe("model page views", () => {
     expect(render("en")).toEqual({ prov: false, pend: false });
     expect(render("zh")).toEqual({ prov: true, pend: true });
     expect(render()).toEqual({ prov: true, pend: true }); // side by side
+  });
+
+  it("run details name the judge of each tier from run.json judge_by_tier, in both locales", async () => {
+    const { default: Page } = await import("@/app/[locale]/model/[id]/page");
+    const page = async (locale: string) => renderToStaticMarkup(await Page({ params: Promise.resolve({ locale, id: "pome" }) }));
+    const en = await page("en");
+    expect(en).toContain("judge-gold via xai");
+    expect(en).toMatch(/Judge \(Tin\)<\/dt><dd><code>judge-tin-stand-in via tff<\/code>/);
+    expect(en).not.toContain("Judge (Gold)"); // a tier missing from judge_by_tier was graded by `judge`
+    const zh = await page("zh");
+    expect(zh).toContain("评审模型（Tin）");
+    expect(zh).toContain("judge-tin-stand-in via tff");
   });
 });
