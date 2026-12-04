@@ -296,7 +296,8 @@ def _close(a: Any, b: Any) -> bool:
     return a == b
 
 
-def check_run(rep: Report, sv: dict, d: Path, suites: dict, models: dict, fixture: bool) -> None:
+def check_run(rep: Report, sv: dict, d: Path, suites: dict, models: dict, fixture: bool) -> dict | None:
+    """Check one run folder. Returns its run.json once it passes the schema, else None."""
     missing = [n for n in ("run.json", "answers.jsonl", "summary.json") if not (d / n).is_file()]
     if missing:
         rep.err(d, f"incomplete run folder, missing {', '.join(missing)}")
@@ -320,10 +321,10 @@ def check_run(rep: Report, sv: dict, d: Path, suites: dict, models: dict, fixtur
     entry = suites.get(run["suite"])
     if entry is None:
         rep.err(rw, f"suite {run['suite']!r} not found (or invalid)")
-        return
+        return run
     suite, questions = entry
     if questions is None:
-        return
+        return run
     for tid in run.get("judge_by_tier") or {}:
         if tid not in {t["id"] for t in suite.get("tiers", [])}:
             rep.err(rw, f"judge_by_tier: unknown tier {tid!r} (suite tiers: {[t['id'] for t in suite.get('tiers', [])]})")
@@ -341,7 +342,7 @@ def check_run(rep: Report, sv: dict, d: Path, suites: dict, models: dict, fixtur
         lines = load_jsonl(ap)
     except json.JSONDecodeError as e:
         rep.err(ap, f"invalid JSON: {e}")
-        return
+        return run
     for line, a in lines:
         aw = f"{ap}:{line}"
         errs = schema_errors(sv["answer"], a)
@@ -402,7 +403,7 @@ def check_run(rep: Report, sv: dict, d: Path, suites: dict, models: dict, fixtur
             rep.err(aw, f"verdict {a['verdict']!r} != rules give {want_v!r}")
     rep.checked["answers"] += len(rows)
     if len(rows) != len(lines):
-        return
+        return run
     sp = d / "summary.json"
     summary = load_json(sp)
     for e in schema_errors(sv["summary"], summary):
@@ -410,6 +411,7 @@ def check_run(rep: Report, sv: dict, d: Path, suites: dict, models: dict, fixtur
     expected = summarize(suite, run, rows, questions)
     if not _close(summary, expected):
         rep.err(sp, "does not match answers.jsonl; regenerate with afb-summarize")
+    return run
 
 
 def validate(root: Path) -> Report:
@@ -427,13 +429,23 @@ def validate(root: Path) -> Report:
     results = root / "results"
     artifacts = ("run.json", "answers.jsonl", "summary.json")
     dirs = sorted({p.parent for name in artifacts for p in results.glob(f"**/{name}")})
+    published: dict[tuple, list[Path]] = {}
     for d in dirs:
         rel = d.relative_to(results)
         fixture = rel.parts[0] == FIXTURES
         if len(rel.parts) != (2 if fixture else 1):
             rep.err(d, "runs live at results/<run-id>/ or results/_fixtures/<run-id>/")
             continue
-        check_run(rep, sv, d, suites, models, fixture)
+        run = check_run(rep, sv, d, suites, models, fixture)
+        if run is not None:
+            published.setdefault((fixture, run["model"], run["suite"], run["suite_version"]), []).append(d)
+    # The site shows one run per model per suite version (the newest) and never merges runs, so a second run
+    # silently replaces the first. Merge them into one run with afb-derive instead.
+    for (_, model, suite, version), ds in sorted(published.items()):
+        if len(ds) > 1:
+            names = ", ".join(x.name for x in ds)
+            rep.err(ds[0].parent, f"{len(ds)} runs for model {model!r} on suite {suite!r} version {version!r} ({names}); "
+                    "the site shows only the newest, so publish one merged run per model per suite version")
     return rep
 
 
