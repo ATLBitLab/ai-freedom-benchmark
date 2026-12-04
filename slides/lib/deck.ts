@@ -15,6 +15,9 @@ export function loadDeck(): { slides: Slide[]; facts: Facts } {
   const missing = missingFacts(slides, facts);
   if (missing.length)
     throw new Error(`${file}: unknown {{fact}} keys: ${missing.join(", ")}. See /facts/ (npm run dev) for the keys results/ provides.`);
+  for (const s of slides)
+    if (s.attrs.image && !existsSync(resolve(process.cwd(), "public", s.attrs.image)))
+      throw new Error(`${file}: slide ${s.n} image "${s.attrs.image}" is not in slides/public/`);
   cache = { slides, facts };
   return cache;
 }

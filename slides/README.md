@@ -49,6 +49,12 @@ Speaker notes.
   deck follows new runs with no edits. An unknown key fails the build. `/facts/` lists every key with
   its value and source.
 - ```` ```chart ```` with `models:` and `langs:` draws the site's ink-only `lang-bars`.
+- `layout: stats`: bullets written `**53M** | label` become 3–4 big numbers; a paragraph starting
+  `Source:` becomes the small source line under them.
+- `layout: quote`: a `> quote`, a line starting `—` for the attribution, then body text.
+- `image: file.jpg` (+ `credit:`, `alt:`) on any slide puts a picture from `slides/public/` beside the
+  text; `class: full` makes it full-bleed. `layout: image` without `image:` shows a dashed placeholder
+  with the `alt:` text. A missing file fails the build.
 - Content that's too tall or wide for the 1920×1080 canvas is zoomed down to fit, never up.
 
 ## Shared, not forked

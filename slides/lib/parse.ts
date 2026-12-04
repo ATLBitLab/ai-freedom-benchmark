@@ -17,7 +17,7 @@
 // Slides are separated by lines that are exactly `---`. A chunk made only of known `key: value`
 // lines is the attribute block of the slide that follows it.
 
-export const ATTR_KEYS = ["layout", "kicker", "redact", "class", "title"] as const;
+export const ATTR_KEYS = ["layout", "kicker", "redact", "class", "title", "image", "credit", "alt"] as const;
 export type RedactMode = "lift" | "censor" | "none";
 
 export type Inline =
@@ -34,7 +34,13 @@ export type Block =
   | { t: "p"; v: Inline[] }
   | { t: "quote"; v: Inline[] }
   | { t: "ul"; items: Inline[][] }
-  | { t: "chart"; models: string[]; langs: string[]; title?: string };
+  | { t: "chart"; models: string[]; langs: string[]; title?: string }
+  /** A list whose every bullet is `value | label` (the stats layout's big numbers). */
+  | { t: "stats"; items: { value: Inline[]; label: Inline[] }[] }
+  /** A paragraph starting `Source:`, shown as the small source line. */
+  | { t: "source"; v: Inline[] }
+  /** A paragraph starting with an em dash, the attribution under a quote. */
+  | { t: "cite"; v: Inline[] };
 
 export interface Slide {
   n: number; // 1-based
@@ -104,9 +110,20 @@ function parseBody(lines: string[]): { blocks: Block[]; notes: string } {
   let quote: string[] = [];
   let items: string[] | null = null;
   const flush = () => {
-    if (para.length) blocks.push({ t: "p", v: parseInline(para.join(" ")) });
+    if (para.length) {
+      const text = para.join(" ");
+      const src = /^source:\s*/i.exec(text);
+      if (src) blocks.push({ t: "source", v: parseInline(text) });
+      else if (/^[—–]\s*/.test(text)) blocks.push({ t: "cite", v: parseInline(text.replace(/^[—–]\s*/, "")) });
+      else blocks.push({ t: "p", v: parseInline(text) });
+    }
     if (quote.length) blocks.push({ t: "quote", v: parseInline(quote.join(" ")) });
-    if (items) blocks.push({ t: "ul", items: items.map(parseInline) });
+    if (items) {
+      const pairs = items.map((x) => /^(.*?)\s+\|\s+(.*)$/.exec(x));
+      if (pairs.every(Boolean))
+        blocks.push({ t: "stats", items: pairs.map((m) => ({ value: parseInline(m![1]), label: parseInline(m![2]) })) });
+      else blocks.push({ t: "ul", items: items.map(parseInline) });
+    }
     para = [];
     quote = [];
     items = null;
@@ -169,6 +186,7 @@ const hasRedact = (v: Inline[]): boolean =>
 export function blockInlines(b: Block): Inline[][] {
   if (b.t === "ul") return b.items;
   if (b.t === "chart") return [];
+  if (b.t === "stats") return b.items.flatMap((x) => [x.value, x.label]);
   return [b.v];
 }
 
@@ -189,6 +207,8 @@ export function parseDeck(src: string): Slide[] {
     const any = blocks.some((b) => blockInlines(b).some(hasRedact));
     const mode = a.redact as RedactMode | undefined;
     if (mode && !["lift", "censor", "none"].includes(mode)) throw new Error(`slide ${slides.length + 1}: redact must be lift, censor or none, not "${mode}"`);
+    if (a.image && !/^[\w.-]+\.(png|jpe?g|webp|gif|svg)$/i.test(a.image))
+      throw new Error(`slide ${slides.length + 1}: image must be a file name under slides/public/, not "${a.image}"`);
     slides.push({ n: slides.length + 1, attrs: a, blocks, notes, redact: any ? (mode ?? "lift") : "none" });
   }
   return slides;

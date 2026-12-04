@@ -55,3 +55,36 @@ layout: closing
 # Try it. Check it. Fork it.
 
 github.com/ATLBitLab/ai-freedom-benchmark
+
+---
+layout: stats
+kicker: Layout sample · stats
+---
+# Numbers from results/, three or four at a time.
+
+- **{{models}}** | models run on the headline suite
+- **{{prompts}}** | prompts asked
+- **{{languages}}** | languages per question
+
+Source: results/ in this repository, read at build time.
+
+---
+layout: quote
+image: orwell.jpg
+credit: Image: Reason
+kicker: Layout sample · quote
+---
+> "Who controls the past controls the future: who controls the present controls the past."
+
+— George Orwell, *1984*
+
+If AI erases history, we may be doomed to repeat it.
+
+---
+layout: image
+alt: Screenshot to come
+kicker: Layout sample · image
+---
+# An image slide with no image shows a placeholder.
+
+Caption text goes here.
