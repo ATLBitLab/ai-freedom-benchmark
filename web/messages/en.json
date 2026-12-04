@@ -418,7 +418,7 @@
     "checkHeading": "AI Freedom Check: browser extension",
     "checkWhat": "Adds a note under an AI chatbot's answer when the question is about a censored topic. The note says whether the answer refused, dodged or took the official line, and shows what the record says, with sources.",
     "checkLocal": "It runs locally in your browser to protect your privacy. It is plain text matching against this benchmark: no AI model and no network calls of its own. Its only permission is storage.",
-    "checkSites": "It runs on DeepSeek, Qwen and Kimi. Its scripts were checked live inside the DeepSeek and Qwen pages on December 3, 2026, and the installed extension was used live on Kimi and DeepSeek on December 4, 2026.",
+    "checkSites": "It runs on DeepSeek, Qwen and Kimi. Its scripts were checked live inside the DeepSeek and Qwen pages on December 3, 2026, and the installed extension was used live on Kimi and DeepSeek.",
     "installHeading": "Install in Chrome or Edge",
     "step1": "Download ai-freedom-check.zip from the latest AI Freedom Check release on GitHub, and unzip it.",
     "step1Release": "AI Freedom Check 0.0.6 release",

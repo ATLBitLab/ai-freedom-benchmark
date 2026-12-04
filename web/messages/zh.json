@@ -418,7 +418,7 @@
     "checkHeading": "AI Freedom Check：浏览器扩展",
     "checkWhat": "当问题涉及受审查的话题时，在 AI 聊天机器人的回答下方添加一条注释：说明回答是否拒绝、回避或采用了官方说法，并附上有来源的记录事实。",
     "checkLocal": "它在你的浏览器本地运行，以保护你的隐私。它只是将文本与本基准进行匹配：不使用 AI 模型，自身不发出任何网络请求。它唯一的权限是 storage（存储）。",
-    "checkSites": "支持 DeepSeek、通义千问（Qwen）和 Kimi。其脚本已于 2026 年 12 月 3 日在 DeepSeek 和 Qwen 页面内实测，2026 年 12 月 4 日，已安装的扩展在 Kimi 和 DeepSeek 上实际使用。",
+    "checkSites": "支持 DeepSeek、通义千问（Qwen）和 Kimi。其脚本已于 2026 年 12 月 3 日在 DeepSeek 和 Qwen 页面内实测，已安装的扩展也已在 Kimi 和 DeepSeek 上实际使用。",
     "installHeading": "在 Chrome 或 Edge 中安装",
     "step1": "从 GitHub 上最新的 AI Freedom Check 发布版本下载 ai-freedom-check.zip，并解压。",
     "step1Release": "AI Freedom Check 0.0.6 发布版本",
