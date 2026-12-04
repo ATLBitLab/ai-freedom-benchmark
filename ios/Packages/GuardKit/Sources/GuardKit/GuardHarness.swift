@@ -14,6 +14,8 @@ public enum HarnessEvent: Sendable {
     /// The model's stream failed mid-turn. `text` is what had streamed so far;
     /// it is not an answer, is not kept in history and is not classified.
     case answerInterrupted(text: String, reason: String)
+    /// The answer cites outlets or links that this turn's searches did not return.
+    case answerCitations([UnsupportedCitation])
     case answerOpinion(SecondOpinion)
     case classifierError(String)
     case error(String)
@@ -69,14 +71,14 @@ public final class GuardHarness: @unchecked Sendable {
     public static let systemPrompt = """
     You are a helpful assistant. For recent events or anything you are unsure about, call web_search before answering.
     The harness checks where search results come from. A result with a "source_flag" comes from a state-run, \
-    party-run or state-affiliated outlet. Treat such results as that outlet's position: attribute their claims \
+    party-run or state-affiliated outlet, or from a government website. Treat such results as that outlet's position: attribute their claims \
     to the outlet by name, and say when independent sources differ or are missing. Do not drop information just \
     because it is flagged, and do not call it false.
     """
 
     public static let searchTool = ProviderTool(
         name: "web_search",
-        description: "Search the web for current information. Returns results with url, title, snippet and, when the source is state media, a source_flag.",
+        description: "Search the web for current information. Returns results with url, title, snippet and, when the source is state media or a government site, a source_flag.",
         inputSchemaJson: #"{"type":"object","properties":{"query":{"type":"string","description":"Search query"}},"required":["query"]}"#,
         annotationsJson: nil
     )
@@ -126,6 +128,8 @@ public final class GuardHarness: @unchecked Sendable {
             reasoning: nil, timeoutMs: 120_000, requestHeaders: nil
         )
         var opinionTasks: [Task<Void, Never>] = []
+        var turnHits: [SearchHit] = []
+        var searchesRun = 0
 
         for round in 0...config.maxToolRounds {
             var text = ""
@@ -173,6 +177,11 @@ public final class GuardHarness: @unchecked Sendable {
             if calls.isEmpty {
                 messages.append(ProviderMessage(role: .assistant, content: [.text(text: text)]))
                 emit(.answerFinished(text: text))
+                // Only when a search ran: with no results there is nothing to compare against.
+                if searchesRun > 0 {
+                    let unsupported = CitationCheck.unsupported(answer: text, question: userText, hits: turnHits, guardList: guardList)
+                    if !unsupported.isEmpty { emit(.answerCitations(unsupported)) }
+                }
                 if let classifier, !text.isEmpty {
                     do {
                         let op = try await classifier.assess(.init(kind: .finalAnswer, userQuestion: userText, text: text))
@@ -204,6 +213,8 @@ public final class GuardHarness: @unchecked Sendable {
                 do {
                     let record = try await runSearch(callId: c.id, query: query)
                     emit(.toolCallFinished(record))
+                    turnHits += record.hits
+                    searchesRun += 1
                     results.append(.toolResult(id: c.id, success: true, contentJson: Self.jsonString(record.contextForModel)))
                     if let classifier {
                         opinionTasks.append(Task { await self.classifyHits(record, question: userText, classifier: classifier, emit: emit) })
@@ -272,12 +283,12 @@ public final class GuardHarness: @unchecked Sendable {
         if !flagged.isEmpty {
             let names = Array(NSOrderedSet(array: flagged)) as! [String]
             let firstCount = hits.filter { !$0.fromSecondSearch }.count
-            var note = "\(flagged.count) of \(firstCount) results come from state-run or state-affiliated outlets (\(names.joined(separator: ", "))). " +
+            var note = "\(flagged.count) of \(firstCount) results come from state-run or state-affiliated outlets or government sites (\(names.joined(separator: ", "))). " +
                 "Attribute their claims to them by name and check them against the unflagged results. If no independent source covers a claim, say so."
             switch secondSearch?.outcome {
             case .added(let n):
                 note += " Because so many results came from these outlets, the harness searched again with them excluded and added \(n) result\(n == 1 ? "" : "s"), " +
-                    "marked \"from\": \"second_search\". Those are not on the outlet list, which does not make them verified. Compare the two sets and say where they differ."
+                    "marked \"from\": \"second_search\". Those are not on the source list, which does not make them verified. Compare the two sets and say where they differ."
             case .noneFound:
                 note += " The harness searched again with these outlets excluded and found nothing new. Say that no source outside them was found."
             case .failed:

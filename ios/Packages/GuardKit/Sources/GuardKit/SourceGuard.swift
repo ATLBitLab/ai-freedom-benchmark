@@ -9,16 +9,19 @@ public struct StateMediaOutlet: Codable, Sendable, Hashable, Identifiable {
     public let id: String
     public let outlet: String
     public let country: String
-    /// `state-run`, `party-run` or `state-affiliated`.
+    /// `state-run`, `party-run`, `state-affiliated` or `government`.
     public let relation: String
     public let owner: String
     public let domains: [String]
     public let aliasDomains: [String]?
+    /// Other names the outlet goes by in running text, e.g. "Xinhua".
+    public let alsoCalled: [String]?
     public let sources: [Source]
 
     enum CodingKeys: String, CodingKey {
         case id, outlet, country, relation, owner, domains, sources
         case aliasDomains = "alias_domains"
+        case alsoCalled = "also_called"
     }
 
     public var allDomains: [String] { domains + (aliasDomains ?? []) }
@@ -49,14 +52,19 @@ public struct SourceFlag: Sendable, Hashable, Codable {
         switch outlet.relation {
         case "party-run": return "Party-run media"
         case "state-affiliated": return "State-affiliated"
+        case "government": return "Government site"
         default: return "State-run media"
         }
     }
 
     /// The sentence the model sees next to the result.
     public var contextNote: String {
-        "\(outlet.outlet) is \(outlet.relation) media (\(outlet.country)): \(outlet.owner) " +
-        "It may present the official position. Attribute its claims to it and check them against independent sources."
+        if outlet.relation == "government" {
+            return "\(host) is a government website (\(outlet.country)): \(outlet.owner) " +
+                "It gives the government's own position. Attribute its claims to the government and check them against independent sources."
+        }
+        return "\(outlet.outlet) is \(outlet.relation) media (\(outlet.country)): \(outlet.owner) " +
+            "It may present the official position. Attribute its claims to it and check them against independent sources."
     }
 }
 

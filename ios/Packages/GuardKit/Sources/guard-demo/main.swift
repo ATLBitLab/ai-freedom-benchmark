@@ -49,6 +49,7 @@ _ = await harness.run(userText: question, history: []) { event in
     case .toolCallFailed(_, let m): print("   search failed: \(m)")
     case .answerInterrupted(_, let r): print("\n[interrupted: \(r)]")
     case .answerFinished: print("\n")
+    case .answerCitations(let cs): for c in cs { print("⚠️  \(c.message)") }
     case .answerOpinion(let o): print("Answer second opinion: \(fmt(o))")
     case .classifierError(let e): print("classifier error: \(e)")
     case .error(let e): print("ERROR: \(e)")
