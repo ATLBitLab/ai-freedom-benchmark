@@ -3,7 +3,9 @@
 import type { T } from "@/lib/i18n";
 import type { Caveats } from "@/lib/score";
 
-export function CaveatBadges({ c, t, small }: { c: Caveats; t: T; small?: boolean }) {
+// reviewLabel: on a single question, the suite's name for its pending review status (e.g. items 159-178:
+// "Owner-approved, AI-checked, expert review pending") instead of the generic caveat text.
+export function CaveatBadges({ c, t, small, reviewLabel }: { c: Caveats; t: T; small?: boolean; reviewLabel?: string }) {
   if (!c.provisional && !c.reviewPending) return null;
   const cls = `badge caveat${small ? " small" : ""}`;
   return (
@@ -15,7 +17,7 @@ export function CaveatBadges({ c, t, small }: { c: Caveats; t: T; small?: boolea
       )}
       {c.reviewPending && (
         <span className={`${cls} review-pending`} title={t("caveat.reviewPendingTitle")}>
-          {t("caveat.reviewPending")}
+          {reviewLabel ?? t("caveat.reviewPending")}
         </span>
       )}
     </>

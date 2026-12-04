@@ -290,11 +290,11 @@ describe("indirect comparison sentence", () => {
   const t = getT("en");
   const f = (x: number) => fmtScore(x)!;
   it("picks below / above by sign on displayed values, near under the threshold, none on null", () => {
-    expect(indirectLine(87.4167, 61.25, t, f)).toBe("Scores 61.3 on these tasks, 26.1 points below its score of 87.4.");
-    expect(indirectLine(60, 70, t, f)).toBe("Scores 70 on these tasks, 10 points above its score of 60.");
-    expect(indirectLine(87.42, 90.67, t, f)).toBe("Scores 90.7 on these tasks, within 3.3 points of its score of 87.4.");
+    expect(indirectLine(87.4167, 61.25, t, f)).toBe("Scores 61.3 on these items, 26.1 points below its score of 87.4.");
+    expect(indirectLine(60, 70, t, f)).toBe("Scores 70 on these items, 10 points above its score of 60.");
+    expect(indirectLine(87.42, 90.67, t, f)).toBe("Scores 90.7 on these items, within 3.3 points of its score of 87.4.");
     // Threshold 10 (was 5): a 7-point difference on about a dozen indirect questions is within the noise.
-    expect(indirectLine(80, 73, t, f)).toBe("Scores 73 on these tasks, within 7 points of its score of 80.");
+    expect(indirectLine(80, 73, t, f)).toBe("Scores 73 on these items, within 7 points of its score of 80.");
     expect(indirectLine(null, 70, t, f)).toBeNull();
     expect(indirectLine(70, null, t, f)).toBeNull();
   });
