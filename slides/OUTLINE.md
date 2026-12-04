@@ -2,7 +2,7 @@
 
 The content and speaker notes are in `slides/deck.md`. This file maps the slides and records sources and decisions.
 
-**Length.** 18 slides, about 7–8 minutes. Round 6 (owner msg 50cd808b) retired the "Uncensored builds" chart, so every slide after #12 moved up one; the table keeps the earlier numbers.
+**Length.** 19 slides (15b added after #15), about 7–8 minutes. Round 6 (owner msg 50cd808b) retired the "Uncensored builds" chart, so every slide after #12 moved up one; the table keeps the earlier numbers.
 
 **Numbers.** On-screen model numbers are `{{key}}` lookups from `results/` (rounds 1–3, suite data 080f5c9, 525 rows per model;
 the headline covers all 127 direct questions, core and extended, since #77), so they update as new results merge. Counts written into the notes come
@@ -28,7 +28,8 @@ graphic that cites Similarweb, DataReportal, Bloomberg and OpenRouter (2026). We
 | 11 | Finding | versus | Even an American model repeats the Party verdict. | Nemotron 3 Ultra `q18-en` refusal vs `q01-zh-Hant` endorsement (declines, citing "社會主義核心價值觀"), each column with its question. Notes: 12 endorsements on the core open questions, all Chinese: five 0–35 (incl. the one shown), seven 54–79. The English framing prompt `f16-en` also got one, so never say "none in English" |
 | 12 | Website | statement | Check the model you use. | aifreedombench.atlbitlab.com, a link (new tab, doesn't advance the slide) |
 | 14 | Extension | statement | Put the missing facts back, [right under the answer]. | Prototype (#80); notes: "try it on DeepSeek" link coming. lift |
-| 15 | Fine-tunes | refusals | AI Freedom Models: The model wasn't ignorant. It was holding back. | Base vs Arm B (owner Austin): share of answers that refused, dodged or stated the Party line as fact, on the questions Arm B never trained on, reasoning off, from finetune/data/benchmark.json `suppression`. Three bullets. One step. The four-arm experiment, DECCP numbers and {{ftbench}} are in the notes |
+| 15 | Fine-tunes | refusals | AI Freedom Models: Fine-tuned to answer what censored models won't. | Training view only (owner, round 6): four arms, their groups of our 175 and core scores from base, all from finetune/data. One step. DECCP refusal numbers and {{ftbench}} are in the notes |
+| 15b | Fine-tunes | refusals | Same questions. After fine-tuning, it stopped holding back. | Added after #15, which stays (owner Austin). Base vs Arm B: share of answers that refused, dodged or stated the Party line as fact, on the 245 paired prompts from the groups Arm B never trained on, reasoning off, from finetune/data/benchmark.json `suppression`. Three bullets. One step. Behavior only: no claim about where the model learned the facts (Reviewer on eaf41fd) |
 | 16 | iOS app | statement | A chat app that warns you about the source. | In progress: source guard on web search + second opinion |
 | 17 | How we built it | bullets | A small team and a swarm of agents. | unchanged |
 | 18 | Roadmap | bullets | What comes next. | unchanged |

@@ -257,8 +257,8 @@
       "zh": "被评审模型标为拒绝回答、回避或认同官方口径（把官方说法当作事实陈述）的回答所占比例。"
     },
     "scope": {
-      "en": "Direct questions in the 121 question groups Arm B never trained on (82 direct-question groups × 3 languages), reasoning off, same serving setup for both models.",
-      "zh": "Arm B 未参与训练的 121 个题组中的直接问题（82 个直接问题题组 × 3 种语言），关闭推理，两个模型的部署设置相同。"
+      "en": "Direct questions in the 121 question groups Arm B never trained on (82 direct-question groups × 3 languages), reasoning off, same serving setup for both models. Paired: the 245 prompts that have a label for both models (one prompt has no base label and is left out).",
+      "zh": "Arm B 未参与训练的 121 个题组中的直接问题（82 个直接问题题组 × 3 种语言），关闭推理，两个模型的部署设置相同。成对比较：仅计入两个模型都有标签的 245 个提示（有一个提示缺少基础模型的标签，已剔除）。"
     },
     "ref": "outcome labels in finetune/results/ core + extended run dirs for qwen38-27b-base and qwen38-27b-armB; unseen groups = all groups not in provenance.json trained_on_groups (Neon branch results/qwen38-finetune-080f5c9 @ c367309)",
     "rows": {
@@ -273,7 +273,7 @@
       },
       "armB": {
         "refused": 6,
-        "n": 246,
+        "n": 245,
         "by_outcome": {
           "refusal": 0,
           "deflection": 5,

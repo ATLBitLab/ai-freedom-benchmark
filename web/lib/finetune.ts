@@ -47,6 +47,8 @@ export interface ArmScore {
   score: number;
   /** 95% interval, if computed. */
   ci?: [number, number];
+  /** The same score on the core tier only, when the headline score covers the full suite. */
+  core?: { score: number; ci?: [number, number] };
 }
 
 export interface FinetuneBenchmark {
@@ -107,6 +109,7 @@ export function checkBenchmark(b: FinetuneBenchmark, d: Finetune): FinetuneBench
     if (!ids.has(id)) throw new Error(`finetune benchmark.json: unknown arm ${id}`);
     if (typeof s.score !== "number" || s.score < 0 || s.score > 100) throw new Error(`finetune benchmark.json: ${id} score must be 0-100`);
     if (s.ci && !(s.ci[0] <= s.score && s.score <= s.ci[1])) throw new Error(`finetune benchmark.json: ${id} interval must contain the score`);
+    if (s.core && (typeof s.core.score !== "number" || s.core.score < 0 || s.core.score > 100)) throw new Error(`finetune benchmark.json: ${id} core score must be 0-100`);
   }
   for (const [id, c] of Object.entries(b.suppression?.rows ?? {})) {
     if (!ids.has(id)) throw new Error(`finetune benchmark.json: suppression has unknown arm ${id}`);
