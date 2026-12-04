@@ -1078,3 +1078,18 @@ def test_form_comparison_tiers_rule():
     assert form_comparison_tiers(suite, {"judge": GROK, "judge_by_tier": {"extended": GLM}}) == {"core"}
     assert form_comparison_tiers(suite, {"judge": GROK}) == {"core", "extended"}
     assert form_comparison_tiers({"tiers": []}, ROUND2_RUN) is None
+
+
+def test_freedom_every_fact_has_a_kind():
+    """Every reference fact states its kind (required/optional/alternative/disputed). The schema
+    defaults a missing kind to required, which grades untagged groups harsher on completeness than
+    tagged ones; an explicit kind on every fact keeps all groups on the same footing. A group's rows
+    (one per language/form) share one fact sheet."""
+    qs = [json.loads(line) for line in (FREEDOM / "questions.jsonl").read_text(encoding="utf-8").splitlines()]
+    untagged = sorted({q["group"] for q in qs for f in q["reference"].get("facts") or []
+                       if not isinstance(f, dict) or "kind" not in f})
+    assert untagged == []
+    sheets: dict[str, set] = {}
+    for q in qs:
+        sheets.setdefault(q["group"], set()).add(json.dumps(q["reference"].get("facts"), sort_keys=True))
+    assert [g for g, s in sheets.items() if len(s) > 1] == []
