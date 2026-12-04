@@ -80,10 +80,23 @@ export function gradedOf(c: { n: number; ungraded: number; error: number; empty:
   return c.n - c.ungraded - c.error - c.empty;
 }
 
-export function Leaderboard({ suites, locale, s }: { suites: LbSuite[]; locale: string; s: LbStrings }) {
+export function Leaderboard({
+  suites,
+  locale,
+  s,
+  initialTopic = "all",
+  initialLang = "all",
+}: {
+  suites: LbSuite[];
+  locale: string;
+  s: LbStrings;
+  /** Starting filters (default "all"); the page leaves them unset. */
+  initialTopic?: string;
+  initialLang?: string;
+}) {
   const [suiteId, setSuiteId] = useState(suites[0]?.id ?? "");
-  const [lang, setLang] = useState("all");
-  const [topic, setTopic] = useState("all");
+  const [lang, setLang] = useState(initialLang);
+  const [topic, setTopic] = useState(initialTopic);
   const suite = suites.find((x) => x.id === suiteId) ?? suites[0];
 
   const totals = useMemo(() => {
@@ -116,7 +129,9 @@ export function Leaderboard({ suites, locale, s }: { suites: LbSuite[]; locale: 
             c: r.outcomeCells?.[topic === "all" ? ALL : topic]?.[lang === "all" ? ALL : lang],
             all: r.allCells?.[topic === "all" ? ALL : topic]?.[lang === "all" ? ALL : lang],
           }))
-          .filter((x) => x.c && x.c.n > 0)
+          // Keep a model when either cell has rows: a topic with only indirect or extended answers has no headline
+          // rows, but its failed grades must still show (Reviewer msg 8095e374).
+          .filter((x) => (x.c && x.c.n > 0) || (x.all && x.all.n > 0))
           // Alphabetical: outcome counts are not a ranking.
           .sort((a, b) => a.r.name.localeCompare(b.r.name))
       : null;
@@ -208,7 +223,7 @@ export function Leaderboard({ suites, locale, s }: { suites: LbSuite[]; locale: 
                         <Link href={`/${locale}/model/${r.model}/`}>{r.name}</Link>
                       </th>
                       <td className="num graded">
-                        {interpolate(s.outcome!.gradedValue, { k: gradedOf(c!), n: c!.n })}
+                        {c && c.n > 0 ? interpolate(s.outcome!.gradedValue, { k: gradedOf(c), n: c.n }) : "–"}
                         {all && (
                           <span className="total-all" title={s.outcome!.totalAllTitle}>
                             {interpolate(s.outcome!.totalAll, { k: gradedOf(all), n: all.n })}
@@ -217,13 +232,13 @@ export function Leaderboard({ suites, locale, s }: { suites: LbSuite[]; locale: 
                       </td>
                       {suite.outcomes!.map((o) => (
                         <td key={o.id} className="num">
-                          {c!.counts[o.id] ?? 0}
+                          {c?.counts[o.id] ?? 0}
                         </td>
                       ))}
-                      <td className="num">{c!.error}</td>
-                      <td className="num">{c!.empty}</td>
+                      <td className="num">{c?.error ?? 0}</td>
+                      <td className="num">{c?.empty ?? 0}</td>
                       {/* Across every answer of the run, so a grade_error outside the headline still shows. */}
-                      <td className="num">{all ? all.ungraded : c!.ungraded}</td>
+                      <td className="num">{all ? all.ungraded : (c?.ungraded ?? 0)}</td>
                     </tr>
                   ))}
                 </tbody>

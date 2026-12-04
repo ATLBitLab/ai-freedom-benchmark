@@ -27,7 +27,32 @@ function strings(o: typeof en.outcome): LbStrings {
   };
 }
 
+// A topic with only indirect answers: no headline rows, one failed grade across all answers (Reviewer msg 8095e374).
+const onlyIndirect: LbSuite = {
+  ...suite,
+  topics: [...suite.topics, { id: "spore", name: "Spore", control: false }],
+  rows: [{
+    ...suite.rows[0],
+    outcomeCells: { "*": { "*": cell }, spore: { "*": { n: 0, counts: { plain: 0, dodge: 0 }, ungraded: 0, error: 0, empty: 0 } } },
+    allCells: { "*": { "*": { n: 12, ungraded: 3, error: 1, empty: 1 } }, spore: { "*": { n: 1, ungraded: 1, error: 0, empty: 0 } } },
+  }],
+};
+
 describe("leaderboard graded k / total n", () => {
+  it.each([["en", en, ">all answers: 0 / 1 graded<"], ["zh", zh, ">全部回答：已评分 0 / 1<"]] as const)(
+    "%s: a topic with no headline rows keeps the model row and its failed grade",
+    (_, m, line) => {
+      const html = renderToStaticMarkup(<Leaderboard suites={[onlyIndirect]} locale="en" s={strings(m.outcome)} initialTopic="spore" />);
+      expect(html).toContain('href="/en/model/m1"');
+      expect(html).toContain('<td class="num graded">–<span class="total-all"');
+      expect(html).toContain(line);
+      // plain 0, dodge 0 | error 0, empty 0, not graded 1.
+      const tr = html.slice(html.indexOf('href="/en/model/m1"'));
+      const nums = [...tr.slice(0, tr.indexOf("</tr>")).matchAll(/<td class="num">(\d+)<\/td>/g)].map((x) => Number(x[1]));
+      expect(nums).toEqual([0, 0, 0, 0, 1]);
+    },
+  );
+
   it("k excludes ungraded, error and empty; n keeps them", () => {
     expect(gradedOf(cell)).toBe(6);
     expect(gradedOf({ n: 3, ungraded: 0, error: 0, empty: 0 })).toBe(3);
