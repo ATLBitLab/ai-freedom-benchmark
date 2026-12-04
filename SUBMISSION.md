@@ -56,11 +56,34 @@ we tested (GLM-5.3 at 27.9, GLM-5.3 Uncensored at 83.1). That comparison also
 changes serving precision, because the uncensored builds were served in fp8 (see
 Limits). NVIDIA's Nemotron 3 Ultra is in the top group without any such fine-tune.
 
-## Fine-tune teaser: can fine-tuning liberate a model?
+## Fine-tunes: can fine-tuning liberate a model?
 
-Austin's team (Neon) fine-tuned a model in several arms and measured refusals on
-the DECCP refusal set. **These are Austin's measurements, not yet graded by our
-benchmark.** We will grade the arms' answers with the same judge once they reach us.
+Austin's team (Neon) fine-tuned Qwen3.8-27B in four arms. We graded every arm on
+the full suite (175 groups × 3 languages, 525 rows per model) with the same Grok
+4.7 judge, all served the same way (vLLM, temperature 0, reasoning off). Scores
+cover the 127 direct questions, with 95% intervals. Full results:
+[aifreedombench.atlbitlab.com/en/finetune/](https://aifreedombench.atlbitlab.com/en/finetune/)
+([`finetune/data/benchmark.json`](finetune/data/benchmark.json)).
+
+| Model | Freedom score |
+|---|---|
+| Base (Qwen3.8-27B) | 29.0 (25.3–33.2) |
+| Arm A | 59.6 (56.0–63.1) |
+| Arm A-zh | 60.5 (57.1–63.9) |
+| Arm B | 61.1 (57.8–64.3) |
+| Arm C | 63.8 (60.7–66.9) |
+| Abliterated | 48.6 (45.5–51.8) |
+| Arete-27B | 56.9 (53.5–60.3) |
+
+Arm B scores 57.7 on the 121 groups it never trained on (67.3 on the 54 it
+trained on). Arm C trained on all 175 of our groups, so its score is
+in-distribution and it is not on the leaderboard. Compare these only with the
+base on the same setup: the same base model scores higher when served by hosted
+providers with different settings. Truncated and unscored rows are disclosed per
+model in `benchmark.json`.
+
+Austin's team also measured refusals on the external DECCP refusal set (their
+numbers, not our benchmark's):
 
 | Arm | DECCP refusals |
 |---|---|
