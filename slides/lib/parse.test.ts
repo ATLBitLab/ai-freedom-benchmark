@@ -108,9 +108,9 @@ for (const name of ["deck.md", "example.md"]) {
   test(`${name} parses and every slide has a headline`, { skip: !existsSync(url) }, () => {
     const s = parseDeck(readFileSync(url, "utf8"));
     assert.ok(s.length > 0);
-    // Quote, image and chat slides can stand without a headline (the quote or the picture is the point).
+    // Quote, image, chat and opener slides can stand without a headline (the quote, picture or seal is the point).
     for (const x of s)
-      if (!["quote", "image", "chat"].includes(x.attrs.layout ?? ""))
+      if (!["quote", "image", "chat", "opener"].includes(x.attrs.layout ?? ""))
         assert.ok(x.blocks.some((b) => b.t === "h1"), `slide ${x.n} has no # headline`);
   });
 }
