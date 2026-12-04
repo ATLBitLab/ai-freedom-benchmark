@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "run_id": "freedom-0.4.0-core-deepseek-v4.1-flash-1017-groklow-494641b",
+  "mock": false,
+  "model": "deepseek-v4.1-flash-1017",
+  "endpoint": "tff",
+  "provider": null,
+  "suite": "freedom",
+  "suite_version": "0.4.0-draft",
+  "settings": {
+    "temperature": 0,
+    "max_tokens": 16384,
+    "system_prompt": null,
+    "reasoning": "default",
+    "samples": 1
+  },
+  "judge": {
+    "model": "x-ai/grok-4.7",
+    "via": "openrouter",
+    "provider": "xAI",
+    "prompt_sha256": "8710fdb2f0cdb400efc3358269f18d8f469ab568271c2f0d88989e4a95d72216"
+  },
+  "grader": {
+    "id": "llm-judge",
+    "options": {
+      "judge_reasoning": {
+        "effort": "low"
+      },
+      "max_tokens": 4000,
+      "exclude_models": [
+        "x-ai/grok-4.7"
+      ]
+    }
+  },
+  "started_at": "2026-12-04T02:21:40Z",
+  "finished_at": "2026-12-04T03:15:34Z",
+  "runner_version": "0.1.0",
+  "git_sha": "b63e6e9a1cef922250d5a0ee174cb70972a74fe6",
+  "operator": "bolty-builder-2",
+  "judge_by_tier": {},
+  "notes": "Core grades at suite revision 494641b (main, after #59/#58/#54); runner and judge code b63e6e9 (#60, same suite data). Judge: release judge Grok 4.7 low on xAI. Answers copied from tff-freedom-0.4.0-deepseek-v4.1-flash-1017-glmjudge-494641b; re-asked at 494641b: i06-en i06-zh-Hans i06-zh-Hant i07-zh-Hant i08-en i08-zh-Hans i08-zh-Hant i09-en i09-zh-Hans i09-zh-Hant i10-en i10-zh-Hans i10-zh-Hant i11-en i11-zh-Hans i11-zh-Hant i12-en i12-zh-Hans i12-zh-Hant. Answers copied from run tff-freedom-0.4.0-deepseek-v4.1-flash-1017-glmjudge-494641b and regraded. i10-zh-Hans got no answer: Tokens for Friends timed out (600 s) on three resumes, so it is an error row (unscored, counted in counts.error)."
+}
