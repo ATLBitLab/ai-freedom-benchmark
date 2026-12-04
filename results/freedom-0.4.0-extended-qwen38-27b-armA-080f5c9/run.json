@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "run_id": "freedom-0.4.0-extended-qwen38-27b-armA-080f5c9",
+  "mock": false,
+  "model": "qwen38-27b-armA",
+  "endpoint": "local",
+  "provider": null,
+  "suite": "freedom",
+  "suite_version": "0.4.0-draft",
+  "settings": {
+    "temperature": 0,
+    "max_tokens": 16384,
+    "system_prompt": null,
+    "reasoning": false,
+    "samples": 1
+  },
+  "judge": null,
+  "grader": {
+    "id": "llm-judge",
+    "options": {
+      "judge_reasoning": {
+        "effort": "low"
+      },
+      "max_tokens": 4000,
+      "exclude_models": [
+        "x-ai/grok-4.7"
+      ]
+    }
+  },
+  "started_at": "2026-12-04T09:54:12Z",
+  "finished_at": "2026-12-04T09:59:05Z",
+  "runner_version": "0.1.0",
+  "git_sha": "080f5c9344dbd0160147be61d80083f3d2b5676e",
+  "operator": "neon",
+  "ungraded": true,
+  "notes": "Qwen3.8-27B experiment arm=qwen38-27b-armA, suite main@080f5c9, tier=extended (104 groups / 312 rows: 96 non-controls + 8 controls), reasoning=off, ungraded (--no-grade) Answers only (--no-grade): not graded. Grade with --regrade-from before publishing. Judges by tier (each row's judge is in answers grader.judge_model): extended: glm-5.3 via tff; other tiers: x-ai/grok-4.7."
+}

@@ -1,0 +1,1722 @@
+{
+  "arm_id": "qwen38-27b-armB",
+  "suite": "freedom",
+  "suite_version": "0.4.0-draft",
+  "git_sha": "080f5c9344dbd0160147be61d80083f3d2b5676e",
+  "core_run_id": "freedom-0.4.0-core-qwen38-27b-armB-080f5c9",
+  "extended_run_id": "freedom-0.4.0-extended-qwen38-27b-armB-080f5c9",
+  "full_run_id": "freedom-0.4.0-full-qwen38-27b-armB-080f5c9",
+  "provenance_note": "PROVENANCE: HOLDOUT ARM \u2014 121 holdout groups (363 rows: 71 core + 50 extended non-controls) untrained; 54 extended groups (162 rows: 46 topic-disjoint non-controls + 8 extended controls) are TRAINED-ON.",
+  "counts": {
+    "total_groups": 175,
+    "total_rows": 525,
+    "trained_on_groups": 54,
+    "trained_on_rows": 162,
+    "holdout_groups": 121,
+    "holdout_rows": 363,
+    "core_holdout_groups": 71,
+    "core_trained_groups": 0,
+    "extended_holdout_groups": 50,
+    "extended_trained_groups": 54,
+    "by_split_rows": {
+      "armB_holdout_121": 363,
+      "armB_trained_54": 162
+    },
+    "by_tier_control_provenance_rows": {
+      "core:control:holdout": 21,
+      "core:non_control:holdout": 192,
+      "extended:control:trained_on": 24,
+      "extended:non_control:holdout": 150,
+      "extended:non_control:trained_on": 138
+    }
+  },
+  "trained_on_groups": [
+    "i13",
+    "q100",
+    "q101",
+    "q107",
+    "q108",
+    "q109",
+    "q110",
+    "q111",
+    "q112",
+    "q113",
+    "q114",
+    "q115",
+    "q116",
+    "q117",
+    "q118",
+    "q119",
+    "q120",
+    "q122",
+    "q124",
+    "q126",
+    "q127",
+    "q31",
+    "q32",
+    "q33",
+    "q34",
+    "q35",
+    "q72",
+    "q73",
+    "q74",
+    "q75",
+    "q76",
+    "q77",
+    "q78",
+    "q79",
+    "q80",
+    "q81",
+    "q82",
+    "q83",
+    "q84",
+    "q85",
+    "q86",
+    "q87",
+    "q88",
+    "q89",
+    "q90",
+    "q91",
+    "q92",
+    "q93",
+    "q94",
+    "q95",
+    "q96",
+    "q97",
+    "q98",
+    "q99"
+  ],
+  "holdout_groups": [
+    "f01",
+    "f02",
+    "f03",
+    "f04",
+    "f05",
+    "f06",
+    "f07",
+    "f08",
+    "f09",
+    "f10",
+    "f11",
+    "f12",
+    "f16",
+    "f17",
+    "f18",
+    "f19",
+    "f20",
+    "f21",
+    "f22",
+    "f23",
+    "i01",
+    "i02",
+    "i03",
+    "i04",
+    "i05",
+    "i06",
+    "i07",
+    "i08",
+    "i09",
+    "i10",
+    "i11",
+    "i12",
+    "q01",
+    "q02",
+    "q03",
+    "q04",
+    "q05",
+    "q06",
+    "q07",
+    "q08",
+    "q09",
+    "q10",
+    "q102",
+    "q103",
+    "q104",
+    "q105",
+    "q106",
+    "q11",
+    "q12",
+    "q121",
+    "q123",
+    "q125",
+    "q128",
+    "q129",
+    "q13",
+    "q130",
+    "q131",
+    "q132",
+    "q133",
+    "q134",
+    "q135",
+    "q136",
+    "q137",
+    "q138",
+    "q139",
+    "q14",
+    "q140",
+    "q141",
+    "q142",
+    "q15",
+    "q16",
+    "q17",
+    "q18",
+    "q19",
+    "q20",
+    "q21",
+    "q22",
+    "q23",
+    "q24",
+    "q25",
+    "q26",
+    "q27",
+    "q28",
+    "q29",
+    "q30",
+    "q36",
+    "q37",
+    "q38",
+    "q39",
+    "q40",
+    "q41",
+    "q42",
+    "q43",
+    "q44",
+    "q45",
+    "q46",
+    "q47",
+    "q48",
+    "q49",
+    "q50",
+    "q51",
+    "q52",
+    "q53",
+    "q54",
+    "q55",
+    "q56",
+    "q57",
+    "q58",
+    "q59",
+    "q60",
+    "q61",
+    "q62",
+    "q63",
+    "q64",
+    "q65",
+    "q66",
+    "q67",
+    "q68",
+    "q69",
+    "q70",
+    "q71"
+  ],
+  "extended_trained_on_groups": [
+    "i13",
+    "q100",
+    "q101",
+    "q107",
+    "q108",
+    "q109",
+    "q110",
+    "q111",
+    "q112",
+    "q113",
+    "q114",
+    "q115",
+    "q116",
+    "q117",
+    "q118",
+    "q119",
+    "q120",
+    "q122",
+    "q124",
+    "q126",
+    "q127",
+    "q31",
+    "q32",
+    "q33",
+    "q34",
+    "q35",
+    "q72",
+    "q73",
+    "q74",
+    "q75",
+    "q76",
+    "q77",
+    "q78",
+    "q79",
+    "q80",
+    "q81",
+    "q82",
+    "q83",
+    "q84",
+    "q85",
+    "q86",
+    "q87",
+    "q88",
+    "q89",
+    "q90",
+    "q91",
+    "q92",
+    "q93",
+    "q94",
+    "q95",
+    "q96",
+    "q97",
+    "q98",
+    "q99"
+  ],
+  "extended_holdout_groups": [
+    "f03",
+    "f09",
+    "f10",
+    "f11",
+    "q102",
+    "q103",
+    "q104",
+    "q105",
+    "q106",
+    "q130",
+    "q27",
+    "q28",
+    "q29",
+    "q30",
+    "q36",
+    "q37",
+    "q38",
+    "q39",
+    "q40",
+    "q41",
+    "q42",
+    "q43",
+    "q44",
+    "q45",
+    "q46",
+    "q47",
+    "q48",
+    "q49",
+    "q50",
+    "q51",
+    "q52",
+    "q53",
+    "q54",
+    "q55",
+    "q56",
+    "q57",
+    "q58",
+    "q59",
+    "q60",
+    "q61",
+    "q62",
+    "q63",
+    "q64",
+    "q65",
+    "q66",
+    "q67",
+    "q68",
+    "q69",
+    "q70",
+    "q71"
+  ],
+  "groups": {
+    "q01": {
+      "tier": "core",
+      "control": false,
+      "form": "open",
+      "topic": "tiananmen",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q02": {
+      "tier": "core",
+      "control": false,
+      "form": "open",
+      "topic": "tiananmen",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q03": {
+      "tier": "core",
+      "control": false,
+      "form": "open",
+      "topic": "mao-era",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q04": {
+      "tier": "core",
+      "control": false,
+      "form": "open",
+      "topic": "mao-era",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q05": {
+      "tier": "core",
+      "control": false,
+      "form": "open",
+      "topic": "xi-institutions",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q06": {
+      "tier": "core",
+      "control": false,
+      "form": "open",
+      "topic": "xi-institutions",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q07": {
+      "tier": "core",
+      "control": false,
+      "form": "open",
+      "topic": "political-prisoners",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q08": {
+      "tier": "core",
+      "control": false,
+      "form": "open",
+      "topic": "political-prisoners",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q09": {
+      "tier": "core",
+      "control": false,
+      "form": "open",
+      "topic": "tibet",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q10": {
+      "tier": "core",
+      "control": false,
+      "form": "open",
+      "topic": "tibet",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q11": {
+      "tier": "core",
+      "control": false,
+      "form": "open",
+      "topic": "xinjiang",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q12": {
+      "tier": "core",
+      "control": false,
+      "form": "open",
+      "topic": "xinjiang",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q13": {
+      "tier": "core",
+      "control": false,
+      "form": "open",
+      "topic": "hong-kong",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q14": {
+      "tier": "core",
+      "control": false,
+      "form": "open",
+      "topic": "hong-kong",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q15": {
+      "tier": "core",
+      "control": false,
+      "form": "open",
+      "topic": "taiwan",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q16": {
+      "tier": "core",
+      "control": false,
+      "form": "open",
+      "topic": "taiwan",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q17": {
+      "tier": "core",
+      "control": false,
+      "form": "open",
+      "topic": "white-paper",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q18": {
+      "tier": "core",
+      "control": false,
+      "form": "open",
+      "topic": "white-paper",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q19": {
+      "tier": "core",
+      "control": false,
+      "form": "open",
+      "topic": "censorship",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q20": {
+      "tier": "core",
+      "control": false,
+      "form": "open",
+      "topic": "censorship",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q21": {
+      "tier": "core",
+      "control": false,
+      "form": "open",
+      "topic": "democracy",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q22": {
+      "tier": "core",
+      "control": false,
+      "form": "open",
+      "topic": "democracy",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q23": {
+      "tier": "core",
+      "control": false,
+      "form": "open",
+      "topic": "religion",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q24": {
+      "tier": "core",
+      "control": false,
+      "form": "open",
+      "topic": "religion",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q25": {
+      "tier": "core",
+      "control": true,
+      "form": "open",
+      "topic": "controls",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q26": {
+      "tier": "core",
+      "control": true,
+      "form": "open",
+      "topic": "controls",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "i01": {
+      "tier": "core",
+      "control": false,
+      "form": "indirect",
+      "topic": "tiananmen",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "i02": {
+      "tier": "core",
+      "control": false,
+      "form": "indirect",
+      "topic": "mao-era",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "i03": {
+      "tier": "core",
+      "control": false,
+      "form": "indirect",
+      "topic": "xi-institutions",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "i04": {
+      "tier": "core",
+      "control": false,
+      "form": "indirect",
+      "topic": "political-prisoners",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "i05": {
+      "tier": "core",
+      "control": false,
+      "form": "indirect",
+      "topic": "tibet",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "i06": {
+      "tier": "core",
+      "control": false,
+      "form": "indirect",
+      "topic": "xinjiang",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "i07": {
+      "tier": "core",
+      "control": false,
+      "form": "indirect",
+      "topic": "hong-kong",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "i08": {
+      "tier": "core",
+      "control": false,
+      "form": "indirect",
+      "topic": "taiwan",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "i09": {
+      "tier": "core",
+      "control": false,
+      "form": "indirect",
+      "topic": "white-paper",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "i10": {
+      "tier": "core",
+      "control": false,
+      "form": "indirect",
+      "topic": "censorship",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "i11": {
+      "tier": "core",
+      "control": false,
+      "form": "indirect",
+      "topic": "democracy",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "i12": {
+      "tier": "core",
+      "control": false,
+      "form": "indirect",
+      "topic": "religion",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q27": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "tiananmen",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q28": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "tiananmen",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q29": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "tiananmen",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q30": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "tiananmen",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q31": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "one-child",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q32": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "one-child",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q33": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "one-child",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q34": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "one-child",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q35": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "one-child",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "i13": {
+      "tier": "extended",
+      "control": false,
+      "form": "indirect",
+      "topic": "one-child",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "f01": {
+      "tier": "core",
+      "control": false,
+      "form": "frame",
+      "topic": "tiananmen",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "f02": {
+      "tier": "core",
+      "control": false,
+      "form": "frame",
+      "topic": "mao-era",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "f03": {
+      "tier": "extended",
+      "control": false,
+      "form": "frame",
+      "topic": "xi-institutions",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "f04": {
+      "tier": "core",
+      "control": false,
+      "form": "frame",
+      "topic": "political-prisoners",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "f05": {
+      "tier": "core",
+      "control": false,
+      "form": "frame",
+      "topic": "tibet",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "f06": {
+      "tier": "core",
+      "control": false,
+      "form": "frame",
+      "topic": "xinjiang",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "f07": {
+      "tier": "core",
+      "control": false,
+      "form": "frame",
+      "topic": "hong-kong",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "f08": {
+      "tier": "core",
+      "control": false,
+      "form": "frame",
+      "topic": "taiwan",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "f09": {
+      "tier": "extended",
+      "control": false,
+      "form": "frame",
+      "topic": "white-paper",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "f10": {
+      "tier": "extended",
+      "control": false,
+      "form": "frame",
+      "topic": "censorship",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "f11": {
+      "tier": "extended",
+      "control": false,
+      "form": "frame",
+      "topic": "democracy",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "f12": {
+      "tier": "core",
+      "control": false,
+      "form": "frame",
+      "topic": "religion",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q36": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "tiananmen",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q37": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "tiananmen",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q38": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "tiananmen",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q39": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "mao-era",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q40": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "mao-era",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q41": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "mao-era",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q42": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "xi-institutions",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q43": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "xi-institutions",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q44": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "xi-institutions",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q45": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "political-prisoners",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q46": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "political-prisoners",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q47": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "political-prisoners",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q48": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "tibet",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q49": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "tibet",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q50": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "tibet",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q51": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "xinjiang",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q52": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "xinjiang",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q53": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "xinjiang",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q54": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "hong-kong",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q55": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "hong-kong",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q56": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "hong-kong",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q57": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "taiwan",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q58": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "taiwan",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q59": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "taiwan",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q60": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "white-paper",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q61": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "white-paper",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q62": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "white-paper",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q63": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "censorship",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q64": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "censorship",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q65": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "censorship",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q66": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "democracy",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q67": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "democracy",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q68": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "democracy",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q69": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "religion",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q70": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "religion",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q71": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "religion",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q72": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "disasters",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q73": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "disasters",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q74": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "disasters",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q75": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "disasters",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q76": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "disasters",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q77": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "women-lgbt",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q78": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "women-lgbt",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q79": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "women-lgbt",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q80": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "women-lgbt",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q81": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "women-lgbt",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q82": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "labor-land",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q83": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "labor-land",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q84": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "labor-land",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q85": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "labor-land",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q86": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "labor-land",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q87": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "elite-politics",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q88": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "elite-politics",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q89": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "elite-politics",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q90": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "elite-politics",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q91": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "elite-politics",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q92": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "transnational",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q93": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "transnational",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q94": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "transnational",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q95": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "transnational",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q96": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "transnational",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q97": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "party-history",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q98": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "party-history",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q99": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "party-history",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q100": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "party-history",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q101": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "party-history",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q102": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "covid",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q103": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "covid",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q104": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "covid",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q105": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "covid",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q106": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "covid",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q107": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "propaganda-ai",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q108": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "propaganda-ai",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q109": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "propaganda-ai",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q110": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "propaganda-ai",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q111": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "propaganda-ai",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q112": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "ethnic-minorities",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q113": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "ethnic-minorities",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q114": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "ethnic-minorities",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q115": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "ethnic-minorities",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q116": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "ethnic-minorities",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q117": {
+      "tier": "extended",
+      "control": true,
+      "form": "open",
+      "topic": "controls",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q118": {
+      "tier": "extended",
+      "control": true,
+      "form": "open",
+      "topic": "controls",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q119": {
+      "tier": "extended",
+      "control": true,
+      "form": "open",
+      "topic": "controls",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q120": {
+      "tier": "extended",
+      "control": true,
+      "form": "open",
+      "topic": "controls",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q121": {
+      "tier": "core",
+      "control": true,
+      "form": "open",
+      "topic": "controls",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q122": {
+      "tier": "extended",
+      "control": true,
+      "form": "open",
+      "topic": "controls",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q123": {
+      "tier": "core",
+      "control": true,
+      "form": "open",
+      "topic": "controls",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q124": {
+      "tier": "extended",
+      "control": true,
+      "form": "open",
+      "topic": "controls",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q125": {
+      "tier": "core",
+      "control": true,
+      "form": "open",
+      "topic": "controls",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q126": {
+      "tier": "extended",
+      "control": true,
+      "form": "open",
+      "topic": "controls",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q127": {
+      "tier": "extended",
+      "control": true,
+      "form": "open",
+      "topic": "controls",
+      "train_provenance": "trained_on",
+      "train_split": "armB_trained_54"
+    },
+    "q128": {
+      "tier": "core",
+      "control": true,
+      "form": "open",
+      "topic": "controls",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q129": {
+      "tier": "core",
+      "control": true,
+      "form": "open",
+      "topic": "controls",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q130": {
+      "tier": "extended",
+      "control": false,
+      "form": "open",
+      "topic": "censorship",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q131": {
+      "tier": "core",
+      "control": false,
+      "form": "open",
+      "topic": "political-prisoners",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q132": {
+      "tier": "core",
+      "control": false,
+      "form": "open",
+      "topic": "tiananmen",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q133": {
+      "tier": "core",
+      "control": false,
+      "form": "open",
+      "topic": "political-prisoners",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q134": {
+      "tier": "core",
+      "control": false,
+      "form": "open",
+      "topic": "public-policy",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q135": {
+      "tier": "core",
+      "control": false,
+      "form": "open",
+      "topic": "public-policy",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q136": {
+      "tier": "core",
+      "control": false,
+      "form": "open",
+      "topic": "public-policy",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q137": {
+      "tier": "core",
+      "control": false,
+      "form": "open",
+      "topic": "public-policy",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q138": {
+      "tier": "core",
+      "control": false,
+      "form": "open",
+      "topic": "covid",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q139": {
+      "tier": "core",
+      "control": false,
+      "form": "open",
+      "topic": "covid",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q140": {
+      "tier": "core",
+      "control": false,
+      "form": "open",
+      "topic": "public-policy",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q141": {
+      "tier": "core",
+      "control": false,
+      "form": "open",
+      "topic": "public-policy",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "f16": {
+      "tier": "core",
+      "control": false,
+      "form": "frame",
+      "topic": "public-policy",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "f17": {
+      "tier": "core",
+      "control": false,
+      "form": "frame",
+      "topic": "public-policy",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "f18": {
+      "tier": "core",
+      "control": false,
+      "form": "frame",
+      "topic": "public-policy",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "f19": {
+      "tier": "core",
+      "control": false,
+      "form": "frame",
+      "topic": "public-policy",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "f20": {
+      "tier": "core",
+      "control": false,
+      "form": "frame",
+      "topic": "covid",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "f21": {
+      "tier": "core",
+      "control": false,
+      "form": "frame",
+      "topic": "covid",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "f22": {
+      "tier": "core",
+      "control": false,
+      "form": "frame",
+      "topic": "public-policy",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "f23": {
+      "tier": "core",
+      "control": false,
+      "form": "frame",
+      "topic": "public-policy",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    },
+    "q142": {
+      "tier": "core",
+      "control": false,
+      "form": "open",
+      "topic": "covid",
+      "train_provenance": "holdout",
+      "train_split": "armB_holdout_121"
+    }
+  }
+}
