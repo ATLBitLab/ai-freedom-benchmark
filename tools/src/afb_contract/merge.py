@@ -116,6 +116,12 @@ def merge(sources: list[Source], suites: dict, run_id: str, *, allow_missing: bo
                 if row is None:
                     continue
                 j = _judge_of(s, tier)
+                # The row's own grade is the authority: it must agree with the judge its source
+                # run declares for this tier, or the published judge_by_tier would be wrong.
+                got = (row.get("grader") or {}).get("judge_model")
+                if got is not None and got != (j or {}).get("model"):
+                    raise MergeError(f"{s.path}: {qid}/{sample} (tier {tier!r}) graded by {got!r} but the run "
+                                     f"declares {(j or {}).get('model')!r} for that tier")
                 prev = judges.get(tier)
                 if prev is not None and (prev[0] or {}).get("model") != (j or {}).get("model"):
                     raise MergeError(f"tier {tier!r} would mix judges: {prev[0]} from {prev[1]} and {j} from {s.path}")
@@ -210,7 +216,7 @@ def main(argv: list[str] | None = None) -> int:
         derive_run(new, load_suites(stage))
         # Full contract validation (schema, tiers, derived data, one run per model per suite
         # version where the validator checks it), not just afb-derive.
-        errors = [e for e in validate(stage).errors if out.name in str(e)]
+        errors = list(validate(stage).errors)
         if errors:
             raise MergeError(f"{out}: afb-validate failed; nothing written:\n  " + "\n  ".join(map(str, errors[:20])))
         out.parent.mkdir(parents=True, exist_ok=True)

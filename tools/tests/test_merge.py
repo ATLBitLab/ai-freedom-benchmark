@@ -160,7 +160,7 @@ def test_require_judge_fails_on_a_cheap_core_row(repo):
     rows = [json.loads(l) for l in p.read_text().splitlines()]
     rows[0]["grader"]["judge_model"] = CHEAP
     p.write_text("".join(json.dumps(r) + "\n" for r in rows))
-    with pytest.raises(SystemExit, match="required"):
+    with pytest.raises(SystemExit, match="declares|required"):
         run_merge(repo, SPECS, "--require-judge", f"fired={GOOD}")
     assert not (repo / "results").exists()
 
@@ -270,3 +270,25 @@ def test_invalid_rebuild_keeps_the_published_run_byte_for_byte(repo):
     assert {p.name: p.read_bytes() for p in out.iterdir()} == before
     assert sorted(p.name for p in (repo / "results").iterdir()) == [out.name]
     assert validate(repo).errors == []
+
+
+@pytest.mark.parametrize("require", [True, False])
+def test_refuses_run_judge_that_disagrees_with_its_rows(repo, require):
+    """Source manifests that name another judge than the rows' own grades must not publish
+    a wrong judge_by_tier, with or without --require-judge on that tier."""
+    for name in ("r1", "r2"):
+        p = repo / "artifacts" / name / "run.json"
+        p.write_text(json.dumps({**json.loads(p.read_text()), "judge": {"model": CHEAP, "via": "openrouter"}}))
+    extra = ("--require-judge", f"fired={GOOD}") if require else ()
+    with pytest.raises(SystemExit, match="declares"):
+        run_merge(repo, SPECS, *extra)
+    assert not (repo / "results").exists()
+
+
+def test_any_validation_error_in_staging_blocks_publish(repo, monkeypatch):
+    """Full validation: an error that does not name the output folder still blocks."""
+    import afb_contract.merge as m
+    monkeypatch.setattr(m, "validate", lambda root: type("R", (), {"errors": ["models/x.yaml: boom"]})())
+    with pytest.raises(SystemExit, match="nothing written"):
+        run_merge(repo)
+    assert not (repo / "results").exists()
