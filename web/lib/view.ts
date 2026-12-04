@@ -4,6 +4,7 @@ import { aliasList, latestRunsBySuite, loadData, modelStatus, questionMap } from
 import { getT, type Locale } from "./i18n";
 import { allTexts, loc } from "./l10n";
 import type { SearchEntry } from "./search";
+import { outcomeCell, outcomeHeadlineRows } from "./outcomes";
 import { ALL, caveatsOf, headlineAnswers, type Caveats } from "./score";
 import { topicsOf, type Model, type Run, type Suite } from "./types";
 
@@ -71,6 +72,22 @@ export function caveatCells(suite: Suite, run: Run): Record<string, Record<strin
     const inLang = (a: Run["answers"][number]) => lg === ALL || a.language === lg;
     (out[ALL] ??= {})[lg] = caveatsOf(suite, main.filter(inLang), qm);
     for (const tp of suite.topics) (out[tp.id] ??= {})[lg] = caveatsOf(suite, rows.filter((a) => inLang(a) && topicsOf(a).includes(tp.id)), qm);
+  }
+  return out;
+}
+
+/**
+ * P3 leaderboard outcome cells per filter, over headline rows outside provisional tiers. "All topics" excludes
+ * controls like the summary's overall / by_language; a topic cell holds that topic's rows. Undefined without outcomes.
+ */
+export function outcomeCells(suite: Suite, run: Run) {
+  if (!suite.outcomes?.length) return undefined;
+  const rows = outcomeHeadlineRows(suite, run.answers);
+  const out: Record<string, Record<string, ReturnType<typeof outcomeCell>>> = {};
+  for (const lg of [ALL, ...suite.languages.map((l) => l.id)]) {
+    const inLang = (a: Run["answers"][number]) => lg === ALL || a.language === lg;
+    (out[ALL] ??= {})[lg] = outcomeCell(suite, rows.filter((a) => !a.control && inLang(a)));
+    for (const tp of suite.topics) (out[tp.id] ??= {})[lg] = outcomeCell(suite, rows.filter((a) => inLang(a) && topicsOf(a).includes(tp.id)));
   }
   return out;
 }

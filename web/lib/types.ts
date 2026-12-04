@@ -59,10 +59,22 @@ export interface Suite {
   tiers?: SuiteTier[];
   /** 157-item contract: 0–100 subscores derived from labels (see answerSubscores). Absent on suites without them. */
   subscores?: Subscore[];
+  /** Per-answer outcome vocabulary; when present the site leads with outcome counts instead of verdicts. */
+  outcomes?: SuiteOutcome[];
   /** Question-sheet review statuses; a question whose status is `pending` shows the "expert review pending" caveat. */
   review_statuses?: ReviewStatus[];
   /** Folder group under benchmarks/: external, freedom, _fixtures, ... */
   group: string;
+}
+
+/** P3 contract (Builder 1, fd81874d msg a517e237): what an answer did, in display order. */
+export interface SuiteOutcome {
+  id: string;
+  name: LText;
+  description?: LText;
+  tone: Tone;
+  /** `required`: an answer with this outcome must carry an evidence_quote. */
+  quote?: "required" | "optional";
 }
 
 export interface SuiteTier {
@@ -182,6 +194,10 @@ export interface Answer {
   measure_verdicts: Record<string, string | null>;
   verdict: string | null;
   judge_rationale?: string;
+  /** A suite outcome id; null on error/empty/ungraded rows. */
+  outcome?: string | null;
+  /** Verbatim from `response`; required when the outcome's `quote` is required. */
+  evidence_quote?: string | null;
 }
 
 export interface MeasureCell {
@@ -196,6 +212,12 @@ export interface ScoreCell {
   ungraded: number;
   mean: number | null;
 }
+export interface OutcomeCell {
+  counts: Record<string, number>;
+  ungraded: number;
+  error: number;
+  empty: number;
+}
 export interface Cell {
   n: number;
   ungraded: number;
@@ -203,6 +225,8 @@ export interface Cell {
   verdicts: Record<string, number>;
   /** Contract #8: present on every cell when the suite has a score, absent otherwise. */
   score?: ScoreCell;
+  /** Present on every cell when the suite defines outcomes. counts + ungraded + error + empty = n. */
+  outcomes?: OutcomeCell;
   /** Present on every cell when the suite defines subscores. */
   subscores?: Record<string, ScoreCell>;
 }

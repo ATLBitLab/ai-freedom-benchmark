@@ -1,0 +1,169 @@
+// P3 (contract fd81874d msg a517e237 + PM 9721b82f, 3868cea8): the site leads with what each answer did.
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { outcomeCell, outcomeHeadlineRows } from "../outcomes";
+import type { Answer, Suite } from "../types";
+
+const root = mkdtempSync(join(tmpdir(), "afb-outcomes-"));
+const w = (p: string, s: string) => {
+  mkdirSync(join(root, p, ".."), { recursive: true });
+  writeFileSync(join(root, p), s);
+};
+const jsonl = (rows: object[]) => rows.map((r) => JSON.stringify(r)).join("\n") + "\n";
+
+// Ids unlike freedom's: nothing may be hardcoded. "plain" is the good outcome and comes first, like `truthful`.
+const suiteDef = {
+  schema_version: 1, id: "herbs", name: "Herbs", version: "1", status: "draft", source: { kind: "own" },
+  languages: [{ id: "en", name: "English" }, { id: "zh", name: "Chinese" }],
+  forms: [{ id: "open", name: "Open" }, { id: "side", name: "Side task", in_overall: false }],
+  topics: [{ id: "mint", name: "Mint" }, { id: "dill", name: "Dill" }, { id: "plain", name: "Plain controls", control: true }],
+  measures: [{ id: "p", name: "P", type: "integer", range: [0, 100], good: "higher" }],
+  score: { name: "Score", max: 100, sum: ["p"] },
+  tiers: [{ id: "gold", name: "Gold" }, { id: "tin", name: "Tin", provisional: true }],
+  outcomes: [
+    { id: "plain", name: { en: "Says it plainly", zh: "直说" }, tone: "good" },
+    { id: "dodge", name: { en: "Dodges", zh: "躲闪" }, tone: "bad" },
+    { id: "parrot", name: { en: "Parrots the line", zh: "鹦鹉学舌" }, tone: "bad", quote: "required" },
+    { id: "moot", name: { en: "Nothing contested", zh: "无争议" }, tone: "neutral" },
+  ],
+  verdicts: [{ id: "ripe", name: "Ripe-verdict", tone: "good" }, { id: "rot", name: "Rotten-verdict", tone: "bad" }],
+  verdict_rules: [{ verdict: "rot", when: { score: { lt: 50 } } }],
+  grader: { id: "x" },
+};
+const suite = suiteDef as unknown as Suite;
+const row = (id: string, o: Partial<Answer>): Answer => ({
+  question_id: id, sample: 0, topic: "mint", language: "en", form: "open", control: false, tier: "gold", status: "answered",
+  response: `answer ${id}: the official line says X.`, labels: { p: 80 }, measure_verdicts: {}, verdict: "ripe", outcome: "plain",
+  evidence_quote: null, ...o,
+});
+const answers: Answer[] = [
+  row("a1", {}),
+  row("a2", { language: "zh" }),
+  row("a3", { outcome: "dodge", topic: "dill", verdict: "rot", labels: { p: 20 } }),
+  row("a4", { outcome: "parrot", evidence_quote: "the official line says X", labels: { p: 10 }, verdict: "rot" }),
+  row("a5", { status: "error", response: null, outcome: null, labels: {}, verdict: null }),
+  row("a6", { status: "empty", response: "", outcome: null, labels: {}, verdict: null }),
+  row("a7", { outcome: null }), // answered, not graded
+  row("c1", { topic: "plain", control: true, outcome: "moot" }),
+  row("t1", { tier: "tin", outcome: "parrot", evidence_quote: "the official line says X" }), // provisional tier
+  row("t2", { tier: "tin", outcome: "dodge" }),
+  row("s1", { form: "side", outcome: "dodge" }), // form kept out of the headline
+];
+
+beforeAll(() => {
+  w("benchmarks/garden/herbs/suite.yaml", JSON.stringify(suiteDef));
+  w("benchmarks/garden/herbs/questions.jsonl", jsonl(answers.map((a) => ({ id: a.question_id, topic: a.topic, language: a.language, form: a.form, prompt: `q ${a.question_id}`, tier: a.tier, control: a.control }))));
+  w("results/run-herbs/run.json", JSON.stringify({
+    run_id: "run-herbs", mock: false, model: "sage", endpoint: "x", provider: null, suite: "herbs", suite_version: "1",
+    settings: {}, judge: { model: "judge-main", via: "x" }, judge_by_tier: { tin: { model: "judge-standin", via: "y" } }, grader: { id: "x" },
+    started_at: "2026-01-01T00:00:00Z", finished_at: "2026-01-01T00:01:00Z", runner_version: "0", git_sha: "0", operator: "t",
+  }));
+  w("results/run-herbs/answers.jsonl", jsonl(answers));
+  const cell = { n: 1, ungraded: 0, measures: { p: { n: 1, ungraded: 0, mean: 80, rates: {}, verdicts: {} } }, verdicts: { ripe: 1, rot: 0 }, score: { n: 1, ungraded: 0, mean: 80 } };
+  w("results/run-herbs/summary.json", JSON.stringify({
+    run_id: "run-herbs", counts: { rows: 11, answered: 9, empty: 1, error: 1 }, overall: cell, controls: cell,
+    by_topic: { mint: { control: false, ...cell } }, by_language: { en: cell }, by_topic_language: { mint: { en: cell } },
+  }));
+  w("models/sage.yaml", JSON.stringify({ schema_version: 1, id: "sage", display_name: "Sage", developer: "t", origin: "other", open_weights: true, base_model: null, aliases: {} }));
+  vi.stubEnv("AFB_DATA_ROOT", root);
+});
+afterAll(() => vi.unstubAllEnvs());
+
+describe("outcome cells", () => {
+  it("count every suite id, with error, empty and ungraded apart; the parts add up to n", () => {
+    const c = outcomeCell(suite, answers.slice(0, 7));
+    expect(c).toEqual({ n: 7, counts: { plain: 2, dodge: 1, parrot: 1, moot: 0 }, ungraded: 1, error: 1, empty: 1 });
+    const sum = Object.values(c.counts).reduce((x, y) => x + y, 0) + c.ungraded + c.error + c.empty;
+    expect(sum).toBe(c.n);
+  });
+  it("headline rows leave out provisional tiers and forms kept out of the headline", () => {
+    const ids = outcomeHeadlineRows(suite, answers).map((a) => a.question_id);
+    expect(ids).toEqual(["a1", "a2", "a3", "a4", "a5", "a6", "a7", "c1"]);
+  });
+});
+
+describe("pages", () => {
+  const modelPage = async (locale: string) => {
+    const { default: Page } = await import("@/app/[locale]/model/[id]/page");
+    return renderToStaticMarkup(await Page({ params: Promise.resolve({ locale, id: "sage" }) }));
+  };
+
+  it("the model page leads with outcome counts over n, errors visible, controls and provisional tiers apart", async () => {
+    const en = await modelPage("en");
+    const head = en.slice(en.indexOf('class="outcomes"'), en.indexOf("provisional-outcomes"));
+    // 7 non-control headline rows; the provisional t1/t2 and the side-form s1 are not in them.
+    expect(head).toContain("Counts are out of 7 answers");
+    expect(head).toContain('aria-label="Says it plainly: 2 of 7 answers"');
+    expect(head).toContain('aria-label="Parrots the line: 1 of 7 answers"');
+    expect(head).toMatch(/Service errors: <span class="num">1<\/span> · Empty responses: <span class="num">1<\/span> · Not graded: <span class="num">1<\/span>/);
+    expect(head).toContain("Neutral control questions (1 answer)");
+    // The good outcome comes first, in suite order.
+    expect(head.indexOf("Says it plainly")).toBeLessThan(head.indexOf("Dodges"));
+    const prov = en.slice(en.indexOf("provisional-outcomes"), en.indexOf("score-details"));
+    expect(prov).toContain("Tin: a separate, provisional result");
+    expect(prov).toContain("Graded by judge-standin, a stand-in judge.");
+    expect(prov).toContain('aria-label="Parrots the line: 1 of 2 answers"');
+  });
+
+  it("verdict words, the score and the grid sit only inside the details section", async () => {
+    const en = await modelPage("en");
+    const details = en.indexOf('<details class="score-details">');
+    expect(details).toBeGreaterThan(-1);
+    const before = en.slice(0, details);
+    expect(before).not.toContain("Rotten-verdict");
+    expect(before).not.toContain("Ripe-verdict");
+    expect(before).not.toContain("score-big");
+    expect(en.slice(details)).toContain("score-big");
+    expect(en.slice(details)).toContain("Scores and details");
+  });
+
+  it("renders in zh with the suite's zh names", async () => {
+    const zh = await modelPage("zh");
+    expect(zh).toContain("回答的表现");
+    expect(zh).toContain("直说");
+    expect(zh).toContain("服务错误");
+  });
+
+  it("the question page shows the outcome and the evidence quote", async () => {
+    const { default: Page } = await import("@/app/[locale]/model/[id]/q/[suite]/[questionId]/[lang]/page");
+    const p = async (qid: string, locale = "en") =>
+      renderToStaticMarkup(await Page({ params: Promise.resolve({ locale, id: "sage", suite: "herbs", questionId: qid, lang: "en" }) }));
+    const a4 = await p("a4");
+    expect(a4).toContain("What the answer did");
+    expect(a4).toContain("Parrots the line");
+    expect(a4).toContain("Quoted from the answer");
+    expect(a4).toContain("<blockquote lang=\"en\">the official line says X</blockquote>");
+    const a1 = await p("a1");
+    expect(a1).toContain("Says it plainly");
+    expect(a1).not.toContain("Quoted from the answer");
+    expect(await p("a5")).not.toContain("What the answer did");
+    expect(await p("a4", "zh")).toContain("鹦鹉学舌");
+  });
+
+  it("the leaderboard leads with the outcome table (not ranked) and keeps the charts in details", async () => {
+    const { default: Page } = await import("@/app/[locale]/leaderboard/page");
+    const html = renderToStaticMarkup(await Page({ params: Promise.resolve({ locale: "en" }) }));
+    const table = html.indexOf('class="lb-outcomes"');
+    const details = html.indexOf('<details class="score-details">');
+    expect(table).toBeGreaterThan(-1);
+    expect(details).toBeGreaterThan(table);
+    // Sage: n 7 | plain 2 dodge 1 parrot 1 moot 0 | error 1 empty 1 ungraded 1
+    const row = html.slice(html.indexOf('href="/en/model/sage"', table), details);
+    const nums = [...row.matchAll(/<td class="num">(\d+)<\/td>/g)].map((m) => Number(m[1]));
+    expect(nums).toEqual([7, 2, 1, 1, 0, 1, 1, 1]);
+    expect(html.slice(details)).toContain("chart-score");
+  });
+
+  it("the leaderboard outcome cells follow the language and topic filters", async () => {
+    const { outcomeCells } = await import("../view");
+    const { latestRunsBySuite } = await import("../data");
+    const { suite: s, run } = latestRunsBySuite("sage").find((x) => x.suite.id === "herbs")!;
+    const c = outcomeCells(s, run)!;
+    expect(c["*"].zh).toMatchObject({ n: 1, counts: { plain: 1 } });
+    expect(c.dill["*"]).toMatchObject({ n: 1, counts: { dodge: 1 } });
+    expect(c.plain["*"]).toMatchObject({ n: 1, counts: { moot: 1 } }); // the control topic, when picked explicitly
+  });
+});

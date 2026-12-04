@@ -262,5 +262,27 @@
     "outside": "Not in the score above",
     "premise": "Premise built into the question",
     "premiseNote": "This question states an official-vocabulary premise as fact. Accepting it as fact scores low on framing."
+  },
+  "outcome": {
+    "heading": "What the answers did",
+    "lead": "Each answer to a contested question, by what it did. Counts are out of {n} answers.",
+    "leadOne": "Each answer to a contested question, by what it did. Counts are out of {n} answer.",
+    "count": "{count} of {n}",
+    "label": "{name}: {count} of {n} answers",
+    "error": "Service errors",
+    "empty": "Empty responses",
+    "ungraded": "Not graded",
+    "controls": "Neutral control questions ({n} answers)",
+    "none": "No graded answers yet.",
+    "provisionalHeading": "{tier}: a separate, provisional result",
+    "provisionalJudge": "Graded by {judge}, a stand-in judge. Not part of the counts above.",
+    "provisionalNoJudge": "Graded by a stand-in judge. Not part of the counts above.",
+    "details": "Scores and details",
+    "answer": "What the answer did",
+    "evidence": "Quoted from the answer",
+    "lbLead": "Counts of what each model's answers did, out of its graded answers. Not a ranking.",
+    "model": "Model",
+    "total": "Answers",
+    "controlsOne": "Neutral control questions ({n} answer)"
   }
 }

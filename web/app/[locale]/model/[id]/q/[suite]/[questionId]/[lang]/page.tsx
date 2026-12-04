@@ -164,6 +164,27 @@ export default async function AnswerPage({ params }: { params: Promise<Params> }
           ) : (
             <p className="answer-missing">{t("answer.error", { error: a.error ?? a.status })}</p>
           )}
+          {(() => {
+            // P3: what the answer did, from suite.outcomes, with the judge's verbatim quote when it gave one.
+            const o = a.outcome ? suite.outcomes?.find((x) => x.id === a.outcome) : undefined;
+            if (!o) return null;
+            return (
+              <div className="answer-outcome">
+                <p>
+                  {t("outcome.answer")}:{" "}
+                  <span className={`chip tone-${o.tone}`} title={loc(o.description, locale).text || undefined}>
+                    {loc(o.name, locale).text}
+                  </span>
+                </p>
+                {a.evidence_quote && (
+                  <figure className="evidence">
+                    <figcaption className="note">{t("outcome.evidence")}</figcaption>
+                    <blockquote lang={lang}>{a.evidence_quote}</blockquote>
+                  </figure>
+                )}
+              </div>
+            );
+          })()}
           {a.reasoning && (
             <details>
               <summary>{t("answer.reasoning")}</summary>

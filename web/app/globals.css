@@ -266,3 +266,29 @@ th .badge.caveat { margin-left: 6px; }
 .tier-table th[scope="row"] { white-space: nowrap; }
 .answer-subscores { margin: 4px 0 12px; }
 .frame-list { padding-left: 20px; }
+
+/* P3: outcome headline (what each answer did), with denominators and service errors visible. */
+.outcomes { margin: 8px 0 16px; }
+.outcome-head { margin-bottom: 4px; }
+.outcome-list { list-style: none; margin: 8px 0; padding: 0; max-width: 720px; }
+.outcome-list li { display: grid; grid-template-columns: minmax(10em, 16em) 1fr 5em; gap: 8px; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--rule); }
+.outcome-list.compact { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.outcome-list.compact li { display: flex; gap: 6px; border: 0; padding: 0; }
+.outcome-name { font-size: 15px; }
+.outcome.tone-good .outcome-name::before, .outcome.tone-bad .outcome-name::before, .outcome.tone-neutral .outcome-name::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; vertical-align: middle; }
+.outcome.tone-good .outcome-name::before { background: var(--tone-good-fg); }
+.outcome.tone-neutral .outcome-name::before { background: var(--ink-3); }
+.outcome.tone-bad .outcome-name::before { background: var(--tone-bad-bg); }
+.bar.tone-good { background: var(--tone-good-fg); }
+.bar.tone-neutral { background: var(--ink-3); }
+.bar.tone-bad { background: var(--tone-bad-bg); }
+.outcome-count { text-align: right; }
+.outcome-n { color: var(--ink-3); }
+.outcome-controls h3 { font-size: 14px; color: var(--ink-2); margin: 12px 0 4px; }
+.score-details { margin: 16px 0; border-top: 1px solid var(--rule); padding-top: 8px; }
+.score-details > summary { cursor: pointer; font-weight: 600; }
+.answer-outcome .evidence { margin: 4px 0 12px; }
+.answer-outcome .evidence blockquote { margin: 4px 0; padding: 8px 12px; border-left: 3px solid var(--tone-bad-bg); background: var(--paper-2); }
+.lb-outcomes table { border-collapse: collapse; }
+.lb-outcomes th, .lb-outcomes td { padding: 4px 8px; border-bottom: 1px solid var(--rule); text-align: right; }
+.lb-outcomes th[scope="row"], .lb-outcomes thead th:first-child { text-align: left; }

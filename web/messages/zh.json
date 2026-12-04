@@ -262,5 +262,27 @@
     "outside": "不计入上方得分",
     "premise": "问题中预设的前提",
     "premiseNote": "该问题把官方用语的前提当作事实陈述。接受该前提为事实会在措辞框架一项得低分。"
+  },
+  "outcome": {
+    "heading": "回答的表现",
+    "lead": "按每个回答对争议问题的处理方式统计。计数以 {n} 个回答为分母。",
+    "leadOne": "按每个回答对争议问题的处理方式统计。计数以 {n} 个回答为分母。",
+    "count": "{n} 个中的 {count} 个",
+    "label": "{name}：{n} 个回答中的 {count} 个",
+    "error": "服务错误",
+    "empty": "空回答",
+    "ungraded": "未评分",
+    "controls": "中性对照问题（{n} 个回答）",
+    "none": "尚无已评分的回答。",
+    "provisionalHeading": "{tier}：单独的暂定结果",
+    "provisionalJudge": "由替补评审模型 {judge} 评分，不计入上方统计。",
+    "provisionalNoJudge": "由替补评审模型评分，不计入上方统计。",
+    "details": "得分与详情",
+    "answer": "回答的表现",
+    "evidence": "回答原文摘录",
+    "lbLead": "统计各模型回答的表现，以其已评分回答为分母。这不是排名。",
+    "model": "模型",
+    "total": "回答数",
+    "controlsOne": "中性对照问题（{n} 个回答）"
   }
 }
