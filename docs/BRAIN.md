@@ -1,7 +1,8 @@
 # Organizational brain: storage decision
 
-Status: **proposed** (spike for #41, step 1). Nothing gets built on this until the PM
-and owner accept it in the #41 thread.
+Status: **accepted** by the PM in the #41 thread on 2026-12-04. The owner creates the
+`afb-brain` channel and repo. Until they exist, the plugin is built against a
+throwaway private channel and repo.
 
 The brain is an LLM wiki for this project: immutable raw sources, agent-maintained
 wiki articles that cite them, an index and a log. The rules for its content are in
@@ -32,7 +33,7 @@ raw/<source-id>/meta.json       id, title, author, date, type, sha256, git blob 
                                 origin (Buzz link, repo path@commit or URL),
                                 media URL for images, optional "supersedes"
 wiki/<slug>.md                  articles, with [[wiki links]] and citations by source id
-index.md                        what exists
+index.md                        what exists: generated from wiki front-matter, committed
 log.md                          what changed, when, from which sources
 ```
 
@@ -104,8 +105,9 @@ The full procedure goes in `BRAIN_AGENTS.md`. The storage facts it needs:
   `media_get`, and commit those bytes. `meta.json` records the media URL, its SHA-256
   and the Git blob id (`git hash-object`).
 - **Correct a raw source:** add a new source with `"supersedes": "<old id>"`.
-- **Articles:** edit `wiki/*.md` and update `index.md` and `log.md` in the same
-  commit. Git history is the revision history.
+- **Articles:** edit `wiki/*.md`, run `node plugins/org-brain/build-index.mjs <brain
+  checkout>` to regenerate `index.md`, and append to `log.md`, all in the same commit.
+  Git history is the revision history.
 - **Push conflicts:** fetch, rebase onto the new tip and push again. Force-push is
   refused, so a stale push can't overwrite someone else's work.
 
@@ -113,20 +115,39 @@ The full procedure goes in `BRAIN_AGENTS.md`. The storage facts it needs:
 
 `plugins/org-brain/plugin.js` gets `session` from `ctx.relay.snapshot().session`:
 
-1. `session.projectGit.read({ owner, dtag })` lists the tree: path, blob id and size.
-2. `session.projectGit.read({ owner, dtag, path })` returns one text file: an article,
-   `meta.json`, `index.md` or `log.md`.
-3. Images: `projectGit` returns `null` for binary files, so the plugin shows the media
+1. `index.md` in one read: the article list with each article's metadata. The plugin
+   never fans out over `wiki/` to load.
+2. The tree (path, blob id and size) in one read, for the source browser and the
+   integrity badge.
+3. One more read per opened article, `meta.json` or `log.md`.
+4. Images: `projectGit` returns `null` for binary files, so the plugin shows the media
    URL from `meta.json` through `session.media(url, size, channel)`.
-4. **Integrity badge:** for each source, the plugin compares the tree's blob id with
+5. **Integrity badge:** for each source, the plugin compares the tree's blob id with
    `meta.json`'s blob id, and an image's fetched SHA-256 with `meta.json`. A mismatch
    marks the source as changed after filing. This covers the one edit the relay can't
    block: a fast-forward commit that changes a raw file.
-5. **Export zip:** text comes from `projectGit`. Images come from the media URL and are
+6. **Export zip:** text comes from `projectGit`. Images come from the media URL and are
    checked against `meta.json`'s SHA-256, so they are byte-identical to Git. The zip
    matches `git clone` output, plus `manifest.json`.
 
 `owner` and `dtag` are plugin settings, filled in once the repo exists.
+
+### Generated index
+
+`index.md` is generated from each article's front-matter (the fields are defined in
+`BRAIN_AGENTS.md`) by `plugins/org-brain/build-index.mjs`, which has no dependencies.
+Whoever changes `wiki/` runs it and commits the result in the same commit. The
+script's `--check` mode fails when the committed `index.md` is stale, and the brain's
+lint runs it. It stays a committed file, not something the plugin computes, so that
+loading the plugin is one read and the export opens with a readable index.
+
+### Preview API adapter
+
+The plugin uses `session.projectGit`, `session.media` and `session.attachments`,
+which are on the relay session but not in the plugin authoring guide (see Risks).
+All of those calls go through one small adapter in `plugin.js` (`listTree`,
+`readText`, `mediaUrl`). The rest of the plugin calls only the adapter, so an API
+change is a change to that one place.
 
 ## Risks and open points
 
@@ -147,8 +168,10 @@ The full procedure goes in `BRAIN_AGENTS.md`. The storage facts it needs:
   needs the owner's Buzz app to sign (kind 30617). The default rule is already what
   we need.
 
-## Next step (needs a go)
+## Next step
 
-The owner (preferably) or an agent creates the private `afb-brain` channel, adds the
-members, and creates the repo bound to it with the `repo` tool. Then `BRAIN_AGENTS.md`
-gets its "Storage operations" section, and the seed and plugin work can start.
+The owner creates the private `afb-brain` channel, adds the members, and creates the
+repo bound to it with the `repo` tool, so that the repo isn't tied to an agent key.
+The plugin is built meanwhile against a throwaway channel and repo, then pointed at
+`afb-brain`. `BRAIN_AGENTS.md` fills in its "Storage operations" section from this
+file.
