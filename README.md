@@ -70,9 +70,14 @@ Want a model tested? [Request a benchmark](https://github.com/ATLBitLab/ai-freed
 ## License
 
 - **Code:** MIT, see [LICENSE](LICENSE).
-- **Benchmark data:** the freedom suite's questions and fact sheets (`benchmarks/freedom/`)
-  and the results data (`results/`) are licensed
-  [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/), as the suite declares in its
-  `suite.yaml`.
-- Third-party suites in `benchmarks/external/` keep their upstream licenses (Nous
-  Propaganda_Eval: MIT; DECCP: Apache-2.0), as recorded in each `suite.yaml`.
+- **Project-authored material:** our own benchmark (`benchmarks/freedom/`: questions, fact
+  sheets, judge prompt) and the grades, scores and summaries in `results/` are licensed
+  [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/), as the freedom suite declares
+  in its `suite.yaml`.
+- **Third-party material is not covered by either:** the vendored external suites keep
+  their upstream licenses, see
+  [`benchmarks/external/nous/upstream/LICENSE`](benchmarks/external/nous/upstream/LICENSE)
+  (Nous Propaganda_Eval, MIT) and
+  [`benchmarks/external/deccp/upstream/LICENSE`](benchmarks/external/deccp/upstream/LICENSE)
+  (DECCP, Apache-2.0). Model answers recorded in `results/` are outputs of the models
+  named in each run.
