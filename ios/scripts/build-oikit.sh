@@ -44,6 +44,7 @@ if [[ $MACOS_ONLY == 0 ]]; then
   export IPHONEOS_DEPLOYMENT_TARGET="${IPHONEOS_DEPLOYMENT_TARGET:-17.0}"
 fi
 rustup target add "${targets[@]}" >/dev/null
+export MACOSX_DEPLOYMENT_TARGET="${MACOSX_DEPLOYMENT_TARGET:-14.0}"
 
 for t in "${targets[@]}"; do
   echo "building $t"
