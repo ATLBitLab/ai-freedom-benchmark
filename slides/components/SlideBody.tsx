@@ -32,10 +32,12 @@ function Inl({ v, facts }: { v: Inline[]; facts: Facts }) {
             );
           case "redact":
             return <Redact key={i}><Inl v={x.v} facts={facts} /></Redact>;
+          case "br":
+            return <br key={i} />;
           case "fact": {
             const f = facts[x.key];
-            // Unknown keys fail the build before rendering (see app/deck.ts); this is a belt for dev.
-            return <span key={i} className={f?.value != null ? "fact num" : "fact"} title={f?.from}>{f?.text ?? `{{${x.key}}}`}</span>;
+            // A model name never splits across lines (no-break spaces). Unknown keys fail the build before rendering (see app/deck.ts); this is a belt for dev.
+            return <span key={i} className={f?.value != null ? "fact num" : "fact"} title={f?.from}>{f ? (x.key.startsWith("name:") ? f.text.replace(/ /g, "\u00a0") : f.text) : `{{${x.key}}}`}</span>;
           }
         }
       })}
@@ -94,6 +96,64 @@ function Refusals({ b }: { b: Extract<Block, { t: "refusals" }> }) {
   );
 }
 
+/** The fine-tune runs (owner, round 6): one lane per arm, our question groups lighting up in the arm's training data
+ *  while training passes sweep across, and the benchmark score counting up from base. Every number comes from
+ *  finetune/data (trained_groups, suite_groups, base_model, benchmark.json); nothing about GPUs, loss or steps,
+ *  which the data doesn't record. The passes are decoration only. Reduced motion: the finished frame. */
+function Training({ b }: { b: Extract<Block, { t: "training" }> }) {
+  const ft = loadFinetune();
+  if (!ft) return null;
+  const { data, bench } = ft;
+  const base = bench?.scores.base;
+  const arms = b.arms.flatMap((id) => {
+    const a = data.arms.find((x) => x.id === id);
+    return a ? [{ a, name: typeof a.name === "string" ? a.name : a.name.en, s: bench?.scores[id] }] : [];
+  });
+  const cells = Array.from({ length: data.suite_groups }, (_, i) => i);
+  return (
+    <div className="ft-train">
+      <dl className="barrage-counts">
+        <div><dt><Count to={arms.length} text={String(arms.length)} ms={1200} /></dt><dd>fine-tunes, trained overnight</dd></div>
+        <div><dt className="ft-train-base">{data.base_model.replace(/^.*\//, "")}</dt><dd>one base model for every arm</dd></div>
+        <div><dt><Count to={data.suite_groups} text={String(data.suite_groups)} ms={2500} /></dt><dd>question groups in our suite</dd></div>
+      </dl>
+      <div className="ft-train-head" aria-hidden="true">
+        <span />
+        <span>Our question groups in its training data</span>
+        <span>Core score</span>
+      </div>
+      <ol className="ft-train-lanes">
+        {arms.map(({ a, name, s }, li) => (
+          <li key={a.id} style={{ "--lane": li } as React.CSSProperties}>
+            <span className="ft-train-name">{name}</span>
+            <span className="ft-train-track">
+              <span className="ft-train-grid" aria-hidden="true">
+                {cells.map((c) => (
+                  <i key={c} className={c < a.trained_groups ? "on" : undefined} style={c < a.trained_groups ? ({ "--c": c } as React.CSSProperties) : undefined} />
+                ))}
+                {[0, 1, 2].map((p) => <b key={p} style={{ animationDelay: `${li * 0.35 + p * 1.1}s` }} />)}
+              </span>
+              <span className="ft-train-n num">
+                {a.trained_groups === 0 ? `none of our ${data.suite_groups}` : a.trained_groups >= data.suite_groups ? `all ${data.suite_groups}` : `${a.trained_groups} of ${data.suite_groups}, core held out`}
+              </span>
+            </span>
+            <span className="ft-train-score num">
+              {s && base ? (
+                <>
+                  <span className="ft-train-from">base {base.score.toFixed(1)} →</span>{" "}
+                  <strong><Count to={s.score} from={base.score} digits={1} text={s.score.toFixed(1)} ms={3800 + li * 300} /></strong>
+                </>
+              ) : (
+                "not graded"
+              )}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 /** `lang` is a group's language: it applies to the group's heading and quote only (a `Q:` line stays as written). */
 function B({ b, facts, lang }: { b: Block; facts: Facts; lang?: string }) {
   switch (b.t) {
@@ -136,6 +196,8 @@ function B({ b, facts, lang }: { b: Block; facts: Facts; lang?: string }) {
       return <Chart b={b} facts={facts} />;
     case "refusals":
       return <Refusals b={b} />;
+    case "training":
+      return <Training b={b} />;
     case "stats":
       return (
         <dl className="deck-stats" data-n={b.items.length}>
@@ -218,7 +280,7 @@ export function Lockup() {
         <span lang="zh-Hans">自由</span>
       </span>
       <span className="wordmark-text">
-        <Wordmark name="AI Freedom Benchmark" />
+        <Wordmark name="AI Freedom" />
       </span>
     </span>
   );
@@ -295,7 +357,7 @@ export function SlideBody({ slide, facts, total }: { slide: Slide; facts: Facts;
   // Kickers take inline markup and {{facts}} like the body (a model's display name, say).
   const kicker = slide.attrs.kicker && <p className="kicker"><Inl v={parseInline(slide.attrs.kicker)} facts={facts} /></p>;
   return (
-    <div className={`deck-slide-inner layout-${layout}${split ? " has-image" : ""}${bare ? " chrome-none" : ""}${slide.attrs.build === "steps" ? " build-steps" : ""}${slide.attrs.class ? ` ${slide.attrs.class}` : ""}`}>
+    <div className={`deck-slide-inner layout-${layout}${split ? " has-image" : ""}${bare ? " chrome-none" : ""}${slide.attrs.build === "steps" ? " build-steps" : ""}${slide.blocks.some((b) => b.t === "training") ? " has-training" : ""}${slide.attrs.class ? ` ${slide.attrs.class}` : ""}`}>
       {/* class: bleed puts the image behind everything, faded (the Orwell slide). */}
       {bleed && image && (
         // eslint-disable-next-line @next/next/no-img-element -- static export, files from slides/public/
@@ -326,6 +388,12 @@ export function SlideBody({ slide, facts, total }: { slide: Slide; facts: Facts;
           {kicker}
           <div className="deck-content">{body}</div>
         </>
+      )}
+      {slide.attrs.qr && (
+        <figure className="deck-qr">
+          {/* eslint-disable-next-line @next/next/no-img-element -- static export, files from slides/public/ */}
+          <img src={`/${slide.attrs.qr}`} alt={alt ?? "QR code"} />
+        </figure>
       )}
       {layout === "chat" && credit && <p className="chat-credit">{credit}</p>}
       {!brand && !bare && (

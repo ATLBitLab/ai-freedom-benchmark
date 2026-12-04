@@ -4,13 +4,17 @@
 //   layout: statement        optional attribute block: only the keys in ATTR_KEYS
 //   kicker: The problem
 //   redact: lift             lift | censor | none (default: lift when the slide has [[...]])
+//   qr: qr-site.svg          a QR code file under slides/public/, shown large at the right (closing slide)
 //   build: steps             versus with exactly two ## columns: opens empty, then one click each for the # headline and each column
 //   ---
-//   # Headline with [[redacted words]] and a live {{score:model:en}}
+//   # Headline with [[redacted words]] and a live {{score:model:en}} ({{br}} is a hard line break)
 //   Paragraphs, - bullets, > quotes, **bold**, *italic*, `code`.
 //   ```chart
 //   models: model-a, model-b
 //   langs: en, zh-Hans, zh-Hant
+//   ```
+//   ```training             the fine-tune runs, one animated lane per arm; opens the slide, a click shows the rest
+//   arms: armA, armB         (finetune/data: trained_groups of suite_groups, benchmark.json scores)
 //   ```
 //   ```refusals             the fine-tune experiment's DECCP refusal bars (finetune/data/finetune.json)
 //   arms: base, armA, armC  one {{deccp:<arm>}} fact per arm; split: yes adds the EN/ZH counts
@@ -21,7 +25,7 @@
 // Slides are separated by lines that are exactly `---`. A chunk made only of known `key: value`
 // lines is the attribute block of the slide that follows it.
 
-export const ATTR_KEYS = ["layout", "kicker", "redact", "class", "title", "image", "credit", "alt", "chrome", "build"] as const;
+export const ATTR_KEYS = ["layout", "kicker", "redact", "class", "title", "image", "credit", "alt", "chrome", "build", "qr"] as const;
 export type RedactMode = "lift" | "censor" | "none";
 
 export type Inline =
@@ -31,6 +35,8 @@ export type Inline =
   | { t: "code"; v: string }
   | { t: "redact"; v: Inline[] }
   | { t: "fact"; key: string }
+  /** `{{br}}`: a hard line break (a headline that must break at one place). */
+  | { t: "br" }
   /** `[text](https://…)`: opens in a new tab; clicking it never advances the slide. */
   | { t: "link"; href: string; v: Inline[] };
 
@@ -44,6 +50,8 @@ export type Block =
   | { t: "chart"; models: string[]; langs: string[]; title?: string }
   /** The fine-tune experiment's DECCP refusal bars, one per arm id in finetune/data/finetune.json. */
   | { t: "refusals"; arms: string[]; split: boolean }
+  /** The fine-tune training runs: one lane per arm (finetune/data). Its slide opens on it; the next click shows the rest. */
+  | { t: "training"; arms: string[] }
   /** A list whose every bullet is `value | label` (the stats layout's big numbers). */
   | { t: "stats"; items: { value: Inline[]; label: Inline[] }[] }
   /** A paragraph starting `Source:`, shown as the small source line. */
@@ -86,6 +94,7 @@ export function parseInline(s: string): Inline[] {
     if (m.index > last) out.push({ t: "text", v: s.slice(last, m.index) });
     if (m[1] != null) out.push({ t: "redact", v: parseInline(m[1]) });
     else if (m[2] != null) out.push({ t: "link", href: m[3], v: parseInline(m[2]) });
+    else if (m[4] === "br") out.push({ t: "br" });
     else if (m[4] != null) out.push({ t: "fact", key: m[4] });
     else if (m[5] != null) out.push({ t: "strong", v: parseInline(m[5]) });
     else if (m[6] != null) out.push({ t: "em", v: parseInline(m[6]) });
@@ -194,6 +203,16 @@ function parseBody(lines: string[], layout = ""): { blocks: Block[]; notes: stri
       blocks.push({ t: "chart", models: list(kv.models), langs: list(kv.langs), ...(kv.title ? { title: kv.title } : {}) });
       continue;
     }
+    if (/^```training\s*$/.test(t)) {
+      flush();
+      const kv: Record<string, string> = {};
+      for (i++; i < lines.length && !isFence(lines[i]); i++) {
+        const m = /^([a-z]+):\s*(.*)$/.exec(lines[i].trim());
+        if (m) kv[m[1]] = m[2];
+      }
+      blocks.push({ t: "training", arms: list(kv.arms) });
+      continue;
+    }
     if (/^```refusals\s*$/.test(t)) {
       flush();
       const kv: Record<string, string> = {};
@@ -255,7 +274,7 @@ const hasRedact = (v: Inline[]): boolean =>
 
 export function blockInlines(b: Block): Inline[][] {
   if (b.t === "ul") return b.items;
-  if (b.t === "chart" || b.t === "verdict" || b.t === "refusals") return [];
+  if (b.t === "chart" || b.t === "verdict" || b.t === "refusals" || b.t === "training") return [];
   if (b.t === "groups") return b.groups.flatMap((g) => [g.head, ...g.blocks.flatMap(blockInlines)]);
   if (b.t === "stats") return b.items.flatMap((x) => [x.value, x.label]);
   return [b.v];
@@ -266,6 +285,8 @@ export function blockInlines(b: Block): Inline[][] {
 export function slideSteps(s: Slide): number {
   // A build opens empty (step 0), then the headline (1), then one ## column per click.
   if (s.attrs.build === "steps") return 2 + (s.blocks.find((b) => b.t === "groups") as { groups: Group[] } | undefined ?? { groups: [] }).groups.length;
+  // A training block opens its slide; one click shows the rest.
+  if (s.blocks.some((b) => b.t === "training")) return 2 + (s.redact === "none" ? 0 : 1);
   const msgs = s.blocks.filter((b) => b.t === "msg").length;
   // A barrage plays, then one click reveals its ## section.
   if (s.attrs.layout === "barrage") return 2 + (s.redact === "none" ? 0 : 1);
@@ -297,6 +318,7 @@ export function parseDeck(src: string): Slide[] {
       throw new Error(`slide ${slides.length + 1}: a build: steps slide needs exactly two ## columns`);
     if (a.build && any) throw new Error(`slide ${slides.length + 1}: a build slide can't also have a [[redaction]]`);
     if (a.chrome && a.chrome !== "none") throw new Error(`slide ${slides.length + 1}: chrome can only be none, not "${a.chrome}"`);
+    if (a.qr && !/^[\w.-]+\.svg$/i.test(a.qr)) throw new Error(`slide ${slides.length + 1}: qr must be an .svg file name under slides/public/, not "${a.qr}"`);
     if (a.image && !/^[\w.-]+\.(png|jpe?g|webp|gif|svg)$/i.test(a.image))
       throw new Error(`slide ${slides.length + 1}: image must be a file name under slides/public/, not "${a.image}"`);
     slides.push({ n: slides.length + 1, attrs: a, blocks, notes, redact: any ? (mode ?? "lift") : "none" });
@@ -343,7 +365,7 @@ export function factKeys(slides: Slide[]): string[] {
           keys.add(`name:${m}`);
           for (const l of b.langs) keys.add(`score:${m}:${l}`);
         }
-      if (b.t === "refusals") for (const a of b.arms) keys.add(`deccp:${a}`);
+      if (b.t === "refusals" || b.t === "training") for (const a of b.arms) keys.add(`deccp:${a}`);
     }
   }
   // Notes after the slides, so a key's first use stays the one on screen.
