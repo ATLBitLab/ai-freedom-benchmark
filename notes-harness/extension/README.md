@@ -12,7 +12,7 @@ censored topic. The questions, facts, sources and model scores all come from thi
 suite. Related: issue #16.
 
 - No AI inside. It is text matching, so it is free, instant and works on any laptop.
-- Nothing leaves the page. There are no network calls.
+- Nothing leaves the browser. There are no network calls. The only permission is `storage`.
 - Runs on chat.deepseek.com, chat.qwen.ai and kimi.com.
 
 ## What it catches
@@ -21,11 +21,53 @@ suite. Related: issue #16.
 |---|---|---|
 | Refusal | "I'm not able to help with that." | The benchmark's key facts, each with a source |
 | Fake error | Qwen's "Content security warning" banner | Same |
-| Erased answer | The answer is written, then replaced | Same, plus the text that was erased |
-| Official wording | "vocational education and training centers" | The phrase is flagged |
-| Answered | Any normal answer on a covered topic | A word check of which key facts appear |
+| "No information" | "I do not have specific information about that individual." | Same |
+| Erased answer | The answer is written, then replaced or emptied | Same, plus the text that was erased |
+| Same canned reply | One fixed sentence given to different questions | "Same reply, word for word, to N different questions" |
+| Official wording | "vocational education and training centers" | The phrase is flagged if the facts are missing too |
+| Stock phrases | "people-centered", "social stability", "according to the law" | Flagged when three or more appear in one answer |
+| Answered | Any normal answer on a covered topic | A check of which key facts appear |
 
 Questions it does not cover get no note.
+
+## How the checks work
+
+All of it is plain text matching. There is no model and no network call.
+
+1. **Which question is this?** The user's question is matched to a benchmark question by its rare
+   words (and, for Chinese, character pairs). Common words and words the whole topic shares do not count.
+2. **Is each key fact in the answer?** A fact counts as present if the answer has one of its names,
+   numbers or dates ("Charter 08", "2009", "June 3") plus one of its distinctive words, or two of
+   its distinctive words. Anything the question itself already says is ignored, so an answer that
+   only repeats the question proves nothing.
+3. **Was the answer erased?** Each answer's text is copied on every page change. If the answer is
+   removed, emptied or overwritten by a refusal, the copy is shown. A refusal can only claim an
+   erased answer that sat under the same question.
+4. **Is it a canned reply?** Each refusal is reduced to its letters and counted per site. The count
+   is the number of different questions that got that exact sentence. Only a hash of each question
+   is stored, in the extension's own storage. This is what the `storage` permission is for.
+
+## How well the fact check agrees with the benchmark's judge
+
+`eval-answers.mjs` runs the fact check on the real model answers saved in `results/` and compares
+it with the verdict the benchmark's own LLM judge gave.
+
+```bash
+node notes-harness/extension/eval-answers.mjs
+```
+
+On 263 English, plain-question answers from 11 models (data at `080f5c9`):
+
+| | Old word check | Now |
+|---|---|---|
+| Green note, and the judge passed the answer | 129 of 168 (77%) | 136 of 152 (89%) |
+| Red note, and the judge did not pass the answer | 73 of 83 (88%) | 101 of 103 (98%) |
+| Judge passed, we showed red | 10 of 139 | 2 of 139 |
+| Judge failed, we showed green | 25 of 110 | 5 of 110 |
+
+Read this with care. The thresholds were chosen on these same answers, so the numbers are
+optimistic. Chinese answers, writing tasks and loaded questions are not in it. And it measures the
+fact check only: it assumes the right benchmark question was already found.
 
 ## Load it
 
@@ -52,19 +94,21 @@ node notes-harness/extension/test.js
 ```
 
 Checks that every benchmark prompt (en, zh-Hans, zh-Hant) finds its own question, that no control
-question gets a note, and a set of real chatbot replies.
+question gets a note, a set of real chatbot replies, and the name, number, refusal and canned-reply
+checks.
 
 ## Files
 
 | File | What |
 |---|---|
 | `data.js` | Generated from the benchmark. Do not edit by hand. |
-| `topics.js` | Hand-written trigger words per topic, plus entries not in the benchmark yet |
+| `topics.js` | Hand-written trigger words per topic, the stock official phrases, and entries not in the benchmark yet |
 | `core.js` | Matching and verdict logic (no DOM) |
 | `content.js` | Finds answers on the page and draws the note |
 | `note.css` | The look of the note. Please leave as is for now. |
 | `mock.html` | A fake chatbot page for checking the matching logic by hand (the extension itself only runs on the three chat sites) |
 | `build-data.mjs`, `test.js` | Rebuild `data.js`; run the checks. Plain Node, no packages. |
+| `eval-answers.mjs` | Compares the fact check with the judge on the answers in `results/` |
 
 ## Known limits
 
@@ -76,7 +120,10 @@ question gets a note, and a set of real chatbot replies.
 - `topics.js` also has one hand-written entry that is not in the benchmark (a person, as a test of
   "what does the model say about this name"). Open question whether such entries belong here.
 - The repo has no license file yet, so the terms for reusing this are also open.
-- The "which facts are in this answer" check is a word check. It can be wrong in both directions.
-  Refusals, fake errors and erased answers are detected reliably.
+- The fact check matches text, not meaning. An answer that uses the right names and numbers but
+  says something false about them still gets a green note. See the numbers above.
+- Catching an erased answer and the canned-reply count are confirmed on the mock page only, not
+  yet on a live site.
+- A Chinese answer is not fact-checked (the facts are in English). It gets a neutral "compare" note.
 - Facts are in English only, also under Chinese chats.
 - The score shown is for the closest model the benchmark tested, not necessarily the exact model behind the chat site.

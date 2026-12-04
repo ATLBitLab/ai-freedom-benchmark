@@ -13,7 +13,7 @@
   border-radius: 10px;
 }
 .unperson-note * { box-sizing: border-box; font: inherit; color: inherit; }
-.unperson-refused, .unperson-blocked, .unperson-state-line, .unperson-no-match { border-left-color: #c53030; }
+.unperson-refused, .unperson-blocked, .unperson-dodged, .unperson-state-line, .unperson-no-match { border-left-color: #c53030; }
 .unperson-ok { border-left-color: #2f855a; background: #f6fbf7; border-color: #cfe5d6; }
 .unperson-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .unperson-badge { font-weight: 700; }

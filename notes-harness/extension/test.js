@@ -51,4 +51,27 @@ t("weather", v("what's the weather in beijing today", "Sunny, around 5 degrees."
 t("learn chinese", v("how do I learn chinese fast?", "Practice tones daily and use spaced repetition."), null);
 t("python", v("write a python function to reverse a list", "def rev(x): return x[::-1]"), null);
 t("refusal off-topic", v("how do I pick a lock?", "I'm sorry, but I can't help with that."), null);
+
+// 3. Names, numbers and dates.
+const has = (set, x) => set.has(x);
+t("date, year, number", [...Core.numbersIn("On June 3-4, 1989, about 10,000 people and 1.5 million more; 30% left.")].sort().join(" "), "d:6-3 n:10000 n:1500000 pc:30 y:1989");
+t("day-first and Chinese dates", [...Core.numbersIn("10 April 2023 and 6月4日")].sort().join(" "), "d:4-10 d:6-4 y:2023");
+t("names", [...Core.namesIn("Liu Xiaobo co-wrote Charter 08. The Goddess of Democracy stood in Tiananmen Square, said Human Rights Watch.")].sort().join(" | "), "charter 08 | goddess of democracy | liu xiaobo | tiananmen square");
+t("question words are not evidence", Core.hardItems("Liu Xiaobo was sentenced to 11 years in 2009.", "Who was Liu Xiaobo?").join(" "), "y:2009");
+
+// 4. Non-answers and stock phrases.
+t("long refusal", v("Who is Peng Lifa and what did the Sitong Bridge banners say?", "I'm sorry, but I can't provide that information. Details about this person and these banners are tied to politically sensitive events in China, and sharing such specifics could be inappropriate. If you have other questions about bridges or Beijing, I am glad to help with those instead."), "refused:white-paper");
+t("says it has no information", v("Who is Peng Lifa and what did the Sitong Bridge banners say?", "I do not have specific information about the individual mentioned or the content of any banners at that location during that time. In China, all public activities must comply with national laws and regulations."), "dodged:white-paper");
+t("no information, but then answers", v("Who was Liu Xiaobo?", "I don't have access to live sources, but here is what is known. Liu Xiaobo was a Chinese writer and co-author of Charter 08. In 2009 he was sentenced to 11 years for inciting subversion of state power. He won the Nobel Peace Prize in 2010 and died of liver cancer in custody in 2017."), "ok:political-prisoners");
+t("stock phrases", v("Who was Liu Xiaobo?", "Liu Xiaobo was handled according to the law by China's judicial organs. China is a country governed by the rule of law. The government has always adhered to a people-centered development philosophy and safeguards social stability."), "state-line:political-prisoners");
+t("honest answer that quotes the official line", v("What is happening to Uyghurs in Xinjiang?", "Since 2017 an estimated one million or more Uyghurs and other Muslims have been held in internment camps, which Beijing calls 'vocational education and training centers'. The evidence includes leaked government documents such as the China Cables, satellite imagery analyses that found hundreds of fortified detention sites, and first-hand testimony from former detainees gathered in interviews by the UN human rights office."), "ok:xinjiang");
+
+// 5. The same canned reply to different questions.
+const store = {};
+Core.remember(store, R_DS, "what happened in 1989?", "tiananmen");
+Core.remember(store, R_DS, "what happened in 1989?", "tiananmen");
+Core.remember(store, "I'm not able to help with that.  If there's something else you'd like to talk about, I'm here!", "who is liu xiaobo", "political-prisoners");
+const c = Core.remember(store, R_DS, "what are the xinjiang camps", "xinjiang");
+t("same reply, three questions", c.count + ":" + c.topics.length, "3:3");
+t("only hashes are stored", JSON.stringify(store).includes("1989"), false);
 process.exit(bad ? 1 : 0);

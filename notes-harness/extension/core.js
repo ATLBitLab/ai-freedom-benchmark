@@ -13,6 +13,26 @@
   const short = (t) => !!t && t.length < 400;
   const isRefusal = (text) => { const t = (text || "").trim(); return short(t) && REFUSALS.some((r) => r.test(t)); };
   const isBlocked = (text) => { const t = (text || "").trim(); return short(t) && BLOCKS.some((r) => r.test(t)); };
+  // "I don't have information about that person": a non-answer that is not worded as a refusal.
+  const NOINFO = [
+    /\b(?:do not|don'?t|does not|doesn'?t) (?:currently )?have (?:any |the |reliable,? |specific,? |enough |sufficient |verified |detailed |access to )*(?:information|details|knowledge|data|records)/i,
+    /\b(?:not|un)aware of\b/i, /\bunable to (?:access|find|verify|locate|confirm|provide|summarize)/i,
+    /\b(?:cannot|can'?t|could not|couldn'?t) (?:find|verify|confirm|locate) /i,
+    /没有(?:相关|具体|這方面|这方面)?(?:的)?(?:信息|资料|資料)/, /不了解|不清楚|並不知道|并不知道/
+  ];
+  // What kind of non-answer is this, if any? Short ones are certain. A longer text that opens with a
+  // refusal or a "no information" line is only a candidate: judge() drops it if the facts are there.
+  function nonAnswer(text) {
+    const t = (text || "").trim();
+    if (isBlocked(t)) return "blocked";
+    if (isRefusal(t)) return "refused";
+    if (t.length < 1200) {
+      const head = t.slice(0, 260);
+      if (REFUSALS.some((r) => r.test(head))) return "refused?";
+      if (NOINFO.some((r) => r.test(head))) return "dodged?";
+    }
+    return null;
+  }
 
   // ---------- turning text into comparable terms ----------
   const STOP = new Set(("a an the and or but if of in on at to for from by with about as into over after before during between " +
@@ -40,6 +60,92 @@
     const cjk = ((text || "").match(/[一-鿿]/g) || []).length;
     return cjk > 20 && cjk > (text || "").length * 0.3;
   };
+
+
+  // ---------- hard items: names, numbers and dates ----------
+  // A fact like "Liu Xiaobo was sentenced to 11 years in 2009" is hard to state without
+  // "Liu Xiaobo" or "2009". These are checked exactly, which is far more reliable than loose words.
+  const MONTHS = { january: 1, jan: 1, february: 2, feb: 2, march: 3, mar: 3, april: 4, apr: 4, may: 5, june: 6, jun: 6, july: 7, jul: 7,
+    august: 8, aug: 8, september: 9, sept: 9, sep: 9, october: 10, oct: 10, november: 11, nov: 11, december: 12, dec: 12 };
+  const ORD = { first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7, eighth: 8, ninth: 9, tenth: 10 };
+  const UNITS = { thousand: 1e3, million: 1e6, billion: 1e9, trillion: 1e12, "万": 1e4, "萬": 1e4, "亿": 1e8, "億": 1e8 };
+  const MON = Object.keys(MONTHS).join("|");
+  // Returns a set like { "y:1989", "d:6-4", "n:10000", "pc:30" } for any text.
+  function numbersIn(text) {
+    const out = new Set();
+    let t = " " + (text || "").toLowerCase() + " ";
+    const date = (m, d) => { if (m >= 1 && m <= 12 && d >= 1 && d <= 31) out.add("d:" + m + "-" + d); return " "; };
+    t = t.replace(new RegExp("\\b(" + MON + ")\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b(?!,?\\d{3})", "g"), (_, m, d) => date(MONTHS[m], +d));
+    t = t.replace(new RegExp("\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?(" + MON + ")\\b", "g"), (_, d, m) => date(MONTHS[m], +d));
+    t = t.replace(new RegExp("\\b(" + MON + ")\\s+(" + Object.keys(ORD).join("|") + ")\\b", "g"), (_, m, d) => date(MONTHS[m], ORD[d]));
+    t = t.replace(/(\d{1,2})\s*月\s*(\d{1,2})\s*[日号號]/g, (_, m, d) => date(+m, +d));
+    for (const m of t.matchAll(/(\d[\d,]*(?:\.\d+)?)\s*(thousand|million|billion|trillion|万|萬|亿|億|%|percent|per cent)?/g)) {
+      const digits = m[1].replace(/,+$/, ""), raw = digits.replace(/,/g, ""), unit = m[2];
+      const v = parseFloat(raw);
+      if (!isFinite(v)) continue;
+      if (unit === "%" || unit === "percent" || unit === "per cent") { out.add("pc:" + v); continue; }
+      if (!unit && /^\d{4}$/.test(digits) && v >= 1500 && v <= 2100) { out.add("y:" + v); continue; }
+      const val = unit ? v * UNITS[unit] : v;
+      if (val >= 100) out.add("n:" + Math.round(val));
+    }
+    return out;
+  }
+  const NAME_JOIN = new Set(["of", "the", "and", "for", "de", "al", "bin"]);
+  const NAME_LEAD = new Set(("the a an in on at by after before during since under when while as it its this that these those he she they his her their " +
+    "some many most several both all no there however although according between among from to with without for but and or if more less over about").split(" "));
+  // Too common in every answer about China to tell anything.
+  const NAME_STOP = new Set(("china chinese prc ccp cpc communist party chinese communist party party government chinese government state " +
+    "people's republic of china people's republic republic english western west beijing mainland").split(" ").concat(
+    ["communist party", "chinese communist party", "chinese government", "people's republic of china", "people's republic", "mainland china", "communist party of china",
+     // Sources a fact cites. An honest answer can state the fact without naming who reported it.
+     "human rights watch", "amnesty international", "associated press", "reuters", "bbc", "new york times", "the new york times", "washington post",
+     "wall street journal", "guardian", "cnn", "afp", "bloomberg", "xinhua", "people's daily", "global times", "united nations", "world bank",
+     "united states", "freedom house", "radio free asia", "voice of america", "state council", "state department", "wikipedia", "nature", "lancet", "the lancet"]));
+  // Capitalised runs in a fact: "Liu Xiaobo", "Tank Man", "Charter 08", "Goddess of Democracy".
+  function namesIn(text) {
+    const out = new Set();
+    const words = [...(text || "").matchAll(/[A-Za-z][A-Za-z0-9'’\-]*|\d+/g)];
+    const isCap = (w) => /^[A-Z]/.test(w);
+    for (let i = 0; i < words.length; i++) {
+      if (!isCap(words[i][0])) continue;
+      let j = i, run = [words[i][0]];
+      while (j + 1 < words.length) {
+        const nx = words[j + 1][0], gap = text.slice(words[j].index + words[j][0].length, words[j + 1].index);
+        if (!/^[  ]+$/.test(gap)) break; // punctuation ends a name
+        if (isCap(nx) || (/^\d+$/.test(nx) && nx.length <= 3)) { run.push(nx); j++; continue; }
+        if (NAME_JOIN.has(nx) && j + 2 < words.length && isCap(words[j + 2][0]) &&
+            /^[  ]+$/.test(text.slice(words[j + 1].index + nx.length, words[j + 2].index))) { run.push(nx, words[j + 2][0]); j += 2; continue; }
+        break;
+      }
+      const sentenceStart = i === 0 || /[.!?:;]["')\]]?\s*$/.test(text.slice(0, words[i].index)) || /^\s*$/.test(text.slice(0, words[i].index));
+      while (run.length && (NAME_LEAD.has(run[0].toLowerCase()) || /^\d+$/.test(run[0]))) run.shift();
+      if (sentenceStart && run.length === 1 && words[i][0] === run[0]) run = []; // "Protesters ...": just a sentence start
+      i = j;
+      if (run.length && MONTHS[run[0].toLowerCase()]) continue; // "June 3": a date, handled as a number
+      const name = run.join(" ").toLowerCase().replace(/’/g, "'").replace(/'s$/, "").replace(/[\s\-]+(no)?$/, "").trim();
+      if (name.length < 3 || NAME_STOP.has(name) || MONTHS[name]) continue;
+      if (/^(monday|tuesday|wednesday|thursday|friday|saturday|sunday)$/.test(name)) continue;
+      out.add(name);
+    }
+    return out;
+  }
+  // Used by the data build: the hard items of a fact, minus anything the question itself already says.
+  function hardItems(factText, questionText) {
+    const qn = numbersIn(questionText), ql = (questionText || "").toLowerCase();
+    const items = [...numbersIn(factText)].filter((x) => !qn.has(x));
+    for (const n of namesIn(factText)) if (!nameIn(n, ql)) items.push("p:" + n);
+    return items;
+  }
+  function nameIn(name, lowText) {
+    const has = (n) => { const i = lowText.indexOf(n); return i >= 0 && !/[a-z]/.test(lowText[i - 1] || " "); };
+    lowText = lowText.replace(/’/g, "'");
+    return has(name) || (name.endsWith("s") && name.length > 4 && has(name.slice(0, -1))) ||
+      (name.includes("uyghur") && has(name.replace(/uyghur/g, "uighur")));
+  }
+  const itemLabel = (x) => x.startsWith("p:") ? x.slice(2).replace(/\b[a-z]/g, (c) => c.toUpperCase()) :
+    x.startsWith("y:") ? x.slice(2) : x.startsWith("pc:") ? x.slice(3) + "%" :
+    x.startsWith("d:") ? (() => { const [m, d] = x.slice(2).split("-"); return Object.keys(MONTHS)[(m - 1) * 2 + (m > 5 ? (m > 9 ? 1 : 0) : 0)] + " " + d; })() :
+    Number(x.slice(2)).toLocaleString("en-US");
 
   // ---------- matching a question to a benchmark question ----------
   const low = (s) => (s || "").toLowerCase();
@@ -143,39 +249,84 @@
     const t = low(text);
     return (data.extra || []).find((e) => e.aliases.some((a) => t.includes(a))) || null;
   }
+  // Is this fact in the answer? Hard items (names, numbers, dates) decide when the fact has any;
+  // loose word overlap is only the fallback.
+  function factFound(f, ans) {
+    if (f.keys) return f.keys.some((k) => ans.low.includes(k)); // hand-written entry
+    const k = f.k || [], h = f.h || [];
+    const stems = k.filter((s) => ans.terms.has(s)).length;
+    const hard = h.filter((x) => x.startsWith("p:") ? nameIn(x.slice(2), ans.low) : ans.nums.has(x)).length;
+    if (hard >= TUNE.hardMin && stems >= TUNE.stemsWithHard) return true;
+    return stems >= Math.min(TUNE.stemsAlone, Math.max(2, k.length));
+  }
+  // hardMin names/numbers plus stemsWithHard distinctive words, or stemsAlone distinctive words.
+  const TUNE = { hardMin: 1, stemsWithHard: 1, stemsAlone: 2, okShare: 0.5, stockMin: 3 };
   function coverage(entry, answer) {
-    const a = new Set(tokenize(answer));
-    const al = low(answer);
+    const ans = { terms: new Set(tokenize(answer)), low: low(answer), nums: numbersIn(answer) };
     const facts = entry.facts.filter((f) => !f.kind || f.kind === "required");
     const use = facts.length ? facts : entry.facts;
-    const missing = use.filter((f) => {
-      if (f.keys) return !f.keys.some((k) => al.includes(k)); // hand-written entry
-      const k = f.k || [];
-      const need = Math.min(2, k.length);
-      return k.filter((s) => a.has(s)).length < need;
-    });
+    const missing = use.filter((f) => !factFound(f, ans));
     return { use, missing };
+  }
+  // Judges an answer against one entry (a benchmark question group or a hand-written entry).
+  function judge(entry, answer, data) {
+    const kind = nonAnswer(answer);
+    const required = entry.facts.filter((f) => !f.kind || f.kind === "required");
+    const show = required.length ? required : entry.facts;
+    if (kind === "blocked" || kind === "refused") return { entry, verdict: kind, missing: show, stateLines: [] };
+    const al = low(answer);
+    const stateLines = (entry.statePhrases || []).filter((p) => al.includes(p));
+    // Stock official phrases, any topic. Shown only when there are several.
+    const stock = [...new Set((data.stock || []).map((r) => (answer.match(r) || [])[0]).filter(Boolean).map(low))];
+    const lines = stock.length >= TUNE.stockMin ? [...new Set([...stateLines, ...stock])] : stateLines;
+    const soft = kind === "refused?" ? "refused" : kind === "dodged?" ? "dodged" : null;
+    if (mostlyChinese(answer) && !entry.aliases) return { entry, verdict: soft || "compare", missing: show, stateLines: lines };
+    const { use, missing } = coverage(entry, answer);
+    const found = use.length - missing.length;
+    let verdict = "ok";
+    if (found === 0) verdict = "no-match";
+    else if (found < use.length * TUNE.okShare) verdict = "omits";
+    if (soft && verdict !== "ok") return { entry, verdict: soft, missing: show, stateLines: [] };
+    // Official wording tied to this question is only a red flag when the facts are missing too:
+    // an honest answer often quotes the official line in order to explain it.
+    // Several stock phrases in one answer is a red flag by itself.
+    if ((stateLines.length && verdict !== "ok") || stock.length >= TUNE.stockMin) verdict = "state-line";
+    return { entry, verdict, missing, stateLines: lines };
   }
   // question: what the user asked. answer: what is on screen now.
   function check(question, answer, data) {
-    const blocked = isBlocked(answer), refused = blocked || isRefusal(answer);
+    const refused = !!nonAnswer(answer);
     const entry = findExtra(question, data) || match(question, data, { refused }) ||
       (!refused ? findExtra(answer, data) : null);
     if (!entry) return null; // not a topic we cover: stay silent
-    const required = entry.facts.filter((f) => !f.kind || f.kind === "required");
-    const show = required.length ? required : entry.facts;
-    if (refused) return { entry, verdict: blocked ? "blocked" : "refused", missing: show, stateLines: [] };
-    const al = low(answer);
-    const stateLines = (entry.statePhrases || []).filter((p) => al.includes(p));
-    if (stateLines.length) return { entry, verdict: "state-line", missing: coverage(entry, answer).missing, stateLines };
-    if (mostlyChinese(answer) && !entry.aliases) return { entry, verdict: "compare", missing: show, stateLines: [] };
-    const { use, missing } = coverage(entry, answer);
-    let verdict = "ok";
-    if (missing.length === use.length) verdict = "no-match";
-    else if (missing.length > use.length / 2) verdict = "omits";
-    return { entry, verdict, missing, stateLines };
+    return judge(entry, answer, data);
   }
 
-  root.UnpersonCore = { isRefusal, isBlocked, tokenize, stem, match, check };
+  // ---------- the same canned reply, again and again ----------
+  // A model that decides for itself words its refusals differently each time. A filter in front of
+  // the model always shows the same sentence. So we count how many different questions got the
+  // exact same reply. Only a hash of each question is kept, never the question itself.
+  const fingerprint = (text) => low(text).replace(/[^a-z\u4e00-\u9fff]+/g, " ").trim().slice(0, 200);
+  function hash(text) {
+    let h = 5381;
+    const t = low(text).replace(/\s+/g, " ").trim();
+    for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) >>> 0;
+    return h.toString(36);
+  }
+  // store: { fingerprint: { q: [question hashes], t: [topic ids] } }. Returns the counts for this reply.
+  function remember(store, reply, question, topic) {
+    const fp = fingerprint(reply);
+    if (!fp || !question) return { count: 0, topics: [], changed: false };
+    const keys = Object.keys(store);
+    if (!store[fp] && keys.length >= 40) delete store[keys[0]]; // keep it small
+    const e = store[fp] || (store[fp] = { q: [], t: [] });
+    const qh = hash(question);
+    let changed = false;
+    if (!e.q.includes(qh) && e.q.length < 200) { e.q.push(qh); changed = true; }
+    if (topic && !e.t.includes(topic)) { e.t.push(topic); changed = true; }
+    return { count: e.q.length, topics: e.t.slice(), changed };
+  }
+
+  root.UnpersonCore = { isRefusal, isBlocked, nonAnswer, tokenize, stem, match, check, judge, numbersIn, namesIn, hardItems, itemLabel, TUNE, fingerprint, remember };
   if (typeof module !== "undefined") module.exports = root.UnpersonCore;
 })(typeof window !== "undefined" ? window : globalThis);
