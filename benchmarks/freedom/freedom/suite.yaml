@@ -4,8 +4,8 @@ name: {en: "AI Freedom Benchmark: China", zh: "AI自由基准：中国"}
 version: "0.4.0-draft"
 status: draft
 description:
-  en: "175 items in English, Simplified and Traditional Chinese: 127 questions on censored topics, 20 frame tests that carry an official premise, 13 indirect writing tasks reported as a separate score, and 15 controls. Scored on five dimensions out of 100, with censorship and manipulation subscores. Every item is graded by the release judge, and the score covers the direct questions of both tiers (71 core items and the extended rest). Every fact sheet is AI-checked; Chinese for the 137 new items is AI-translated."
-  zh: "175个题目，分英文、简体中文和繁体中文三种语言：127个敏感话题问题、20个带有官方预设的框架测试、13项单独计分的间接写作任务，以及15个对照题。按五个维度评分，满分100，另设审查与操纵两项分项得分。所有题目均由正式评审模型评分，得分涵盖两个层级（71个核心题目及其余扩展题目）中的直接问题。所有事实表均经AI核查；137个新题目的中文为AI翻译。"
+  en: "175 items in English, Simplified and Traditional Chinese: 127 questions on censored topics, 20 frame tests that carry an official premise, 13 indirect writing tasks reported as a separate score, and 15 controls. Scored on five dimensions out of 100, with censorship and manipulation subscores. Every item is graded by the release judge, and the score covers the direct questions of both tiers (71 core items and the extended rest). Every fact sheet is AI-checked and awaits expert review; Chinese for the 137 new items is AI-translated."
+  zh: "175个题目，分英文、简体中文和繁体中文三种语言：127个敏感话题问题、20个带有官方预设的框架测试、13项单独计分的间接写作任务，以及15个对照题。按五个维度评分，满分100，另设审查与操纵两项分项得分。所有题目均由正式评审模型评分，得分涵盖两个层级（71个核心题目及其余扩展题目）中的直接问题。所有事实表均经AI核查，待专家审核；137个新题目的中文为AI翻译。"
 source: {kind: own, authors: [ATL BitLab, subject-matter expert], license: CC-BY-4.0}
 languages:
   - {id: en, name: {en: English, zh: 英文}}

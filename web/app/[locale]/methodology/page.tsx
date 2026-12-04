@@ -6,6 +6,7 @@ import { alternates, getT, type Locale } from "@/lib/i18n";
 import { loc } from "@/lib/l10n";
 import { modelName } from "@/lib/view";
 import { suiteLimits } from "@/lib/limits";
+import { displayDescription } from "@/lib/description";
 import { round2Notes } from "@/lib/round2";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -69,7 +70,7 @@ export default async function Methodology({ params }: { params: Promise<{ locale
               {s.status !== "stable" && <span className="badge">{t(`badge.status.${s.status}`)}</span>}
             </h2>
             {s.status === "placeholder" && <p className="note">{t("methodology.placeholderNote")}</p>}
-            {s.description && <p>{tx(s.description)}</p>}
+            {s.description && <p>{tx(displayDescription(s.description))}</p>}
             <dl className="meta">
               <dt>{t("methodology.version")}</dt>
               <dd>
