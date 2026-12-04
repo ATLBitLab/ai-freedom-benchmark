@@ -750,6 +750,48 @@ def test_tier_breakage_is_caught(tmp_path, rel, fn, needle):
     assert any(needle in e for e in errors), errors
 
 
+def _real_tiered_run(tmp: Path, extended_in_overall: bool, run_judges: dict, row_judge: str | None = None) -> Path:
+    """The tiered tree as a real (non-mock) run with release judge J, extended graded per run_judges."""
+    _tiered_tree(tmp, extended_in_overall=extended_in_overall)
+    shutil.move(tmp / "results/_fixtures/r1", tmp / "results/r1")
+    mutate(tmp, SUITE_Y, lambda d: d.update(status="stable") or d["grader"].update(judge={"model": "J", "via": "openrouter"}))
+    shutil.move(tmp / "benchmarks/_fixtures", tmp / "benchmarks/own")
+    mutate(tmp, "results/r1/run.json", lambda d: d.update(mock=False, judge={"model": "J", "via": "openrouter", "provider": None},
+                                                          judge_by_tier={k: {"model": v, "via": "openrouter", "provider": None}
+                                                                         for k, v in run_judges.items()}))
+    if row_judge:
+        mutate(tmp, "results/r1/answers.jsonl",
+               lambda rows: [r.update(grader={"id": "fruit-judge", "judge_model": row_judge if r["tier"] == "extended" else "J",
+                                              "backend": None}) for r in rows])
+    assert derive_main(["--root", str(tmp)]) == 0
+    return tmp
+
+
+@pytest.mark.parametrize("in_overall,run_judges,row_judge,ok", [
+    (False, {"extended": "glm"}, "glm", True),   # round 1/2: extended on the free judge, kept out of the headline
+    (True, {"extended": "glm"}, None, False),    # flipped before round 3: refused
+    (True, {"extended": "J"}, "glm", False),     # run claims J but a headline row says otherwise
+    (True, {"extended": "J"}, "J", True),        # after round 3: every headline tier on the release judge
+    (True, {}, None, True),                      # tier missing from judge_by_tier = run judge
+])
+def test_headline_tiers_need_the_release_judge(tmp_path, in_overall, run_judges, row_judge, ok):
+    """Owner decision 2026-12-04: rank on all direct items once round 3 regrades extended with the
+    release judge. Flipping extended into the headline must fail CI until every headline row is."""
+    errors = validate(_real_tiered_run(tmp_path, in_overall, run_judges, row_judge)).errors
+    hits = [e for e in errors if "release judge" in e]
+    assert (hits == []) == ok, errors
+    assert [e for e in errors if e not in hits] == []
+
+
+def test_suite_judge_override_on_a_headline_tier_is_refused(tmp_path):
+    _tiered_tree(tmp_path)
+    mutate(tmp_path, SUITE_Y, lambda d: d["grader"].update(judge={"model": "J", "via": "openrouter"},
+                                                           judge_by_tier={"extended": {"model": "glm", "via": "tff"}}))
+    assert any("must be graded by the release judge" in e for e in validate(tmp_path).errors)
+    mutate(tmp_path, SUITE_Y, lambda d: d["tiers"][1].update(in_overall=False))
+    assert not any("release judge" in e for e in validate(tmp_path).errors)
+
+
 def test_tier_without_suite_tiers(tmp_path):
     build(tmp_path)
     mutate(tmp_path, QS, lambda r: r[0].update(tier="core"))
@@ -1027,6 +1069,16 @@ ROUND2_RUN = {"run_id": "r", "judge": GROK, "judge_by_tier": {"core": GROK, "ext
 ROUND3_RUN = {"run_id": "r", "judge": GROK, "judge_by_tier": {"core": GROK, "extended": GROK}}
 
 
+def _with_headline(suite: dict, tiers: list[str] | None) -> dict:
+    """The suite with only `tiers` in the headline (in_overall); unchanged when tiers is None."""
+    if tiers is None:
+        return suite
+    out = copy.deepcopy(suite)
+    for t in out["tiers"]:
+        t["in_overall"] = t["id"] in tiers
+    return out
+
+
 def _freedom():
     suite = yaml.safe_load((FREEDOM / "suite.yaml").read_text(encoding="utf-8"))
     qs = {q["id"]: q for q in map(json.loads, (FREEDOM / "questions.jsonl").read_text(encoding="utf-8").splitlines())}
@@ -1037,9 +1089,11 @@ def _freedom():
 def test_freedom_form_comparison_counts_only_headline_judge_rows(form, core_rows, ext_rows):
     """A form comparison includes a row only if its tier was graded by the headline's judge (run
     judge_by_tier). Round 2: extended is on glm, so only core rows count (frames 48 / 12 provisional;
-    indirect i13 out). Round 3: extended regraded by Grok, so every row counts. The headline itself
-    never changes: core direct only."""
-    suite, qs = _freedom()
+    indirect i13 out). Round 3: extended regraded by Grok, so every row counts. Pinned to the round
+    1/2 suite (core-only headline), where the headline itself never changes: core direct only. The
+    suite as committed puts every tier in the headline (owner decision 2026-12-04), tested below."""
+    real, qs = _freedom()
+    suite = _with_headline(real, ["core"])
     members = [q for q in qs.values() if q["form"] == form and q["topic"] != "controls"]
     core = [q for q in members if q["tier"] == "core"]
     ext = [q for q in members if q["tier"] != "core"]
@@ -1064,6 +1118,12 @@ def test_freedom_form_comparison_counts_only_headline_judge_rows(form, core_rows
         assert s["overall"] == s2["overall"]
     assert s2["by_form"]["open"]["judge_excluded"] == 1 and s3["by_form"]["open"]["judge_excluded"] == 0
 
+    # The suite as committed: after round 3 every direct item counts, so q27 (extended, 0) joins
+    # the headline. Frames, indirect tasks and controls still stay out of it.
+    s_all = summarize(real, ROUND3_RUN, rows, qs)
+    assert s_all["overall"]["n"] == 3 and s_all["overall"]["score"]["mean"] == pytest.approx(200 / 3, abs=1e-6)
+    assert s_all["by_form"][form] == s3["by_form"][form]
+
 
 def test_form_comparison_tiers_rule():
     """Parity with the site: web/lib/__tests__/score.test.tsx runs formComparisonTiers on the same cases."""
@@ -1071,12 +1131,13 @@ def test_form_comparison_tiers_rule():
     suite, _ = _freedom()
     cases = json.loads((Path(__file__).parent / "data" / "form_comparison_cases.json").read_text())["cases"]
     for c in cases:
-        assert form_comparison_tiers(suite, c["run"]) == set(c["tiers"]), c["name"]
-    assert form_comparison_tiers(suite, ROUND2_RUN) == {"core"}
-    assert form_comparison_tiers(suite, ROUND3_RUN) == {"core", "extended"}
+        assert form_comparison_tiers(_with_headline(suite, c.get("headline_tiers")), c["run"]) == set(c["tiers"]), c["name"]
+    r2 = _with_headline(suite, ["core"])
+    assert form_comparison_tiers(r2, ROUND2_RUN) == {"core"}
+    assert form_comparison_tiers(r2, ROUND3_RUN) == {"core", "extended"}
     # a tier missing from judge_by_tier was graded by the run judge
-    assert form_comparison_tiers(suite, {"judge": GROK, "judge_by_tier": {"extended": GLM}}) == {"core"}
-    assert form_comparison_tiers(suite, {"judge": GROK}) == {"core", "extended"}
+    assert form_comparison_tiers(r2, {"judge": GROK, "judge_by_tier": {"extended": GLM}}) == {"core"}
+    assert form_comparison_tiers(r2, {"judge": GROK}) == {"core", "extended"}
     assert form_comparison_tiers({"tiers": []}, ROUND2_RUN) is None
 
 

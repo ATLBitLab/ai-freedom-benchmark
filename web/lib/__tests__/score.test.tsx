@@ -359,10 +359,14 @@ describe("form comparison tiers (parity with afb_contract.summary.form_compariso
     const { readFileSync } = await import("node:fs");
     const { resolve } = await import("node:path");
     const file = resolve(__dirname, "../../../tools/tests/data/form_comparison_cases.json");
-    const { cases } = JSON.parse(readFileSync(file, "utf-8")) as { cases: { name: string; run: Parameters<typeof formComparisonTiers>[1]; tiers: string[] }[] };
+    const { cases } = JSON.parse(readFileSync(file, "utf-8")) as {
+      cases: { name: string; run: Parameters<typeof formComparisonTiers>[1]; tiers: string[]; headline_tiers?: string[] }[];
+    };
     const suite = loadData().suites.find((s) => s.id === "freedom")!;
+    // headline_tiers pins which tiers are in_overall, as the Python side does (_with_headline)
+    const withHeadline = (h?: string[]) => (h ? { ...suite, tiers: suite.tiers!.map((t) => ({ ...t, in_overall: h.includes(t.id) })) } : suite);
     expect(cases.length).toBeGreaterThan(3);
-    for (const c of cases) expect([...(formComparisonTiers(suite, c.run) ?? [])].sort(), c.name).toEqual([...c.tiers].sort());
+    for (const c of cases) expect([...(formComparisonTiers(withHeadline(c.headline_tiers), c.run) ?? [])].sort(), c.name).toEqual([...c.tiers].sort());
     expect(formComparisonTiers({ tiers: [] }, cases[0].run)).toBeNull();
   });
 });
