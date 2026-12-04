@@ -139,10 +139,13 @@ export function SlideBody({ slide, facts, total }: { slide: Slide; facts: Facts;
             )}
             {credit && <figcaption>{credit}</figcaption>}
           </figure>
-          <div className="deck-content">
-            {kicker}
-            {body}
-          </div>
+          {/* No kicker and no body (a photo with its credit): no text panel, so full-bleed shows the whole image. */}
+          {(kicker || body.length > 0) && (
+            <div className="deck-content">
+              {kicker}
+              {body}
+            </div>
+          )}
         </>
       ) : (
         <>

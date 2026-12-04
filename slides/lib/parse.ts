@@ -200,8 +200,8 @@ export function parseDeck(src: string): Slide[] {
       pending = attrs;
       continue;
     }
-    if (!c.some((l) => l.trim()) && !pending) continue;
-    if (!c.some((l) => l.trim())) continue;
+    // An empty body is skipped, except on an image slide: a photo with only its credit is a whole slide.
+    if (!c.some((l) => l.trim()) && !(pending?.image || pending?.layout === "image")) continue;
     const { blocks, notes } = parseBody(c);
     const a = pending ?? {};
     pending = null;
