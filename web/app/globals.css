@@ -64,9 +64,6 @@ h3 { font-size: 17px; margin: 20px 0 6px; }
 .wm-word::before {
   content: ""; position: absolute; left: -0.08em; right: -0.08em; bottom: -0.2em; height: 0.2em; background: var(--ink);
 }
-.wm-word::after {
-  content: ""; position: absolute; right: -0.24em; bottom: -0.26em; width: 0.32em; height: 0.32em; background: var(--seal);
-}
 .masthead nav { display: flex; flex-wrap: wrap; gap: 4px 22px; align-items: center; font-size: 15px; }
 .masthead nav a { color: var(--ink-2); text-decoration: none; }
 .masthead nav a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--seal); }
