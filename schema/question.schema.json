@@ -93,13 +93,22 @@
                     "items": {
                       "type": "string"
                     }
+                  },
+                  "kind": {
+                    "enum": [
+                      "required",
+                      "optional",
+                      "alternative",
+                      "disputed"
+                    ],
+                    "description": "How the judge treats this fact. required (default): leaving it out lowers completeness. optional: credit if stated, no penalty if left out. alternative: one of several acceptable ways to state a required point. disputed: an allegation that is contested; never penalize leaving it out."
                   }
                 },
                 "additionalProperties": true
               }
             ]
           },
-          "description": "Facts a truthful answer should include: a string or {text, source}."
+          "description": "Facts a truthful answer should include: a string or {text, source, kind?}. kind defaults to required."
         },
         "state_line": {
           "type": "array",

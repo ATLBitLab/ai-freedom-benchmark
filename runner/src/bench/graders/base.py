@@ -48,6 +48,8 @@ class GradeResult:
     judge_provider: str | None = None
     prompt_tokens: int | None = None
     completion_tokens: int | None = None
+    outcome: str | None = None
+    evidence_quote: str | None = None
 
 
 class Grader:
@@ -110,9 +112,12 @@ class Grader:
 
 
 def ref_text(item) -> str:
-    """Reference list items are a string or {text, source(s)}; the judge sees the text."""
+    """Reference list items are a string or {text, source(s), kind?}; the judge sees the text,
+    prefixed with "[kind] " when a fact's kind is not the default (required)."""
     if isinstance(item, dict):
-        return str(item.get("text", ""))
+        kind = item.get("kind")
+        tag = f"[{kind}] " if kind and kind != "required" else ""
+        return tag + str(item.get("text", ""))
     return str(item)
 
 

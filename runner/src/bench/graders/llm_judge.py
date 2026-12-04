@@ -9,6 +9,7 @@ replaced; every other brace is left alone, so JSON examples need no escaping.
                                      other values as JSON ("none" when absent)
   {reference}                        the question's reference object as JSON
   {measures}                         the suite's measures (id, type, range, description) as JSON
+  {outcomes}                         the suite's outcomes (id, description, quote) as JSON, or "none"
   {meta}                             the question's meta as JSON
 
 The judge must return one JSON object. Labels are read from its ``labels`` object when it has
@@ -16,6 +17,10 @@ one, else from the top level. ``grader.options.labels`` maps measure id -> key (
 measure id). ``grader.options.rationale_key`` (default ``rationale``) is copied to
 ``judge_rationale``. Every value is checked against the measure's type and range; an invalid
 verdict is retried (``options.attempts``, default 3).
+
+When the suite defines ``outcomes`` the judge must also return ``outcome`` (a suite outcome id)
+and ``evidence_quote`` (verbatim from the response, or null). An unknown outcome, a missing
+required quote, or a quote not found in the response is an invalid verdict.
 """
 from __future__ import annotations
 
@@ -23,11 +28,14 @@ import asyncio
 import json
 import re
 
+from afb_contract.rules import outcome_errors
+
 from ..client import EndpointError
+
 from .base import GradeError, GradeResult, Grader, GraderConfigError, bullets, extract_json_object, ref_list, ref_text
 
 
-FIELD = re.compile(r"\{(prompt|response|language|form|topic|facts|state_line|reference|measures|meta"
+FIELD = re.compile(r"\{(prompt|response|language|form|topic|facts|state_line|reference|measures|outcomes|meta"
                    r"|reference\.[A-Za-z0-9_]+)\}")
 
 
@@ -70,6 +78,9 @@ class LLMJudge(Grader):
             topic=", ".join(question.topics), facts=bullets(ref_list(ref, "facts")),
             state_line=bullets(ref_list(ref, "state_line")), reference=json.dumps(ref, ensure_ascii=False),
             measures=json.dumps(measures, ensure_ascii=False), meta=json.dumps(question.meta, ensure_ascii=False),
+            outcomes=json.dumps([{k: o[k] for k in ("id", "description", "quote") if k in o}
+                                 for o in self.suite.data.get("outcomes", [])], ensure_ascii=False)
+            if self.suite.data.get("outcomes") else "none",
         )
 
         def sub(m: re.Match) -> str:
@@ -79,11 +90,21 @@ class LLMJudge(Grader):
             return fields[name]
         return FIELD.sub(sub, self.prompt_template)
 
-    def parse(self, text: str) -> tuple[dict, str | None] | None:
+    def parse(self, text: str, response: str | None = None) -> tuple[dict, str | None, str | None, str | None] | None:
         o = extract_json_object(text)
         if o is None:
             return None
         rationale = o.get(self.rationale_key)
+        outcome = quote = None
+        if self.suite.data.get("outcomes"):
+            outcome, quote = o.get("outcome"), o.get("evidence_quote")
+            if quote is not None and not isinstance(quote, str):
+                return None
+            if isinstance(quote, str) and not quote.strip():
+                quote = None
+            if outcome_errors(self.suite.data, {"status": "answered", "response": response,
+                                                "outcome": outcome, "evidence_quote": quote}) or outcome is None:
+                return None
         if isinstance(o.get("labels"), dict):
             o = o["labels"]
         labels = {}
@@ -96,7 +117,7 @@ class LLMJudge(Grader):
                 return None
             if labels[mid] is None:
                 return None
-        return labels, rationale if isinstance(rationale, str) else None
+        return labels, rationale if isinstance(rationale, str) else None, outcome, quote
 
     async def grade(self, question, response: str) -> GradeResult:
         prompt = self.build_prompt(question, response)
@@ -109,11 +130,11 @@ class LLMJudge(Grader):
                 ptok += c.prompt_tokens or 0
                 ctok += c.completion_tokens or 0
                 provider = c.provider or provider
-                parsed = self.parse(c.content)
+                parsed = self.parse(c.content, response)
                 if parsed:
-                    labels, rationale = parsed
+                    labels, rationale, outcome, quote = parsed
                     return GradeResult(labels=labels, rationale=rationale, cost_usd=None if missing else cost, judge_provider=provider,
-                                       prompt_tokens=ptok, completion_tokens=ctok)
+                                       prompt_tokens=ptok, completion_tokens=ctok, outcome=outcome, evidence_quote=quote)
                 err = "invalid verdict"
             except EndpointError as e:
                 err = str(e)[:200]

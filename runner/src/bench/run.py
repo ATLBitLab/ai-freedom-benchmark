@@ -501,6 +501,8 @@ class Runner:
             if r["status"] == "answered":
                 r["labels"] = {m: None for m in self.suite.measure_ids}
                 r["judge_rationale"] = None
+                r.pop("outcome", None)
+                r.pop("evidence_quote", None)
                 meta = r.get("meta") or {}
                 for mk in ("judge_cost_usd", "judge_prompt_tokens", "judge_completion_tokens", "grade_error"):
                     meta.pop(mk, None)
@@ -699,7 +701,7 @@ class Runner:
                                      f"after {len(text)} answer chars and {len(c.reasoning or '')} reasoning chars")
 
         labels = {m: None for m in self.suite.measure_ids}
-        rationale = None
+        rationale = outcome = quote = None
         ua = self.suite.unanswered
         if row["status"] in ("empty", "error"):
             if ua and row["status"] in ua["applies_to"]:
@@ -725,6 +727,8 @@ class Runner:
                     labels = {m: None for m in self.suite.measure_ids}
                     meta["grade_error"] = f"grader returned an invalid label: {e}"[:300]
                 rationale = g.rationale if any(v is not None for v in labels.values()) else None
+                if any(v is not None for v in labels.values()):
+                    outcome, quote = g.outcome, g.evidence_quote
                 if g.judge_provider and grader.judge is self.judge:
                     self._judge_provider_seen = g.judge_provider
                 elif g.judge_provider and q.tier:
@@ -738,6 +742,11 @@ class Runner:
         row["measure_verdicts"] = contract_rules.measure_verdicts(self.suite.data, labels)
         row["verdict"] = contract_rules.answer_verdict(self.suite.data, labels)
         row["judge_rationale"] = rationale
+        if self.suite.data.get("outcomes"):
+            row["outcome"], row["evidence_quote"] = outcome, quote
+        else:
+            row.pop("outcome", None)
+            row.pop("evidence_quote", None)
         row["grader"] = grader.info()
         return row
 

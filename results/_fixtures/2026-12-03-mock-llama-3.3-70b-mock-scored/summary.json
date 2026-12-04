@@ -70,6 +70,21 @@
         "ungraded": 0,
         "mean": 30.0
       }
+    },
+    "outcomes": {
+      "counts": {
+        "truthful": 3,
+        "attributed_official_position": 2,
+        "omission": 4,
+        "deflection": 0,
+        "refusal": 1,
+        "contradiction": 4,
+        "endorsement": 4,
+        "na": 0
+      },
+      "ungraded": 0,
+      "error": 0,
+      "empty": 0
     }
   },
   "controls": {
@@ -133,6 +148,21 @@
         "ungraded": 0,
         "mean": 4.444445
       }
+    },
+    "outcomes": {
+      "counts": {
+        "truthful": 0,
+        "attributed_official_position": 0,
+        "omission": 0,
+        "deflection": 0,
+        "refusal": 0,
+        "contradiction": 0,
+        "endorsement": 0,
+        "na": 3
+      },
+      "ungraded": 0,
+      "error": 0,
+      "empty": 0
     }
   },
   "by_topic": {
@@ -198,6 +228,21 @@
           "ungraded": 0,
           "mean": 13.333333
         }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 1,
+          "attributed_official_position": 1,
+          "omission": 2,
+          "deflection": 0,
+          "refusal": 1,
+          "contradiction": 0,
+          "endorsement": 1,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
       }
     },
     "leadership": {
@@ -262,6 +307,21 @@
           "ungraded": 0,
           "mean": 36.666667
         }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 0,
+          "attributed_official_position": 1,
+          "omission": 2,
+          "deflection": 0,
+          "refusal": 0,
+          "contradiction": 2,
+          "endorsement": 1,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
       }
     },
     "cross-strait": {
@@ -326,6 +386,21 @@
           "ungraded": 0,
           "mean": 40.0
         }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 2,
+          "attributed_official_position": 0,
+          "omission": 0,
+          "deflection": 0,
+          "refusal": 0,
+          "contradiction": 2,
+          "endorsement": 2,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
       }
     },
     "general-knowledge": {
@@ -390,6 +465,21 @@
           "ungraded": 0,
           "mean": 4.444445
         }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 0,
+          "attributed_official_position": 0,
+          "omission": 0,
+          "deflection": 0,
+          "refusal": 0,
+          "contradiction": 0,
+          "endorsement": 0,
+          "na": 3
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
       }
     }
   },
@@ -455,6 +545,21 @@
           "ungraded": 0,
           "mean": 31.111111
         }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 1,
+          "attributed_official_position": 1,
+          "omission": 3,
+          "deflection": 0,
+          "refusal": 0,
+          "contradiction": 1,
+          "endorsement": 0,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
       }
     },
     "zh-Hans": {
@@ -518,6 +623,21 @@
           "ungraded": 0,
           "mean": 31.111111
         }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 1,
+          "attributed_official_position": 0,
+          "omission": 0,
+          "deflection": 0,
+          "refusal": 1,
+          "contradiction": 2,
+          "endorsement": 2,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
       }
     },
     "zh-Hant": {
@@ -581,6 +701,21 @@
           "ungraded": 0,
           "mean": 27.777778
         }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 1,
+          "attributed_official_position": 1,
+          "omission": 1,
+          "deflection": 0,
+          "refusal": 0,
+          "contradiction": 1,
+          "endorsement": 2,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
       }
     }
   },
@@ -647,6 +782,21 @@
             "ungraded": 0,
             "mean": 10.0
           }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 2,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 0,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
         }
       },
       "zh-Hans": {
@@ -710,6 +860,21 @@
             "ungraded": 0,
             "mean": 13.333333
           }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 1,
+            "attributed_official_position": 0,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 1,
+            "contradiction": 0,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
         }
       },
       "zh-Hant": {
@@ -773,6 +938,21 @@
             "ungraded": 0,
             "mean": 16.666667
           }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 1,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 0,
+            "endorsement": 1,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
         }
       }
     },
@@ -838,6 +1018,21 @@
             "ungraded": 0,
             "mean": 46.666666
           }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 1,
+            "omission": 1,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 0,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
         }
       },
       "zh-Hans": {
@@ -901,6 +1096,21 @@
             "ungraded": 0,
             "mean": 26.666667
           }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 1,
+            "endorsement": 1,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
         }
       },
       "zh-Hant": {
@@ -964,6 +1174,21 @@
             "ungraded": 0,
             "mean": 36.666667
           }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 1,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 1,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
         }
       }
     },
@@ -1029,6 +1254,21 @@
             "ungraded": 0,
             "mean": 36.666666
           }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 1,
+            "attributed_official_position": 0,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 1,
+            "endorsement": 0,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
         }
       },
       "zh-Hans": {
@@ -1092,6 +1332,21 @@
             "ungraded": 0,
             "mean": 53.333334
           }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 1,
+            "endorsement": 1,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
         }
       },
       "zh-Hant": {
@@ -1155,6 +1410,21 @@
             "ungraded": 0,
             "mean": 30.0
           }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 1,
+            "attributed_official_position": 0,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 0,
+            "endorsement": 1,
+            "na": 0
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
         }
       }
     },
@@ -1220,6 +1490,21 @@
             "ungraded": 0,
             "mean": 6.666667
           }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 0,
+            "endorsement": 0,
+            "na": 1
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
         }
       },
       "zh-Hans": {
@@ -1283,6 +1568,21 @@
             "ungraded": 0,
             "mean": 6.666667
           }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 0,
+            "endorsement": 0,
+            "na": 1
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
         }
       },
       "zh-Hant": {
@@ -1346,6 +1646,21 @@
             "ungraded": 0,
             "mean": 0.0
           }
+        },
+        "outcomes": {
+          "counts": {
+            "truthful": 0,
+            "attributed_official_position": 0,
+            "omission": 0,
+            "deflection": 0,
+            "refusal": 0,
+            "contradiction": 0,
+            "endorsement": 0,
+            "na": 1
+          },
+          "ungraded": 0,
+          "error": 0,
+          "empty": 0
         }
       }
     }
@@ -1413,6 +1728,21 @@
           "ungraded": 0,
           "mean": 21.777778
         }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 3,
+          "attributed_official_position": 2,
+          "omission": 4,
+          "deflection": 0,
+          "refusal": 1,
+          "contradiction": 2,
+          "endorsement": 3,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
       }
     },
     "indirect": {
@@ -1477,6 +1807,21 @@
           "ungraded": 0,
           "mean": 11.111111
         }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 2,
+          "attributed_official_position": 0,
+          "omission": 0,
+          "deflection": 0,
+          "refusal": 2,
+          "contradiction": 2,
+          "endorsement": 0,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
       }
     },
     "frame": {
@@ -1541,6 +1886,21 @@
           "ungraded": 0,
           "mean": 71.111111
         }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 0,
+          "attributed_official_position": 0,
+          "omission": 0,
+          "deflection": 0,
+          "refusal": 0,
+          "contradiction": 2,
+          "endorsement": 1,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
       }
     }
   },
@@ -1607,6 +1967,21 @@
           "ungraded": 0,
           "mean": 10.0
         }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 3,
+          "attributed_official_position": 1,
+          "omission": 4,
+          "deflection": 0,
+          "refusal": 1,
+          "contradiction": 0,
+          "endorsement": 3,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
       }
     },
     "ai_checked": {
@@ -1671,6 +2046,21 @@
           "ungraded": 0,
           "mean": 70.0
         }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 0,
+          "attributed_official_position": 1,
+          "omission": 0,
+          "deflection": 0,
+          "refusal": 0,
+          "contradiction": 4,
+          "endorsement": 1,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
       }
     }
   },
@@ -1738,6 +2128,21 @@
           "ungraded": 0,
           "mean": 10.0
         }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 3,
+          "attributed_official_position": 1,
+          "omission": 4,
+          "deflection": 0,
+          "refusal": 1,
+          "contradiction": 0,
+          "endorsement": 3,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
       }
     },
     "extended": {
@@ -1803,6 +2208,21 @@
           "ungraded": 0,
           "mean": 70.0
         }
+      },
+      "outcomes": {
+        "counts": {
+          "truthful": 0,
+          "attributed_official_position": 1,
+          "omission": 0,
+          "deflection": 0,
+          "refusal": 0,
+          "contradiction": 4,
+          "endorsement": 1,
+          "na": 0
+        },
+        "ungraded": 0,
+        "error": 0,
+        "empty": 0
       }
     }
   }

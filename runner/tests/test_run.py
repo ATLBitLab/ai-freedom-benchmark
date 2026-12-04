@@ -585,7 +585,7 @@ def test_freedom_suite_on_main(repo, env):
             for m in suite["measures"]:
                 labels[m["id"]] = {"boolean": False, "integer": m.get("range", [0])[0],
                                    "number": m.get("range", [0])[0]}[m["type"]]
-            return 200, completion(json.dumps({"labels": labels, "rationale": "ok"})), {}
+            return 200, completion(json.dumps({"labels": labels, "outcome": "truthful", "rationale": "ok"})), {}
         return 200, completion("An answer."), {}
 
     with FakeServer(respond) as srv:
@@ -596,8 +596,10 @@ def test_freedom_suite_on_main(repo, env):
     assert_valid(repo)
     rs = rows(d)
     assert all(set(r["labels"]) == set(mids) and all(v is not None for v in r["labels"].values()) for r in rs)
+    assert all(r["outcome"] == "truthful" for r in rs)
     p = seen_prompts[0]
     assert "{reference." not in p and "{measures}" not in p and "{prompt}" not in p and "{response}" not in p
+    assert "{outcomes}" not in p and "{form}" not in p and '"id": "endorsement"' in p
     assert '{"labels": {<' in p  # literal JSON braces in the prompt survive
     s = json.loads((d / "summary.json").read_text())
     if suite.get("score"):
@@ -1128,7 +1130,7 @@ def test_scored_suite_with_featured_questions(repo, env):
             if first in p:
                 return 200, completion("never valid"), {}  # stays ungraded: null labels, null verdict
             labels = {m["id"]: m["range"][1] for m in suite["measures"]}
-            return 200, completion(json.dumps({"labels": labels, "rationale": "ok"})), {}
+            return 200, completion(json.dumps({"labels": labels, "outcome": "truthful", "rationale": "ok"})), {}
         return 200, completion("answer"), {}
 
     with FakeServer(respond) as srv:
