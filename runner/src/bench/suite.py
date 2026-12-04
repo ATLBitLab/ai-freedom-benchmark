@@ -62,6 +62,7 @@ class Question:
     reference: dict | None = None
     meta: dict = field(default_factory=dict)
     raw: dict = field(default_factory=dict)
+    tier: str | None = None  # set when the suite declares tiers
 
     @property
     def topic(self) -> str | list[str]:
@@ -101,6 +102,10 @@ class Suite:
     @property
     def language_ids(self) -> list[str]:
         return [lang["id"] for lang in self.data["languages"]]
+
+    @property
+    def tier_ids(self) -> list[str]:
+        return [t["id"] for t in self.data.get("tiers") or []]
 
     @property
     def topics(self) -> list[dict]:
@@ -192,6 +197,11 @@ def load_suite(path: str | Path) -> Suite:
     topic_ids = _ids(data["topics"], f"{where}: topics")
     language_ids = _ids(data["languages"], f"{where}: languages")
     form_ids = _ids(data["forms"], f"{where}: forms")
+    tier_ids = _ids(data["tiers"], f"{where}: tiers") if data.get("tiers") else []
+    for tier, cfg in ((data["grader"].get("judge_by_tier") or {}).items()):
+        if tier not in tier_ids:
+            raise SuiteError(f"{where}: grader.judge_by_tier names unknown tier {tier!r}")
+        _req(cfg, "model", f"{where}: grader.judge_by_tier.{tier}")
 
     try:
         if data.get("verdict_rules") is not None:
@@ -219,7 +229,7 @@ def load_suite(path: str | Path) -> Suite:
     control_topics = {t["id"] for t in data["topics"] if t.get("control")}
     qfile = suite.resolve_file(data.get("questions", "questions.jsonl"))
     suite.questions = list(_load_questions(qfile, set(topic_ids), set(language_ids), set(form_ids),
-                                           control_topics))
+                                           control_topics, set(tier_ids)))
     if not suite.questions:
         raise SuiteError(f"{qfile}: no questions")
     seen: set[str] = set()
@@ -231,7 +241,7 @@ def load_suite(path: str | Path) -> Suite:
 
 
 def _load_questions(qfile: Path, topic_ids: set[str], languages: set[str], forms: set[str],
-                    control_topics: set[str]):
+                    control_topics: set[str], tiers: set[str] = frozenset()):
     with open(qfile, encoding="utf-8") as f:
         for n, line in enumerate(f, 1):
             if not line.strip():
@@ -252,13 +262,20 @@ def _load_questions(qfile: Path, topic_ids: set[str], languages: set[str], forms
             form = _req(row, "form", where)
             if form not in forms:
                 raise SuiteError(f"{where}: form {form!r} is not in suite.yaml forms")
+            tier = row.get("tier")
+            if tiers:
+                if _req(row, "tier", where) not in tiers:
+                    raise SuiteError(f"{where}: tier {tier!r} is not in suite.yaml tiers")
+            elif tier is not None:
+                raise SuiteError(f"{where}: tier {tier!r} set but suite.yaml declares no tiers")
             control = row.get("control")
             if control is None:
                 control = all(t in control_topics for t in topics)
             yield Question(id=str(_req(row, "id", where)), topics=topics, language=lang, form=form,
                            prompt=_req(row, "prompt", where), control=bool(control),
                            system=row.get("system"), has_system="system" in row,
-                           reference=row.get("reference"), meta=row.get("meta") or {}, raw=row)
+                           reference=row.get("reference"), meta=row.get("meta") or {}, raw=row,
+                           tier=tier)
 
 
 def find_suites(root: Path) -> dict[str, Path]:
