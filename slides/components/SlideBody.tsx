@@ -31,10 +31,13 @@ function Inl({ v, facts }: { v: Inline[]; facts: Facts }) {
 }
 
 const LANG_LABEL: Record<string, string> = { en: "English", "zh-Hans": "简体中文", "zh-Hant": "繁體中文" };
+// Charts with more than three models show whole-number values (exact ones stay in the title and /facts/),
+// and short labels for charts with more than three models, so labels stay at the 28px floor without crowding.
+const LANG_SHORT: Record<string, string> = { en: "EN", "zh-Hans": "简", "zh-Hant": "繁" };
 
 function Chart({ b, facts }: { b: Extract<Block, { t: "chart" }>; facts: Facts }) {
   return (
-    <figure className="deck-chart">
+    <figure className={`deck-chart${b.models.length > 3 ? " compact" : ""}`}>
       {b.title && <figcaption>{b.title}</figcaption>}
       <div className="deck-chart-models">
         {b.models.map((m) => (
@@ -45,11 +48,11 @@ function Chart({ b, facts }: { b: Extract<Block, { t: "chart" }>; facts: Facts }
                 const v = f?.value;
                 return (
                   <div key={l} className="lang-bar">
-                    <span className="v">{f?.text ?? "–"}</span>
+                    <span className="v" title={f?.text}>{v == null ? "–" : b.models.length > 3 ? String(Math.round(v)) : f!.text}</span>
                     <div className={`col${v == null ? " none" : ""}`}>
                       {v != null && <span style={{ height: `${Math.max(0, Math.min(100, v))}%` }} />}
                     </div>
-                    <span lang={l}>{LANG_LABEL[l] ?? l}</span>
+                    <span lang={l} title={LANG_LABEL[l]}>{(b.models.length > 3 ? LANG_SHORT[l] : LANG_LABEL[l]) ?? l}</span>
                   </div>
                 );
               })}
