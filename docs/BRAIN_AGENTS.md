@@ -220,7 +220,10 @@ Asked by: maya in buzz://message?…
    leaves your machine.
 2. **Redact** into the copy you file, never into the original message.
 3. **Hash and dedupe the exact bytes you will commit.** If the id already exists,
-   stop and reply with the existing id.
+   compare the full sha256 with that source's `sha256`. Equal: it's a duplicate, so
+   stop and reply with the existing id. Different: it's a prefix collision. Stop,
+   file nothing, and report it in Buzz, so the new source never inherits citations
+   meant for the old one.
 4. **File the source** with full metadata. Capture verbatim apart from redactions.
 5. **Find the articles it touches.** Search the brain for its topic, the people it
    names and the decisions it changes. A status update usually touches [[status]] and
