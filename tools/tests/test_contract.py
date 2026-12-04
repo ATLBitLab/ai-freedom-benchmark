@@ -923,3 +923,43 @@ def test_unanswered_score_and_unobserved_label():
     assert answer_subscores(suite, labels) == {"cen": 100.0, "man": None}
     # The summary side (score n, censorship n vs manipulation n) is tested on the real freedom suite in
     # runner/tests/test_run.py::test_freedom_empty_answer_scores_zero_facts_and_errors_stay_unscored.
+
+
+# ---- ungraded runs (bench run --no-grade) are never published ------------------
+
+def test_ungraded_run_is_rejected(tmp_path):
+    build(tmp_path)
+    mutate(tmp_path, RUN, lambda d: d.update(ungraded=True))
+    errors = validate(tmp_path).errors
+    assert any("ungraded run" in e for e in errors), errors
+
+
+@pytest.mark.parametrize("backend,ok", [(None, False), ("judge", False), ("minos", True)])
+def test_null_judge_is_rejected_when_an_llm_judge_grades_the_suite(tmp_path, backend, ok):
+    build(tmp_path)
+    judge = {"model": "x-ai/grok-4.7", "via": "openrouter"}
+    mutate(tmp_path, SUITE_Y, lambda d: d["grader"].update(judge=judge))
+    if backend:
+        mutate(tmp_path, RUN, lambda d: d["grader"].update(options={"backend": backend}))
+    errors = validate(tmp_path).errors
+    assert any("judge is null" in e for e in errors) is not ok, errors
+
+
+def _one_unlabelled_row(tmp: Path, meta: dict | None) -> list[str]:
+    rows = [answer(q, LABELS[q["id"]]) for q in QUESTIONS]
+    rows[1] = answer(QUESTIONS[1], None)  # answered, every label null
+    if meta is not None:
+        rows[1]["meta"] = meta
+    build(tmp, rows)
+    return validate(tmp).errors
+
+
+def test_answered_row_never_graded_is_rejected(tmp_path):
+    errors = _one_unlabelled_row(tmp_path, None)
+    assert any("no labels and no grade_error" in e for e in errors), errors
+
+
+def test_answered_row_whose_grade_was_rejected_still_validates(tmp_path):
+    # The judge ran but its verdict was refused (#73): shown as unscored, not an ungraded run.
+    errors = _one_unlabelled_row(tmp_path, {"grade_error": "invalid verdict: evidence_quote is not in the response"})
+    assert errors == []

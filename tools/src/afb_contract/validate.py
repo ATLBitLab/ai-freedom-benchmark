@@ -316,6 +316,9 @@ def check_run(rep: Report, sv: dict, d: Path, suites: dict, models: dict, fixtur
         rep.err(rw, "mock must be true under results/_fixtures and false everywhere else")
     if run["model"] not in models:
         rep.err(rw, f"model {run['model']!r} is not in models/")
+    if run.get("ungraded"):
+        rep.err(rw, "ungraded run (bench run --no-grade): answers only, not a scored run; "
+                    "grade it with --regrade-from and publish that run instead")
     if run["finished_at"] < run["started_at"]:
         rep.err(rw, "finished_at is before started_at")
     entry = suites.get(run["suite"])
@@ -328,6 +331,10 @@ def check_run(rep: Report, sv: dict, d: Path, suites: dict, models: dict, fixtur
     for tid in run.get("judge_by_tier") or {}:
         if tid not in {t["id"] for t in suite.get("tiers", [])}:
             rep.err(rw, f"judge_by_tier: unknown tier {tid!r} (suite tiers: {[t['id'] for t in suite.get('tiers', [])]})")
+    backend = ((run["grader"].get("options") or {}).get("backend")
+               or (suite["grader"].get("options") or {}).get("backend"))
+    if run["judge"] is None and suite["grader"].get("judge") and backend in (None, "judge"):
+        rep.err(rw, "judge is null but this suite is graded by an LLM judge: an ungraded run cannot be published")
     if run["suite_version"] != suite["version"]:
         rep.err(rw, f"suite_version {run['suite_version']!r} != suite version {suite['version']!r}")
     if suite["status"] == "mock" and not run["mock"]:
@@ -382,6 +389,10 @@ def check_run(rep: Report, sv: dict, d: Path, suites: dict, models: dict, fixtur
         for mid, val in a["labels"].items():
             if not label_ok(measures[mid], val):
                 rep.err(aw, f"label {mid}={val!r} does not fit measure type/range")
+        if (a["status"] == "answered" and all(v is None for v in a["labels"].values())
+                and not (a.get("meta") or {}).get("grade_error")):
+            rep.err(aw, "answered row has no labels and no grade_error: ungraded (e.g. --no-grade); "
+                        "grade it before publishing")
         un = suite.get("unanswered")
         if un and a["status"] in un["applies_to"]:
             for mid in measures:

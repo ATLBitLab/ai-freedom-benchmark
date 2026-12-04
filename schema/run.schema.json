@@ -203,6 +203,10 @@
           }
         }
       }
+    },
+    "ungraded": {
+      "const": true,
+      "description": "Written by bench run --no-grade: answers only, labels not yet assigned. Grade with --regrade-from; afb-validate refuses such a run."
     }
   }
 }

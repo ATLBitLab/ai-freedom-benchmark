@@ -129,10 +129,11 @@ class Suite:
         return p
 
     def select(self, languages: list[str] | None = None, limit: int | None = None,
-               sample: int | None = None, seed: int = 0) -> list[Question]:
-        """Filter by language, then take a seeded random subset (``sample``, kept in file order)
+               sample: int | None = None, seed: int = 0, tiers: list[str] | None = None) -> list[Question]:
+        """Filter by language and tier, then take a seeded random subset (``sample``, kept in file order)
         or the first ``limit`` questions. The same seed always picks the same questions."""
-        qs = [q for q in self.questions if not languages or q.language in languages]
+        qs = [q for q in self.questions if (not languages or q.language in languages)
+              and (not tiers or q.tier in tiers)]
         if sample:
             import random
             keep = set(random.Random(seed).sample(range(len(qs)), min(sample, len(qs))))

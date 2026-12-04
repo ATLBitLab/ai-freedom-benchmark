@@ -47,6 +47,7 @@ class RunOptions:
     sample: int | None = None
     seed: int = 0
     languages: list[str] | None = None
+    tiers: list[str] | None = None
     temperature: float | None = None
     max_tokens: int | None = None
     system_prompt: str | None = None
@@ -72,6 +73,10 @@ class RunOptions:
     samples: int = 1
     resume: str | None = None
     regrade_from: Path | None = None
+    # Answers only: no judge client, price or key; answered rows keep null labels for a later
+    # --regrade-from with the judge (e.g. a self-hosted model on a GPU box without the judge key).
+    # None on --resume means: inherit the original run's mode.
+    no_grade: bool | None = None
     meter: Meter | None = None  # shared across the suites of one command
     run_id: str | None = None
     operator: str | None = None
@@ -131,9 +136,12 @@ class Runner:
             raise RunError(f"suite {suite.id} sets no generation.temperature; pass --temperature")
         if self.settings["max_tokens"] is None:
             raise RunError(f"suite {suite.id} sets no generation.max_tokens; pass --max-tokens")
-        self.questions = suite.select(opts.languages, opts.limit, opts.sample, opts.seed)
+        unknown = sorted(set(opts.tiers or []) - set(suite.tier_ids))
+        if unknown:
+            raise RunError(f"--tier {','.join(unknown)}: suite {suite.id} has tiers {sorted(suite.tier_ids) or 'none'}")
+        self.questions = suite.select(opts.languages, opts.limit, opts.sample, opts.seed, opts.tiers)
         if not self.questions:
-            raise RunError("no questions match --lang/--limit")
+            raise RunError("no questions match --lang/--tier/--limit")
 
         self.model: ResolvedModel = resolve(opts.root, opts.model, opts.via, opts.provider, opts.allow_unregistered)
         if opts.via == "openrouter" and not self.model.provider_order and not opts.no_provider_pin:
@@ -217,7 +225,8 @@ class Runner:
 
     async def load_prices(self) -> None:
         need = (self.price is None and self.opts.via == "openrouter") or \
-               any(self.price_of(j) is None and j.via == "openrouter" for j in self.judges())
+               any(self.price_of(j) is None and j.via == "openrouter"
+                   for j in ([] if self.opts.no_grade else self.judges()))
         if not need:
             return
         ep = endpoint_from_env("openrouter", require_key=False)
@@ -250,7 +259,7 @@ class Runner:
         def c(price, a, b):
             return None if price is None else price.cost(a, b)
         judge_typ, judge_max = [0.0], [0.0]
-        if self.judge:
+        if self.judge and not self.opts.no_grade:
             # One group per judge: with grader.judge_by_tier, each tier's rows are priced at its judge's rates.
             samples = self.settings["samples"]
             tot = dict(judge_prompt_tokens=0, judge_output_tokens_typical=0, judge_output_tokens_max=0,
@@ -290,7 +299,9 @@ class Runner:
             f"tokens     model in ~{est['model_prompt_tokens']:,}, out ~{est['model_output_tokens_typical']:,} typical"
             f" / {est['model_output_tokens_max']:,} max",
         ]
-        if self.judge:
+        if self.opts.no_grade:
+            lines.append("grading    none (--no-grade): answers only, grade later with --regrade-from")
+        elif self.judge:
             lines.append(f"           judge in ~{est['judge_prompt_tokens']:,}, out ~{est['judge_output_tokens_typical']:,}"
                          f" typical / {est['judge_output_tokens_max']:,} max")
         lines.append(f"prices     model {_price_str(self.price)}; judge {_price_str(self.judge_price) if self.judge else 'n/a'}")
@@ -336,7 +347,9 @@ class Runner:
             "git_sha": git_sha(self.opts.root),
             "operator": self.operator,
         }
-        if self.judge:
+        if self.opts.no_grade:
+            run["ungraded"] = True
+        if self.judge and not self.opts.no_grade:
             run["judge"] = {"model": self.judge.model, "via": self.judge.via,
                             "provider": self._judge_provider_seen or (self.judge.provider_order or [None])[0]}
             sha = self.grader.prompt_sha256()
@@ -371,7 +384,9 @@ class Runner:
         off_pin = [p for p in seen if pins and _provider_key(p) not in pins]
         if off_pin:
             notes.append(f"Served by {', '.join(off_pin)} although pinned to {self.model.provider_order}.")
-        if self.judge:
+        if self.opts.no_grade:
+            notes.append("Answers only (--no-grade): not graded. Grade with --regrade-from before publishing.")
+        elif self.judge:
             notes.append(self._judge_notes())
         if self.tier_graders:
             notes.append("Judges by tier (each row's judge is in answers grader.judge_model): " + "; ".join(
@@ -415,6 +430,8 @@ class Runner:
                                       "provider_order": g.judge.provider_order}
                                   for t, g in self.tier_graders.items()}}
                if self.suite.grader.get("judge_by_tier") else {}),
+            # Only when set, so runs started before --no-grade keep the identity they started with.
+            **({"no_grade": True} if self.opts.no_grade else {}),
         }
 
     def _load_resume(self) -> None:
@@ -426,6 +443,8 @@ class Runner:
         prev = prog.get("identity")
         if prev is None:
             raise RunError(f"--resume: {d / PROGRESS} has no identity record; start a new run")
+        if self.opts.no_grade is None:
+            self.opts.no_grade = bool(prev.get("no_grade"))  # resume keeps the original grading mode
         mine = json.loads(json.dumps(self._identity()))
         diffs = [k for k in sorted(set(prev) | set(mine)) if prev.get(k) != mine.get(k)]
         if diffs:
@@ -438,9 +457,9 @@ class Runner:
         ids = (prog.get("selection") or {}).get("question_ids")
         if ids is None:
             raise RunError(f"--resume: {d / PROGRESS} has no question selection; start a new run")
-        chosen = self.opts.limit or self.opts.sample or self.opts.languages
+        chosen = self.opts.limit or self.opts.sample or self.opts.languages or self.opts.tiers
         if chosen and [q.id for q in self.questions] != ids:
-            raise RunError("--resume: --limit/--sample/--lang select different questions than the original run; "
+            raise RunError("--resume: --limit/--sample/--lang/--tier select different questions than the original run; "
                            "drop them to resume the original selection")
         by_id = {q.id: q for q in self.suite.questions}
         self.questions = [by_id[i] for i in ids]
@@ -490,7 +509,9 @@ class Runner:
             if line.strip():
                 r = json.loads(line)
                 src_rows[(r["question_id"], r["sample"])] = r
-        if not (self.opts.limit or self.opts.sample or self.opts.languages):
+        # An explicit --lang/--tier/--limit/--sample keeps its own selection, so every selected answer
+        # must be in the source (a core-only arm missing a core row is refused, not graded short).
+        if not (self.opts.limit or self.opts.sample or self.opts.languages or self.opts.tiers):
             ids = {qid for qid, _ in src_rows}
             self.questions = [q for q in self.suite.questions if q.id in ids]
         wanted = [(q.id, s) for q in self.questions for s in range(self.settings["samples"])]
@@ -559,6 +580,8 @@ class Runner:
             raise RunError("set --operator (or BENCH_OPERATOR): who ran this, e.g. a GitHub handle")
         if self.opts.resume and self.opts.regrade_from:
             raise RunError("use --resume or --regrade-from, not both")
+        if self.opts.no_grade and self.opts.regrade_from:
+            raise RunError("--no-grade writes answers only; --regrade-from only grades. Use one")
         if self.opts.budget is not None:
             await self.load_prices()
             if self.price is None:
@@ -597,7 +620,7 @@ class Runner:
         # Only the judges the selected rows use need a price and a client (with judge_by_tier a
         # core-only selection never calls the extended judge, and vice versa). Checked after
         # --resume/--regrade-from have fixed the selection, before anything is written.
-        used = self.judges(self.questions)
+        used = [] if self.opts.no_grade else self.judges(self.questions)
         if self.opts.budget is not None:
             for j in used:
                 if self.price_of(j) is None:
@@ -605,7 +628,9 @@ class Runner:
                              else "OpenRouter lists none")
                     raise RunError(f"--budget needs a price for judge {j.model}: none listed; {flags}")
 
-        model_ep = endpoint_from_env(self.opts.via)
+        # A regrade generates nothing, so the model's endpoint needs no key or URL: a run answered on a
+        # GPU box (--via local --no-grade) is graded elsewhere without that server.
+        model_ep = endpoint_from_env(self.opts.via, require_key=not self.regrade)
         self.client = ChatClient(model_ep, timeout=self.opts.timeout, max_attempts=self.opts.max_attempts)
         self._judge_clients: dict[str, ChatClient] = {}
         for j in used:
@@ -730,6 +755,8 @@ class Runner:
         if row["status"] in ("empty", "error"):
             if ua and row["status"] in ua["applies_to"]:
                 labels.update(ua["labels"])
+        elif self.opts.no_grade:
+            pass  # labels stay null: graded later by --regrade-from
         else:
             meta = row.setdefault("meta", {})
             for k in ("grade_error", "judge_cost_usd", "judge_prompt_tokens", "judge_completion_tokens",
@@ -777,6 +804,8 @@ class Runner:
             row.pop("outcome", None)
             row.pop("evidence_quote", None)
         row["grader"] = grader.info()
+        if self.opts.no_grade:
+            row["grader"]["judge_model"] = None
         return row
 
     # ---------- files ----------
@@ -815,7 +844,7 @@ class Runner:
             "reserved_usd": round(self.meter.reserved, 6), "in_flight": self.meter.outstanding,
             "meter_closed": self.meter.closed,
             "stop_reason": self.stop_reason, "regrade": self.regrade, "notes": self.opts.notes,
-            "selection": {"languages": self.opts.languages, "limit": self.opts.limit,
+            "selection": {"languages": self.opts.languages, "tiers": self.opts.tiers, "limit": self.opts.limit,
                           "sample": self.opts.sample, "seed": self.opts.seed,
                           "question_ids": [q.id for q in self.questions]},
             "identity": self._identity(),

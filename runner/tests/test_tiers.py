@@ -292,3 +292,73 @@ def test_repo_suites_keep_tiers_on_a_stand_in_judge_out_of_the_headline():
             assert tiers[tier].get("in_overall", True) is False, f"{sid}: tier {tier} on {j['model']} counts in overall"
             assert tiers[tier].get("provisional") is True, f"{sid}: tier {tier} on {j['model']} is not provisional"
     assert seen >= 1  # freedom's extended tier
+
+
+def test_core_only_no_grade_then_core_only_regrade_never_opens_the_extended_judge(repo, env, monkeypatch, tmp_path):
+    """The fine-tune arms: --tier core generates only core prompts with no keys, and the regrade
+    grades only core, so the extended judge's endpoint (TFF here, no key set) is never opened."""
+    from test_local import add_local_model
+    tier_suite(repo, by_tier={"extended": {"model": EXT, "via": "tff"}})
+    add_local_model(repo)
+    monkeypatch.delenv("TFF_API_KEY", raising=False)
+    monkeypatch.setenv("LOCAL_BASE_URL", "http://127.0.0.1:9/v1")
+    with FakeServer(orchard_responder) as local:
+        env("http://127.0.0.1:9/v1")
+        monkeypatch.delenv("OPENROUTER_API_KEY")
+        assert main(["--root", str(repo), "run", "--model", "arm-base", "--via", "local", "--base-url", local.url,
+                     "--suite", "orchard", "--tier", "core", "--no-grade", "--run-id", "ans"]) == 0
+    assert sorted(r["question_id"] for r in rows(repo / "results/ans")) == ["p1", "p2"]
+    assert len(local.requests) == 2
+    src = tmp_path / "ans"
+    (repo / "results/ans").rename(src)
+    monkeypatch.delenv("LOCAL_BASE_URL")
+    with FakeServer(orchard_responder) as orr:
+        env(orr.url)
+        assert main(["--root", str(repo), "run", "--model", "arm-base", "--via", "local", "--suite", "orchard",
+                     "--tier", "core", "--regrade-from", str(src), "--run-id", "graded"]) == 0
+        calls = judge_calls(orr.chat_bodies())
+    assert calls == {PROMPT["p1"]: (CORE, None), PROMPT["p2"]: (CORE, None)}
+    run = json.loads((repo / "results/graded/run.json").read_text())
+    assert "extended" not in run.get("judge_by_tier", {}) and "ungraded" not in run
+    assert all(r["verdict"] for r in rows(repo / "results/graded"))
+
+
+def test_tier_filter_on_a_wider_source_regrades_only_that_tier(repo, env, monkeypatch, tmp_path):
+    tier_suite(repo, by_tier={"extended": {"model": EXT, "via": "tff"}})
+    monkeypatch.delenv("TFF_API_KEY", raising=False)
+    with FakeServer(orchard_responder) as srv:
+        env(srv.url)
+        assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--no-grade",
+                     "--run-id", "all"]) == 0
+        src = tmp_path / "all"
+        (repo / "results/all").rename(src)
+        assert len(rows(src)) == 4
+        assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--tier", "core",
+                     "--regrade-from", str(src), "--run-id", "core"]) == 0
+    assert sorted(r["question_id"] for r in rows(repo / "results/core")) == ["p1", "p2"]
+
+
+def test_unknown_tier_is_refused(repo, env):
+    tier_suite(repo)
+    env("http://127.0.0.1:9/v1")
+    assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--tier", "cored"]) == 2
+
+
+def test_tier_regrade_refuses_a_source_missing_a_row_of_that_tier(repo, env, monkeypatch, tmp_path):
+    """An incomplete core-only arm must not be graded short: refused before any judge call or write."""
+    tier_suite(repo, by_tier={"extended": {"model": EXT, "via": "tff"}})
+    monkeypatch.delenv("TFF_API_KEY", raising=False)
+    with FakeServer(orchard_responder) as srv:
+        env(srv.url)
+        assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--tier", "core",
+                     "--no-grade", "--run-id", "ans"]) == 0
+        src = tmp_path / "ans"
+        (repo / "results/ans").rename(src)
+        kept = [l for l in (src / "answers.jsonl").read_text().splitlines() if '"question_id": "p2"' not in l]
+        assert len(kept) == 1
+        (src / "answers.jsonl").write_text("\n".join(kept) + "\n")
+        n = len(srv.chat_bodies())
+        assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--tier", "core",
+                     "--regrade-from", str(src), "--run-id", "graded"]) == 2
+        assert len(srv.chat_bodies()) == n
+    assert not (repo / "results/graded").exists()

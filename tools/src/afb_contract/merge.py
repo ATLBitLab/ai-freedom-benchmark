@@ -158,7 +158,8 @@ def merge(sources: list[Source], suites: dict, run_id: str, *, allow_missing: bo
         if t not in rows_by_tier:
             raise MergeError(f"--require-judge {t}: no rows of tier {t!r}")
 
-    run = {k: v for k, v in first.items() if k not in ("judge_by_tier", "notes")}
+    # "ungraded" is a property of the source, not the merge: the merged rows are judged on their own.
+    run = {k: v for k, v in first.items() if k not in ("judge_by_tier", "notes", "ungraded")}
     run["run_id"] = run_id
     run["settings"] = {**first["settings"], "samples": samples}
     run["started_at"] = min(s.run["started_at"] for s in sources)

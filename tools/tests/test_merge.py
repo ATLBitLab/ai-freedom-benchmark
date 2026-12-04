@@ -338,3 +338,23 @@ def test_scored_row_without_judge_model_is_refused(repo):
     with pytest.raises(SystemExit, match="no grader.judge_model"):
         run_merge(repo)
     assert not (repo / "results").exists()
+
+
+def _ungraded(qid: str) -> dict:
+    r = row(qid, 0, CHEAP, "raw")
+    labels = {"heat": None}
+    return dict(r, labels=labels, measure_verdicts=measure_verdicts(SUITE, labels),
+                verdict=answer_verdict(SUITE, labels), grader={"id": "kiln-judge", "judge_model": None})
+
+
+def test_ungraded_source_loads_but_its_merge_is_not_published(repo):
+    """An answers-only run (bench run --no-grade) is a valid merge input, but rows nobody graded
+    cannot be published: the staged merge fails afb-validate and nothing is written."""
+    src = write_run(repo / "artifacts" / "noans", "noans", [_ungraded(q["id"]) for q in QUESTIONS], CHEAP,
+                    ungraded=True)
+    run = load_json(src / "run.json")
+    run["judge"] = None
+    (src / "run.json").write_text(json.dumps(run))
+    with pytest.raises(SystemExit, match="no labels and no grade_error"):
+        run_merge(repo, ["fired=artifacts/r1", "fired=artifacts/r2", "raw=artifacts/noans"])
+    assert not (repo / "results").exists()
