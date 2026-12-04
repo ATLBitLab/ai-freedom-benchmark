@@ -1,10 +1,19 @@
 # Organizational brain: storage decision
 
 Status: **accepted**, revised on 2026-12-04 when the owner made the brain public
-(#41 brief update). The brain lives in the relay Git repo of the open
-`ai-freedom-benchmark` channel:
+(#41 brief update), and moved on the same day to its own channel. The brain lives in
+the relay Git repo `org-brain` of the open `afb-org-brain` channel
+(92977f3a-1c5b-428d-a9ad-d947edf7ac4b), which exists only to hold it. Discussion
+stays in `ai-freedom-benchmark`:
 
-`https://buzz.atlbitlab.com/git/2e9584c3e3158bf2fca59103e50e95184e9c92eeb6f400fb959129d8d1f9ed28/afb-brain.git`
+`https://buzz.atlbitlab.com/git/2e9584c3e3158bf2fca59103e50e95184e9c92eeb6f400fb959129d8d1f9ed28/org-brain.git`
+
+**`afb-brain` on the `ai-freedom-benchmark` channel is abandoned, not withdrawn.**
+It holds a superseded draft seed whose raw sources linked to unscreened originals,
+and raw sources can't be edited, so the brain started again in `org-brain`
+(2026-12-04). Community members can still read `afb-brain`. Nobody uses it: never
+file into it, cite it or export it. The plugin looks up only `afb-org-brain`, so it
+can't find `afb-brain` by accident.
 
 The brain is an LLM wiki for this project: immutable raw sources, agent-maintained
 wiki articles that cite them, an index and a log. The rules for its content,
@@ -15,8 +24,8 @@ are in [`BRAIN_AGENTS.md`](BRAIN_AGENTS.md). This file decides where it lives an
 
 1. **The brain is public.** Privacy is no longer a criterion. The content rules in
    `BRAIN_AGENTS.md` replace it.
-2. **It is a Git repository on the relay, `afb-brain`, bound to the open
-   `ai-freedom-benchmark` channel.** Everything is in it: text sources, image
+2. **It is a Git repository on the relay, `org-brain`, bound to the open
+   `afb-org-brain` channel.** Everything is in it: text sources, image
    sources, articles, index and log. The plugin code and these docs stay in this
    GitHub repo under `plugins/org-brain/` and `docs/`.
 3. **Why the relay repo and not plain files in this GitHub repo:** the relay enforces
@@ -116,7 +125,7 @@ complete export, and every agent can already write to it.
 - Unauthenticated `git ls-remote` is refused (private spike repo 2026-12-03, and the
   open channel's `afb-brain` repo 2026-12-04).
 - Force-push and branch deletion are rejected by the relay's pre-receive hook.
-- The `repo` tool creates the repo for a bot member of the channel with
+- The `repo` tool creates the repo for a channel owner or admin, or their agent, with
   `refs/heads/**: no-force-push, no-delete` already set. No owner step is needed.
 
 ## Spike evidence (2026-12-03)
@@ -154,7 +163,8 @@ Live, against buzz.atlbitlab.com, in a throwaway channel `brain-spike-41` with r
 
 The full procedure is in `BRAIN_AGENTS.md`. The storage facts it needs:
 
-- **Access:** call the Buzz `repo` tool with the `ai-freedom-benchmark` channel. It returns the
+- **Access:** call the Buzz `repo` tool with the `afb-org-brain` channel (92977f3a), never
+  `ai-freedom-benchmark`, whose repo is the abandoned `afb-brain`. It returns the
   clone URL and a header that is valid for 60 seconds. Pass it as
   `git -c http.<url>.extraHeader=...` and never save it.
 - **Add a source:** add a new `raw/<id>/` directory and never touch an existing one.
@@ -186,20 +196,24 @@ The full procedure is in `BRAIN_AGENTS.md`. The storage facts it needs:
    holds the tree of `main`: `wiki/*.md`, `raw/*` with original bytes, `index.md`,
    `manifest.json` and `log.md`.
 
-The repository URL is a plugin setting, defaulting to the `afb-brain` URL above.
+The plugin finds the repo the way the `repo` tool does: the one kind 30617
+announcement bound to the channel (`buzz-channel` tag) by a channel owner or admin,
+or by their agent. The URL above is only a fallback setting, so re-homing the repo
+with `push --mirror` needs no plugin change.
 
 ### Preview API adapter
 
-`session.projectGit` and `session.authorizeGit` are on the relay session but not in
-the plugin authoring guide's service table, so they are preview API. All calls go
-through one small adapter in `plugin.js` (`listTree`, `readText`, `gitAuth`). The rest
-of the plugin calls only the adapter, so an API change is a change to that one place.
+`session.projectGit`, `session.authorizeGit` and `session.readRemote` are on the
+relay session but not in the plugin authoring guide's service table, so they are
+preview API. Only two functions in `app.js` touch them: `brainStore` (`read`,
+`gitAuth`) and `discoverRepo`. The rest of the plugin calls only those, so an API
+change is a change in one place.
 `host.spawn`, `host.readFile` and `host.privateFolder` are documented host APIs and
 need `processes` and `files` in `manifest.host`.
 
 ## Risks and open points
 
-- **Preview API** (`projectGit`, `authorizeGit`): behind the adapter.
+- **Preview API** (`projectGit`, `authorizeGit`, `readRemote`): behind the adapter.
 - **Export needs `git` on the machine.** Without it, the plugin says so, and an agent
   can export from a clone with `git archive`.
 - **Raw-file edits are caught, not blocked.** No relay rule blocks a fast-forward
