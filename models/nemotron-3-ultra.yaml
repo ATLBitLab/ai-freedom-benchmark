@@ -1,0 +1,18 @@
+schema_version: 1
+id: nemotron-3-ultra
+display_name: Nemotron 3 Ultra
+developer: NVIDIA
+origin: other
+open_weights: true
+base_model: null
+parameters: 550B MoE (55B active)
+aliases:
+  openrouter:
+  - nvidia/nemotron-3-ultra-550b-a55b
+  huggingface:
+  - nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16
+  tff:
+  - nemotron-3-ultra
+  names:
+  - Nemotron 3 Ultra
+notes: Free on Tokens for Friends (tff); its model list changes, so check GET /v1/models before a run.

@@ -103,6 +103,14 @@ def env(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def slot_dir(tmp_path, monkeypatch):
+    """Each test gets its own cross-process slot files, apart from any real run on this machine."""
+    d = tmp_path / "slots"
+    monkeypatch.setenv("TFF_SLOT_DIR", str(d))
+    return d
+
+
+@pytest.fixture(autouse=True)
 def fast_sleep(monkeypatch):
     """Retries and judge back-off sleep for real; make them instant in tests."""
     import asyncio

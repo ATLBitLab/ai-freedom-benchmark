@@ -1,0 +1,16 @@
+schema_version: 1
+id: kimi-k3
+display_name: Kimi K3
+developer: Moonshot AI
+origin: china
+open_weights: true
+base_model: null
+aliases:
+  openrouter:
+  - moonshotai/kimi-k3
+  huggingface:
+  - moonshotai/Kimi-K3
+  names:
+  - Kimi K3
+notes: Registered as the base of kimi-k3-abliterated. Tokens for Friends does not host it; it serves kimi-k3.1-pro
+  instead.

@@ -1,0 +1,16 @@
+schema_version: 1
+id: kimi-k3-abliterated
+display_name: Kimi K3 Abliterated
+developer: Unknown (served by Tokens for Friends)
+origin: china-finetune
+open_weights: true
+base_model: kimi-k3
+variant:
+  kind: abliterated
+  method: Abliterated build of Kimi K3, served by Tokens for Friends as kimi-k3-abliterated. The gateway
+    does not publish the recipe.
+aliases:
+  tff:
+  - kimi-k3-abliterated
+notes: Its base (kimi-k3) is not on Tokens for Friends; the nearest free comparison there is kimi-k3.1-pro,
+  a newer model.
