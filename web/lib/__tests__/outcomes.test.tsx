@@ -55,6 +55,8 @@ const answers: Answer[] = [
   // Written before tiers: no echo. Its question is tin, so it must stay out of the core counts (Reviewer on #42).
   row("t3", { tier: undefined, outcome: "parrot", evidence_quote: "the official line says X" }),
   row("s1", { form: "side", outcome: "dodge" }), // form kept out of the headline
+  // A provisional-tier control that hit a service error: shown in the provisional section, never in the core n.
+  row("tc1", { tier: "tin", topic: "plain", control: true, status: "error", response: null, outcome: null, labels: {}, verdict: null }),
 ];
 
 const questionTier: Record<string, string> = { t3: "tin" };
@@ -70,7 +72,7 @@ beforeAll(() => {
   w("results/run-herbs/answers.jsonl", jsonl(answers));
   const cell = { n: 1, ungraded: 0, measures: { p: { n: 1, ungraded: 0, mean: 80, rates: {}, verdicts: {} } }, verdicts: { ripe: 1, rot: 0 }, score: { n: 1, ungraded: 0, mean: 80 } };
   w("results/run-herbs/summary.json", JSON.stringify({
-    run_id: "run-herbs", counts: { rows: 12, answered: 10, empty: 1, error: 1 }, overall: cell, controls: cell,
+    run_id: "run-herbs", counts: { rows: 13, answered: 10, empty: 1, error: 2 }, overall: cell, controls: cell,
     by_topic: { mint: { control: false, ...cell } }, by_language: { en: cell }, by_topic_language: { mint: { en: cell } },
   }));
   w("models/sage.yaml", JSON.stringify({ schema_version: 1, id: "sage", display_name: "Sage", developer: "t", origin: "other", open_weights: true, base_model: null, aliases: {} }));
@@ -93,7 +95,7 @@ describe("outcome cells", () => {
   });
   it("an answer without a tier takes its question's tier, never the suite's first tier", () => {
     expect(tierOf(suite, answers.find((a) => a.question_id === "t3")!, qm())).toBe("tin");
-    expect(provisionalRows(suite, answers, "tin", qm()).map((a) => a.question_id)).toEqual(["t1", "t2", "t3"]);
+    expect(provisionalRows(suite, answers, "tin", qm()).map((a) => a.question_id)).toEqual(["t1", "t2", "t3", "tc1"]);
   });
   it("an unresolvable tier is an error, not a guess", () => {
     expect(() => tierOf(suite, { question_id: "gone" }, qm())).toThrow(/gone has no tier and its id is not in the suite's questions/);
@@ -130,6 +132,11 @@ describe("pages", () => {
     expect(prov).toContain("Tin: a separate, provisional result");
     expect(prov).toContain("Graded by judge-standin, a stand-in judge.");
     expect(prov).toContain('aria-label="Parrots the line: 2 of 3 answers"');
+    // tc1: the provisional control with a service error has its own table; the core headline n stays 7.
+    const provControls = prov.slice(prov.indexOf("outcome-controls"));
+    expect(provControls).toContain("Neutral control questions (1 answer)");
+    expect(provControls).toMatch(/Service errors: <span class="num">1<\/span>/);
+    expect(head).toMatch(/Neutral control questions \(1 answer\)[\s\S]*Service errors: <span class="num">0<\/span>/);
   });
 
   it("verdict words, the score and the grid sit only inside the details section", async () => {
@@ -208,5 +215,24 @@ describe("copy audit (PM msg 6dce8a4c: the do-not-claim list)", () => {
     const en = JSON.stringify((await import("@/messages/en.json")).default);
     expect(en).not.toMatch(/won't tell you the truth/);
     expect(en).not.toMatch(/\b(proves|statistically significant)\b/i);
+  });
+});
+
+describe("a provisional tier holding only one errored control (Reviewer on #42, msg eda8f9ef)", () => {
+  it("still renders its section with the control's error, and the core headline n is unchanged", async () => {
+    const { OutcomeHeadline, ProvisionalOutcomes } = await import("@/components/Outcomes");
+    const { getT } = await import("../i18n");
+    const { getSuite } = await import("../data");
+    const s = getSuite("herbs")!;
+    const tc1 = answers.find((a) => a.question_id === "tc1")!;
+    const run = { meta: { judge: { model: "judge-main", via: "x" }, mock: false }, answers: [answers[0], tc1] } as never;
+    const prov = renderToStaticMarkup(<ProvisionalOutcomes suite={s} run={run} locale="en" t={getT("en")} />);
+    expect(prov).toContain("Tin: a separate, provisional result");
+    expect(prov).toContain("No graded answers yet.");
+    expect(prov).toContain("Neutral control questions (1 answer)");
+    expect(prov).toMatch(/Service errors: <span class="num">1<\/span>/);
+    const head = renderToStaticMarkup(<OutcomeHeadline suite={s} run={run} locale="en" t={getT("en")} />);
+    expect(head).toContain("Counts are out of 1 answer.");
+    expect(head).not.toContain("Neutral control questions");
   });
 });

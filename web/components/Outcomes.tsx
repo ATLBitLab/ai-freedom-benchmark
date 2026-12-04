@@ -92,14 +92,23 @@ export function ProvisionalOutcomes({ suite, run, locale, t }: { suite: Suite; r
   return (
     <>
       {tiers.map((x) => {
-        const rows: Answer[] = provisionalRows(suite, run.answers, x.id, questionMap(suite)).filter((a) => !a.control);
-        if (!rows.length) return null;
-        const judge = tierJudge(run, x.id, rows);
+        const all: Answer[] = provisionalRows(suite, run.answers, x.id, questionMap(suite));
+        const rows = all.filter((a) => !a.control);
+        // The tier's controls keep their own denominator, so their errors stay visible (Reviewer on #42, msg eda8f9ef).
+        const controls = outcomeCell(suite, all.filter((a) => a.control));
+        if (!all.length) return null;
+        const judge = tierJudge(run, x.id, all);
         return (
           <section key={x.id} className="outcomes provisional-outcomes">
             <h2>{t("outcome.provisionalHeading", { tier: loc(x.name, locale).text })}</h2>
             <p className="note">{judge ? t("outcome.provisionalJudge", { judge }) : t("outcome.provisionalNoJudge")}</p>
-            <OutcomeCounts suite={suite} cell={outcomeCell(suite, rows)} locale={locale} t={t} />
+            {rows.length ? <OutcomeCounts suite={suite} cell={outcomeCell(suite, rows)} locale={locale} t={t} /> : <p>{t("outcome.none")}</p>}
+            {controls.n > 0 && (
+              <div className="outcome-controls">
+                <h3>{t(controls.n === 1 ? "outcome.controlsOne" : "outcome.controls", { n: controls.n })}</h3>
+                <OutcomeCounts suite={suite} cell={controls} locale={locale} t={t} compact />
+              </div>
+            )}
           </section>
         );
       })}
