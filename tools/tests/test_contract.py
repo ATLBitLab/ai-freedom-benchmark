@@ -637,10 +637,22 @@ def test_summarize_needs_questions_for_review_statuses():
         summarize(suite, {"run_id": "r"}, [])
 
 
-def test_answer_without_tier_and_no_questions_counts_as_first_tier():
+def test_answer_without_tier_and_no_questions_is_an_error():
     suite = {**SUITE, "tiers": [{"id": "core", "name": "Core"}, {"id": "ext", "name": "Ext"}]}
-    s = summarize(suite, {"run_id": "r"}, [answer(q, LABELS[q["id"]]) for q in QUESTIONS])
-    assert s["by_tier"]["core"]["n"] == 3 and s["by_tier"]["ext"]["n"] == 0
+    with pytest.raises(ValueError, match="given no questions"):
+        summarize(suite, {"run_id": "r"}, [answer(q, LABELS[q["id"]]) for q in QUESTIONS])
+
+
+def test_answer_and_question_both_without_tier_is_an_error():
+    suite = {**SUITE, "tiers": [{"id": "core", "name": "Core"}, {"id": "ext", "name": "Ext"}]}
+    qs = {q["id"]: dict(q) for q in QUESTIONS}  # no tier on any question
+    with pytest.raises(ValueError, match="neither does its question"):
+        summarize(suite, {"run_id": "r"}, [answer(q, LABELS[q["id"]]) for q in QUESTIONS], qs)
+
+
+def test_tierless_suite_needs_no_questions():
+    s = summarize(SUITE, {"run_id": "r"}, [answer(q, LABELS[q["id"]]) for q in QUESTIONS])
+    assert "by_tier" not in s
 
 
 def test_answer_without_tier_takes_its_questions_tier():

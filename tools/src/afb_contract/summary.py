@@ -77,21 +77,24 @@ def cell(suite: dict, rows: list[dict]) -> dict:
 
 
 def tier_of(suite: dict, row: dict, questions: dict[str, dict] | None = None) -> str | None:
-    """The row's tier. A row written before the runner echoed `tier` takes its question's
-    tier from the question file; only without a question file does it fall back to the
-    suite's first tier. Never guess core for a row whose question says otherwise."""
+    """The row's tier: the answer's own `tier`, else its question's `tier`. Runs started before
+    the runner echoed `tier` rely on the question file. A tiered suite never guesses a tier:
+    without one from the answer or its question this raises rather than filing the row as core."""
     tiers = suite.get("tiers")
     if not tiers:
         return None
     if row.get("tier"):
         return row["tier"]
-    if questions is not None:
-        q = questions.get(row.get("question_id"))
-        if q is None:
-            raise ValueError(f"answer {row.get('question_id')!r} has no tier and is not in the suite's questions")
-        return q.get("tier") or tiers[0]["id"]
-    return tiers[0]["id"]
-
+    qid = row.get("question_id")
+    if questions is None:
+        raise ValueError(f"answer {qid!r} has no tier and summarize() was given no questions; "
+                         f"suite {suite.get('id')!r} declares tiers, so pass its questions")
+    q = questions.get(qid)
+    if q is None:
+        raise ValueError(f"answer {qid!r} has no tier and is not in the suite's questions")
+    if not q.get("tier"):
+        raise ValueError(f"answer {qid!r} has no tier and neither does its question")
+    return q["tier"]
 
 def load_questions(root: Path, suite: dict) -> dict[str, dict]:
     """{id: question} for a suite found under root (benchmarks/<group>/<id>/)."""
