@@ -81,7 +81,10 @@ def test_tff_caps_in_flight_requests_at_8_judge_included(repo, env, monkeypatch)
     assert len(judge) == 40 and all(b["model"] == "glm-5.3" and "reasoning" not in b for b in judge)
     run = json.loads((run_dir(repo) / "run.json").read_text())
     assert run["judge"]["model"] == "glm-5.3" and run["judge"]["via"] == "tff"
-    assert "Judge provider not pinned." in run["notes"]  # the suite's xAI pin is dropped for another judge
+    assert "Judge provider not pinned." in run["notes"]
+    # No reported cost and a free endpoint: priced at 0, not an unknown charge.
+    assert all(r["usage"]["cost_usd"] == 0 and r["meta"]["judge_cost_usd"] == 0 if "judge_cost_usd" in r["meta"]
+               else r["usage"]["cost_usd"] == 0 for r in rows(run_dir(repo)))  # the suite's xAI pin is dropped for another judge
     assert_valid(repo)
 
 

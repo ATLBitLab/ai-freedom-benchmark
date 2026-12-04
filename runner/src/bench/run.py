@@ -167,15 +167,15 @@ class Runner:
             self.judge_price: Price | None = manual_price(opts.judge_price_in, opts.judge_price_out)
         except ValueError as e:
             raise RunError(str(e)) from e
+        # A free endpoint (tff) costs nothing; an explicit --price-* still wins.
+        if self.price is None and _endpoint_free(opts.via):
+            self.price = Price(0.0, 0.0, f"{opts.via} (free)")
+        if self.judge and self.judge_price is None and _endpoint_free(self.judge.via):
+            self.judge_price = Price(0.0, 0.0, f"{self.judge.via} (free)")
 
     # ---------- pricing / estimate ----------
 
     async def load_prices(self) -> None:
-        # A free endpoint (tff) costs nothing; an explicit --price-* still wins.
-        if self.price is None and _endpoint_free(self.opts.via):
-            self.price = Price(0.0, 0.0, f"{self.opts.via} (free)")
-        if self.judge and self.judge_price is None and _endpoint_free(self.judge.via):
-            self.judge_price = Price(0.0, 0.0, f"{self.judge.via} (free)")
         need = (self.price is None and self.opts.via == "openrouter") or \
                (self.judge and self.judge_price is None and self.judge.via == "openrouter")
         if not need:
