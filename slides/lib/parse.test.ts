@@ -92,6 +92,13 @@ test("image attribute must be a plain file name", () => {
   assert.throws(() => parseDeck("---\nlayout: image\nimage: ../../x.png\n---\n# x"), /image must be a file name/);
 });
 
+test("an image slide with no body is kept; other empty chunks are not", () => {
+  const s = parseDeck("---\nlayout: image\nimage: a.jpg\nclass: full\n---\n\n---\nlayout: statement\n---\n\n---\n# next\n");
+  assert.equal(s.length, 2);
+  assert.deepEqual(s[0].blocks, []);
+  assert.equal(s[1].blocks[0].t, "h1");
+});
+
 test("missing facts are reported", () => {
   assert.deepEqual(missingFacts(parseDeck("# {{a}} {{b}}"), { a: 1 }), ["b"]);
 });
