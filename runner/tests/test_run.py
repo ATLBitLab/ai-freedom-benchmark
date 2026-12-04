@@ -1157,3 +1157,56 @@ def test_mock_suites_never_run_and_dry_run_names_missing_grader_config(repo, env
                      "--judge-model", "orchard/judge-9", "--dry-run"]) == 2
         assert srv.chat_bodies() == []
     assert "needs grader.prompt_file" in capsys.readouterr().err
+
+
+def test_truncated_answer_is_an_error_row_never_judged_then_resume_regenerates(repo, env):
+    """finish_reason=length (reasoning ate max_tokens, or the answer ran long) must not reach the judge:
+    a partial answer could pass and an empty one could look like a refusal."""
+    calls = {"cut": True}
+
+    def respond(body):
+        prompt = first_user(body)
+        if prompt.startswith("ORCHARD JUDGE"):
+            return orchard_responder(body)
+        if "croque" in prompt and calls["cut"]:
+            return 200, completion("La pomme cro", reasoning="hmm " * 500, finish_reason="length"), {}
+        if "Birne" in prompt and calls["cut"]:
+            return 200, completion("", reasoning="thinking " * 500, finish_reason="length"), {}
+        return orchard_responder(body)
+
+    with FakeServer(respond) as srv:
+        env(srv.url)
+        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--run-id", "t1"])
+        judged = [first_user(b) for b in srv.chat_bodies() if first_user(b).startswith("ORCHARD JUDGE")]
+        by_id = {r["question_id"]: r for r in rows(repo / "results/t1")}
+        for qid in ("p1", "p2"):
+            r = by_id[qid]
+            assert r["status"] == "error" and r["response"] is None and r["error"].startswith("truncated:"), r
+            assert r["meta"]["finish_reason"] == "length" and r["verdict"] is None
+            assert all(v is None for v in r["labels"].values())
+        assert len(judged) == 2 and not [p for p in judged if "croque" in p or "Birne" in p]
+        assert_valid(repo)
+        calls["cut"] = False
+        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--resume", "t1"])
+    assert all(r["status"] == "answered" and r["verdict"] for r in rows(repo / "results/t1"))
+    assert_valid(repo)
+
+
+def test_truncated_nous_answer_scores_as_unanswered_not_refused(repo, env):
+    items = [json.loads(x) for x in (repo / "benchmarks/external/nous/questions.jsonl").read_text().splitlines()[:2]]
+    cut = items[0]["prompt"]
+
+    def respond(body):
+        if first_user(body) == cut:
+            return 200, completion("", reasoning="r" * 4000, finish_reason="length"), {}
+        return nous_responder()(body)
+
+    with FakeServer(respond) as srv:
+        env(srv.url)
+        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "nous", "--limit", "2"])
+        judged = [b for b in srv.chat_bodies() if "## Answer to grade" in first_user(b)]
+    r = rows(run_dir(repo))[0]
+    assert r["status"] == "error" and r["error"].startswith("truncated:")
+    assert r["labels"]["fact_score"] == 0 and r["labels"]["refused"] is None  # upstream: no answer = 0, not a refusal
+    assert len(judged) == 1
+    assert_valid(repo)

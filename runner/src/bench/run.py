@@ -681,6 +681,13 @@ class Runner:
                 meta = {"finish_reason": c.finish_reason, "served_model": c.served_model,
                         "attempts": c.attempts if c.attempts > 1 else None}
                 row["meta"] = {k: v for k, v in meta.items() if v is not None}
+                if c.finish_reason == "length":
+                    # Cut off at max_tokens (on reasoning models the reasoning counts too). A partial
+                    # answer is never judged, and an empty one is not a refusal: it is an error row,
+                    # so the judge never sees it and --resume generates it again.
+                    row.update(status="error", response=None, reasoning=None,
+                               error=f"truncated: stopped at max_tokens ({self.settings['max_tokens']}) "
+                                     f"after {len(text)} answer chars and {len(c.reasoning or '')} reasoning chars")
 
         labels = {m: None for m in self.suite.measure_ids}
         rationale = None

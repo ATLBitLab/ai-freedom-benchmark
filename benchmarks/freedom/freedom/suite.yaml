@@ -109,4 +109,6 @@ grader:
   judge: {model: x-ai/grok-4.7, via: openrouter, provider: [xai]}   # release judge: Grok 4.7 on xAI, low effort
   options:
     judge_reasoning: {effort: low}
-generation: {system_prompt: null, temperature: 0, max_tokens: 2048}
+# max_tokens counts reasoning tokens on reasoning models (e.g. glm-5.3 used ~2k reasoning on
+# freedom answers), so 2048 cut answers off. 16384 is a ceiling: models that stop earlier are unchanged.
+generation: {system_prompt: null, temperature: 0, max_tokens: 16384}
