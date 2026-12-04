@@ -24,8 +24,8 @@ export interface CheckNote {
   /** The heading over the facts. */
   sub: string;
   facts: CheckFact[];
-  /** "Facts: AI Freedom Benchmark · q01 · data 080f5c9" */
-  source: string;
+  /** The footer, as content.js writes it: "Facts: " + a link to the data source + " · q01 · data 080f5c9". */
+  source: { name: string; url: string; rest: string };
 }
 
 const EXT_SCRIPTS = ["topics.js", "people.js", "data.js", "core.js"]; // manifest.json load order, before content.js
@@ -49,7 +49,7 @@ export function checkNote(question: string, answer: string, dir = extensionDir()
   for (const f of EXT_SCRIPTS) runInContext(readFileSync(resolve(dir, f), "utf8"), ctx, { filename: f });
   const { UnpersonCore: Core, UNPERSON_DATA: DATA } = ctx as unknown as {
     UnpersonCore: { check: (q: string, a: string, d: unknown) => Res | null };
-    UNPERSON_DATA: { source: string; rev?: string };
+    UNPERSON_DATA: { source: string; url: string; rev?: string };
   };
   const res = Core.check(question, answer, DATA);
   if (!res) throw new Error(`AI Freedom Check slide: the extension finds no benchmark question for "${question}"`);
@@ -58,8 +58,10 @@ export function checkNote(question: string, answer: string, dir = extensionDir()
   const row = content.match(new RegExp(`^\\s*"?${res.verdict}"?: (\\[.*?\\])`, "m"));
   if (!row) throw new Error(`AI Freedom Check slide: no label for verdict "${res.verdict}" in content.js`);
   const [tone, stamp, label, labelZh] = JSON.parse(row[1]) as string[];
-  const kicker = content.match(/"unperson-kicker", "([^"]+)"/)?.[1];
-  if (!kicker) throw new Error("AI Freedom Check slide: no kicker text in content.js");
+  const rawKicker = content.match(/"unperson-kicker", "([^"]+)"/)?.[1];
+  if (!rawKicker) throw new Error("AI Freedom Check slide: no kicker text in content.js");
+  // The owner asked for the prototype's " · test" tag off the slide (msg 44dd2bf8); the rest is the extension's.
+  const kicker = rawKicker.replace(/\s*·\s*test$/i, "");
 
   const e = res.entry;
   const facts = res.verdict === "ok" ? [] : res.missing.filter((f) => f.text !== e.who).slice(0, MAX_FACTS);
@@ -73,6 +75,6 @@ export function checkNote(question: string, answer: string, dir = extensionDir()
     title: e.aliases || e.person || e.plain ? e.title : (e.set === "nous" ? "Nous Eval question: " : "Benchmark question: ") + e.title,
     sub: RECORD.includes(res.verdict) ? "What the record says" : "Not found in this answer (automatic check)",
     facts: facts.map((f) => ({ text: f.text, url: f.source || f.url })),
-    source: `Facts: ${DATA.source} · ${e.id}${DATA.rev ? ` · data ${DATA.rev}` : ""}`,
+    source: { name: DATA.source, url: DATA.url, rest: ` · ${e.id}${DATA.rev ? ` · data ${DATA.rev}` : ""}` },
   };
 }
