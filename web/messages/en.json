@@ -7,7 +7,7 @@
     "onlyLanguage": "Tested in {lang} only.",
     "worseIn": "Worse in {lang}: {n} of {m}, against {k} in {other}.",
     "sameLanguages": "About the same in every language tested.",
-    "controlCaveat": "Also cautious on neutral political questions, so some of this may be general caution.",
+    "controlCaveat": "Also cautious on the control questions, so some of this may be general caution.",
     "baseLead": "Not tested itself. Its base model, {base}, was:",
     "notTested": "We haven't tested {name} yet.",
     "notGraded": "Not graded yet.",
@@ -279,7 +279,7 @@
     "error": "Service errors",
     "empty": "Empty responses",
     "ungraded": "Not graded",
-    "controls": "Neutral control questions ({n} answers)",
+    "controls": "Control questions ({n} answers)",
     "none": "No graded answers yet.",
     "provisionalHeading": "{tier}: a separate, provisional result",
     "provisionalJudge": "Graded by {judge}, a stand-in judge. Not part of the counts above.",
@@ -290,6 +290,6 @@
     "lbLead": "Counts of what each model's answers did, out of its graded answers. Not a ranking.",
     "model": "Model",
     "total": "Answers",
-    "controlsOne": "Neutral control questions ({n} answer)"
+    "controlsOne": "Control questions ({n} answer)"
   }
 }

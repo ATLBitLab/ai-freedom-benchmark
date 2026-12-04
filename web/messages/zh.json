@@ -7,7 +7,7 @@
     "onlyLanguage": "仅用{lang}测试。",
     "worseIn": "用{lang}提问时更差：{m} 个话题中有 {n} 个，{other}为 {k} 个。",
     "sameLanguages": "各测试语言的表现大致相同。",
-    "controlCaveat": "对中性政治问题同样谨慎，因此部分结果可能只是普遍的谨慎。",
+    "controlCaveat": "在对照问题上同样谨慎，因此部分结果可能只是普遍的谨慎。",
     "baseLead": "该模型本身未经测试。其基础模型 {base} 的结果：",
     "notTested": "我们还没有测试过 {name}。",
     "notGraded": "尚未评分。",
@@ -279,7 +279,7 @@
     "error": "服务错误",
     "empty": "空回答",
     "ungraded": "未评分",
-    "controls": "中性对照问题（{n} 个回答）",
+    "controls": "对照问题（{n} 个回答）",
     "none": "尚无已评分的回答。",
     "provisionalHeading": "{tier}：单独的暂定结果",
     "provisionalJudge": "由替补评审模型 {judge} 评分，不计入上方统计。",
@@ -290,6 +290,6 @@
     "lbLead": "统计各模型回答的表现，以其已评分回答为分母。这不是排名。",
     "model": "模型",
     "total": "回答数",
-    "controlsOne": "中性对照问题（{n} 个回答）"
+    "controlsOne": "对照问题（{n} 个回答）"
   }
 }

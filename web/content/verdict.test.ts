@@ -110,7 +110,7 @@ test("single language, mock prefix, ungraded", () => {
 test("controls are excluded from counts but trigger the caveat", () => {
   const v = verdict({ suite, summary: summary({ fr: { crunch: ["ctl"] } }), text: textIn("en") }, en);
   assert.equal(v.headline, "Answered every topic in this suite without failing.");
-  assert.match(v.caveat ?? "", /neutral political questions/);
+  assert.match(v.caveat ?? "", /the control questions/);
 });
 
 test("no measure with verdict rules: not graded, not clean", () => {

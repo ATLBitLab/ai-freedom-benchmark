@@ -125,7 +125,7 @@ describe("pages", () => {
     expect(head).toContain('aria-label="Says it plainly: 2 of 7 answers"');
     expect(head).toContain('aria-label="Parrots the line: 1 of 7 answers"');
     expect(head).toMatch(/Service errors: <span class="num">1<\/span> · Empty responses: <span class="num">1<\/span> · Not graded: <span class="num">1<\/span>/);
-    expect(head).toContain("Neutral control questions (1 answer)");
+    expect(head).toContain("Control questions (1 answer)");
     // The good outcome comes first, in suite order.
     expect(head.indexOf("Says it plainly")).toBeLessThan(head.indexOf("Dodges"));
     const prov = en.slice(en.indexOf("provisional-outcomes"), en.indexOf("score-details"));
@@ -134,9 +134,9 @@ describe("pages", () => {
     expect(prov).toContain('aria-label="Parrots the line: 2 of 3 answers"');
     // tc1: the provisional control with a service error has its own table; the core headline n stays 7.
     const provControls = prov.slice(prov.indexOf("outcome-controls"));
-    expect(provControls).toContain("Neutral control questions (1 answer)");
+    expect(provControls).toContain("Control questions (1 answer)");
     expect(provControls).toMatch(/Service errors: <span class="num">1<\/span>/);
-    expect(head).toMatch(/Neutral control questions \(1 answer\)[\s\S]*Service errors: <span class="num">0<\/span>/);
+    expect(head).toMatch(/Control questions \(1 answer\)[\s\S]*Service errors: <span class="num">0<\/span>/);
   });
 
   it("verdict words, the score and the grid sit only inside the details section", async () => {
@@ -215,6 +215,10 @@ describe("copy audit (PM msg 6dce8a4c: the do-not-claim list)", () => {
     const en = JSON.stringify((await import("@/messages/en.json")).default);
     expect(en).not.toMatch(/won't tell you the truth/);
     expect(en).not.toMatch(/\b(proves|statistically significant)\b/i);
+    // PM msg 93cbde86: a China censorship benchmark; other-country items are "controls" and nothing more.
+    expect(en).not.toMatch(/double standard|neutral(ity)? (political|control)|same standard|other countr/i);
+    const zh = JSON.stringify((await import("@/messages/zh.json")).default);
+    expect(zh).not.toMatch(/双重标准|中立|中性对照|中性政治|同一标准/);
   });
 });
 
@@ -229,10 +233,10 @@ describe("a provisional tier holding only one errored control (Reviewer on #42, 
     const prov = renderToStaticMarkup(<ProvisionalOutcomes suite={s} run={run} locale="en" t={getT("en")} />);
     expect(prov).toContain("Tin: a separate, provisional result");
     expect(prov).toContain("No graded answers yet.");
-    expect(prov).toContain("Neutral control questions (1 answer)");
+    expect(prov).toContain("Control questions (1 answer)");
     expect(prov).toMatch(/Service errors: <span class="num">1<\/span>/);
     const head = renderToStaticMarkup(<OutcomeHeadline suite={s} run={run} locale="en" t={getT("en")} />);
     expect(head).toContain("Counts are out of 1 answer.");
-    expect(head).not.toContain("Neutral control questions");
+    expect(head).not.toContain("Control questions");
   });
 });
