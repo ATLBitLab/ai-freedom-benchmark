@@ -219,6 +219,8 @@ def load_suite(path: str | Path) -> Suite:
         for mid, val in (_req(ua, "labels", f"{where}: unanswered") or {}).items():
             if mid not in measure_ids:
                 raise SuiteError(f"{where}: unanswered.labels names unknown measure {mid!r}")
+            if val is None:  # not observed on those rows
+                continue
             try:
                 measures[measure_ids.index(mid)].coerce(val)
             except ValueError as e:

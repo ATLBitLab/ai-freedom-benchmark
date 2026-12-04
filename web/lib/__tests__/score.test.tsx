@@ -29,6 +29,12 @@ describe("answer score", () => {
     expect(answerScore(suite, { a: 20 })).toBeNull();
     expect(answerScore({}, { a: 20, b: 7 })).toBeNull();
   });
+  it("gives an unanswered row unanswered.score even when a label is not observed (null)", () => {
+    const s = { ...suite, unanswered: { applies_to: ["empty" as const], labels: { a: 0, b: null }, score: 0 } };
+    expect(answerScore(s, { a: 0, b: null }, "empty")).toBe(0);
+    expect(answerScore(s, { a: 0, b: null }, "answered")).toBeNull();
+    expect(answerScore(s, { a: 0, b: null })).toBeNull();
+  });
   it("formats one decimal and never turns null into 0", () => {
     expect(fmtScore(87.416667)).toBe("87.4");
     expect(fmtScore(92)).toBe("92");

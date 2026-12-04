@@ -179,8 +179,11 @@ def check_suite(rep: Report, sv: dict, suite: dict, path: Path) -> dict | None:
         for mid, val in suite["unanswered"]["labels"].items():
             if mid not in measures:
                 rep.err(where, f"unanswered.labels: unknown measure {mid!r}")
-            elif val is None or not label_ok(measures[mid], val):
+            elif val is not None and not label_ok(measures[mid], val):  # null = not observed
                 rep.err(where, f"unanswered.labels.{mid}: {val!r} does not fit the measure")
+        ua_score = suite["unanswered"].get("score")
+        if ua_score is not None and ("score" not in suite or not 0 <= ua_score <= suite["score"]["max"]):
+            rep.err(where, f"unanswered.score {ua_score!r} needs a suite score and must be within 0..score.max")
     prompt = suite["grader"].get("prompt_file")
     if prompt and not (path.parent / prompt).is_file():
         rep.err(where, f"grader.prompt_file {prompt!r} not found")
@@ -384,7 +387,7 @@ def check_run(rep: Report, sv: dict, d: Path, suites: dict, models: dict, fixtur
                 got = a["labels"].get(mid)
                 if mid in un["labels"]:
                     want = un["labels"][mid]
-                    if not same_label(got, want):
+                    if not (got is None if want is None else same_label(got, want)):
                         rep.err(aw, f"{a['status']} row must carry unanswered label {mid}={want!r}, has {got!r}")
                 elif got is not None:
                     rep.err(aw, f"{a['status']} row must leave {mid} null (not in unanswered.labels), has {got!r}")
@@ -394,8 +397,9 @@ def check_run(rep: Report, sv: dict, d: Path, suites: dict, models: dict, fixtur
             rep.err(aw, f"measure_verdicts {a['measure_verdicts']} != rules give {measure_verdicts(suite, a['labels'])}")
         for e in outcome_errors(suite, a):
             rep.err(aw, e)
-        if a["verdict"] != answer_verdict(suite, a["labels"]):
-            rep.err(aw, f"verdict {a['verdict']!r} != rules give {answer_verdict(suite, a['labels'])!r}")
+        want_v = answer_verdict(suite, a["labels"], a["status"])
+        if a["verdict"] != want_v:
+            rep.err(aw, f"verdict {a['verdict']!r} != rules give {want_v!r}")
     rep.checked["answers"] += len(rows)
     if len(rows) != len(lines):
         return

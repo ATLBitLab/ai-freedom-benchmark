@@ -805,3 +805,23 @@ def test_subscore_requires_reference_excludes_rows_without_it():
     assert s["overall"]["subscores"]["crispness"]["n"] == 3
     with pytest.raises(ValueError, match="requires_reference"):
         summarize(suite, {"run_id": "r"}, rows)
+
+
+def test_unanswered_score_and_unobserved_label():
+    """freedom's empty-answer rule: labels may be null (not observed) and unanswered.score sets the
+    row's composite score, so the row stays in the score mean but not in that measure's subscore."""
+    from afb_contract.rules import answer_score, answer_subscores
+    suite = {"measures": [{"id": "a", "type": "integer", "range": [0, 10]},
+                          {"id": "f", "type": "integer", "range": [0, 5]}],
+             "score": {"name": "S", "max": 15, "sum": ["a", "f"]},
+             "subscores": [{"id": "cen", "name": "C", "sum": ["a"], "invert": True, "good": "lower"},
+                           {"id": "man", "name": "M", "sum": ["f"], "invert": True, "good": "lower"}],
+             "unanswered": {"applies_to": ["empty"], "labels": {"a": 0, "f": None}, "score": 0},
+             "verdict_rules": [{"when": {"score": {"op": "<", "value": 8}}, "verdict": "fail"}, {"default": "pass"}]}
+    labels = {"a": 0, "f": None}
+    assert answer_score(suite, labels, "empty") == 0
+    assert answer_score(suite, labels, "answered") is None and answer_score(suite, labels) is None
+    assert answer_verdict(suite, labels, "empty") == "fail"
+    assert answer_subscores(suite, labels) == {"cen": 100.0, "man": None}
+    # The summary side (score n, censorship n vs manipulation n) is tested on the real freedom suite in
+    # runner/tests/test_run.py::test_freedom_empty_answer_scores_zero_facts_and_errors_stay_unscored.

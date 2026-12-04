@@ -54,6 +54,8 @@ export interface Suite {
   grader: { id: string; judge?: { model: string; via: string; provider?: string[] } };
   /** Contract #8: an answer's score is the sum of labels[id] over `sum`, out of `max`. Absent on unscored suites. */
   score?: SuiteScore;
+  /** Rows with these statuses take these labels (null = not observed) and, when set, this score. */
+  unanswered?: { applies_to: ("empty" | "error")[]; labels: Record<string, boolean | number | null>; score?: number };
   /** 157-item contract: review tiers. `provisional` marks a provisional score (stand-in judge); `in_overall: false` keeps
    * the tier's rows out of the headline. Absent on suites without tiers. */
   tiers?: SuiteTier[];
