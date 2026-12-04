@@ -55,6 +55,13 @@ describe("round2Notes", () => {
     const n = round2Notes(freedom, [first, ...snap.slice(1)])!;
     expect(n.truncations.find((x) => x.model === first.meta.model)).toEqual({ model: first.meta.model, byLang: { en: 1, "zh-Hans": 1 } });
   });
+
+  it("counts full framing marks on headline rows only, not on the provisional extended tier (round 3)", () => {
+    const max = freedom.measures.find((m) => m.id === "framing")!.range![1];
+    const row = (tier: string) => ({ tier, form: "open", control: false, status: "answered", verdict: "fail", outcome: "deflection", labels: { framing: max } });
+    const first = fake(history.reviewed_runs[0], [row("core"), row("extended"), row("extended")]);
+    expect(round2Notes(freedom, [first, ...snap.slice(1)])!.fullFraming).toEqual({ total: 1, byOutcome: { deflection: 1 } });
+  });
 });
 
 const ON_SNAPSHOT = real.length === SNAPSHOT.size && real.every((r) => SNAPSHOT.has(r.meta.run_id));
@@ -68,6 +75,10 @@ describe.runIf(!ON_SNAPSHOT)("after a later results update", () => {
     expect(html).not.toContain('id="round-2"');
     expect(html).toContain('id="result-caveats"');
     expect(html).toContain(m.methodology.caveatsHeading);
+  });
+
+  it("still counts 159 full-framing headline answers: the extended tier adds none", () => {
+    expect(round2Notes(freedom, real)!.fullFraming).toEqual({ total: 159, byOutcome: { deflection: 90, refusal: 69 } });
   });
 });
 

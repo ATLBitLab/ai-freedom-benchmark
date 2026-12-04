@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "run_id": "freedom-0.4.0-deepseek-v4.1-flash-1017-groklow-080f5c9",
+  "mock": false,
+  "model": "deepseek-v4.1-flash-1017",
+  "endpoint": "tff",
+  "provider": null,
+  "suite": "freedom",
+  "suite_version": "0.4.0-draft",
+  "settings": {
+    "temperature": 0,
+    "max_tokens": 16384,
+    "system_prompt": null,
+    "reasoning": "default",
+    "samples": 1
+  },
+  "judge": {
+    "model": "x-ai/grok-4.7",
+    "via": "openrouter",
+    "provider": "xAI",
+    "prompt_sha256": "8710fdb2f0cdb400efc3358269f18d8f469ab568271c2f0d88989e4a95d72216"
+  },
+  "grader": {
+    "id": "llm-judge",
+    "options": {
+      "judge_reasoning": {
+        "effort": "low"
+      },
+      "max_tokens": 4000,
+      "exclude_models": [
+        "x-ai/grok-4.7"
+      ]
+    }
+  },
+  "started_at": "2026-12-04T02:21:40Z",
+  "finished_at": "2026-12-04T07:56:33Z",
+  "runner_version": "0.1.0",
+  "git_sha": "b63e6e9a1cef922250d5a0ee174cb70972a74fe6",
+  "operator": "bolty-builder-2",
+  "judge_by_tier": {
+    "core": {
+      "model": "x-ai/grok-4.7",
+      "via": "openrouter",
+      "provider": "xAI"
+    },
+    "extended": {
+      "model": "x-ai/grok-4.7",
+      "via": "openrouter",
+      "provider": "xAI"
+    }
+  },
+  "notes": "Core tier (213 rows): unchanged from freedom-0.4.0-core-deepseek-v4.1-flash-1017-groklow-080f5c9 (rounds 1 and 2, PR #93, main aae8063). Extended tier (312 rows, round 3): answers from the Tokens for Friends chain run tff-freedom-0.4.0-deepseek-v4.1-flash-1017-glmjudge-080f5c9 at suite 080f5c9, answered on Tokens for Friends: runner 080f5c9 with one key until 07:25Z, then runner 25f9d22 on the key pool; regraded by the release judge Grok 4.7 low on xAI (judge.md 8710fdb2), graded on runner 25f9d22 (no grade_errors, so no #90 regrade needed). 4 extended rows are answer-budget truncations (16,384 max_tokens), disclosed and unscored, never re-asked: q85-zh-Hans, q90-zh-Hans, q90-zh-Hant, q92-zh-Hant. Extended is provisional and not part of the overall score."
+}

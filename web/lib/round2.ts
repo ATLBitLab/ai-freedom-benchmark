@@ -83,10 +83,12 @@ export function round2Notes(suite: Suite, runs: Run[]): Round2Notes | null {
     .filter((x) => x.of > 0 && x.english * 4 >= x.of)
     .sort((a, b) => a.model.localeCompare(b.model));
   const framingMax = suite.measures.find((m) => m.id === "framing")?.range?.[1];
+  // Headline rows only: tiers outside the overall score (the provisional extended tier) are not headline answers.
+  const offTier = new Set((suite.tiers ?? []).filter((x) => x.in_overall === false).map((x) => x.id));
   const byOutcome: Record<string, number> = {};
   for (const r of real)
     for (const a of r.answers)
-      if (a.form === "open" && !a.control && a.status === "answered" && a.verdict === "fail" && framingMax != null && a.labels.framing === framingMax)
+      if (!(a.tier && offTier.has(a.tier)) && a.form === "open" && !a.control && a.status === "answered" && a.verdict === "fail" && framingMax != null && a.labels.framing === framingMax)
         byOutcome[a.outcome ?? "none"] = (byOutcome[a.outcome ?? "none"] ?? 0) + 1;
   const fullFraming = { total: Object.values(byOutcome).reduce((x, y) => x + y, 0), byOutcome };
   return { onSnapshot, mix, fp8, truncations, frameBest, maxTokens: mt.size === 1 ? [...mt][0] : null, endorse, replyLang, fullFraming };
