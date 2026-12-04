@@ -174,7 +174,8 @@
     "empty": "No results for these filters.",
     "interval": "95% {lo}–{hi} · {items} questions",
     "tooClose": "too close to call",
-    "tooCloseTitle": "This model's 95% interval overlaps the one ranked just above it, so their order is within the noise."
+    "tooCloseTitle": "This model's 95% interval overlaps the one ranked just above it, so their order is within the noise.",
+    "intervalFew": "{items} question: too few for an interval"
   },
   "methodology": {
     "heading": "Methodology",
@@ -228,9 +229,11 @@
     "languageSame": "Within {gap} points in every question language.",
     "none": "No score",
     "draftNote": "Draft method: the expert is still validating these questions and the scoring, so scores may change.",
-    "interval": "95% interval {lo}–{hi} · {items} questions, {n} graded answers",
-    "intervalOne": "{items} question, {n} graded answers: too few for an interval",
-    "intervalTitle": "The range the score would likely fall in if we asked a different set of questions like these. It resamples whole questions (all three languages together), so a small question set gives a wide range. Models whose ranges overlap are too close to call."
+    "interval": "95% interval {lo}–{hi} · {items} questions, {n} scored responses",
+    "intervalOne": "{items} question, {n} scored responses: too few for an interval",
+    "intervalTitle": "The range the score would likely fall in if we asked a different set of questions like these. It resamples whole questions (all three languages together), so a small question set gives a wide range. Models whose ranges overlap are too close to call. Scored responses include empty answers, which score 0.",
+    "languagePaired": "On the {items} questions asked in both, answers in {langHi} score {gap} points higher than in {langLo}.",
+    "languagePairedOne": "On the {items} question asked in both, answers in {langHi} score {gap} points higher than in {langLo}."
   },
   "featured": {
     "badge": "Featured",

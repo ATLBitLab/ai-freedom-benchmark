@@ -97,6 +97,7 @@ export default async function LeaderboardPage({ params }: { params: Promise<{ lo
           reviewPending: [t("caveat.reviewPending"), t("caveat.reviewPendingTitle")],
           interval: t("leaderboard.interval"),
           intervalTitle: t("score.intervalTitle"),
+          intervalFew: t("leaderboard.intervalFew"),
           tooClose: [t("leaderboard.tooClose"), t("leaderboard.tooCloseTitle")],
           outcome: {
             lead: t("outcome.lbLead"),

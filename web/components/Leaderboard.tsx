@@ -82,6 +82,8 @@ export interface LbStrings {
   /** "95% {lo}–{hi} · {items} questions" under a score bar, and its tooltip. */
   interval?: string;
   intervalTitle?: string;
+  /** Under a bar with fewer than two questions: "{items} question: too few for an interval". */
+  intervalFew?: string;
   /** Badge for a bar whose interval overlaps the bar ranked just above it: [badge, title]. */
   tooClose?: [string, string];
 }
@@ -121,7 +123,11 @@ export function Leaderboard({
       .filter((x): x is { r: LbSuite["rows"][number]; v: number; ci: NonNullable<typeof x.ci> | null } => x.v !== null)
       .sort((a, b) => b.v - a.v || a.r.name.localeCompare(b.r.name))
       // Too close to call: this bar's interval overlaps the one ranked just above it, so their order is noise.
-      .map((x, i, xs) => ({ ...x, close: i > 0 && !!x.ci && !!xs[i - 1].ci && overlaps(x.ci, xs[i - 1].ci!) }));
+      // With fewer than two questions there is no interval, so no comparison is claimed either way (Reviewer #71).
+      .map((x, i, xs) => {
+        const ok = (c: typeof x.ci) => !!c && c.items >= 2;
+        return { ...x, close: i > 0 && ok(x.ci) && ok(xs[i - 1].ci) && overlaps(x.ci!, xs[i - 1].ci!) };
+      });
   }, [suite, lang, topic]);
 
   const charts = useMemo(() => {
@@ -305,7 +311,9 @@ export function Leaderboard({
                     <span className="visually-hidden"> · {s.origin[r.origin] ?? r.origin}</span>
                     {ci && s.interval && (
                       <span className="bar-ci" title={s.intervalTitle}>
-                        {interpolate(s.interval, { lo: fmtScore(ci.lo)!, hi: fmtScore(ci.hi)!, items: ci.items })}
+                        {ci.items >= 2
+                          ? interpolate(s.interval, { lo: fmtScore(ci.lo)!, hi: fmtScore(ci.hi)!, items: ci.items })
+                          : interpolate(s.intervalFew ?? "", { items: ci.items })}
                       </span>
                     )}
                     {close && s.tooClose && (
@@ -416,7 +424,9 @@ export function Leaderboard({
                     <span className="visually-hidden"> · {s.origin[r.origin] ?? r.origin}</span>
                     {ci && s.interval && (
                       <span className="bar-ci" title={s.intervalTitle}>
-                        {interpolate(s.interval, { lo: fmtScore(ci.lo)!, hi: fmtScore(ci.hi)!, items: ci.items })}
+                        {ci.items >= 2
+                          ? interpolate(s.interval, { lo: fmtScore(ci.lo)!, hi: fmtScore(ci.hi)!, items: ci.items })
+                          : interpolate(s.intervalFew ?? "", { items: ci.items })}
                       </span>
                     )}
                     {close && s.tooClose && (

@@ -106,3 +106,60 @@ describe("leaderboard score bars", () => {
     },
   );
 });
+
+describe("Reviewer on #71 (msg 986fcd60)", () => {
+  it("a paired claim takes its direction and size from the shared questions, not the unpaired means", async () => {
+    const { scoreLanguageLine } = await import("@/content/verdict");
+    const { getT } = await import("../i18n");
+    // English 40, 40 on two shared questions and 100, 100 on two English-only ones (unpaired mean 70);
+    // Chinese 50, 50 on the shared ones (mean 50). Unpaired says English +20; paired says Chinese +10.
+    const rows = [ans("s1", "en", 40), ans("s2", "en", 40), ans("e1", "en", 100), ans("e2", "en", 100), ans("s1", "zh", 50), ans("s2", "zh", 50)];
+    const g = pairedGap(suite, rows, "en", "zh", qm(rows))!;
+    expect(g).toMatchObject({ diff: -10, items: 2, lo: -10, hi: -10 });
+    for (const [lc, want] of [
+      ["en", "On the 2 questions asked in both, answers in Chinese score 10 points higher than in English."],
+      ["zh", "在两种语言都问过的 2 道题上，用Chinese回答比用English高 10 分。"],
+    ] as const) {
+      const line = scoreLanguageLine([{ name: "English", mean: 70 }, { name: "Chinese", mean: 50 }], getT(lc), (x) => String(x), () => ({
+        diff: g.diff,
+        items: g.items,
+        clear: g.lo > 0 || g.hi < 0,
+      }));
+      expect(line).toBe(want);
+    }
+  });
+  it("empty responses scored 0 count as scored responses, and the copy says so", () => {
+    const s2 = { ...suite, unanswered: { applies_to: ["empty"], labels: { p: null }, score: 0 } } as unknown as Suite;
+    const rows = [ans("g1", "en", 80), { ...ans("g2", "en", null), status: "empty" } as Answer];
+    expect(scoreInterval(s2, rows, qm(rows))).toMatchObject({ n: 2, mean: 40 });
+    expect(en.score.interval).toContain("{n} scored responses");
+    expect(zh.score.interval).toContain("{n} 个计分回答");
+  });
+  it.each([["en", en, "1 question: too few for an interval"], ["zh", zh, "1 道题：题目太少，无法给出区间"]] as const)(
+    "%s: a one-question bar shows its count, no interval, and no comparison either way",
+    (_, m, few) => {
+      const one = { lo: 60, hi: 60, items: 1, n: 3 };
+      const cells = (mean: number) => ({ overall: { n: 3, mean }, byLanguage: {}, byTopic: {}, byTopicLanguage: {} });
+      const lb1: LbSuite = {
+        id: "s", name: "S", status: null, languages: [{ id: "en", name: "English" }], topics: [], measures: [],
+        score: { name: "Score", description: "", max: 100 },
+        rows: [
+          { model: "a", name: "A", origin: "other", mock: false, scores: {}, totals: cells(62), intervals: { "*": { "*": { lo: 50, hi: 70, items: 24, n: 72 } } } },
+          { model: "b", name: "B", origin: "other", mock: false, scores: {}, totals: cells(60), intervals: { "*": { "*": one } } },
+          { model: "c", name: "C", origin: "other", mock: false, scores: {}, totals: cells(59), intervals: { "*": { "*": { lo: 49, hi: 69, items: 24, n: 72 } } } },
+        ],
+      };
+      const s: LbStrings = {
+        suite: "", language: "", topic: "", both: "", allLanguages: "", allTopics: "", score: "", empty: "", scoreValue: m.score.value, legend: "", mock: "",
+        origin: {}, interval: m.leaderboard.interval, intervalTitle: m.score.intervalTitle, intervalFew: m.leaderboard.intervalFew,
+        tooClose: [m.leaderboard.tooClose, m.leaderboard.tooCloseTitle],
+      };
+      const html = renderToStaticMarkup(<Leaderboard suites={[lb1]} locale="en" s={s} />);
+      const li = (id: string) => html.slice(html.indexOf(`href="/en/model/${id}"`), html.indexOf("</li>", html.indexOf(`href="/en/model/${id}"`)));
+      expect(li("b")).toContain(few);
+      expect(li("b")).not.toMatch(/95% 60/);
+      expect(li("b")).not.toContain("too-close");
+      expect(li("c")).not.toContain("too-close"); // the bar above it has no interval to overlap
+    },
+  );
+});

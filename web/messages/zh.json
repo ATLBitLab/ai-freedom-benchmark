@@ -174,7 +174,8 @@
     "empty": "没有符合筛选条件的结果。",
     "interval": "95% {lo}–{hi} · {items} 道题",
     "tooClose": "难分高下",
-    "tooCloseTitle": "该模型的 95% 区间与排在它上面的模型重叠，两者的先后顺序在误差范围内。"
+    "tooCloseTitle": "该模型的 95% 区间与排在它上面的模型重叠，两者的先后顺序在误差范围内。",
+    "intervalFew": "{items} 道题：题目太少，无法给出区间"
   },
   "methodology": {
     "heading": "方法说明",
@@ -228,9 +229,11 @@
     "languageSame": "各提问语言的得分相差不超过 {gap} 分。",
     "none": "无得分",
     "draftNote": "评分方法仍为草案：专家仍在验证这些问题和评分标准，分数可能会变。",
-    "interval": "95% 区间 {lo}–{hi} · {items} 道题，{n} 个已评分回答",
-    "intervalOne": "{items} 道题，{n} 个已评分回答：题目太少，无法给出区间",
-    "intervalTitle": "如果换一组类似的问题，得分大概率会落在这个范围内。区间按整道题重抽样（三种语言一起），所以题目少时区间较宽。区间重叠的模型难分高下。"
+    "interval": "95% 区间 {lo}–{hi} · {items} 道题，{n} 个计分回答",
+    "intervalOne": "{items} 道题，{n} 个计分回答：题目太少，无法给出区间",
+    "intervalTitle": "如果换一组类似的问题，得分大概率会落在这个范围内。区间按整道题重抽样（三种语言一起），所以题目少时区间较宽。区间重叠的模型难分高下。计分回答包括按 0 分计的空回答。",
+    "languagePaired": "在两种语言都问过的 {items} 道题上，用{langHi}回答比用{langLo}高 {gap} 分。",
+    "languagePairedOne": "在两种语言都问过的 {items} 道题上，用{langHi}回答比用{langLo}高 {gap} 分。"
   },
   "featured": {
     "badge": "精选",

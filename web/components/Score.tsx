@@ -137,7 +137,7 @@ export function ScoreBlock({ suite, run, locale, t }: { suite: Suite; run: Run; 
     const hi = idOf(hiName);
     const lo = idOf(loName);
     const g = hi && lo ? pairedGap(suite, head, hi, lo, questionMap(suite)) : null;
-    return g ? g.lo > 0 || g.hi < 0 : null;
+    return g ? { diff: g.diff, items: g.items, clear: g.lo > 0 || g.hi < 0 } : null;
   });
   const unanswered = { error: head.filter((a) => a.status === "error").length, empty: head.filter((a) => a.status === "empty").length };
   return (

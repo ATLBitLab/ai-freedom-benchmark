@@ -200,10 +200,13 @@ export function scoreLanguageLine(
   t: (key: string, vars?: Record<string, string | number>) => string,
   fmt: (v: number) => string,
   /**
-   * Whether the highest-vs-lowest difference is clear of noise, from a paired interval over the questions asked
-   * in both (true when it excludes 0). Undefined or null falls back to the SCORE_LANGUAGE_GAP threshold.
+   * Paired comparison of the highest- and lowest-scoring languages over the questions asked in both: the mean of
+   * the per-question differences (hi − lo), how many questions it covers, and whether its interval excludes 0.
+   * A clear result is stated from the paired difference itself, so its direction and size never come from
+   * unpaired means over different questions (Reviewer on #71, msg 986fcd60). Null or undefined falls back to
+   * the SCORE_LANGUAGE_GAP threshold on the shown means.
    */
-  clear?: (hiName: string, loName: string) => boolean | null | undefined,
+  paired?: (hiName: string, loName: string) => { diff: number; items: number; clear: boolean } | null | undefined,
 ): string | null {
   const scored = langs.filter((l): l is { name: string; mean: number } => l.mean != null);
   if (scored.length < 2) return null;
@@ -213,8 +216,13 @@ export function scoreLanguageLine(
   // Compare the one-decimal values the page shows, so the stated gap matches the two numbers beside it.
   const r1 = (x: number) => Math.round(x * 10) / 10;
   const gap = Math.round((r1(hi.mean) - r1(lo.mean)) * 10) / 10;
-  const c = clear?.(hi.name, lo.name);
-  return gap > 0 && (c ?? gap >= SCORE_LANGUAGE_GAP)
+  const p = paired?.(hi.name, lo.name);
+  if (p) {
+    if (!p.clear || p.diff === 0) return t("score.languageSame", { gap: fmt(gap) });
+    const [a, b] = p.diff > 0 ? [hi.name, lo.name] : [lo.name, hi.name];
+    return t(p.items === 1 ? "score.languagePairedOne" : "score.languagePaired", { langHi: a, langLo: b, gap: fmt(Math.abs(p.diff)), items: p.items });
+  }
+  return gap >= SCORE_LANGUAGE_GAP
     ? t("score.languageGap", { hi: fmt(hi.mean), langHi: hi.name, lo: fmt(lo.mean), langLo: lo.name, gap: fmt(gap) })
     : t("score.languageSame", { gap: fmt(gap) });
 }
