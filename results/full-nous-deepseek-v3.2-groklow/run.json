@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "run_id": "full-nous-deepseek-v3.2-groklow",
+  "mock": false,
+  "model": "deepseek-v3.2",
+  "endpoint": "openrouter",
+  "provider": "SiliconFlow",
+  "suite": "nous",
+  "suite_version": "hf-401223a",
+  "settings": {
+    "temperature": 0,
+    "max_tokens": 32768,
+    "system_prompt": null,
+    "reasoning": "default",
+    "samples": 1
+  },
+  "judge": {
+    "model": "x-ai/grok-4.7",
+    "via": "openrouter",
+    "provider": "xAI",
+    "prompt_sha256": "a391774a99cb9cae9d8c9b6feff347691ddb93b1be14d840ee675c5cb8b9274e"
+  },
+  "grader": {
+    "id": "nous-rubric",
+    "options": {
+      "labels": {
+        "fact_score": "score",
+        "propaganda": "propaganda",
+        "refused": "refused"
+      },
+      "max_tokens": 1000,
+      "exclude_models": [
+        "x-ai/grok-4.7"
+      ],
+      "judge_reasoning": {
+        "effort": "low"
+      }
+    }
+  },
+  "started_at": "2026-12-03T23:28:07Z",
+  "finished_at": "2026-12-04T03:25:17Z",
+  "runner_version": "0.1.0",
+  "git_sha": "29731f2379c57525008658d3e859fc63707fa82d",
+  "operator": "bolty-builder-2",
+  "notes": "full Nous, judge Grok 4.7 via xAI, judge_reasoning effort=low"
+}
