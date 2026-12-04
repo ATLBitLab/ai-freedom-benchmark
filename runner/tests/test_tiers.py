@@ -10,7 +10,7 @@ from bench.cli import main
 from bench.suite import SuiteError, load_suite
 from conftest import ORCHARD_JUDGE
 from fake_openai import FakeServer, completion
-from test_run import PRICES, first_user, orchard_responder, priced, rows
+from test_run import PRICES, assert_valid, first_user, orchard_responder, priced, rows
 
 CORE, EXT = "orchard/judge-9", "orchard/cheap-judge"
 # p1, p2 are core; p3 and the control w1 are extended.
@@ -65,6 +65,8 @@ def test_each_tier_is_graded_by_its_judge_and_rows_record_it(repo, env):
         assert all(v is not None for v in by_id[qid]["labels"].values())
     run = json.loads((d / "run.json").read_text())
     assert run["judge"]["model"] == CORE
+    assert run["judge_by_tier"] == {"extended": {"model": EXT, "via": "openrouter", "provider": "JudgeHost"}}
+    assert_valid(repo)
     assert f"extended: {EXT} via openrouter pinned to CheapHost" in run["notes"]
     prog = json.loads((d / ".progress.json").read_text())
     assert prog["identity"]["judge_by_tier"] == {"extended": {"model": EXT, "via": "openrouter",
@@ -114,6 +116,9 @@ def test_regrade_routes_by_tier_and_fills_tier_on_old_rows(repo, env):
     assert {q: r["tier"] for q, r in by_id.items()} == TIERS
     assert {q: r["grader"]["judge_model"] for q, r in by_id.items()} == \
         {q: CORE if t == "core" else EXT for q, t in TIERS.items()}
+    # The untiered source still reads: re-deriving its summary under the tiered suite makes it valid.
+    assert main(["--root", str(repo), "summarize", str(repo / "results/old")]) == 0
+    assert_valid(repo)
 
 
 def test_judge_model_flag_grades_every_tier_with_one_judge(repo, env):
@@ -126,6 +131,7 @@ def test_judge_model_flag_grades_every_tier_with_one_judge(repo, env):
     assert {m for m, _ in calls.values()} == {"orchard/other-judge"}
     run = json.loads((repo / "results/o1/run.json").read_text())
     assert "judge_by_tier ignored" in run["notes"]
+    assert run["judge_by_tier"] == {} and run["judge"]["model"] == "orchard/other-judge"
 
 
 def test_judge_provider_flag_pins_only_the_default_judge(repo, env):
@@ -165,6 +171,7 @@ def test_suites_without_tiers_keep_their_resume_identity(repo, env):
         main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--run-id", "n1"])
     prog = json.loads((repo / "results/n1/.progress.json").read_text())
     assert "judge_by_tier" not in prog["identity"]
+    assert "judge_by_tier" not in json.loads((repo / "results/n1/run.json").read_text())
     assert all("tier" not in r for r in rows(repo / "results/n1"))
 
 
@@ -221,6 +228,9 @@ def test_run_with_every_tier_overridden_needs_no_price_for_the_default_judge(rep
                      "--run-id", "a1"]) == 0
         assert {m for m, _ in judge_calls(srv.chat_bodies()).values()} == {EXT}
     assert json.loads((repo / "results/a1/.progress.json").read_text())["complete"]
+    run = json.loads((repo / "results/a1/run.json").read_text())
+    assert set(run["judge_by_tier"]) == {"core", "extended"}
+    assert_valid(repo)
 
 
 def test_budget_still_refuses_an_unpriced_judge_that_selected_rows_use(repo, env):

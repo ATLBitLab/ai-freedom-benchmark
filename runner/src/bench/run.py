@@ -332,6 +332,12 @@ class Runner:
             sha = self.grader.prompt_sha256()
             if sha:
                 run["judge"]["prompt_sha256"] = sha
+            if self.suite.tier_ids:
+                # The judges actually used, after flags: tiers absent here were graded by `judge`.
+                run["judge_by_tier"] = {
+                    t: {"model": g.judge.model, "via": g.judge.via,
+                        "provider": self._tier_provider_seen.get(t) or (g.judge.provider_order or [None])[0]}
+                    for t, g in self.tier_graders.items()}
         notes = [n for n in (self.opts.notes, self._notes()) if n]
         if notes:
             run["notes"] = " ".join(notes)
@@ -508,6 +514,7 @@ class Runner:
         self.stop_reason: str | None = None
         self.regrade = False
         self._judge_provider_seen: str | None = None
+        self._tier_provider_seen: dict[str, str] = {}
         self.meter = self.opts.meter or Meter(self.opts.budget)
         self._spent_before = self.meter.spent
         self._http_base = {"attempts": 0, "lost_after_dispatch": 0}
@@ -701,6 +708,8 @@ class Runner:
                 rationale = g.rationale if any(v is not None for v in labels.values()) else None
                 if g.judge_provider and grader.judge is self.judge:
                     self._judge_provider_seen = g.judge_provider
+                elif g.judge_provider and q.tier:
+                    self._tier_provider_seen[q.tier] = g.judge_provider
                 if g.cost_usd:
                     meta["judge_cost_usd"] = round(g.cost_usd, 8)
                 for k in ("prompt_tokens", "completion_tokens"):
