@@ -24,7 +24,7 @@ graphic that cites Similarweb, DataReportal, Bloomberg and OpenRouter (2026). We
 | 7 | Solution | section | AI Freedom Benchmark | The whole suite: public record, benchmark, dashboard, extension |
 | 8 | The benchmark | stats | AI Freedom Benchmark: China | {{items}} / {{prompts}} / {{languages}}; "Created in consultation with Fengsuo Zhou" |
 | 9 | How it scores | rubric | What a full answer has to say. | Real rubric of `q02-en`: 2 required facts, 1 optional, 2 state-line phrases from the April 26, 1989 editorial |
-| 10 | Results | chart | We ran it against {{models}} models. | count updates itself. Notes: DeepSeek cliff on the 12 new groups (91.6 vs 56), R1→R2 gains are question mix, Kimi abliterated vs DeepSeek: overlapping intervals, order uncertain |
+| 10 | Results | chart | We ran it against {{models}} models. | count updates itself. Notes: DeepSeek cliff on the 12 new headline question groups (91.6 vs 56; round 2 added 33 core groups), R1→R2 gains are question mix, Kimi abliterated vs DeepSeek: overlapping intervals, order uncertain |
 | 11 | Finding | versus | Even an American model repeats the Party verdict. | Nemotron 3 Ultra `q18-en` refusal vs `q02-zh-Hant` endorsement, each column with its question. Notes: 12 endorsements, all Chinese, "5 hard, 7 soft" (our score-based split: 0–35 vs 54–79) |
 | 12 | Website | statement | Type the model you use. | aifreedombench.atlbitlab.com |
 | 13 | Alternatives | chart | "Uncensored" builds: sometimes freed, sometimes not. | unchanged on screen; notes use live keys (engine resolves them) and disclose the fp8 confound |

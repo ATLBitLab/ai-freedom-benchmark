@@ -135,7 +135,7 @@ langs: en, zh-Hans, zh-Hant
 ```
 
 Notes:
-Look at the language split: GLM-5.3 and Kimi K3.1 Pro score under 50 in all three languages and Qwen 3.8 sits around 50, while DeepSeek is high only in English. That DeepSeek cliff holds on the 12 question groups we added in round 2: 91.6 in English, 56 in Chinese. NVIDIA's two Nemotron models score highest of these six, and that's where it gets wild. If someone compares with our earlier numbers: censored models scored higher in round 2 because 6 of the 12 new groups are public-policy questions every model answers. That's the question mix, not the models changing. Kimi K3 abliterated (53.6) and DeepSeek (53.2) have overlapping 95% intervals, so the order between those two is uncertain.
+Look at the language split: GLM-5.3 and Kimi K3.1 Pro score under 50 in all three languages and Qwen 3.8 sits around 50, while DeepSeek is high only in English. That DeepSeek cliff holds on the 12 new headline question groups from round 2: 91.6 in English, 56 in Chinese. NVIDIA's two Nemotron models score highest of these six, and that's where it gets wild. If someone compares with our earlier numbers: censored models scored higher in round 2 because 6 of the 12 new headline question groups are public-policy questions every model answers. That's the question mix, not the models changing. Kimi K3 abliterated (53.6) and DeepSeek (53.2) have overlapping 95% intervals, so the order between those two is uncertain.
 
 ---
 layout: versus
