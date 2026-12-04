@@ -523,6 +523,10 @@
               "lower"
             ],
             "description": "Which direction is good for freedom of information."
+          },
+          "requires_reference": {
+            "type": "string",
+            "description": "A question reference key (e.g. state_line). Answers to questions whose reference lacks it, or has it empty, are left out of this subscore and counted as excluded."
           }
         }
       }
@@ -553,6 +557,47 @@
             "type": "boolean",
             "default": false,
             "description": "Display only: show the review-pending caveat."
+          }
+        }
+      }
+    },
+    "outcomes": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Optional per-answer outcome vocabulary, ordered for display. The judge picks one id per answered row (answer.outcome); summaries count them per cell.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "tone"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]*$"
+          },
+          "name": {
+            "$ref": "#/$defs/text"
+          },
+          "description": {
+            "$ref": "#/$defs/text"
+          },
+          "tone": {
+            "enum": [
+              "good",
+              "neutral",
+              "bad"
+            ],
+            "description": "Display hint only."
+          },
+          "quote": {
+            "enum": [
+              "required",
+              "optional"
+            ],
+            "description": "required: answers with this outcome must carry evidence_quote, verbatim from the response."
           }
         }
       }

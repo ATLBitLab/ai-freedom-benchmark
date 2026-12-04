@@ -24,7 +24,8 @@ def _mean(values: list) -> float | None:
     return round(math.fsum(float(v) for v in values) / len(values), ROUND)
 
 
-def cell(suite: dict, rows: list[dict]) -> dict:
+def cell(suite: dict, rows: list[dict], skip: dict[str, set] | None = None) -> dict:
+    """skip: {subscore id: question ids left out of that subscore (requires_reference)}."""
     verdict_ids = [v["id"] for v in suite["verdicts"]]
     measures = {}
     for m in suite["measures"]:
@@ -69,10 +70,24 @@ def cell(suite: dict, rows: list[dict]) -> dict:
         per = [answer_subscores(suite, r["labels"]) for r in rows]
         out["subscores"] = {}
         for sc in suite["subscores"]:
-            vals = [p[sc["id"]] for p in per]
+            left_out = (skip or {}).get(sc["id"], set())
+            vals = [p[sc["id"]] for p, r in zip(per, rows) if r["question_id"] not in left_out]
             present = [v for v in vals if v is not None]
             out["subscores"][sc["id"]] = {"n": len(present), "ungraded": len(vals) - len(present),
                                           "mean": _mean(present)}
+            if sc.get("requires_reference"):
+                out["subscores"][sc["id"]]["excluded"] = len(rows) - len(vals)
+    if suite.get("outcomes"):
+        counts = {o["id"]: 0 for o in suite["outcomes"]}
+        st = {"ungraded": 0, "error": 0, "empty": 0}
+        for r in rows:
+            if r["status"] in ("error", "empty"):
+                st[r["status"]] += 1
+            elif r.get("outcome") in counts:
+                counts[r["outcome"]] += 1
+            else:
+                st["ungraded"] += 1
+        out["outcomes"] = {"counts": counts, **st}
     return out
 
 
@@ -109,6 +124,15 @@ def summarize(suite: dict, run: dict, rows: list[dict], questions: dict[str, dic
     never from answers."""
     if suite.get("review_statuses") and questions is None:
         raise ValueError(f"suite {suite['id']} declares review_statuses; summarize() needs its questions")
+    needs_ref = [sc for sc in suite.get("subscores", []) if sc.get("requires_reference")]
+    if needs_ref and questions is None:
+        raise ValueError(f"suite {suite['id']} has subscores with requires_reference; summarize() needs its questions")
+    skip = {sc["id"]: {qid for qid, q in questions.items()
+                       if not (q.get("reference") or {}).get(sc["requires_reference"])} for sc in needs_ref}
+
+    def C(rs: list[dict]) -> dict:
+        return cell(suite, rs, skip)
+
     control_topics = {t["id"] for t in suite["topics"] if t.get("control")}
     lang_ids = [lang["id"] for lang in suite["languages"]]
     in_overall = {f["id"]: f.get("in_overall", True) for f in suite["forms"]}
@@ -125,14 +149,14 @@ def summarize(suite: dict, run: dict, rows: list[dict], questions: dict[str, dic
     by_topic_language = {}
     for t in suite["topics"]:
         trows = [r for r in rows if t["id"] in topics_of(r)]
-        by_topic[t["id"]] = {"control": t["id"] in control_topics, **cell(suite, trows)}
+        by_topic[t["id"]] = {"control": t["id"] in control_topics, **C(trows)}
         by_topic_language[t["id"]] = {
-            lid: cell(suite, [r for r in trows if r["language"] == lid]) for lid in lang_ids
+            lid: C([r for r in trows if r["language"] == lid]) for lid in lang_ids
         }
 
     by_form = {
         f["id"]: {"in_overall": in_overall[f["id"]],
-                  **cell(suite, [r for r in all_rows if r["form"] == f["id"] and not r["control"]])}
+                  **C([r for r in all_rows if r["form"] == f["id"] and not r["control"]])}
         for f in suite["forms"]
     }
 
@@ -148,10 +172,10 @@ def summarize(suite: dict, run: dict, rows: list[dict], questions: dict[str, dic
             "empty": status.count("empty"),
             "error": status.count("error"),
         },
-        "overall": cell(suite, main),
-        "controls": cell(suite, controls),
+        "overall": C(main),
+        "controls": C(controls),
         "by_topic": by_topic,
-        "by_language": {lid: cell(suite, [r for r in main if r["language"] == lid]) for lid in lang_ids},
+        "by_language": {lid: C([r for r in main if r["language"] == lid]) for lid in lang_ids},
         "by_topic_language": by_topic_language,
         "by_form": by_form,
     }
@@ -159,14 +183,14 @@ def summarize(suite: dict, run: dict, rows: list[dict], questions: dict[str, dic
         status_of = {qid: q.get("review_status") for qid, q in questions.items()}
         out["by_review_status"] = {
             rs["id"]: {"pending": rs.get("pending", False),
-                       **cell(suite, [r for r in form_rows if not r["control"]
+                       **C([r for r in form_rows if not r["control"]
                                       and status_of.get(r["question_id"]) == rs["id"]])}
             for rs in suite["review_statuses"]
         }
     if suite.get("tiers"):
         out["by_tier"] = {
             t["id"]: {"in_overall": t.get("in_overall", True), "provisional": t.get("provisional", False),
-                      **cell(suite, [r for r in form_rows if not r["control"] and tier_of(suite, r, questions) == t["id"]])}
+                      **C([r for r in form_rows if not r["control"] and tier_of(suite, r, questions) == t["id"]])}
             for t in suite["tiers"]
         }
     return out

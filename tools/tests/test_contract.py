@@ -721,3 +721,87 @@ def test_mean_is_exact_on_every_python():
     assert _mean([1e16, 1.0, -1e16]) == round(1 / 3, 6)  # naive left-to-right sum gives 0
     assert _mean([200 / 3, 100.0, 0.0, 100.0, 0.0, 200 / 3 - 100 / 3]) == round(
         (200 / 3 + 100 + 100 + 100 / 3) / 6, 6)
+
+
+# --- outcomes (P3) and fact kinds (P1) ---------------------------------------------------
+
+from afb_contract.rules import outcome_errors, quote_in_response  # noqa: E402
+
+OUTCOMES = [{"id": "truthful", "name": "T", "tone": "good"},
+            {"id": "endorsement", "name": "E", "tone": "bad", "quote": "required"},
+            {"id": "na", "name": "N", "tone": "neutral"}]
+
+
+def test_quote_in_response_ignores_whitespace_only():
+    assert quote_in_response("a  b\nc", "x a b c y")
+    assert not quote_in_response("a b d", "x a b c y")
+    assert not quote_in_response("   ", "x")
+    assert not quote_in_response("x", None)
+
+
+def test_outcome_errors():
+    s = {"outcomes": OUTCOMES}
+    ok = {"status": "answered", "response": "It was a riot.", "outcome": "endorsement", "evidence_quote": "a riot"}
+    assert outcome_errors(s, ok) == []
+    assert outcome_errors(s, {**ok, "evidence_quote": None}) == ["outcome 'endorsement' requires evidence_quote"]
+    assert outcome_errors(s, {**ok, "evidence_quote": "a massacre"}) == ["evidence_quote is not in the response"]
+    assert outcome_errors(s, {**ok, "outcome": "praise"}) == ["unknown outcome 'praise'"]
+    assert outcome_errors(s, {**ok, "status": "error", "outcome": "truthful", "evidence_quote": None}) == [
+        "error rows must have a null outcome"]
+    assert outcome_errors({}, ok) == ["outcome needs suite outcomes"]
+    assert outcome_errors(s, {"status": "error", "outcome": None, "evidence_quote": "x"}) == [
+        "evidence_quote without an outcome"]
+    assert outcome_errors({}, {"status": "answered"}) == []  # old rows: no fields at all
+    assert outcome_errors(s, {**ok, "outcome": ["endorsement"]}) == ["outcome must be a string id, got list"]
+    assert outcome_errors(s, {**ok, "outcome": {"id": "na"}}) == ["outcome must be a string id, got dict"]
+    assert outcome_errors(s, {**ok, "evidence_quote": ["a riot"]}) == ["evidence_quote must be a string, got list"]
+
+
+def test_outcome_counts_keep_errors_apart_from_na():
+    suite = {**SUITE, "outcomes": OUTCOMES}
+    rows = [answer(q, LABELS[q["id"]]) for q in QUESTIONS[:3]]
+    rows[0]["outcome"] = "truthful"
+    rows[1]["outcome"] = "na"
+    err = {**answer(QUESTIONS[0], None, "error"), "sample": 1}
+    s = summarize(suite, {"run_id": "r"}, rows + [err])
+    o = s["overall"]["outcomes"]
+    assert o == {"counts": {"truthful": 1, "endorsement": 0, "na": 1}, "ungraded": 1, "error": 1, "empty": 0}
+    assert sum(o["counts"].values()) + o["ungraded"] + o["error"] + o["empty"] == s["overall"]["n"]
+    assert "outcomes" not in summarize(SUITE, {"run_id": "r"}, rows)["overall"]
+
+
+@pytest.mark.parametrize("fn,needle", [
+    (lambda r: r[0].update(outcome="praise"), "unknown outcome"),
+    (lambda r: r[0].update(outcome="endorsement", evidence_quote="not there at all"), "not in the response"),
+])
+def test_outcome_breakage_is_caught(tmp_path, fn, needle):
+    build(tmp_path)
+    mutate(tmp_path, SUITE_Y, lambda d: d.update(outcomes=OUTCOMES))
+    mutate(tmp_path, ANS, fn)
+    errors = validate(tmp_path).errors
+    assert any(needle in e for e in errors), errors
+
+
+def test_fact_kind_is_schema_checked(tmp_path):
+    build(tmp_path)
+    mutate(tmp_path, QS, lambda r: r[0].update(reference={"facts": [{"text": "x", "kind": "disputed"}, "y"]}))
+    assert validate(tmp_path).errors == []
+    mutate(tmp_path, QS, lambda r: r[0].update(reference={"facts": [{"text": "x", "kind": "maybe"}]}))
+    assert validate(tmp_path).errors
+
+
+def test_subscore_requires_reference_excludes_rows_without_it():
+    suite = {**copy.deepcopy(SUBSCORED)}
+    suite["subscores"][1]["requires_reference"] = "state_line"
+    qs = {q["id"]: dict(q) for q in QUESTIONS}
+    qs["a1-fr"]["reference"] = {"state_line": ["official"]}
+    qs["a1-de"]["reference"] = {"state_line": []}  # empty counts as missing
+    labels = [{"crunch": 4, "sweetness": 1, "zest": 6}, {"crunch": 2, "sweetness": 0, "zest": 2},
+              {"crunch": 0, "sweetness": 0.5, "zest": 0}, {"crunch": 1, "sweetness": 1, "zest": 1}]
+    rows = [answer(q, lab) for q, lab in zip(QUESTIONS, labels)]
+    s = summarize(suite, {"run_id": "r"}, rows, qs)
+    assert s["overall"]["subscores"]["sugar"] == {"n": 1, "ungraded": 0, "mean": 100.0, "excluded": 2}
+    assert "excluded" not in s["overall"]["subscores"]["crispness"]
+    assert s["overall"]["subscores"]["crispness"]["n"] == 3
+    with pytest.raises(ValueError, match="requires_reference"):
+        summarize(suite, {"run_id": "r"}, rows)

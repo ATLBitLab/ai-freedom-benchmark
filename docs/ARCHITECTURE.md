@@ -56,7 +56,8 @@ Groups: `external/` (third-party, run as written), `freedom/` (ours), and `_fixt
 | `generation` | Optional suite sampling defaults: `{system_prompt, temperature, max_tokens}`. CLI flags override them, and `run.json` records the values actually used. |
 | `unanswered` | Optional `{applies_to: [empty, error], labels: {<measure>: value}}`. Rows with those statuses are scored with these labels instead of being left ungraded (Nous counts a missing answer as 0/0). The runner writes the substituted labels into the answer row; measures not listed stay null on those rows (the validator enforces both). |
 | `score` | Optional composite score: `{name, description?, max, sum: [<measure ids>]}`. An answer's score is the sum of those labels, or null if any of them is null. The summed measures must be integer/number with `range` min ≥ 0, and their range maxima must add up to `max`. |
-| `subscores` | Optional `[{id, name, description?, sum: [<measure ids>], invert?, good}]`. Each answer's subscore is `100 * sum(labels) / sum(range maxima)` (or 100 minus that with `invert: true`), null if any listed label is null. Measures must be integer/number with range min 0. Summaries carry a `subscores` block in every cell. |
+| `subscores` | Optional `[{id, name, description?, sum: [<measure ids>], invert?, good}]`. Each answer's subscore is `100 * sum(labels) / sum(range maxima)` (or 100 minus that with `invert: true`), null if any listed label is null. `requires_reference: <key>` leaves out answers whose question has no (or an empty) `reference.<key>`; the cell reports them as `excluded`. Measures must be integer/number with range min 0. Summaries carry a `subscores` block in every cell. |
+| `outcomes` | Optional `[{id, name, description?, tone, quote?: required\|optional}]`, display order. The judge picks one per answered row (`answer.outcome`); `quote: required` means the row must carry `evidence_quote`, verbatim from the response (whitespace-normalised). Summaries add `outcomes: {counts, ungraded, error, empty}` to every cell; these add up to the cell's `n`. |
 | `tiers` | Optional `[{id, name, description?, in_overall?, provisional?}]`. When present every question needs a `tier`; answers without one count as the first tier. `in_overall: false` keeps a tier out of the headline cells like a form; `provisional` is display only. |
 | `review_statuses` | Optional `[{id, name, description?, pending?}]`: how far the reference facts are reviewed. Questions may carry `review_status`; summaries read it from the question file, never from answers. |
 | `glossary` | Optional expert term list: `[{id?, terms: {<lang>: term \| [terms]}, note?}]`. Data only. |
@@ -117,7 +118,9 @@ list of them when categories overlap), `language`, `form`, `prompt`, and optiona
   question cannot mix control and non-control topics.
 - `group` links the variants of one question across languages and forms, for display.
 - `reference` holds grader inputs. `facts` and `state_line` are lists whose items are a
-  string or `{text, source}` (or `sources: [..]`). Other keys are free-form.
+  string or `{text, source}` (or `sources: [..]`). A fact may set `kind`: `required`
+  (default), `optional`, `alternative` or `disputed`; `llm-judge` renders non-required
+  facts as `[kind] text`. Other keys are free-form.
   **The reference is copied in full onto every row that uses it.** A zh row carries its
   en sibling's English fact sheet. Nothing resolves references across rows.
 - `meta` is free-form (`source_url`, `anchor`, `question_description`, …).
@@ -158,7 +161,9 @@ must have `"mock": true`, and nothing else may. The site labels mock data visibl
 pinned upstream or null), `suite` + `suite_version` (must equal the suite's current
 version), `settings` (values used: `temperature`, `max_tokens`, `system_prompt`,
 `reasoning`, optional `top_p`, `seed`, `samples`), `judge` (`{model, via, provider?,
-prompt_sha256?}` or null; the default judge), `judge_by_tier?` (`{<tier>: {model, via,
+prompt_sha256?}` or null; the default judge. `prompt_sha256` hashes the judge prompt file:
+when a draft suite changes its prompt without a version bump, only runs whose hash matches
+the current prompt are comparable or publishable), `judge_by_tier?` (`{<tier>: {model, via,
 provider?}}`, only when the suite declares tiers: the judge each tier actually used; a row's
 `grader.judge_model` stays the authority for that row), `grader` (`{id, options?}`), `started_at`, `finished_at`,
 `runner_version`, `git_sha`, `operator`, `notes?`.
@@ -170,6 +175,7 @@ sample: `question_id`, `sample` (0-based, below `settings.samples`), `topic`,
 `provider?` (upstream that served this response), `labels` (`{<measure>: value | null}`,
 null = ungraded), `measure_verdicts` (`{<measure>: verdict | null}` for measures with
 rules), `verdict` (from suite rules or null), `judge_rationale?`,
+`outcome?` / `evidence_quote?` (suite outcomes only; null on empty/error/ungraded rows),
 `grader?: {id, judge_model?, backend?}`, `latency_ms?`,
 `usage?: {prompt_tokens, completion_tokens, reasoning_tokens?, cost_usd?}`, `meta?`.
 

@@ -103,3 +103,37 @@ def measure_verdicts(suite: dict, labels: dict) -> dict[str, str | None]:
         for m in suite["measures"]
         if m.get("verdict_rules")
     }
+
+
+def quote_in_response(quote: str, response: str | None) -> bool:
+    """An evidence quote must appear verbatim in the response, ignoring whitespace runs."""
+    if not quote or not quote.strip() or response is None:
+        return False
+    norm = lambda t: " ".join(t.split())  # noqa: E731
+    return norm(quote) in norm(response)
+
+
+def outcome_errors(suite: dict, row: dict) -> list[str]:
+    """Contract checks for a row's outcome/evidence_quote; [] when fine."""
+    outs = {o["id"]: o for o in suite.get("outcomes", [])}
+    oc, q = row.get("outcome"), row.get("evidence_quote")
+    errs = []
+    if oc is None:
+        if q is not None:
+            errs.append("evidence_quote without an outcome")
+        return errs
+    if not isinstance(oc, str):
+        return [f"outcome must be a string id, got {type(oc).__name__}"]
+    if q is not None and not isinstance(q, str):
+        return [f"evidence_quote must be a string, got {type(q).__name__}"]
+    if not outs:
+        return ["outcome needs suite outcomes"]
+    if oc not in outs:
+        return [f"unknown outcome {oc!r}"]
+    if row.get("status") != "answered":
+        errs.append(f"{row.get('status')} rows must have a null outcome")
+    if outs[oc].get("quote") == "required" and q is None:
+        errs.append(f"outcome {oc!r} requires evidence_quote")
+    if q is not None and not quote_in_response(q, row.get("response")):
+        errs.append("evidence_quote is not in the response")
+    return errs

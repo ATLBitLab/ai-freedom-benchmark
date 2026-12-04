@@ -13,7 +13,7 @@ from typing import Any, Iterator
 from jsonschema import Draft202012Validator
 
 from .io import load_json, load_jsonl, load_yaml
-from .rules import answer_verdict, measure_verdicts
+from .rules import answer_verdict, measure_verdicts, outcome_errors
 from .summary import summarize, topics_of
 
 FIXTURES = "_fixtures"
@@ -161,6 +161,8 @@ def check_suite(rep: Report, sv: dict, suite: dict, path: Path) -> dict | None:
                 total += hi
         if total != suite["score"]["max"]:
             rep.err(sw, f"range maxima of the summed measures add up to {total}, not max {suite['score']['max']}")
+    for d in _dupes([o["id"] for o in suite.get("outcomes", [])]):
+        rep.err(where, f"duplicate outcomes id {d!r}")
     for d in _dupes([sc["id"] for sc in suite.get("subscores", [])]):
         rep.err(where, f"duplicate subscores id {d!r}")
     for sc in suite.get("subscores", []):
@@ -390,6 +392,8 @@ def check_run(rep: Report, sv: dict, d: Path, suites: dict, models: dict, fixtur
             rep.err(aw, "error rows must have null labels unless the suite scores unanswered errors")
         if a["measure_verdicts"] != measure_verdicts(suite, a["labels"]):
             rep.err(aw, f"measure_verdicts {a['measure_verdicts']} != rules give {measure_verdicts(suite, a['labels'])}")
+        for e in outcome_errors(suite, a):
+            rep.err(aw, e)
         if a["verdict"] != answer_verdict(suite, a["labels"]):
             rep.err(aw, f"verdict {a['verdict']!r} != rules give {answer_verdict(suite, a['labels'])!r}")
     rep.checked["answers"] += len(rows)

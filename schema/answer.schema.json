@@ -176,6 +176,20 @@
     "tier": {
       "type": "string",
       "description": "Echo of the question's tier (when the suite has tiers). Rows written before tiers existed omit it and count under the suite's first tier."
+    },
+    "outcome": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Suite outcome id chosen by the judge; null on empty/error/ungraded rows or when the suite has no outcomes."
+    },
+    "evidence_quote": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Verbatim excerpt of response supporting the outcome; required when the outcome sets quote: required."
     }
   }
 }

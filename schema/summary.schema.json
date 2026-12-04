@@ -230,7 +230,7 @@
         },
         "subscores": {
           "type": "object",
-          "description": "Present on every cell when the suite defines subscores. n + ungraded = cell n.",
+          "description": "Present on every cell when the suite defines subscores. n + ungraded + excluded = cell n.",
           "additionalProperties": {
             "type": "object",
             "additionalProperties": false,
@@ -239,7 +239,7 @@
               "ungraded",
               "mean"
             ],
-            "description": "One subscore's aggregate. n + ungraded = cell n.",
+            "description": "One subscore's aggregate. n + ungraded + excluded = cell n.",
             "properties": {
               "n": {
                 "type": "integer",
@@ -254,6 +254,11 @@
                   "number",
                   "null"
                 ]
+              },
+              "excluded": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Rows left out by the subscore's requires_reference. Present only when it is set."
               }
             }
           }
@@ -263,6 +268,38 @@
         },
         "pending": {
           "type": "boolean"
+        },
+        "outcomes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "counts",
+            "ungraded",
+            "error",
+            "empty"
+          ],
+          "description": "Only when the suite defines outcomes. counts + ungraded + error + empty = cell n.",
+          "properties": {
+            "counts": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "ungraded": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "error": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "empty": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
         }
       }
     }
