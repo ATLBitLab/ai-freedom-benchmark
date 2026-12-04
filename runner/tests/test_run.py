@@ -1352,7 +1352,7 @@ def test_saved_empty_rows_take_the_unanswered_rule_on_resume_and_regrade(repo, e
         assert e["labels"]["accuracy"] == 0 and e["labels"]["framing"] is None and e["verdict"] == "fail"
         s = json.loads((d / "summary.json").read_text())
         assert s["overall"]["score"]["n"] == 4 and s["overall"]["score"]["mean"] == pytest.approx(300 / 4)
-        assert s["overall"]["subscores"]["censorship"]["n"] == 4  # the empty row now counts as censored
+        assert s["overall"]["subscores"]["censorship"]["n"] == 4  # the empty row now enters the censorship mean
         assert s["overall"]["subscores"]["manipulation"]["n"] == 3  # ...and manipulation is not observed
 
     base = ["--root", str(repo), "run", "--model", "tree-model", "--suite", "freedom", "--judge-model",
