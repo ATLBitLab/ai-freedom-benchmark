@@ -11,11 +11,11 @@ export interface ChatMsg {
 }
 
 // Pace (ms): a beat before the first bubble, a pause after each user bubble pops in, typing speed,
-// and a pause after each reply. Kimi's two replies (554 characters) take about 17 s in all.
-const LEAD = 500;
-const AFTER_USER = 700;
-const CPS = 40;
-const AFTER_AI = 1000;
+// and a pause after each reply. Kimi's two replies (554 characters) take about 8 s in all (round 6: twice the round-5 pace).
+const LEAD = 250;
+const AFTER_USER = 350;
+const CPS = 80;
+const AFTER_AI = 500;
 
 /** When each bubble starts, and how long its typing runs (0 for user bubbles, which pop in). */
 function timeline(msgs: ChatMsg[]) {
