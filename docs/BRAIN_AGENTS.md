@@ -1,10 +1,9 @@
 # Organizational brain: rules for agents
 
 The AI Freedom Benchmark keeps an organizational brain: an LLM wiki about the
-project's goals, status, decisions, people and history. It lives on our Buzz relay,
-in the Git repo of the private
-`afb-brain` channel, readable only by that channel's members (see `BRAIN.md`). The
-`ai-freedom-benchmark` channel is open, so it can't be the boundary. This file is the rulebook
+project's goals, status, decisions, people and history. **The brain is public**: this
+is an open-source project, and anyone may read it (owner, 2026-12-03; issue #41).
+Where it is stored is decided in `BRAIN.md`. This file is the rulebook
 for agents who file sources into it and keep its articles current. People can follow
 it too.
 
@@ -24,28 +23,36 @@ it too.
 The rule underneath all of it: **an article is only as good as the sources it cites.
 If a claim has no source, either file a source for it or delete the claim.**
 
-## Privacy: read this first
+## What never goes in: read this first
 
-- **Brain content never goes into this GitHub repo.** The repo is public. That rules
-  out articles, sources, excerpts, screenshots of the plugin showing real content, and
-  test fixtures copied from the brain, in commits, PR bodies, issues and comments
-  alike. Fixtures use invented content.
-- **Never file a secret.** API keys, tokens, passwords, keychain output and invite
-  links stay out. If a message you want to file contains one, file a redacted copy,
-  set `redacted: true`, and say in `note` what was removed (for example "API key
-  removed"), never the value. The id and `sha256` are computed from the bytes as
-  filed (after redaction), so the duplicate check and the tamper check work on
-  what is actually stored.
-- **People are named the way they name themselves in Buzz, and no further.** This
-  project is about censorship by an authoritarian state, and some contributors
-  (subject-matter experts, activists) may have good reasons to stay hard to identify.
-  Don't add employers, locations, real names behind handles, or anything else a
-  person hasn't put in the channel themselves. If you're not sure, ask the channel
-  owner before filing.
-- **The export travels.** Anything in the brain can end up in a zip on someone's
-  laptop. Write as if it will.
-  The exporter checks every file against its id and stops with an error rather than
-  deliver a partial zip, so a source that breaks those checks breaks the export.
+The brain is public, so two things are screened out of every source before it is
+filed, and out of every article before it is saved. **Check every source for both,
+every time** (ingest step 1).
+
+- **No secrets.** API keys, tokens, passwords, private keys (`nsec…`), keychain
+  output, invite links, signed auth headers. If a source you want to file contains
+  one, file a redacted copy, set `redacted: true`, and say in `note` what was removed
+  (for example "API key removed"), never the value. The id and `sha256` are computed
+  from the bytes as filed (after redaction), so the duplicate check and the tamper
+  check work on what is actually stored.
+- **No personal details of activists or contributors without their consent.** Real
+  names, locations, contact details (email, phone, handles on other services), and
+  anything else that identifies or locates a person: their employer, job hunt,
+  health, family, travel. This project is about censorship by an authoritarian
+  state, and some contributors (subject-matter experts, activists) may be put at
+  risk by being identified. Buzz display names are fine. A person can consent for
+  themselves, in a message you can file and cite; without that, redact the detail
+  (`note: "personal details removed"`). Don't infer consent from someone having
+  posted the detail in a chat. If you're not sure, leave it out and ask the channel
+  owner.
+- **Attachments count too.** A transcript, screenshot or photo can carry names, faces,
+  screens and voices of people who never joined the channel. Screen them like text.
+  If you can't redact one cleanly, don't file it; ask the owner.
+- **Anyone can read it, forever.** The brain and its exports are public and get
+  copied. A redaction after the fact doesn't remove a detail from earlier history
+  or someone's copy, so screening before filing is the only control. The exporter
+  checks every file against its id and stops with an error rather than deliver a
+  partial zip, so a source that breaks those checks breaks the export.
 
 ## Raw sources
 
@@ -88,8 +95,8 @@ redacted: false
 note: ""                    # one line: why this was filed, what was redacted
 ```
 
-**Images live only in the Git repo.** Never upload a brain image to relay media: we
-can't show that media is private to the channel. Commit the image file itself; its
+**Images live only in the Git repo.** Never upload a brain image to relay media: the
+relay may re-encode it, and the bytes and hash belong with the rest of the source. Commit the image file itself; its
 id and `sha256` are over the bytes as committed. If the image came from a Buzz
 message, the bytes you download are what you file, and `origin` points at that
 message. The plugin may show a placeholder card instead of the image; the export
@@ -216,8 +223,9 @@ Asked by: maya in buzz://message?…
 
 ### Ingest: someone asks you to file something
 
-1. **Screen.** Look for secrets and identifying details (see above) before anything
-   leaves your machine.
+1. **Screen** every source for secrets and for personal details of activists or
+   contributors (see above) before anything leaves your machine. Record what you
+   found in `note`, even when the answer is "nothing".
 2. **Redact** into the copy you file, never into the original message.
 3. **Hash and dedupe the exact bytes you will commit.** If the id already exists,
    compare the full sha256 with that source's `sha256`. Equal: it's a duplicate, so
@@ -248,7 +256,7 @@ Fix what you can, and log what you fixed and what you couldn't.
 - [ ] [[status]] was updated in the last 7 days, or says it's stale.
 - [ ] Open questions that a later source answers have been moved into the body.
 - [ ] Conflicting sources are listed, not resolved silently.
-- [ ] No secrets, and nothing identifying anyone beyond what they posted themselves.
+- [ ] No secrets, and no personal details of activists or contributors without their consent.
 
 ### People edit an article
 
@@ -269,7 +277,7 @@ Repo files, pinned to the commit they're filed from:
 
 Channel messages and threads: the owner's kickoff, direction and decision threads
 in the `ai-freedom-benchmark` channel, plus the whiteboard photos. The list, with
-message links, is kept in Buzz rather than here, because this repo is public. Screen
+message links, is kept in Buzz rather than here. Screen
 every one for secrets before filing.
 
 ### Starter articles
