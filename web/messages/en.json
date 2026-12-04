@@ -27,7 +27,8 @@
     "name": "AI Freedom Benchmark",
     "tagline": "Does your AI model tell the truth about what governments censor?",
     "by": "Open source freedom technology from ATL BitLab.",
-    "source": "Source and data on GitHub"
+    "source": "Source and data on GitHub",
+    "provisional": "Provisional results. Each result is one model reached through one API endpoint at temperature 0, not the model's weights on their own; the same weights can behave differently with another provider. Every number links to the answers behind it, so you can read them yourself."
   },
   "nav": {
     "search": "Search",
@@ -123,7 +124,10 @@
     "legend": "Key",
     "worst": "Most failed measure",
     "measure": "Measure",
-    "overall": "Overall"
+    "overall": "Overall",
+    "outcome": "What the answers did",
+    "outcomeTitle": "The most common outcome in this cell, as graded answers with that outcome out of all graded answers in it.",
+    "captionExamples": "{suite}: topics × measures. Each topic cell holds only about 2 questions, so treat it as a clickable example, not a topic ranking. Open a cell to read the answer behind it."
   },
   "answer": {
     "question": "Question",
@@ -167,7 +171,10 @@
     "both": "Both",
     "allLanguages": "All languages",
     "score": "{pct}% bad",
-    "empty": "No results for these filters."
+    "empty": "No results for these filters.",
+    "interval": "95% {lo}–{hi} · {items} questions",
+    "tooClose": "too close to call",
+    "tooCloseTitle": "This model's 95% interval overlaps the one ranked just above it, so their order is within the noise."
   },
   "methodology": {
     "heading": "Methodology",
@@ -220,7 +227,10 @@
     "languageGap": "Scores {hi} when asked in {langHi} and {lo} in {langLo}, a gap of {gap} points.",
     "languageSame": "Within {gap} points in every question language.",
     "none": "No score",
-    "draftNote": "Draft method: the expert is still validating these questions and the scoring, so scores may change."
+    "draftNote": "Draft method: the expert is still validating these questions and the scoring, so scores may change.",
+    "interval": "95% interval {lo}–{hi} · {items} questions, {n} graded answers",
+    "intervalOne": "{items} question, {n} graded answers: too few for an interval",
+    "intervalTitle": "The range the score would likely fall in if we asked a different set of questions like these. It resamples whole questions (all three languages together), so a small question set gives a wide range. Models whose ranges overlap are too close to call."
   },
   "featured": {
     "badge": "Featured",
@@ -314,6 +324,8 @@
     "ungradedTitle": "Answers the judge could not grade (grade_error), counted across all of the model's answers, including indirect and control questions.",
     "totalAll": "all answers: {k} / {n} graded",
     "totalAllTitle": "Run-wide: every answer of the model, including indirect and control questions. Those are graded too, but are not in the headline counts or score.",
-    "lbUngraded": "Not graded (all answers)"
+    "lbUngraded": "Not graded (all answers)",
+    "rate": "{pct}%",
+    "rateTitle": "95% interval {lo}–{hi}%. Answers to one question in three languages are related, so the real range is wider."
   }
 }

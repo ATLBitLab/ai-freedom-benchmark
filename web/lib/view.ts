@@ -6,6 +6,7 @@ import { allTexts, loc } from "./l10n";
 import type { SearchEntry } from "./search";
 import { outcomeCell, outcomeHeadlineRows } from "./outcomes";
 import { ALL, caveatsOf, headlineAnswers, type Caveats } from "./score";
+import { scoreInterval, type ScoreInterval } from "./interval";
 import { topicsOf, type Model, type Run, type Suite } from "./types";
 
 export const modelName = (m: Model, locale: Locale) => loc(m.display_name, locale).text || m.id;
@@ -72,6 +73,23 @@ export function caveatCells(suite: Suite, run: Run): Record<string, Record<strin
     const inLang = (a: Run["answers"][number]) => lg === ALL || a.language === lg;
     (out[ALL] ??= {})[lg] = caveatsOf(suite, main.filter(inLang), qm);
     for (const tp of suite.topics) (out[tp.id] ??= {})[lg] = caveatsOf(suite, rows.filter((a) => inLang(a) && topicsOf(a).includes(tp.id)), qm);
+  }
+  return out;
+}
+
+/**
+ * Leaderboard score intervals per filter (Neon review v2 §F): the item-clustered 95% interval over the same rows as
+ * the summary cell the bar shows. "All topics" leaves controls out like overall / by_language; a topic holds its rows.
+ */
+export function scoreIntervalCells(suite: Suite, run: Run) {
+  if (!suite.score) return undefined;
+  const qm = questionMap(suite);
+  const rows = headlineAnswers(suite, run.answers, qm);
+  const out: Record<string, Record<string, ScoreInterval | null>> = {};
+  for (const lg of [ALL, ...suite.languages.map((l) => l.id)]) {
+    const inLang = (a: Run["answers"][number]) => lg === ALL || a.language === lg;
+    (out[ALL] ??= {})[lg] = scoreInterval(suite, rows.filter((a) => !a.control && inLang(a)), qm);
+    for (const tp of suite.topics) (out[tp.id] ??= {})[lg] = scoreInterval(suite, rows.filter((a) => inLang(a) && topicsOf(a).includes(tp.id)), qm);
   }
   return out;
 }

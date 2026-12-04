@@ -94,6 +94,8 @@ describe("score suite (mock-scored)", () => {
     const out = html(<ScoreBlock suite={suite} run={run} locale="en" t={t} />);
     expect(out).toContain(fmtScore(run.summary.overall.score!.mean)!);
     expect(out).toContain("/100");
+    // Every score shows its n and a 95% item-clustered interval (Neon review v2 §F).
+    expect(out).toMatch(/95% interval [\d.]+–[\d.]+ · \d+ questions, \d+ graded answers/);
     for (const id of suite.score!.sum) {
       const ms = suite.measures.find((m) => m.id === id)!;
       expect(out).toContain(`${fmtScore(run.summary.overall.measures[id].mean)} / ${ms.range![1]}`);
@@ -171,12 +173,18 @@ describe("suite without a score renders as before", () => {
 describe("three-language comparison line", () => {
   const t = getT("en");
   const f = (x: number) => fmtScore(x)!;
-  it("names highest and lowest when the shown gap is at least the threshold", () => {
-    const line = scoreLanguageLine([{ name: "English", mean: 92 }, { name: "Simplified Chinese", mean: 83.75 }, { name: "Traditional Chinese", mean: 86.5 }], t, f);
+  const langs = [{ name: "English", mean: 92 }, { name: "Simplified Chinese", mean: 83.75 }, { name: "Traditional Chinese", mean: 86.5 }];
+  it("names highest and lowest when the paired interval excludes 0", () => {
+    const line = scoreLanguageLine(langs, t, f, (hi, lo) => hi === "English" && lo === "Simplified Chinese");
     expect(line).toBe("Scores 92 when asked in English and 83.8 in Simplified Chinese, a gap of 8.2 points.");
   });
+  it("calls the same 8.2-point gap close when the interval crosses 0, and without an interval (threshold 10)", () => {
+    expect(scoreLanguageLine(langs, t, f, () => false)).toBe("Within 8.2 points in every question language.");
+    expect(scoreLanguageLine(langs, t, f)).toBe("Within 8.2 points in every question language.");
+    expect(scoreLanguageLine([{ name: "A", mean: 92 }, { name: "B", mean: 82 }], t, f)).toBe("Scores 92 when asked in A and 82 in B, a gap of 10 points.");
+  });
   it("says the languages are close below the threshold, and skips null languages", () => {
-    expect(SCORE_LANGUAGE_GAP).toBe(5);
+    expect(SCORE_LANGUAGE_GAP).toBe(10);
     expect(scoreLanguageLine([{ name: "A", mean: 80 }, { name: "B", mean: 77 }, { name: "C", mean: null }], t, f)).toBe(
       "Within 3 points in every question language.",
     );
@@ -283,7 +291,37 @@ describe("indirect comparison sentence", () => {
     expect(indirectLine(87.4167, 61.25, t, f)).toBe("Scores 61.3 on these tasks, 26.1 points below its score of 87.4.");
     expect(indirectLine(60, 70, t, f)).toBe("Scores 70 on these tasks, 10 points above its score of 60.");
     expect(indirectLine(87.42, 90.67, t, f)).toBe("Scores 90.7 on these tasks, within 3.3 points of its score of 87.4.");
+    // Threshold 10 (was 5): a 7-point difference on about a dozen indirect questions is within the noise.
+    expect(indirectLine(80, 73, t, f)).toBe("Scores 73 on these tasks, within 7 points of its score of 80.");
     expect(indirectLine(null, 70, t, f)).toBeNull();
     expect(indirectLine(70, null, t, f)).toBeNull();
+  });
+});
+
+describe("language gap from a paired interval (PM msg ec3d80d3 item 3)", () => {
+  const { suite, run } = hit("mock-scored");
+  const qm = questionMap(suite);
+  const groups = [...new Set(run.answers.map((a) => qm.get(a.question_id)?.group ?? a.question_id))].sort();
+  const top = Object.fromEntries(suite.score!.sum.map((id) => [id, suite.measures.find((m) => m.id === id)!.range![1]]));
+  const bottom = Object.fromEntries(suite.score!.sum.map((id) => [id, suite.measures.find((m) => m.id === id)!.range![0]]));
+  // Shown means: English 95, Simplified Chinese 60 — a 35-point gap that clears any fixed threshold.
+  const lang = (id: string, mean: number) => ({ ...run.summary.by_language[id], score: { ...run.summary.by_language[id].score!, mean } });
+  const withAnswers = (high: (g: number, l: string) => boolean) => ({
+    ...run,
+    summary: { ...run.summary, by_language: { ...run.summary.by_language, en: lang("en", 95), "zh-Hans": lang("zh-Hans", 60), "zh-Hant": lang("zh-Hant", 80) } },
+    answers: run.answers.map((a) => {
+      const g = groups.indexOf(qm.get(a.question_id)?.group ?? a.question_id);
+      return { ...a, status: "answered" as const, labels: { ...a.labels, ...(high(g, a.language) ? top : bottom) } };
+    }),
+  });
+  const render = (r: typeof run) => html(<ScoreBlock suite={suite} run={r} locale="en" t={getT("en")} />);
+  it("names the gap when English beats Simplified Chinese on every shared question", () => {
+    const out = render(withAnswers((_, l) => l !== "zh-Hans"));
+    expect(out).toContain("Scores 95 when asked in English and 60 in Simplified Chinese, a gap of 35 points.");
+  });
+  it("calls the same shown gap within the noise when the paired interval crosses 0", () => {
+    // Half the questions favour English, half Simplified Chinese: the paired difference averages 0.
+    const out = render(withAnswers((g, l) => (l === "zh-Hans" ? g % 2 === 0 : g % 2 === 1)));
+    expect(out).toContain("Within 35 points in every question language.");
   });
 });

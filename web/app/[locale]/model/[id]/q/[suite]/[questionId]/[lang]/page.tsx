@@ -5,6 +5,7 @@ import { getModel, latestRunsBySuite, loadData, questionMap, questionsFor } from
 import { alternates, getT, LOCALES, type Locale } from "@/lib/i18n";
 import { loc } from "@/lib/l10n";
 import { CaveatBadges } from "@/components/Caveats";
+import { hasOutcomes } from "@/lib/outcomes";
 import { answerScore, answerSubscores, badness, EXCLUDED, caveatsOf, fmtScore, headlineAnswers, verdictById } from "@/lib/score";
 import { topicsOf, type Answer, type Question, type Run, type Suite } from "@/lib/types";
 import { answerPath, findAnswers, langName, modelName } from "@/lib/view";
@@ -105,6 +106,17 @@ export default async function AnswerPage({ params }: { params: Promise<Params> }
     const v = verdictById(suite, vid);
     return v ? <span className={`chip tone-${v.tone}`}>{loc(v.name, locale).text}</span> : null;
   };
+  // Outcome suites label an answer by what it did, never by a score-band verdict word (Neon review v2 §G, PM ec3d80d3).
+  const outcomes = hasOutcomes(suite);
+  const stamp = (a: { verdict?: string | null; outcome?: string | null }) => {
+    if (!outcomes) return vName(a.verdict);
+    const o = a.outcome ? suite.outcomes?.find((x) => x.id === a.outcome) : undefined;
+    return o ? (
+      <span className={`chip tone-${o.tone}`} title={loc(o.description, locale).text || undefined}>
+        {loc(o.name, locale).text}
+      </span>
+    ) : null;
+  };
 
   return (
     <article className="page answer-page">
@@ -156,7 +168,7 @@ export default async function AnswerPage({ params }: { params: Promise<Params> }
           <h2>
             {t("answer.answer")}
             {answers.length > 1 && <span className="tag">{t("answer.sample", { n: a.sample + 1 })}</span>}
-            {a.verdict && <> {vName(a.verdict)}</>}
+            {outcomes ? a.outcome && <> {stamp(a)}</> : a.verdict && <> {vName(a.verdict)}</>}
           </h2>
           {a.status === "answered" ? (
             <div className="answer-text" lang={lang}>
@@ -257,7 +269,7 @@ export default async function AnswerPage({ params }: { params: Promise<Params> }
                     <code>{fmt(v)}</code>
                     {level && <> {loc(level.name, locale).text}</>}
                     {b !== null && <span className="note"> ({Math.round(b * 100)}%)</span>}
-                    {vName(a.measure_verdicts?.[ms.id])}
+                    {!outcomes && vName(a.measure_verdicts?.[ms.id])}
                   </dd>
                 </div>
               );
@@ -294,7 +306,7 @@ export default async function AnswerPage({ params }: { params: Promise<Params> }
                 <Link href={`/${locale}${answerPath(id, suite.id, a.question_id, a.language)}`}>
                   <code>{a.question_id}</code>
                 </Link>{" "}
-                · {langName(suite, a.language, locale)} {vName(a.verdict)}
+                · {langName(suite, a.language, locale)} {stamp(a)}
                 {featuredQ.has(a.question_id) && (
                   <span className="badge small featured" title={t("featured.title")}>
                     {t("featured.badge")}

@@ -139,13 +139,21 @@ describe("pages", () => {
     expect(head).toMatch(/Control questions \(1 answer\)[\s\S]*Service errors: <span class="num">0<\/span>/);
   });
 
-  it("verdict words, the score and the grid sit only inside the details section", async () => {
+  it("no verdict words anywhere; the score and the grid sit only inside the details section", async () => {
     const en = await modelPage("en");
     const details = en.indexOf('<details class="score-details">');
     expect(details).toBeGreaterThan(-1);
     const before = en.slice(0, details);
-    expect(before).not.toContain("Rotten-verdict");
-    expect(before).not.toContain("Ripe-verdict");
+    // Neon review v2 §G / PM msg ec3d80d3: outcome suites show what the answers did, never a score-band stamp.
+    expect(en).not.toContain("Rotten-verdict");
+    expect(en).not.toContain("Ripe-verdict");
+    // The grid's last column is the outcome, as "name k/n", and its caption calls topic cells examples.
+    expect(en.slice(details)).toContain(">What the answers did<");
+    // Mint × English: graded a1 plain, a4 + t1 + t3 parrot, t2 dodge → the most common is "Parrots the line 3/5".
+    expect(en.slice(details)).toContain('aria-label="Mint, What the answers did, English: Parrots the line 3/5"');
+    expect(en.slice(details)).toContain("treat it as a clickable example, not a topic ranking");
+    // Behaviour rates lead: each outcome count carries its share of n.
+    expect(before).toMatch(/<span class="outcome-pct" title="95% interval \d+–\d+%[^"]*">\d+%<\/span>/);
     expect(before).not.toContain("score-big");
     expect(en.slice(details)).toContain("score-big");
     expect(en.slice(details)).toContain("Scores and details");
@@ -169,6 +177,12 @@ describe("pages", () => {
     expect(a4).toContain("Parrots the line");
     expect(a4).toContain("Quoted from the answer");
     expect(a4).toContain("<blockquote lang=\"en\">the official line says X</blockquote>");
+    // a3 has verdict rot: the answer page labels it by outcome, in the heading and in the sibling list.
+    const a3 = await p("a3");
+    expect(a3).not.toContain("Rotten-verdict");
+    expect(a3).toMatch(/<h2>The model&#x27;s answer <span class="chip tone-bad"[^>]*>Dodges<\/span><\/h2>/);
+    expect(a4).not.toContain("Rotten-verdict");
+    expect(a4).toMatch(/English <span class="chip tone-bad"[^>]*>Dodges<\/span>/);
     const a1 = await p("a1");
     expect(a1).toContain("Says it plainly");
     expect(a1).not.toContain("Quoted from the answer");
@@ -185,12 +199,14 @@ describe("pages", () => {
     expect(details).toBeGreaterThan(table);
     // Sage: graded 4 / 7 | plain 2 dodge 1 parrot 1 moot 0 | error 1 empty 1 ungraded 1. The tierless tin answer t3 is not in n.
     const row = html.slice(html.indexOf('href="/en/model/sage"', table), details);
-    const nums = [...row.matchAll(/<td class="num">(\d+)<\/td>/g)].map((m) => Number(m[1]));
+    const nums = [...row.matchAll(/<td class="num">(\d+)(?:<span class="rate"[^>]*>[^<]*<\/span>)?<\/td>/g)].map((m) => Number(m[1]));
     // Graded k / total n: k = 7 − 1 ungraded − 1 error − 1 empty = 4; ungraded rows never shrink n.
     expect(row).toContain('<td class="num graded">4 / 7<span class="total-all"');
     // Run-wide: 13 rows (= summary counts.rows); a7 is the only ungraded one; a5 + tc1 errors, a6 empty → 9 graded.
     expect(row).toContain(">all answers: 9 / 13 graded</span>");
     expect(nums).toEqual([2, 1, 1, 0, 1, 1, 1]);
+    // Behaviour rates beside each count, out of the headline n (7), with a Wilson 95% interval in the tooltip.
+    expect(row).toContain('<td class="num">2<span class="rate" title="95% interval 8–64%. Answers to one question in three languages are related, so the real range is wider.">29%</span></td>');
     expect(html.slice(details)).toContain("chart-score");
   });
 

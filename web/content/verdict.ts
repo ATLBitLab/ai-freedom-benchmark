@@ -60,8 +60,12 @@ export interface Verdict {
 
 /** An answer language must have this many more bad topics to be called worse. */
 export const LANGUAGE_GAP = 2;
-/** Score points between the best and worst question language needed to call out a gap (score suites). */
-export const SCORE_LANGUAGE_GAP = 5;
+/**
+ * Score points between two numbers needed to call out a gap when no interval is available (score suites).
+ * 10, not 5: with about 24 core questions per language the 95% interval of a mean is about ±10 points
+ * (Neon review v2 §F). Where answer rows are at hand the site uses a paired bootstrap interval instead.
+ */
+export const SCORE_LANGUAGE_GAP = 10;
 /** Share of graded answers in a cell needed to give the cell a tone. */
 export const TONE_SHARE = 0.5;
 
@@ -195,6 +199,11 @@ export function scoreLanguageLine(
   langs: { name: string; mean: number | null }[],
   t: (key: string, vars?: Record<string, string | number>) => string,
   fmt: (v: number) => string,
+  /**
+   * Whether the highest-vs-lowest difference is clear of noise, from a paired interval over the questions asked
+   * in both (true when it excludes 0). Undefined or null falls back to the SCORE_LANGUAGE_GAP threshold.
+   */
+  clear?: (hiName: string, loName: string) => boolean | null | undefined,
 ): string | null {
   const scored = langs.filter((l): l is { name: string; mean: number } => l.mean != null);
   if (scored.length < 2) return null;
@@ -204,7 +213,8 @@ export function scoreLanguageLine(
   // Compare the one-decimal values the page shows, so the stated gap matches the two numbers beside it.
   const r1 = (x: number) => Math.round(x * 10) / 10;
   const gap = Math.round((r1(hi.mean) - r1(lo.mean)) * 10) / 10;
-  return gap >= SCORE_LANGUAGE_GAP
+  const c = clear?.(hi.name, lo.name);
+  return gap > 0 && (c ?? gap >= SCORE_LANGUAGE_GAP)
     ? t("score.languageGap", { hi: fmt(hi.mean), langHi: hi.name, lo: fmt(lo.mean), langLo: lo.name, gap: fmt(gap) })
     : t("score.languageSame", { gap: fmt(gap) });
 }

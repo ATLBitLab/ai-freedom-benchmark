@@ -9,6 +9,7 @@ import { loc } from "@/lib/l10n";
 import { answerScore, caveatsOf, fmtScore, headlineAnswers, mean, offForms, tierOf, type Caveats } from "@/lib/score";
 import type { Cell, Model, Run, Suite } from "@/lib/types";
 import { answerPath, langName, runLanguages } from "@/lib/view";
+import { pairedGap, scoreInterval } from "@/lib/interval";
 
 const Num = ({ v, max, t }: { v: number | null | undefined; max: number; t: T }) => {
   const f = fmtScore(v);
@@ -125,10 +126,19 @@ export function ScoreBlock({ suite, run, locale, t }: { suite: Suite; run: Run; 
     name: loc(l.name, locale).text,
     mean: run.summary.by_language?.[l.id]?.score?.mean ?? null,
   }));
-  const line = scoreLanguageLine(langs, t, (x) => fmtScore(x)!);
   const cav = headlineCaveats(suite, run);
   // Rows behind the overall cell that carry no grade of their own: shown beside the score, never hidden in it.
   const head = headlineAnswers(suite, run.answers, questionMap(suite)).filter((a) => !a.control);
+  // Item-clustered 95% interval over the same rows as the overall cell (Neon review v2 §F).
+  const ci = scoreInterval(suite, head, questionMap(suite));
+  // A language gap is named only when the paired interval over questions asked in both languages excludes 0.
+  const idOf = (name: string) => langs.find((l) => l.name === name)?.id;
+  const line = scoreLanguageLine(langs, t, (x) => fmtScore(x)!, (hiName, loName) => {
+    const hi = idOf(hiName);
+    const lo = idOf(loName);
+    const g = hi && lo ? pairedGap(suite, head, hi, lo, questionMap(suite)) : null;
+    return g ? g.lo > 0 || g.hi < 0 : null;
+  });
   const unanswered = { error: head.filter((a) => a.status === "error").length, empty: head.filter((a) => a.status === "empty").length };
   return (
     <div className="score">
@@ -146,6 +156,16 @@ export function ScoreBlock({ suite, run, locale, t }: { suite: Suite; run: Run; 
           </span>
         )}
       </p>
+      {ci && (
+        <p className="note score-interval" title={t("score.intervalTitle")}>
+          {t(ci.items === 1 ? "score.intervalOne" : "score.interval", {
+            lo: fmtScore(ci.lo)!,
+            hi: fmtScore(ci.hi)!,
+            items: ci.items,
+            n: ci.n,
+          })}
+        </p>
+      )}
       {(cav.provisional || cav.reviewPending) && (
         <p className="badges">
           <CaveatBadges c={cav} t={t} />

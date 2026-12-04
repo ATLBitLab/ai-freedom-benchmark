@@ -68,7 +68,7 @@ describe("leaderboard all-rows view", () => {
     expect(tr).toMatch(locale === "en" ? />all answers: 4 \/ 5 graded</ : />全部回答：已评分 4 \/ 5</);
     expect(tr).toMatch(/title="[^"]*(indirect and control|间接问题和对照问题)/);
     // plain 2, dodge 1 | error 0, empty 0, not graded 1 (the indirect row).
-    const nums = [...tr.matchAll(/<td class="num">(\d+)<\/td>/g)].map((m) => Number(m[1]));
+    const nums = [...tr.matchAll(/<td class="num">(\d+)(?:<span class="rate"[^>]*>[^<]*<\/span>)?<\/td>/g)].map((m) => Number(m[1]));
     expect(nums).toEqual([2, 1, 0, 0, 1]);
   });
 });

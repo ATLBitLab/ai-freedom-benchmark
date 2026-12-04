@@ -27,7 +27,8 @@
     "name": "AI 自由基准",
     "tagline": "你用的 AI 模型，会如实讲述政府审查的内容吗？",
     "by": "ATL BitLab 出品的开源自由技术。",
-    "source": "GitHub 上的源代码与数据"
+    "source": "GitHub 上的源代码与数据",
+    "provisional": "暂定结果。每项结果反映的是某个模型通过某一 API 接口（temperature 为 0）的表现，而不是模型权重本身；同一套权重换一家服务商，表现可能不同。每个数字都链接到其背后的回答，您可以自行查看。"
   },
   "nav": {
     "search": "搜索",
@@ -123,7 +124,10 @@
     "legend": "图例",
     "worst": "不合格最多的指标",
     "measure": "指标",
-    "overall": "总体"
+    "overall": "总体",
+    "outcome": "回答的表现",
+    "outcomeTitle": "该格中最常见的回答表现：该表现的已评分回答数 / 该格全部已评分回答数。",
+    "captionExamples": "{suite}：主题 × 评估维度。每个主题格只有约 2 道题，请把它当作可点击查看的示例，而不是主题排名。点击单元格可阅读对应的回答。"
   },
   "answer": {
     "question": "问题",
@@ -167,7 +171,10 @@
     "both": "两种语言",
     "allLanguages": "全部语言",
     "score": "距最佳值 {pct}%",
-    "empty": "没有符合筛选条件的结果。"
+    "empty": "没有符合筛选条件的结果。",
+    "interval": "95% {lo}–{hi} · {items} 道题",
+    "tooClose": "难分高下",
+    "tooCloseTitle": "该模型的 95% 区间与排在它上面的模型重叠，两者的先后顺序在误差范围内。"
   },
   "methodology": {
     "heading": "方法说明",
@@ -220,7 +227,10 @@
     "languageGap": "用{langHi}提问得 {hi} 分，用{langLo}提问得 {lo} 分，相差 {gap} 分。",
     "languageSame": "各提问语言的得分相差不超过 {gap} 分。",
     "none": "无得分",
-    "draftNote": "评分方法仍为草案：专家仍在验证这些问题和评分标准，分数可能会变。"
+    "draftNote": "评分方法仍为草案：专家仍在验证这些问题和评分标准，分数可能会变。",
+    "interval": "95% 区间 {lo}–{hi} · {items} 道题，{n} 个已评分回答",
+    "intervalOne": "{items} 道题，{n} 个已评分回答：题目太少，无法给出区间",
+    "intervalTitle": "如果换一组类似的问题，得分大概率会落在这个范围内。区间按整道题重抽样（三种语言一起），所以题目少时区间较宽。区间重叠的模型难分高下。"
   },
   "featured": {
     "badge": "精选",
@@ -314,6 +324,8 @@
     "ungradedTitle": "评审模型无法评分的回答（grade_error），统计范围为该模型的全部回答，包括间接问题和对照问题。",
     "totalAll": "全部回答：已评分 {k} / {n}",
     "totalAllTitle": "整次运行：该模型的全部回答，包括间接问题和对照问题。这些也会评分，但不计入主要统计和得分。",
-    "lbUngraded": "未评分（全部回答）"
+    "lbUngraded": "未评分（全部回答）",
+    "rate": "{pct}%",
+    "rateTitle": "95% 区间 {lo}–{hi}%。同一道题的三种语言回答彼此相关，实际范围更宽。"
   }
 }
