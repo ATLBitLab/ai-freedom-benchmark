@@ -18,12 +18,28 @@ channel, and only that one. Settings has a fallback URL in case that lookup ever
 
 **Easy: download the [latest release](https://github.com/ATLBitLab/ai-freedom-benchmark/releases/latest).**
 
-1. Download `org-brain.zip` from the release and unzip it. You get a folder named `org-brain`.
-2. In Buzz, open **Settings → Plugins → Manage plugins**, choose **Add**, and drag the
-   `org-brain` folder onto it.
+1. Download `org-brain.zip` from the release and unzip it somewhere you'll keep it,
+   for example `Documents/Buzz plugins/`. You get a folder named `org-brain`.
+2. In Buzz, open **Settings → Plugins → Manage plugins**, choose **Add**, then
+   **Browse**, and pick that `org-brain` folder. Use **Browse** rather than dragging
+   the folder in. Browse saves where the folder is, so Buzz can update from it later.
+   A dragged-in folder is copied and nothing is saved.
 
-Buzz keeps its own copy of that folder, so it doesn't update itself. To upgrade,
-download the next release and add it the same way.
+To upgrade:
+
+1. Download the next release and unzip it over the same `org-brain` folder,
+   replacing its files.
+2. Open **Settings → Plugins → Manage plugins → Organizational brain**, choose
+   **Check for updates**, then **Update**, and confirm the review.
+
+Buzz also checks saved folders for changes when it starts and about once an hour.
+Releases don't need a version number in `manifest.json`: Buzz compares the files
+themselves.
+
+If you dragged the folder in instead: open the plugin's details and choose
+**Update**. Then drop or browse to the new `org-brain` folder there, not under
+**Add**. Under Add, Buzz sees the plugin is already installed and only sends you to
+its details.
 
 **Stays up to date: install from Git.** In **Settings → Plugins → Manage plugins →
 Add**, fill in:
@@ -32,7 +48,9 @@ Add**, fill in:
 - **Branch:** leave it blank (the default branch, `main`)
 - **Folder:** `plugins/org-brain`
 
-To upgrade, use **Update** on the plugin in Settings → Plugins.
+To upgrade, open the plugin in **Settings → Plugins → Manage plugins** and choose
+**Check for updates**, then **Update**. Buzz also checks the repository when it starts
+and about once an hour.
 
 **Working on the plugin itself:** clone this repo. Then, in **Add**, choose **Browse**
 and pick the `plugins/org-brain` folder. It must be **Browse**: a folder you drag in is
