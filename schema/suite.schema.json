@@ -370,13 +370,19 @@
         },
         "labels": {
           "type": "object",
-          "description": "measure id -> value used for those rows.",
+          "description": "measure id -> value used for those rows; null = not observed (kept out of that measure's and its subscores' means).",
           "additionalProperties": {
             "type": [
               "boolean",
-              "number"
+              "number",
+              "null"
             ]
           }
+        },
+        "score": {
+          "type": "number",
+          "minimum": 0,
+          "description": "The composite score those rows take (e.g. 0), used when a listed label is null so the label sum would be null. Requires a suite score."
         }
       }
     },

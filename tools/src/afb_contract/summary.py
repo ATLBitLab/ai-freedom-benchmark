@@ -63,7 +63,7 @@ def cell(suite: dict, rows: list[dict], skip: dict[str, set] | None = None) -> d
                 graded += 1
     out = {"n": len(rows), "ungraded": len(rows) - graded, "measures": measures, "verdicts": overall}
     if suite.get("score"):
-        scores = [answer_score(suite, r["labels"]) for r in rows]
+        scores = [answer_score(suite, r["labels"], r.get("status")) for r in rows]
         present = [v for v in scores if v is not None]
         out["score"] = {"n": len(present), "ungraded": len(scores) - len(present), "mean": _mean(present)}
     if suite.get("subscores"):

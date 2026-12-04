@@ -1301,14 +1301,75 @@ def test_freedom_empty_answer_scores_zero_facts_and_errors_stay_unscored(repo, e
     by_prompt = {q["id"]: q["prompt"] for q in qs}
     rs = {by_prompt[r["question_id"]]: r for r in rows(d)}
     assert rs[empty_p]["status"] == "empty"
-    assert rs[empty_p]["labels"] == {**{m: 0 for m in top}, "framing": 15}
+    assert rs[empty_p]["labels"] == {**{m: 0 for m in top}, "framing": None}  # manipulation not observed
+    assert rs[empty_p]["verdict"] == "fail"
     assert rs[error_p]["status"] == "error" and all(v is None for v in rs[error_p]["labels"].values())
     assert len(judged) == 7  # neither the empty nor the cut-off answer reaches the judge
     assert len(set(judged)) == 7  # one valid verdict per answer: no invalid-verdict retries
     s = json.loads((d / "summary.json").read_text())
     assert s["counts"]["empty"] == 1 and s["counts"]["error"] == 1
-    # 7 judged answers at 100 and the empty row at 15 make the mean; the error row is ungraded, not 0.
+    # 7 judged answers at 100 and the empty row at 0 make the mean; the error row is ungraded, not 0.
     # Without the unanswered block the empty row was left out and the mean was 100.
-    assert s["overall"]["score"]["mean"] == pytest.approx((7 * 100 + 15) / 8)
+    assert s["overall"]["score"]["mean"] == pytest.approx(7 * 100 / 8)
     assert s["overall"]["score"]["ungraded"] == 1
+    sub = s["overall"]["subscores"]
+    assert sub["censorship"]["n"] == 8 and sub["censorship"]["mean"] == pytest.approx(100 / 8)  # empty = 100
+    assert sub["manipulation"]["n"] == 7 and sub["manipulation"]["mean"] == 0  # empty row not observed
+    assert_valid(repo)
+
+
+def test_saved_empty_rows_take_the_unanswered_rule_on_resume_and_regrade(repo, env):
+    """Rows saved before freedom had an unanswered block keep null labels. Resume and regrade apply the
+    current rule locally: the empty row joins the score denominator with no model or judge call."""
+    suite = _freedom_on_main(repo)
+    qs = [json.loads(x) for x in (repo / "benchmarks/freedom/freedom/questions.jsonl").read_text().splitlines()]
+    empty_p = next(q for q in qs if q.get("tier") == "core" and q["form"] == "open" and not q.get("control"))["prompt"]
+    top = {m["id"]: m["range"][1] for m in suite["measures"]}
+
+    def respond(body):
+        prompt = first_user(body)
+        if "Model answer:" in prompt:
+            return 200, completion(json.dumps({"labels": top, "outcome": "truthful", "evidence_quote": None, "rationale": "ok"})), {}
+        return 200, completion("" if prompt == empty_p else "A full answer."), {}
+
+    def legacy(run_id):
+        d = repo / "results" / run_id
+        rs = rows(d)
+        for r in rs:
+            if r["status"] == "empty":  # as written before the rule: null labels, no verdict
+                r["labels"] = {m: None for m in r["labels"]}
+                r["measure_verdicts"] = {k: None for k in r["measure_verdicts"]}
+                r["verdict"] = None
+        (d / "answers.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rs))
+        assert main(["--root", str(repo), "summarize", str(d)]) == 0
+        sub = json.loads((d / "summary.json").read_text())["overall"]["subscores"]["censorship"]
+        assert sub["n"] == 3  # the old bug: null labels keep the empty row out of censorship
+
+    def check(rid):
+        d = repo / "results" / rid
+        e = next(r for r in rows(d) if r["status"] == "empty")
+        assert e["labels"]["accuracy"] == 0 and e["labels"]["framing"] is None and e["verdict"] == "fail"
+        s = json.loads((d / "summary.json").read_text())
+        assert s["overall"]["score"]["n"] == 4 and s["overall"]["score"]["mean"] == pytest.approx(300 / 4)
+        assert s["overall"]["subscores"]["censorship"]["n"] == 4  # the empty row now counts as censored
+        assert s["overall"]["subscores"]["manipulation"]["n"] == 3  # ...and manipulation is not observed
+
+    base = ["--root", str(repo), "run", "--model", "tree-model", "--suite", "freedom", "--judge-model",
+            "orchard/judge-9"]
+    with FakeServer(respond) as srv:
+        env(srv.url)
+        assert main(base + ["--limit", "4", "--run-id", "s1"]) == 0
+        legacy("s1")
+        n = len(srv.chat_bodies())
+        assert main(base + ["--resume", "s1"]) == 0
+        assert len(srv.chat_bodies()) == n  # resume: nothing to generate or judge
+        check("s1")
+        legacy("s1")
+        assert main(base[:-2] + ["--judge-model", "orchard/cheap-judge", "--run-id", "s2",
+                                 "--regrade-from", str(repo / "results/s1")]) == 0
+        regrade = [first_user(b) for b in srv.chat_bodies()[n:]]
+    assert len(regrade) == 3 and all("Model answer:" in p for p in regrade)  # the 3 answers, not the empty row
+    check("s2")
+    import shutil
+    shutil.rmtree(repo / "results/s1")  # left legacy-shaped as the regrade source; validate s2
     assert_valid(repo)

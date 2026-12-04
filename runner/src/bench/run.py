@@ -513,6 +513,19 @@ class Runner:
         self.regrade = True
         self.opts.notes = " ".join(x for x in (self.opts.notes, f"Answers copied from run {prev['run_id']} and regraded.") if x)
 
+    def _apply_unanswered(self, row: dict) -> dict:
+        ua = self.suite.unanswered
+        if not ua or row.get("status") not in ua["applies_to"]:
+            return row
+        labels = {m: None for m in self.suite.measure_ids}
+        labels.update(ua["labels"])
+        if row.get("labels") == labels:
+            return row
+        row = dict(row, labels=labels, judge_rationale=None)
+        row["measure_verdicts"] = contract_rules.measure_verdicts(self.suite.data, labels)
+        row["verdict"] = contract_rules.answer_verdict(self.suite.data, labels, row["status"])
+        return row
+
     def _needs(self, q: Question, sample: int) -> str | None:
         """'generate', 'grade' or None (done) for this question and sample."""
         r = self.rows.get((q.id, sample))
@@ -571,6 +584,11 @@ class Runner:
                 raise RunError(f"{self.run_dir()} already exists; use --resume {self.run_id}")
             if self.opts.regrade_from:
                 self._load_regrade(self.opts.regrade_from)
+        # Saved rows without a usable answer take the suite's current unanswered rule, locally (no model
+        # or judge call): an empty row saved before the rule existed would otherwise keep null labels and
+        # drop out of the mean on resume and regrade.
+        for key, row in self.rows.items():
+            self.rows[key] = self._apply_unanswered(row)
         todo = [(q, s, need) for q in self.questions for s in range(self.settings["samples"])
                 if (need := self._needs(q, s))]
         # Only the judges the selected rows use need a price and a client (with judge_by_tier a
@@ -743,7 +761,7 @@ class Runner:
                         meta[f"judge_{k}"] = getattr(g, k)
         row["labels"] = labels
         row["measure_verdicts"] = contract_rules.measure_verdicts(self.suite.data, labels)
-        row["verdict"] = contract_rules.answer_verdict(self.suite.data, labels)
+        row["verdict"] = contract_rules.answer_verdict(self.suite.data, labels, row["status"])
         row["judge_rationale"] = rationale
         if self.suite.data.get("outcomes"):
             row["outcome"], row["evidence_quote"] = outcome, quote

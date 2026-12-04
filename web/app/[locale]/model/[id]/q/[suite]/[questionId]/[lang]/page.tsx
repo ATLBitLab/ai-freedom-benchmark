@@ -196,7 +196,7 @@ export default async function AnswerPage({ params }: { params: Promise<Params> }
           )}
           {suite.score &&
             (() => {
-              const sc = answerScore(suite, a.labels);
+              const sc = answerScore(suite, a.labels, a.status);
               const f = fmtScore(sc);
               return (
                 <p className="answer-score">

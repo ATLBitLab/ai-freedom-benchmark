@@ -232,7 +232,7 @@ function QuestionList({ qs, m, suite, run, locale, t }: { qs: Q[]; m: Model; sui
             )}
             <span className="fq-links">
               {members.map((q) => {
-                const sc = suite.score ? mean(run.answers.filter((a) => a.question_id === q.id).map((a) => answerScore(suite, a.labels))) : null;
+                const sc = suite.score ? mean(run.answers.filter((a) => a.question_id === q.id).map((a) => answerScore(suite, a.labels, a.status))) : null;
                 return (
                   <span key={q.id}>
                     <Link href={`/${locale}${answerPath(m.id, suite.id, q.id, q.language)}`}>{langName(suite, q.language, locale)}</Link>

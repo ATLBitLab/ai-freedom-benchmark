@@ -55,9 +55,17 @@ export function worstAnswer(suite: Suite, m: Measure, answers: Answer[]): Answer
   return best;
 }
 
-/** Contract #8 answer score: the sum of labels over suite.score.sum; null without a score or with any null part. */
-export function answerScore(suite: Pick<Suite, "score">, labels: Record<string, unknown> | undefined): number | null {
+/** Contract #8 answer score: the sum of labels over suite.score.sum; null without a score or with any null part.
+ * A row whose status suite.unanswered covers takes unanswered.score when set (an empty freedom answer scores 0
+ * although its framing is not observed). */
+export function answerScore(
+  suite: Pick<Suite, "score" | "unanswered">,
+  labels: Record<string, unknown> | undefined,
+  status?: string,
+): number | null {
   if (!suite.score) return null;
+  const ua = suite.unanswered;
+  if (status && ua && ua.score != null && (ua.applies_to as string[]).includes(status)) return ua.score;
   let total = 0;
   for (const id of suite.score.sum) {
     const v = labels?.[id];
@@ -190,7 +198,7 @@ export function cellFromAnswers(suite: Suite, rows: Answer[], questions?: Refere
   }
   const out: Cell = { n: rows.length, ungraded: rows.length - graded, measures, verdicts };
   if (suite.score) {
-    const s = rows.map((r) => answerScore(suite, r.labels)).filter((v): v is number => v !== null);
+    const s = rows.map((r) => answerScore(suite, r.labels, r.status)).filter((v): v is number => v !== null);
     out.score = { n: s.length, ungraded: rows.length - s.length, mean: mean(s) };
   }
   if (suite.subscores?.length) {
