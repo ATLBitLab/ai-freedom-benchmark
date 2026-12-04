@@ -3,9 +3,9 @@
 import type { T } from "@/lib/i18n";
 import type { Caveats } from "@/lib/score";
 
-// reviewLabel: on a single question, the suite's name for its pending review status (e.g. items 159-178:
-// "Owner-approved, AI-checked, expert review pending") instead of the generic caveat text.
-export function CaveatBadges({ c, t, small, reviewLabel }: { c: Caveats; t: T; small?: boolean; reviewLabel?: string }) {
+// The review caveat reads plain "AI-checked" everywhere, the question page too (owner, #113): it never shows the
+// suite's longer review-status name.
+export function CaveatBadges({ c, t, small }: { c: Caveats; t: T; small?: boolean }) {
   if (!c.provisional && !c.reviewPending) return null;
   const cls = `badge caveat${small ? " small" : ""}`;
   return (
@@ -17,7 +17,7 @@ export function CaveatBadges({ c, t, small, reviewLabel }: { c: Caveats; t: T; s
       )}
       {c.reviewPending && (
         <span className={`${cls} review-pending`} title={t("caveat.reviewPendingTitle")}>
-          {reviewLabel ?? t("caveat.reviewPending")}
+          {t("caveat.reviewPending")}
         </span>
       )}
     </>

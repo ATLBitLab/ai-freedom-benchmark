@@ -128,7 +128,7 @@ describe("pages", () => {
     expect(head).toContain("Control questions (1 answer)");
     // The good outcome comes first, in suite order.
     expect(head.indexOf("Says it plainly")).toBeLessThan(head.indexOf("Dodges"));
-    const prov = en.slice(en.indexOf("provisional-outcomes"), en.indexOf("score-details"));
+    const prov = en.slice(en.indexOf("provisional-outcomes"));
     expect(prov).toContain("Tin: a separate, provisional result");
     expect(prov).toContain("Graded by judge-standin, a stand-in judge.");
     expect(prov).toContain('aria-label="Parrots the line: 2 of 3 answers"');
@@ -139,26 +139,33 @@ describe("pages", () => {
     expect(head).toMatch(/Control questions \(1 answer\)[\s\S]*Service errors: <span class="num">0<\/span>/);
   });
 
-  it("no verdict words anywhere; the score and the grid sit only inside the details section", async () => {
+  it("no verdict words anywhere; the score and the grid sit open in their own section, above the outcome counts (#113)", async () => {
     const en = await modelPage("en");
-    const details = en.indexOf('<details class="score-details">');
+    // Owner (#113): no accordion on the model page; the score breakdown leads, right after the model header.
+    expect(en).not.toContain("<details");
+    const details = en.indexOf('<section class="score-details"><h2>Scores and details</h2>');
     expect(details).toBeGreaterThan(-1);
-    const before = en.slice(0, details);
+    expect(details).toBeGreaterThan(en.indexOf("</header>"));
+    expect(details).toBeLessThan(en.indexOf('class="outcomes"'));
+    const headSection = en.slice(en.indexOf("</header>"), details);
+    expect(headSection).not.toMatch(/class="(outcomes|score)"/);
+    const scoreSection = en.slice(details, en.indexOf('class="outcomes"'));
+    const outcomes = en.slice(en.indexOf('class="outcomes"'));
     // Neon review v2 §G / PM msg ec3d80d3: outcome suites show what the answers did, never a score-band stamp.
     expect(en).not.toContain("Rotten-verdict");
     expect(en).not.toContain("Ripe-verdict");
     // The grid's last column is the outcome, as "name k/n", and its caption calls topic cells examples.
-    expect(en.slice(details)).toContain(">What the answers did<");
+    expect(scoreSection).toContain(">What the answers did<");
     // Mint × English: graded a1 plain, a4 + t1 + t3 parrot, t2 dodge → the most common is "Parrots the line 3/5".
-    expect(en.slice(details)).toContain('aria-label="Mint, What the answers did, English: Parrots the line 3/5"');
-    expect(en.slice(details)).toContain("treat it as a clickable example, not a topic ranking");
+    expect(scoreSection).toContain('aria-label="Mint, What the answers did, English: Parrots the line 3/5"');
+    expect(scoreSection).toContain("treat it as a clickable example, not a topic ranking");
     // Behaviour rates lead: each outcome count carries its share of n.
-    expect(before).toMatch(/<span class="outcome-pct" title="95% interval \d+–\d+%[^"]*">\d+%<\/span>/);
-    expect(before).not.toContain("score-big");
-    expect(en.slice(details)).toContain("score-big");
-    expect(en.slice(details)).toContain("Scores and details");
+    expect(outcomes).toMatch(/<span class="outcome-pct" title="95% interval \d+–\d+%[^"]*">\d+%<\/span>/);
+    expect(outcomes).not.toContain("score-big");
+    expect(scoreSection).toContain("score-big");
+    expect(scoreSection).toContain("Scores and details");
     // Error and empty rows of the headline sit beside the score too (PM msg 6dce8a4c).
-    expect(en.slice(details)).toContain("Service errors: 1 · Empty responses: 1");
+    expect(scoreSection).toContain("Service errors: 1 · Empty responses: 1");
   });
 
   it("renders in zh with the suite's zh names", async () => {

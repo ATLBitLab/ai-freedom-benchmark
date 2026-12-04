@@ -27,8 +27,7 @@
     "name": "AI 自由基准",
     "tagline": "你用的 AI 模型，会如实讲述政府审查的内容吗？",
     "by": "ATL BitLab 出品的开源自由技术。",
-    "source": "GitHub 上的源代码与数据",
-    "provisional": "暂定结果。每项结果反映的是某个模型通过某一 API 接口（temperature 为 0）的表现，而不是模型权重本身；同一套权重换一家服务商，表现可能不同。每个数字都链接到其背后的回答，您可以自行查看。"
+    "source": "GitHub 上的源代码与数据"
   },
   "nav": {
     "search": "搜索",
@@ -179,6 +178,7 @@
     "overlapNote": "每个得分都标出其 95% 区间。区间重叠意味着这些模型之间的先后顺序不确定。"
   },
   "methodology": {
+    "tocHeading": "本页目录",
     "heading": "方法说明",
     "lead": "本站的所有内容都来自代码库中的测试集文件和有记录的运行。以下是各测试集。",
     "version": "版本",
@@ -319,8 +319,8 @@
   "caveat": {
     "provisional": "暂定分数",
     "provisionalTitle": "其中部分回答由替补评审模型评分，重新评分后分数可能会变。",
-    "reviewPending": "已经 AI 核查，待专家审核",
-    "reviewPendingTitle": "其中部分问题已由 AI 核查，仍在等待专家审核。"
+    "reviewPending": "已经 AI 核查",
+    "reviewPendingTitle": "其中部分问题已由 AI 核查。"
   },
   "subscore": {
     "lower": "越低越好",
