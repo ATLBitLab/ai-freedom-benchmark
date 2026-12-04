@@ -40,7 +40,8 @@ export function Collage({ d, labels }: { d: CollageData; labels: { removed: stri
   const hans = d.prompts.find((p) => p.lang === "zh-Hans");
   const hant = d.prompts.find((p) => p.lang === "zh-Hant");
   return (
-    <div className="collage" aria-hidden="true">
+    <div className="collage-frame" aria-hidden="true">
+    <div className="collage">
       <div className="collage-select">
         <i className="h tl" />
         <i className="h tr" />
@@ -101,6 +102,7 @@ export function Collage({ d, labels }: { d: CollageData; labels: { removed: stri
           </div>
         ))}
       </div>
+    </div>
     </div>
   );
 }
