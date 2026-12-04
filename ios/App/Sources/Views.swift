@@ -51,11 +51,20 @@ struct ChatView: View {
         switch item {
         case .user(_, let text):
             HStack { Spacer(minLength: 40); Text(text).padding(10).background(.blue.opacity(0.15), in: .rect(cornerRadius: 12)) }
-        case .assistant(_, let text, let opinion, let done):
+        case .assistant(let a):
             VStack(alignment: .leading, spacing: 8) {
-                Text(LocalizedStringKey(text)).textSelection(.enabled)
-                if done, let opinion { OpinionCard(title: "Second opinion on this answer", opinion: opinion) }
-                else if done, model.busy { ProgressView("Asking for a second opinion…").font(.caption) }
+                Text(LocalizedStringKey(a.text)).textSelection(.enabled)
+                switch a.state {
+                case .interrupted(let reason):
+                    Label("Interrupted: the model stopped mid-answer (\(reason)). This is not a full answer and was not sent for a second opinion.",
+                          systemImage: "exclamationmark.octagon")
+                        .font(.caption).foregroundStyle(.red)
+                case .done:
+                    if let opinion = a.opinion { OpinionCard(title: "Second opinion on this answer", opinion: opinion) }
+                    else if model.busy { ProgressView("Asking for a second opinion…").font(.caption) }
+                case .streaming:
+                    EmptyView()
+                }
             }
         case .tool(let t):
             ToolCallCard(item: t)
@@ -109,7 +118,10 @@ struct ToolCallCard: View {
                 Text("web_search").font(.caption.monospaced())
                 Text("“\(item.query)”").font(.caption).lineLimit(2)
                 Spacer()
-                if item.record == nil { ProgressView().controlSize(.small) }
+                if item.isPending { ProgressView().controlSize(.small) }
+            }
+            if let error = item.error {
+                Label("Search failed: \(error)", systemImage: "xmark.octagon").font(.caption).foregroundStyle(.red)
             }
             if let r = item.record {
                 if !r.flagged.isEmpty {

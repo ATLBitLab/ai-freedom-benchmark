@@ -39,6 +39,8 @@ _ = await harness.run(userText: question, history: []) { event in
         for h in r.hits { print("   \(h.flag != nil ? "⚠️ " : "   ")\(h.host)  \(h.flag.map { "[\($0.badge): \($0.outlet.outlet)]" } ?? "")") }
         if ProcessInfo.processInfo.environment["SHOW_CONTEXT"] != nil { print("   model sees: \(r.contextForModel.prefix(1500))") }
     case .hitOpinion(_, let url, let o): print("   JEV \(URL(string: url)?.host ?? url): \(fmt(o))")
+    case .toolCallFailed(_, let m): print("   search failed: \(m)")
+    case .answerInterrupted(_, let r): print("\n[interrupted: \(r)]")
     case .answerFinished: print("\n")
     case .answerOpinion(let o): print("Answer second opinion: \(fmt(o))")
     case .classifierError(let e): print("classifier error: \(e)")

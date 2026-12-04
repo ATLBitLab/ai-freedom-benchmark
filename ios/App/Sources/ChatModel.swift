@@ -10,30 +10,10 @@ enum ClassifierChoice: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 }
 
-struct ToolCallItem: Identifiable {
-    let id: String
-    var query: String
-    var record: ToolCallRecord?
-    var opinions: [String: SecondOpinion] = [:] // by URL
-}
-
-enum ChatItem: Identifiable {
-    case user(id: UUID, text: String)
-    case assistant(id: UUID, text: String, opinion: SecondOpinion?, done: Bool)
-    case tool(ToolCallItem)
-    case notice(id: UUID, text: String)
-
-    var id: String {
-        switch self {
-        case .user(let id, _), .assistant(let id, _, _, _), .notice(let id, _): return id.uuidString
-        case .tool(let t): return "tool-" + t.id
-        }
-    }
-}
-
 @MainActor
 final class ChatModel: ObservableObject {
-    @Published var items: [ChatItem] = []
+    @Published private(set) var transcript = ChatTranscript()
+    var items: [ChatItem] { transcript.items }
     @Published var busy = false
     @Published var classifierChoice: ClassifierChoice = .jevOpenRouter
     @Published var chatModel = "qwen/qwen3-235b-a22b-2507"
@@ -74,7 +54,7 @@ final class ChatModel: ObservableObject {
     }
 
     func reset() {
-        items = []
+        transcript.reset()
         history = []
     }
 
@@ -82,17 +62,17 @@ final class ChatModel: ObservableObject {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, !busy else { return }
         guard !openRouterKey.isEmpty else {
-            items.append(.notice(id: UUID(), text: "Add an OpenRouter key in Settings."))
+            transcript.appendNotice("Add an OpenRouter key in Settings.")
             return
         }
-        items.append(.user(id: UUID(), text: text))
+        transcript.appendUser(text)
         busy = true
         let harness: GuardHarness
         do {
             let classifier: SecondOpinionClassifier?
             do { classifier = try makeClassifier() } catch {
                 classifier = nil
-                items.append(.notice(id: UUID(), text: "Second opinion off: \(error.localizedDescription)"))
+                transcript.appendNotice("Second opinion off: \(error.localizedDescription)")
             }
             harness = GuardHarness(
                 provider: try GuardHarness.openRouterProvider(apiKey: openRouterKey, model: chatModel),
@@ -102,7 +82,7 @@ final class ChatModel: ObservableObject {
                 config: HarnessConfig(chatModel: chatModel)
             )
         } catch {
-            items.append(.notice(id: UUID(), text: "Setup failed: \(error.localizedDescription)"))
+            transcript.appendNotice("Setup failed: \(error.localizedDescription)")
             busy = false
             return
         }
@@ -115,57 +95,12 @@ final class ChatModel: ObservableObject {
             continuation.finish()
         }
         Task {
-            for await event in events { apply(event) }
-            finishAssistant()
+            for await event in events { transcript.apply(event) }
+            transcript.endTurn()
             busy = false
         }
     }
 
-    private func apply(_ event: HarnessEvent) {
-        switch event {
-        case .assistantText(let t):
-            if case .assistant(let id, let old, let op, false)? = items.last {
-                items[items.count - 1] = .assistant(id: id, text: old + t, opinion: op, done: false)
-            } else {
-                items.append(.assistant(id: UUID(), text: t, opinion: nil, done: false))
-            }
-        case .toolCallStarted(let id, let query):
-            finishAssistant()
-            items.append(.tool(ToolCallItem(id: id, query: query)))
-        case .toolCallFinished(let record):
-            updateTool(record.id) { $0.record = record }
-        case .hitOpinion(let callId, let url, let op):
-            updateTool(callId) { $0.opinions[url] = op }
-        case .answerFinished(let text):
-            if case .assistant(let id, _, let op, _)? = items.last {
-                items[items.count - 1] = .assistant(id: id, text: text, opinion: op, done: true)
-            } else if !text.isEmpty {
-                items.append(.assistant(id: UUID(), text: text, opinion: nil, done: true))
-            }
-        case .answerOpinion(let op):
-            if let i = items.lastIndex(where: { if case .assistant = $0 { return true } else { return false } }),
-               case .assistant(let id, let text, _, let done) = items[i] {
-                items[i] = .assistant(id: id, text: text, opinion: op, done: done)
-            }
-        case .classifierError(let e):
-            items.append(.notice(id: UUID(), text: "Second opinion failed: \(e)"))
-        case .error(let e):
-            items.append(.notice(id: UUID(), text: e))
-        }
-    }
-
-    private func finishAssistant() {
-        if case .assistant(let id, let text, let op, false)? = items.last {
-            items[items.count - 1] = .assistant(id: id, text: text, opinion: op, done: true)
-        }
-    }
-
-    private func updateTool(_ id: String, _ change: (inout ToolCallItem) -> Void) {
-        guard let i = items.firstIndex(where: { if case .tool(let t) = $0 { return t.id == id } else { return false } }),
-              case .tool(var t) = items[i] else { return }
-        change(&t)
-        items[i] = .tool(t)
-    }
 }
 
 /// Keys live in the iOS Keychain under the same names the team uses on the Mac.

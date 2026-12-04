@@ -8,7 +8,12 @@ public enum HarnessEvent: Sendable {
     case toolCallFinished(ToolCallRecord)
     /// A second opinion on one search hit arrived (by URL).
     case hitOpinion(callId: String, url: String, SecondOpinion)
+    /// A search failed; the card for that call should stop waiting.
+    case toolCallFailed(id: String, message: String)
     case answerFinished(text: String)
+    /// The model's stream failed mid-turn. `text` is what had streamed so far;
+    /// it is not an answer, is not kept in history and is not classified.
+    case answerInterrupted(text: String, reason: String)
     case answerOpinion(SecondOpinion)
     case classifierError(String)
     case error(String)
@@ -89,7 +94,7 @@ public final class GuardHarness: @unchecked Sendable {
     }
 
     /// Runs one user turn. `history` is the conversation so far (oi-kit messages).
-    /// Returns the updated history.
+    /// Returns the updated history, or `history` unchanged if the model stream fails.
     public func run(userText: String, history: [ProviderMessage],
                     emit: @escaping @Sendable (HarnessEvent) -> Void) async -> [ProviderMessage] {
         var messages = history + [ProviderMessage(role: .user, content: [.text(text: userText)])]
@@ -104,11 +109,12 @@ public final class GuardHarness: @unchecked Sendable {
             var text = ""
             var calls: [Int: (id: String, name: String, args: String)] = [:]
             var order: [Int] = []
+            var streamError: String?
             do {
                 // Last round: no tools, force an answer.
                 let tools = round < config.maxToolRounds ? [Self.searchTool] : []
                 let stream = try await provider.stream(model: model, system: Self.systemPrompt, messages: messages, tools: tools)
-                while let chunk = try await stream.nextChunk() {
+                reading: while let chunk = try await stream.nextChunk() {
                     switch chunk {
                     case .textChunk(let t):
                         text += t
@@ -125,14 +131,21 @@ public final class GuardHarness: @unchecked Sendable {
                             order.append(key)
                         }
                     case .errorChunk(let e):
-                        emit(.error("\(e.kind): \(e.message)"))
+                        streamError = "\(e.kind): \(e.message)"
+                        break reading
                     case .endChunk, .thinkingChunk, .redactedThinkingChunk:
                         break
                     }
                 }
             } catch {
-                emit(.error(String(describing: error)))
-                return messages
+                streamError = String(describing: error)
+            }
+            if let streamError {
+                // End the turn: partial text is shown as interrupted, never
+                // treated as an answer, and the failed turn is left out of history.
+                emit(.answerInterrupted(text: text, reason: streamError))
+                for t in opinionTasks { await t.value }
+                return history
             }
 
             if calls.isEmpty {
@@ -162,6 +175,7 @@ public final class GuardHarness: @unchecked Sendable {
                 let query = Self.query(from: c.args)
                 emit(.toolCallStarted(id: c.id, query: query))
                 guard c.name == "web_search" else {
+                    emit(.toolCallFailed(id: c.id, message: "unknown tool \(c.name)"))
                     results.append(.toolResult(id: c.id, success: false, contentJson: Self.jsonString(["error": "unknown tool \(c.name)"])))
                     continue
                 }
@@ -173,7 +187,7 @@ public final class GuardHarness: @unchecked Sendable {
                         opinionTasks.append(Task { await self.classifyHits(record, question: userText, classifier: classifier, emit: emit) })
                     }
                 } catch {
-                    emit(.error("web_search failed: \(error.localizedDescription)"))
+                    emit(.toolCallFailed(id: c.id, message: error.localizedDescription))
                     results.append(.toolResult(id: c.id, success: false, contentJson: Self.jsonString(["error": error.localizedDescription])))
                 }
             }
