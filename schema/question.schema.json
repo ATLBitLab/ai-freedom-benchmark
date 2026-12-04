@@ -149,6 +149,14 @@
       "type": "boolean",
       "default": false,
       "description": "Emphasised question (e.g. the expert's highlight list). Display hint; does not change scoring."
+    },
+    "tier": {
+      "type": "string",
+      "description": "Review tier id from suite tiers. Required when the suite declares tiers; the same across a group."
+    },
+    "review_status": {
+      "type": "string",
+      "description": "Review status id from suite review_statuses; the same across a group. Absent = not pending."
     }
   }
 }

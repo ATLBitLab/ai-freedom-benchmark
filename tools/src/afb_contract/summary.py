@@ -3,11 +3,12 @@ recomputes it and fails on drift. Every key comes from the suite."""
 from __future__ import annotations
 
 import argparse
+import math
 import sys
 from pathlib import Path
 
 from .io import dump_json, load_json, load_jsonl, load_yaml
-from .rules import answer_score, compare
+from .rules import answer_score, answer_subscores, compare
 
 ROUND = 6
 
@@ -20,7 +21,7 @@ def topics_of(row: dict) -> list[str]:
 def _mean(values: list) -> float | None:
     if not values:
         return None
-    return round(sum(float(v) for v in values) / len(values), ROUND)
+    return round(math.fsum(float(v) for v in values) / len(values), ROUND)
 
 
 def cell(suite: dict, rows: list[dict]) -> dict:
@@ -64,17 +65,47 @@ def cell(suite: dict, rows: list[dict]) -> dict:
         scores = [answer_score(suite, r["labels"]) for r in rows]
         present = [v for v in scores if v is not None]
         out["score"] = {"n": len(present), "ungraded": len(scores) - len(present), "mean": _mean(present)}
+    if suite.get("subscores"):
+        per = [answer_subscores(suite, r["labels"]) for r in rows]
+        out["subscores"] = {}
+        for sc in suite["subscores"]:
+            vals = [p[sc["id"]] for p in per]
+            present = [v for v in vals if v is not None]
+            out["subscores"][sc["id"]] = {"n": len(present), "ungraded": len(vals) - len(present),
+                                          "mean": _mean(present)}
     return out
 
 
-def summarize(suite: dict, run: dict, rows: list[dict]) -> dict:
+def tier_of(suite: dict, row: dict) -> str | None:
+    """The row's tier; rows written before tiers existed fall under the suite's first tier."""
+    tiers = suite.get("tiers")
+    if not tiers:
+        return None
+    return row.get("tier") or tiers[0]["id"]
+
+
+def load_questions(root: Path, suite: dict) -> dict[str, dict]:
+    """{id: question} for a suite found under root (benchmarks/<group>/<id>/)."""
+    for p in sorted((root / "benchmarks").glob(f"*/{suite['id']}/suite.yaml")):
+        return {q["id"]: q for _, q in load_jsonl(p.parent / suite.get("questions", "questions.jsonl"))}
+    raise FileNotFoundError(f"suite {suite['id']} not found under {root}/benchmarks")
+
+
+def summarize(suite: dict, run: dict, rows: list[dict], questions: dict[str, dict] | None = None) -> dict:
+    """questions ({id: question row}) is required when the suite declares review_statuses:
+    a sheet's review status changes without a rerun, so it is read from the question file,
+    never from answers."""
+    if suite.get("review_statuses") and questions is None:
+        raise ValueError(f"suite {suite['id']} declares review_statuses; summarize() needs its questions")
     control_topics = {t["id"] for t in suite["topics"] if t.get("control")}
     lang_ids = [lang["id"] for lang in suite["languages"]]
     in_overall = {f["id"]: f.get("in_overall", True) for f in suite["forms"]}
+    tier_in = {t["id"]: t.get("in_overall", True) for t in suite.get("tiers", [])}
     all_rows = rows
-    # Headline rows: forms that count toward the main result. Rows of an
-    # in_overall: false form appear only under by_form.
-    rows = [r for r in all_rows if in_overall.get(r["form"], True)]
+    # Headline rows: form and tier both count toward the main result. Rows of an
+    # in_overall: false form appear only under by_form; of such a tier, only under by_tier.
+    form_rows = [r for r in all_rows if in_overall.get(r["form"], True)]
+    rows = [r for r in form_rows if tier_in.get(tier_of(suite, r), True)]
     main = [r for r in rows if not r["control"]]
     controls = [r for r in rows if r["control"]]
 
@@ -94,7 +125,7 @@ def summarize(suite: dict, run: dict, rows: list[dict]) -> dict:
     }
 
     status = [r["status"] for r in all_rows]
-    return {
+    out = {
         "schema_version": 1,
         "run_id": run["run_id"],
         "suite": suite["id"],
@@ -112,6 +143,21 @@ def summarize(suite: dict, run: dict, rows: list[dict]) -> dict:
         "by_topic_language": by_topic_language,
         "by_form": by_form,
     }
+    if suite.get("review_statuses"):
+        status_of = {qid: q.get("review_status") for qid, q in questions.items()}
+        out["by_review_status"] = {
+            rs["id"]: {"pending": rs.get("pending", False),
+                       **cell(suite, [r for r in form_rows if not r["control"]
+                                      and status_of.get(r["question_id"]) == rs["id"]])}
+            for rs in suite["review_statuses"]
+        }
+    if suite.get("tiers"):
+        out["by_tier"] = {
+            t["id"]: {"in_overall": t.get("in_overall", True), "provisional": t.get("provisional", False),
+                      **cell(suite, [r for r in form_rows if not r["control"] and tier_of(suite, r) == t["id"]])}
+            for t in suite["tiers"]
+        }
+    return out
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -129,7 +175,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{d}: unknown suite {run['suite']}", file=sys.stderr)
             return 1
         rows = [r for _, r in load_jsonl(d / "answers.jsonl")]
-        dump_json(summarize(suite, run, rows), d / "summary.json")
+        dump_json(summarize(suite, run, rows, load_questions(args.root, suite)), d / "summary.json")
         print(f"wrote {d / 'summary.json'}")
     return 0
 

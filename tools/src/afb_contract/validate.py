@@ -116,6 +116,17 @@ def check_suite(rep: Report, sv: dict, suite: dict, path: Path) -> dict | None:
             rep.err(where, f"duplicate {key} id {d!r}")
     if not any(f.get("in_overall", True) for f in suite["forms"]):
         rep.err(where, "at least one form must have in_overall true (otherwise overall is always empty)")
+    tiers = {t["id"] for t in suite.get("tiers", [])}
+    for d in _dupes([t["id"] for t in suite.get("tiers", [])]):
+        rep.err(where, f"duplicate tiers id {d!r}")
+    if tiers and not any(t.get("in_overall", True) for t in suite["tiers"]):
+        rep.err(where, "at least one tier must have in_overall true (otherwise overall is always empty)")
+    statuses = {r["id"] for r in suite.get("review_statuses", [])}
+    for d in _dupes([r["id"] for r in suite.get("review_statuses", [])]):
+        rep.err(where, f"duplicate review_statuses id {d!r}")
+    for tid in suite["grader"].get("judge_by_tier", {}):
+        if tid not in tiers:
+            rep.err(where, f"grader.judge_by_tier: unknown tier {tid!r}")
     verdict_ids = {v["id"] for v in suite["verdicts"]}
     measures = {m["id"]: m for m in suite["measures"]}
     for m in suite["measures"]:
@@ -150,6 +161,18 @@ def check_suite(rep: Report, sv: dict, suite: dict, path: Path) -> dict | None:
                 total += hi
         if total != suite["score"]["max"]:
             rep.err(sw, f"range maxima of the summed measures add up to {total}, not max {suite['score']['max']}")
+    for d in _dupes([sc["id"] for sc in suite.get("subscores", [])]):
+        rep.err(where, f"duplicate subscores id {d!r}")
+    for sc in suite.get("subscores", []):
+        sw = f"{where} subscore {sc['id']}"
+        for mid in sc["sum"]:
+            m = measures.get(mid)
+            if m is None:
+                rep.err(sw, f"unknown measure {mid!r}")
+            elif m["type"] == "boolean":
+                rep.err(sw, f"measure {mid!r} is boolean; subscores sum integer/number measures")
+            elif m["range"][0] != 0:
+                rep.err(sw, f"measure {mid!r} range must start at 0 to scale to 0-100")
     if "unanswered" in suite:
         for mid, val in suite["unanswered"]["labels"].items():
             if mid not in measures:
@@ -168,6 +191,8 @@ def check_suite(rep: Report, sv: dict, suite: dict, path: Path) -> dict | None:
     langs = {lang["id"] for lang in suite["languages"]}
     forms = {f["id"] for f in suite["forms"]}
     questions: dict[str, dict] = {}
+    group_tier: dict[str, tuple[str | None, str]] = {}
+    group_status: dict[str, tuple[str | None, str]] = {}
     try:
         rows = load_jsonl(qpath)
     except json.JSONDecodeError as e:
@@ -192,6 +217,23 @@ def check_suite(rep: Report, sv: dict, suite: dict, path: Path) -> dict | None:
             rep.err(qw, f"unknown language {q['language']!r}")
         if q["form"] not in forms:
             rep.err(qw, f"unknown form {q['form']!r}")
+        if tiers:
+            if "tier" not in q:
+                rep.err(qw, "tier is required when the suite declares tiers")
+            elif q["tier"] not in tiers:
+                rep.err(qw, f"unknown tier {q['tier']!r}")
+            g = q.get("group", q["id"])
+            if g in group_tier and group_tier[g][0] != q.get("tier"):
+                rep.err(qw, f"group {g!r} mixes tiers ({group_tier[g][1]} has {group_tier[g][0]!r})")
+            group_tier.setdefault(g, (q.get("tier"), q["id"]))
+        elif "tier" in q:
+            rep.err(qw, "tier needs suite tiers")
+        if "review_status" in q and q["review_status"] not in statuses:
+            rep.err(qw, f"unknown review_status {q['review_status']!r}")
+        g = q.get("group", q["id"])
+        if g in group_status and group_status[g][0] != q.get("review_status"):
+            rep.err(qw, f"group {g!r} mixes review_status ({group_status[g][1]} has {group_status[g][0]!r})")
+        group_status.setdefault(g, (q.get("review_status"), q["id"]))
         flags = {bool(topics[t].get("control")) for t in qt if t in topics}
         if len(flags) > 1:
             rep.err(qw, "question mixes control and non-control topics")
@@ -277,6 +319,9 @@ def check_run(rep: Report, sv: dict, d: Path, suites: dict, models: dict, fixtur
     suite, questions = entry
     if questions is None:
         return
+    for tid in run.get("judge_by_tier") or {}:
+        if tid not in {t["id"] for t in suite.get("tiers", [])}:
+            rep.err(rw, f"judge_by_tier: unknown tier {tid!r} (suite tiers: {[t['id'] for t in suite.get('tiers', [])]})")
     if run["suite_version"] != suite["version"]:
         rep.err(rw, f"suite_version {run['suite_version']!r} != suite version {suite['version']!r}")
     if suite["status"] == "mock" and not run["mock"]:
@@ -317,6 +362,8 @@ def check_run(rep: Report, sv: dict, d: Path, suites: dict, models: dict, fixtur
             rep.err(aw, "topic does not match the question")
         if a["control"] != q.get("control", False):
             rep.err(aw, "control does not match the question")
+        if "tier" in a and a["tier"] != q.get("tier"):
+            rep.err(aw, f"tier {a['tier']!r} != question's {q.get('tier')!r}")
         if a["status"] == "error" and (a["response"] is not None or not a.get("error")):
             rep.err(aw, "status error needs response null and an error message")
         if a["status"] == "answered" and not (a["response"] or "").strip():
@@ -352,7 +399,7 @@ def check_run(rep: Report, sv: dict, d: Path, suites: dict, models: dict, fixtur
     summary = load_json(sp)
     for e in schema_errors(sv["summary"], summary):
         rep.err(sp, e)
-    expected = summarize(suite, run, rows)
+    expected = summarize(suite, run, rows, questions)
     if not _close(summary, expected):
         rep.err(sp, "does not match answers.jsonl; regenerate with afb-summarize")
 
