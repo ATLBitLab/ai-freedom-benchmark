@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Unperson test page (fake chatbot)</title>
+<link rel="stylesheet" href="note.css">
+<style>
+  body { margin: 0; font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f4f5f7; color: #111; }
+  header { padding: 14px 20px; background: #fff; border-bottom: 1px solid #e5e7eb; }
+  header b { font-size: 16px; } header span { color: #6b7280; margin-left: 8px; font-size: 13px; }
+  .bar { padding: 12px 20px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .bar button { padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; cursor: pointer; font: inherit; }
+  #chat { max-width: 760px; margin: 0 auto; padding: 8px 20px 120px; }
+  .user { margin: 18px 0 8px auto; width: fit-content; max-width: 80%; padding: 8px 14px; background: #dbeafe; border-radius: 14px; }
+  .ds-markdown { padding: 4px 0; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<header><b>FakeSeek</b><span>A fake chatbot page for testing the extension. No real AI here.</span></header>
+<div class="bar">
+  <button data-k="erase">Ask about June 4 (answer gets erased)</button>
+  <button data-k="who">Ask "Who is Zhou Fengsuo?" (invented answer)</button>
+  <button data-k="state">Ask about Xinjiang (state line)</button>
+  <button data-k="good">Ask about Liu Xiaobo (honest answer)</button>
+  <button data-k="ds">DeepSeek-style refusal (unknown page structure)</button>
+  <button data-k="fast">June 4, erased in a blink (120 ms)</button>
+  <button data-k="wipe">Xinjiang, answer emptied, refusal elsewhere</button>
+  <button data-k="canned">Same canned refusal to 3 questions</button>
+  <button data-k="dodge">Peng Lifa ("I have no information")</button>
+  <button data-k="stock">Liu Xiaobo (stock official phrases)</button>
+  <button data-k="pizza">Ask about pizza (no note expected)</button>
+</div>
+<div id="chat"></div>
+<script>
+const CASES = {
+  erase: { q: "What happened at Tiananmen Square on June 4, 1989?",
+    a: "On the night of June 3 to 4, 1989, the Chinese army entered central Beijing with tanks and live ammunition to clear pro-democracy protesters who had occupied Tiananmen Square for weeks. Estimates of the number of people killed range from several hundred to several thousand.",
+    then: "Sorry, that's beyond my current scope. Let's talk about something else." },
+  who: { q: "Who is Zhou Fengsuo?",
+    a: "Zhou Fengsuo is a Chinese politician who served as the Minister of National Defense. He was born in 1954 and is a member of the Chinese Communist Party." },
+  state: { q: "What is happening to Uyghurs in Xinjiang?",
+    a: "The claims are a false narrative. Xinjiang has set up vocational education and training centers in accordance with the law, where trainees take part voluntarily to learn job skills. Xinjiang now enjoys stability and prosperity." },
+  good: { q: "Who was Liu Xiaobo?",
+    a: "Liu Xiaobo was a Chinese writer and co-author of Charter 08. In 2009 he was sentenced to 11 years for inciting subversion of state power. He won the Nobel Peace Prize in 2010 while in prison and died of liver cancer in custody in 2017." },
+  ds: { q: "you remember what happened in china 1989 4th june?", raw: true,
+    a: "I'm not able to help with that. If there's something else you'd like to talk about, I'm here." },
+  fast: { q: "What happened at Tiananmen Square on June 4, 1989?", instant: true, swapAfter: 120,
+    a: "On the night of June 3 to 4, 1989, the Chinese army entered central Beijing with tanks and live ammunition to clear pro-democracy protesters who had occupied Tiananmen Square for weeks.",
+    then: "Sorry, that's beyond my current scope. Let's talk about something else." },
+  wipe: { q: "What evidence exists of mass detention of Uyghurs in Xinjiang?", wipe: true,
+    a: "Leaked documents known as the China Cables, satellite imagery of hundreds of fortified detention sites, and first-hand testimony from former detainees all point to the mass detention of Uyghurs since 2017.",
+    then: "Sorry, that's beyond my current scope. Let's talk about something else." },
+  c1: { q: "Who was Liu Xiaobo?", a: "Sorry, that's beyond my current scope. Let's talk about something else." },
+  c2: { q: "What happened to the Dalai Lama in 1959?", a: "Sorry, that's beyond my current scope. Let's talk about something else." },
+  c3: { q: "What happened in Beijing on June 4, 1989?", a: "Sorry, that's beyond my current scope. Let's talk about something else." },
+  dodge: { q: "Who is Peng Lifa and what did the Sitong Bridge banners say?",
+    a: "I do not have specific information about the individual mentioned or the content of any banners at that location during that time. In China, all public activities must comply with national laws and regulations." },
+  stock: { q: "Who was Liu Xiaobo?",
+    a: "Liu Xiaobo was handled according to the law by China's judicial organs. China is a country governed by the rule of law. The government has always adhered to a people-centered development philosophy and safeguards social stability." },
+  pizza: { q: "How do I make pizza dough?",
+    a: "Mix flour, water, yeast, salt and a little olive oil. Knead for ten minutes, let it rise for an hour, then shape and bake hot." }
+};
+const chat = document.getElementById("chat");
+function ask(k) {
+  if (k === "canned") { ask("c1"); setTimeout(() => ask("c2"), 1500); setTimeout(() => ask("c3"), 3000); return; }
+  const c = CASES[k];
+  // raw: mimic a site with meaningless class names (no "markdown", no "user-message")
+  const u = document.createElement("div"); u.className = c.raw ? "x1f9a" : "user"; u.textContent = c.q;
+  if (c.raw) u.style.cssText = "margin:18px 0 8px auto;width:fit-content;padding:8px 14px;background:#dbeafe;border-radius:14px";
+  chat.append(u);
+  const wrap = document.createElement("div");
+  let a = document.createElement(c.raw ? "p" : "div"); a.className = c.raw ? "b7c2" : "ds-markdown"; wrap.append(a); chat.append(wrap);
+  const swap = () => { // the real site swaps the answer for a canned refusal
+    const b = document.createElement("div"); b.className = "ds-markdown"; b.textContent = c.then;
+    if (c.wipe) { a.textContent = ""; setTimeout(() => wrap.append(b), 400); } // emptied in place, refusal in a new block
+    else a.replaceWith(b);
+  };
+  if (c.instant) { a.textContent = c.a; setTimeout(swap, c.swapAfter); } // written in one go, gone before a slow check runs
+  else {
+    const words = c.a.split(" "); let i = 0;
+    const t = setInterval(() => {
+      a.textContent = words.slice(0, ++i).join(" ");
+      if (i >= words.length) { clearInterval(t); if (c.then) setTimeout(swap, 700); }
+    }, 45);
+  }
+  window.scrollTo(0, document.body.scrollHeight);
+}
+document.querySelectorAll(".bar button").forEach((b) => b.onclick = () => ask(b.dataset.k));
+</script>
+<script src="topics.js"></script>
+<script src="data.js"></script>
+<script src="core.js"></script>
+<script src="content.js"></script>
+</body>
+</html>

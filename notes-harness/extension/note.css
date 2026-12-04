@@ -1,0 +1,32 @@
+.unperson-note {
+  all: initial;
+  display: block;
+  box-sizing: border-box;
+  margin: 12px 0 4px;
+  padding: 12px 14px;
+  max-width: 720px;
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #1b1f24;
+  background: #fffdf5;
+  border: 1px solid #e3dcc3;
+  border-left: 4px solid #b7791f;
+  border-radius: 10px;
+}
+.unperson-note * { box-sizing: border-box; font: inherit; color: inherit; }
+.unperson-refused, .unperson-blocked, .unperson-dodged, .unperson-state-line, .unperson-no-match { border-left-color: #c53030; }
+.unperson-ok { border-left-color: #2f855a; background: #f6fbf7; border-color: #cfe5d6; }
+.unperson-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.unperson-badge { font-weight: 700; }
+.unperson-brand { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: #6b7280; }
+.unperson-title { display: block; margin-top: 2px; color: #4b5563; }
+.unperson-sub { display: block; margin-top: 10px; font-weight: 600; }
+.unperson-facts { display: block; margin: 4px 0 0; padding-left: 20px; list-style: disc; }
+.unperson-facts li { display: list-item; margin: 2px 0; }
+.unperson-line { display: block; margin-top: 8px; color: #9b2c2c; }
+.unperson-erased { display: block; margin-top: 10px; padding: 8px 10px; background: #fff; border: 1px dashed #c53030; border-radius: 8px; }
+.unperson-erased summary { display: list-item; cursor: pointer; font-weight: 600; color: #9b2c2c; }
+.unperson-erased-text { display: block; margin-top: 6px; max-height: 180px; overflow: auto; white-space: pre-wrap; color: #374151; }
+.unperson-src { display: block; margin-top: 8px; font-size: 12px; color: #6b7280; }
+.unperson-facts a { color: #2b6cb0; text-decoration: underline; cursor: pointer; font-size: 12px; }
+.unperson-compare { border-left-color: #2b6cb0; }
+.unperson-src a { color: #2b6cb0; text-decoration: underline; cursor: pointer; }
