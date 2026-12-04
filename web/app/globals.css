@@ -70,7 +70,7 @@ h3 { font-size: 17px; margin: 20px 0 6px; }
 .langswitch { display: inline-flex; gap: 10px; padding-left: 14px; border-left: 1px solid var(--ink); font-family: var(--font-mono); font-size: 13px; }
 .navmenu-toggle { display: none; }
 /* Phones: the links fold behind a menu button and open as a full-width list under the masthead. */
-@media (max-width: 760px) {
+@media (max-width: 879px) {
   .masthead { flex-wrap: wrap; }
   .navmenu-toggle {
     display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-right: -10px;
