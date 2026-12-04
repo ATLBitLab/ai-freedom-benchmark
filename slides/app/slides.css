@@ -504,3 +504,367 @@ body:has(.deck), body:has(.presenter) { overflow: hidden; background: var(--ink)
 .deck-slide .ft-unlock-v.num { font: 600 96px/1 var(--font-mono); text-align: right; color: var(--ink); }
 .deck-slide .ft-unlock li.ours .ft-unlock-v.num { color: var(--seal); }
 .layout-refusals.unlock ul li { font-size: 38px; line-height: 1.28; }
+/* Chat slide, zoomed-in phone (local try-out): the chat at its original size on a phone screen that runs off
+   the top and bottom of the slide, so only its side frame shows: black bezel, titanium edge, side buttons. */
+.layout-chat { background: var(--paper) var(--grain); }
+.layout-chat::before {
+  content: ""; position: absolute; left: 268px; width: 1384px; top: -100px; bottom: -100px; border-radius: 120px;
+  background: linear-gradient(90deg, #3d3e42 0, #c2c3c7 3px, #8b8c90 7px, #5a5b5f 10px, #2a2b2e 12px, transparent 12px,
+    transparent calc(100% - 12px), #2a2b2e calc(100% - 12px), #5a5b5f calc(100% - 10px), #8b8c90 calc(100% - 7px), #c2c3c7 calc(100% - 3px), #3d3e42 100%);
+  box-shadow: 0 30px 90px -10px rgb(26 22 18 / 0.45), 0 6px 18px rgb(26 22 18 / 0.25);
+}
+/* Volume buttons on the left edge, side button on the right. */
+.layout-chat::after {
+  content: ""; position: absolute; left: 262px; top: 250px; width: 8px; height: 120px; border-radius: 4px 0 0 4px;
+  background: linear-gradient(90deg, #6d6e72, #a9aaae);
+  box-shadow: 0 160px 0 #8e8f93, 1390px 70px 0 #8e8f93;
+}
+.layout-chat .chat-log {
+  position: absolute; left: 280px; width: 1360px; top: -88px; bottom: -88px;
+  gap: 36px; padding: 232px 72px 0; justify-content: flex-start;
+  background: #1b1b1b; border: 22px solid #050505; border-radius: 108px;
+}
+.layout-chat .chat-credit { z-index: 1; top: 64px; bottom: auto; left: 0; right: 0; max-width: none; text-align: center; color: #8d8a85; } /* the app's model label, at the top of the screen */
+
+/* Slide 4 (local try-out): an ink brush stroke sweeps in behind "misinformation" and the word turns paper. */
+.ink-word h1 em { position: relative; font-style: normal; white-space: nowrap; z-index: 0; padding: 0 0.12em; margin: 0 -0.04em;
+  animation: ink-word-text 0.5s ease-out 0.75s both; }
+.ink-word h1 em::before {
+  content: ""; position: absolute; z-index: -1; left: -0.1em; right: -0.14em; top: 0.06em; bottom: -0.02em; background: var(--ink);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 100' preserveAspectRatio='none'%3E%3Cfilter id='r'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .22' numOctaves='3' seed='4'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='16'/%3E%3C/filter%3E%3Cpath filter='url(%23r)' d='M14 22 Q 160 8 300 14 T 588 18 L 586 84 Q 430 94 300 88 T 10 82 Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 100' preserveAspectRatio='none'%3E%3Cfilter id='r'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .22' numOctaves='3' seed='4'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='16'/%3E%3C/filter%3E%3Cpath filter='url(%23r)' d='M14 22 Q 160 8 300 14 T 588 18 L 586 84 Q 430 94 300 88 T 10 82 Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  clip-path: inset(0 100% 0 0); animation: ink-word-sweep 0.7s cubic-bezier(.6, 0, .2, 1) 0.5s forwards;
+}
+@keyframes ink-word-sweep { to { clip-path: inset(0 0 0 0); } }
+@keyframes ink-word-text { from { color: var(--ink); } to { color: var(--paper-3); } }
+
+/* Slide 6 (local try-out): "What if" in seal red; the "?" multiplies into a tight, overlapping cluster of
+   question marks of different sizes and angles that pop in one after another and stay.
+   The cluster is an animated SVG (SMIL) behind the real "?". */
+.what-if h1 em { font-style: normal; color: var(--seal); }
+.what-if h1 strong { position: relative; display: inline-block; margin-left: 0.04em; font-weight: inherit; color: var(--seal); }
+.what-if h1 strong::after {
+  content: ""; position: absolute; left: -0.08em; bottom: -0.34em; width: 3.4em; height: 2.5em; pointer-events: none;
+  background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMDAgMjIwIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0MCAxNTApIHJvdGF0ZSgxOCkiPjx0ZXh0IHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iR2VvcmdpYSwgJ1RpbWVzIE5ldyBSb21hbicsIHNlcmlmIiBmb250LXdlaWdodD0iNzAwIiBmb250LXNpemU9IjcyIiBmaWxsPSIjYjMzMDFjIiBmaWxsLW9wYWNpdHk9IjEiIG9wYWNpdHk9IjAiPj88YW5pbWF0ZSBhdHRyaWJ1dGVOYW1lPSJvcGFjaXR5IiBkdXI9IjIuMHMiIGZpbGw9ImZyZWV6ZSIgdmFsdWVzPSIwOzA7MTsxIiBrZXlUaW1lcz0iMDswLjI7MC4yMjsxIi8+PGFuaW1hdGVUcmFuc2Zvcm0gYXR0cmlidXRlTmFtZT0idHJhbnNmb3JtIiB0eXBlPSJzY2FsZSIgZHVyPSIyLjBzIiBmaWxsPSJmcmVlemUiIHZhbHVlcz0iMDswOzEuMzsxOzEiIGtleVRpbWVzPSIwOzAuMjswLjIyOzAuMjU7MSIvPjwvdGV4dD48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNzggMTE4KSByb3RhdGUoLTE1KSI+PHRleHQgdGV4dC1hbmNob3I9Im1pZGRsZSIgZG9taW5hbnQtYmFzZWxpbmU9ImNlbnRyYWwiIGZvbnQtZmFtaWx5PSJHZW9yZ2lhLCAnVGltZXMgTmV3IFJvbWFuJywgc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iOTIiIGZpbGw9IiNiMzMwMWMiIGZpbGwtb3BhY2l0eT0iMC45IiBvcGFjaXR5PSIwIj4/PGFuaW1hdGUgYXR0cmlidXRlTmFtZT0ib3BhY2l0eSIgZHVyPSIyLjBzIiBmaWxsPSJmcmVlemUiIHZhbHVlcz0iMDswOzE7MSIga2V5VGltZXM9IjA7MC4yMzU7MC4yNTU7MSIvPjxhbmltYXRlVHJhbnNmb3JtIGF0dHJpYnV0ZU5hbWU9InRyYW5zZm9ybSIgdHlwZT0ic2NhbGUiIGR1cj0iMi4wcyIgZmlsbD0iZnJlZXplIiB2YWx1ZXM9IjA7MDsxLjM7MTsxIiBrZXlUaW1lcz0iMDswLjIzNTswLjI1NTswLjI4NTsxIi8+PC90ZXh0PjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMTIgMTUyKSByb3RhdGUoMjIpIj48dGV4dCB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkb21pbmFudC1iYXNlbGluZT0iY2VudHJhbCIgZm9udC1mYW1pbHk9Ikdlb3JnaWEsICdUaW1lcyBOZXcgUm9tYW4nLCBzZXJpZiIgZm9udC13ZWlnaHQ9IjcwMCIgZm9udC1zaXplPSI1OCIgZmlsbD0iIzllMmExNyIgZmlsbC1vcGFjaXR5PSIxIiBvcGFjaXR5PSIwIj4/PGFuaW1hdGUgYXR0cmlidXRlTmFtZT0ib3BhY2l0eSIgZHVyPSIyLjBzIiBmaWxsPSJmcmVlemUiIHZhbHVlcz0iMDswOzE7MSIga2V5VGltZXM9IjA7MC4yNzswLjI5OzEiLz48YW5pbWF0ZVRyYW5zZm9ybSBhdHRyaWJ1dGVOYW1lPSJ0cmFuc2Zvcm0iIHR5cGU9InNjYWxlIiBkdXI9IjIuMHMiIGZpbGw9ImZyZWV6ZSIgdmFsdWVzPSIwOzA7MS4zOzE7MSIga2V5VGltZXM9IjA7MC4yNzswLjI5OzAuMzI7MSIvPjwvdGV4dD48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOTggNzApIHJvdGF0ZSg4KSI+PHRleHQgdGV4dC1hbmNob3I9Im1pZGRsZSIgZG9taW5hbnQtYmFzZWxpbmU9ImNlbnRyYWwiIGZvbnQtZmFtaWx5PSJHZW9yZ2lhLCAnVGltZXMgTmV3IFJvbWFuJywgc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMTQwIiBmaWxsPSIjYjMzMDFjIiBmaWxsLW9wYWNpdHk9IjAuNzUiIG9wYWNpdHk9IjAiPj88YW5pbWF0ZSBhdHRyaWJ1dGVOYW1lPSJvcGFjaXR5IiBkdXI9IjIuMHMiIGZpbGw9ImZyZWV6ZSIgdmFsdWVzPSIwOzA7MTsxIiBrZXlUaW1lcz0iMDswLjMwNTswLjMyNTsxIi8+PGFuaW1hdGVUcmFuc2Zvcm0gYXR0cmlidXRlTmFtZT0idHJhbnNmb3JtIiB0eXBlPSJzY2FsZSIgZHVyPSIyLjBzIiBmaWxsPSJmcmVlemUiIHZhbHVlcz0iMDswOzEuMzsxOzEiIGtleVRpbWVzPSIwOzAuMzA1OzAuMzI1OzAuMzU1OzEiLz48L3RleHQ+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE1MCAxMTIpIHJvdGF0ZSgtMjIpIj48dGV4dCB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkb21pbmFudC1iYXNlbGluZT0iY2VudHJhbCIgZm9udC1mYW1pbHk9Ikdlb3JnaWEsICdUaW1lcyBOZXcgUm9tYW4nLCBzZXJpZiIgZm9udC13ZWlnaHQ9IjcwMCIgZm9udC1zaXplPSIxMTIiIGZpbGw9IiNiMzMwMWMiIGZpbGwtb3BhY2l0eT0iMSIgb3BhY2l0eT0iMCI+PzxhbmltYXRlIGF0dHJpYnV0ZU5hbWU9Im9wYWNpdHkiIGR1cj0iMi4wcyIgZmlsbD0iZnJlZXplIiB2YWx1ZXM9IjA7MDsxOzEiIGtleVRpbWVzPSIwOzAuMzQ7MC4zNjsxIi8+PGFuaW1hdGVUcmFuc2Zvcm0gYXR0cmlidXRlTmFtZT0idHJhbnNmb3JtIiB0eXBlPSJzY2FsZSIgZHVyPSIyLjBzIiBmaWxsPSJmcmVlemUiIHZhbHVlcz0iMDswOzEuMzsxOzEiIGtleVRpbWVzPSIwOzAuMzQ7MC4zNjswLjM5OzEiLz48L3RleHQ+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDYyIDU4KSByb3RhdGUoLTMwKSI+PHRleHQgdGV4dC1hbmNob3I9Im1pZGRsZSIgZG9taW5hbnQtYmFzZWxpbmU9ImNlbnRyYWwiIGZvbnQtZmFtaWx5PSJHZW9yZ2lhLCAnVGltZXMgTmV3IFJvbWFuJywgc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iNTIiIGZpbGw9IiM5ZTJhMTciIGZpbGwtb3BhY2l0eT0iMC44IiBvcGFjaXR5PSIwIj4/PGFuaW1hdGUgYXR0cmlidXRlTmFtZT0ib3BhY2l0eSIgZHVyPSIyLjBzIiBmaWxsPSJmcmVlemUiIHZhbHVlcz0iMDswOzE7MSIga2V5VGltZXM9IjA7MC4zNzU7MC4zOTU7MSIvPjxhbmltYXRlVHJhbnNmb3JtIGF0dHJpYnV0ZU5hbWU9InRyYW5zZm9ybSIgdHlwZT0ic2NhbGUiIGR1cj0iMi4wcyIgZmlsbD0iZnJlZXplIiB2YWx1ZXM9IjA7MDsxLjM7MTsxIiBrZXlUaW1lcz0iMDswLjM3NTswLjM5NTswLjQyNTsxIi8+PC90ZXh0PjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxODIgNjIpIHJvdGF0ZSgxNSkiPjx0ZXh0IHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iR2VvcmdpYSwgJ1RpbWVzIE5ldyBSb21hbicsIHNlcmlmIiBmb250LXdlaWdodD0iNzAwIiBmb250LXNpemU9IjcyIiBmaWxsPSIjYjMzMDFjIiBmaWxsLW9wYWNpdHk9IjAuOSIgb3BhY2l0eT0iMCI+PzxhbmltYXRlIGF0dHJpYnV0ZU5hbWU9Im9wYWNpdHkiIGR1cj0iMi4wcyIgZmlsbD0iZnJlZXplIiB2YWx1ZXM9IjA7MDsxOzEiIGtleVRpbWVzPSIwOzAuNDE7MC40MzsxIi8+PGFuaW1hdGVUcmFuc2Zvcm0gYXR0cmlidXRlTmFtZT0idHJhbnNmb3JtIiB0eXBlPSJzY2FsZSIgZHVyPSIyLjBzIiBmaWxsPSJmcmVlemUiIHZhbHVlcz0iMDswOzEuMzsxOzEiIGtleVRpbWVzPSIwOzAuNDE7MC40MzswLjQ2OzEiLz48L3RleHQ+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIwNCAxNDIpIHJvdGF0ZSgxMCkiPjx0ZXh0IHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iR2VvcmdpYSwgJ1RpbWVzIE5ldyBSb21hbicsIHNlcmlmIiBmb250LXdlaWdodD0iNzAwIiBmb250LXNpemU9Ijg2IiBmaWxsPSIjOWUyYTE3IiBmaWxsLW9wYWNpdHk9IjEiIG9wYWNpdHk9IjAiPj88YW5pbWF0ZSBhdHRyaWJ1dGVOYW1lPSJvcGFjaXR5IiBkdXI9IjIuMHMiIGZpbGw9ImZyZWV6ZSIgdmFsdWVzPSIwOzA7MTsxIiBrZXlUaW1lcz0iMDswLjQ0NTswLjQ2NTsxIi8+PGFuaW1hdGVUcmFuc2Zvcm0gYXR0cmlidXRlTmFtZT0idHJhbnNmb3JtIiB0eXBlPSJzY2FsZSIgZHVyPSIyLjBzIiBmaWxsPSJmcmVlemUiIHZhbHVlcz0iMDswOzEuMzsxOzEiIGtleVRpbWVzPSIwOzAuNDQ1OzAuNDY1OzAuNDk1OzEiLz48L3RleHQ+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEzNiAzOCkgcm90YXRlKC04KSI+PHRleHQgdGV4dC1hbmNob3I9Im1pZGRsZSIgZG9taW5hbnQtYmFzZWxpbmU9ImNlbnRyYWwiIGZvbnQtZmFtaWx5PSJHZW9yZ2lhLCAnVGltZXMgTmV3IFJvbWFuJywgc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iOTYiIGZpbGw9IiNiMzMwMWMiIGZpbGwtb3BhY2l0eT0iMC42NSIgb3BhY2l0eT0iMCI+PzxhbmltYXRlIGF0dHJpYnV0ZU5hbWU9Im9wYWNpdHkiIGR1cj0iMi4wcyIgZmlsbD0iZnJlZXplIiB2YWx1ZXM9IjA7MDsxOzEiIGtleVRpbWVzPSIwOzAuNDg7MC41OzEiLz48YW5pbWF0ZVRyYW5zZm9ybSBhdHRyaWJ1dGVOYW1lPSJ0cmFuc2Zvcm0iIHR5cGU9InNjYWxlIiBkdXI9IjIuMHMiIGZpbGw9ImZyZWV6ZSIgdmFsdWVzPSIwOzA7MS4zOzE7MSIga2V5VGltZXM9IjA7MC40ODswLjU7MC41MzsxIi8+PC90ZXh0PjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyMzIgOTIpIHJvdGF0ZSgyNSkiPjx0ZXh0IHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJjZW50cmFsIiBmb250LWZhbWlseT0iR2VvcmdpYSwgJ1RpbWVzIE5ldyBSb21hbicsIHNlcmlmIiBmb250LXdlaWdodD0iNzAwIiBmb250LXNpemU9IjYwIiBmaWxsPSIjYjMzMDFjIiBmaWxsLW9wYWNpdHk9IjEiIG9wYWNpdHk9IjAiPj88YW5pbWF0ZSBhdHRyaWJ1dGVOYW1lPSJvcGFjaXR5IiBkdXI9IjIuMHMiIGZpbGw9ImZyZWV6ZSIgdmFsdWVzPSIwOzA7MTsxIiBrZXlUaW1lcz0iMDswLjUxNTswLjUzNTsxIi8+PGFuaW1hdGVUcmFuc2Zvcm0gYXR0cmlidXRlTmFtZT0idHJhbnNmb3JtIiB0eXBlPSJzY2FsZSIgZHVyPSIyLjBzIiBmaWxsPSJmcmVlemUiIHZhbHVlcz0iMDswOzEuMzsxOzEiIGtleVRpbWVzPSIwOzAuNTE1OzAuNTM1OzAuNTY1OzEiLz48L3RleHQ+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE2OCAxNjgpIHJvdGF0ZSgtMTIpIj48dGV4dCB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkb21pbmFudC1iYXNlbGluZT0iY2VudHJhbCIgZm9udC1mYW1pbHk9Ikdlb3JnaWEsICdUaW1lcyBOZXcgUm9tYW4nLCBzZXJpZiIgZm9udC13ZWlnaHQ9IjcwMCIgZm9udC1zaXplPSI1MCIgZmlsbD0iI2IzMzAxYyIgZmlsbC1vcGFjaXR5PSIwLjg1IiBvcGFjaXR5PSIwIj4/PGFuaW1hdGUgYXR0cmlidXRlTmFtZT0ib3BhY2l0eSIgZHVyPSIyLjBzIiBmaWxsPSJmcmVlemUiIHZhbHVlcz0iMDswOzE7MSIga2V5VGltZXM9IjA7MC41NTswLjU3OzEiLz48YW5pbWF0ZVRyYW5zZm9ybSBhdHRyaWJ1dGVOYW1lPSJ0cmFuc2Zvcm0iIHR5cGU9InNjYWxlIiBkdXI9IjIuMHMiIGZpbGw9ImZyZWV6ZSIgdmFsdWVzPSIwOzA7MS4zOzE7MSIga2V5VGltZXM9IjA7MC41NTswLjU3OzAuNjsxIi8+PC90ZXh0PjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyNTggNDQpIHJvdGF0ZSgtMTgpIj48dGV4dCB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkb21pbmFudC1iYXNlbGluZT0iY2VudHJhbCIgZm9udC1mYW1pbHk9Ikdlb3JnaWEsICdUaW1lcyBOZXcgUm9tYW4nLCBzZXJpZiIgZm9udC13ZWlnaHQ9IjcwMCIgZm9udC1zaXplPSI4MiIgZmlsbD0iIzllMmExNyIgZmlsbC1vcGFjaXR5PSIwLjkiIG9wYWNpdHk9IjAiPj88YW5pbWF0ZSBhdHRyaWJ1dGVOYW1lPSJvcGFjaXR5IiBkdXI9IjIuMHMiIGZpbGw9ImZyZWV6ZSIgdmFsdWVzPSIwOzA7MTsxIiBrZXlUaW1lcz0iMDswLjU4NTswLjYwNTsxIi8+PGFuaW1hdGVUcmFuc2Zvcm0gYXR0cmlidXRlTmFtZT0idHJhbnNmb3JtIiB0eXBlPSJzY2FsZSIgZHVyPSIyLjBzIiBmaWxsPSJmcmVlemUiIHZhbHVlcz0iMDswOzEuMzsxOzEiIGtleVRpbWVzPSIwOzAuNTg1OzAuNjA1OzAuNjM1OzEiLz48L3RleHQ+PC9nPjwvc3ZnPg==") left bottom / contain no-repeat;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ink-word h1 em, .ink-word h1 em::before { animation-duration: 0s; animation-delay: 0s; animation-iteration-count: 1; }
+}
+
+/* Slide 7 (local try-out): the AI Freedom section as a showcase. The extension's 自由 seal sits half off the right
+   edge (public/seal-stamp.svg); the four parts are a 2×2 grid, each with a red line icon, its name and one line. */
+.layout-section.showcase { background: url("/seal-stamp.svg") right -330px center / 1000px no-repeat, var(--mottle-dark) 0 0 / 1920px 1080px no-repeat, var(--ink); }
+.showcase h1 { margin-bottom: 64px; }
+.showcase ul { display: grid; grid-template-columns: 1fr 1fr; gap: 56px 80px; max-width: 1360px; margin: 0; }
+.showcase li { position: relative; margin: 0; padding-left: 92px; font: 400 32px/1.35 var(--font-sans); color: #d9d0bd; }
+.showcase li strong { display: block; margin-bottom: 6px; font: 600 44px/1.15 var(--font-serif); color: var(--paper-3); }
+.showcase li::before { top: 4px; width: 60px; height: 60px; background: var(--seal); -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
+.showcase li:nth-child(1) { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 20V11M10 20V4M16 20v-8M21 20H3' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.showcase li:nth-child(2) { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7.5 2.5h9a1.5 1.5 0 0 1 1.5 1.5v16a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 20V4a1.5 1.5 0 0 1 1.5-1.5zM10.5 18.5h3' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.showcase li:nth-child(3) { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 4.5h18v15H3zM3 8.5h18M7 12.5h10M7 15.5h6' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.showcase li:nth-child(4) { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+
+/* Slide 7, round 2: the real logo as the title (seal mark + wordmark with "Freedom" on its slipped bar), and
+   WebGL ink smoke (components/InkField.tsx) between the background and the grain. */
+.showcase .ink-field { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; pointer-events: none; }
+.showcase .deck-content > h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
+.showcase-lockup { display: flex; align-items: center; gap: 44px; margin: 0 0 84px; }
+.showcase-seal { width: 150px; height: 150px; flex: none; box-shadow: 0 18px 50px -12px rgb(179 48 28 / 0.55); }
+.showcase-name { font: 600 124px/1 var(--font-serif); letter-spacing: -0.02em; color: var(--paper-3); }
+.showcase-name .wm-word { padding-bottom: 6px; }
+.showcase-name .wm-word::before { background: var(--seal); height: 0.16em; bottom: -0.14em; }
+.showcase .deck-content { display: flex; flex-direction: column; justify-content: center; }
+
+/* Slide 7, round 3 (owner): no bar under "Freedom"; seal and name sized as one lockup (the masthead's proportions);
+   the four parts back in one column, icons kept. */
+.showcase-name .wm-word::before { content: none; }
+.showcase-name .wm-word { padding-bottom: 0; }
+.showcase-lockup { gap: 36px; margin: 0 0 72px; }
+.showcase-seal { width: 136px; height: 136px; border-radius: 6px; }
+.showcase-name { font-size: 120px; line-height: 136px; }
+.showcase ul { display: flex; flex-direction: column; gap: 34px; max-width: 1300px; }
+.showcase li { padding-left: 84px; }
+.showcase li strong { display: inline; margin: 0 18px 0 0; font-size: 42px; }
+.showcase li::before { top: 2px; width: 52px; height: 52px; }
+
+/* Slide 8 (local try-out): China's flag after the title, and a small red icon before each stat's line. */
+.china-stats h1::after { content: ""; display: inline-block; width: 1.05em; height: 0.7em; margin-left: 0.32em; vertical-align: -0.02em;
+  border-radius: 0.06em; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20'%3E%3Cdefs%3E%3CclipPath id='c'%3E%3Crect width='30' height='20' rx='1.6'/%3E%3C/clipPath%3E%3ClinearGradient id='s' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.10'/%3E%3Cstop offset='.35' stop-color='%23000' stop-opacity='.06'/%3E%3Cstop offset='.7' stop-color='%23fff' stop-opacity='.08'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='.08'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg clip-path='url%28%23c%29'%3E%3Crect width='30' height='20' fill='%23de2910'/%3E%3Cg fill='%23ffde00'%3E%3Cpolygon points='5.000,2.000 5.674,4.073 7.853,4.073 6.090,5.354 6.763,7.427 5.000,6.146 3.237,7.427 3.910,5.354 2.147,4.073 4.326,4.073'/%3E%3Cpolygon points='9.143,2.514 9.619,1.966 9.246,1.343 9.914,1.628 10.391,1.080 10.328,1.803 10.996,2.088 10.288,2.251 10.224,2.975 9.851,2.352'/%3E%3Cpolygon points='11.010,4.141 11.662,3.821 11.560,3.102 12.065,3.624 12.718,3.304 12.378,3.946 12.884,4.467 12.168,4.343 11.829,4.985 11.726,4.266'/%3E%3Cpolygon points='11.038,6.725 11.765,6.699 11.964,6.001 12.213,6.683 12.939,6.657 12.367,7.105 12.616,7.787 12.014,7.382 11.442,7.830 11.641,7.131'/%3E%3Cpolygon points='9.219,8.375 9.899,8.632 10.353,8.064 10.319,8.790 10.999,9.046 10.298,9.239 10.265,9.964 9.865,9.357 9.165,9.550 9.618,8.982'/%3E%3C/g%3E%3Crect width='30' height='20' fill='url%28%23s%29'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat; box-shadow: 0 0.06em 0.18em rgb(26 22 18 / 0.28); transform: rotate(-3deg); }
+.china-stats .deck-stats dd { position: relative; padding-left: 58px; }
+.china-stats .deck-stats dd::before { content: ""; position: absolute; left: 0; top: 0.06em; width: 40px; height: 40px; background: var(--seal);
+  -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
+.china-stats .deck-stats > div:nth-child(1) dd { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18zM9.2 9.3a2.9 2.9 0 0 1 5.6 1c0 1.9-2.8 2.4-2.8 4M12 17.6v.1' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.china-stats .deck-stats > div:nth-child(2) dd { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 5.5h16v10H9.5L5 19.5v-4H4zM8 9.5h8M8 12.5h5' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.china-stats .deck-stats > div:nth-child(3) dd { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 5.5h9M7.5 3.5v2M5 5.5c.8 3.4 3.4 6 6 7M10 5.5c-.8 3.4-3.6 6.4-7 7.6M12.5 20.5l4-10 4 10M13.8 17.3h5.4' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.showcase ul { max-width: 1600px; }
+.showcase li { white-space: nowrap; }
+
+/* Round 4 (owner): slide 7 icons in paper white; slide 8 icons a little bigger. */
+.showcase li::before { background: var(--paper-3); }
+.china-stats .deck-stats dd { padding-left: 66px; }
+.china-stats .deck-stats dd::before { width: 48px; height: 48px; top: -0.02em; }
+
+/* Slide 9, round 4 (owner: "less vibe coded, good quality"): no outlined bubble, no coloured rules, no mono caps.
+   The question is a quiet filled chat bubble; each group is a small round badge (check / plus / flag) and a
+   sentence-case heading, then plain items with air between them. Must = ink, nice = ink-3, red flags = seal. */
+.layout-rubric h1 { font-size: 80px; margin-bottom: 44px; }
+.layout-rubric .deck-content > blockquote {
+  max-width: 1420px; margin: 0 0 76px; padding: 30px 44px; border: 0; border-radius: 40px 40px 40px 12px;
+  background: #e6dfd0; color: var(--ink); font: 400 40px/1.36 var(--font-sans); text-wrap: balance;
+}
+.layout-rubric .deck-content > blockquote::after { content: none; }
+.layout-rubric .deck-groups { gap: 88px; max-width: 1620px; }
+.layout-rubric .deck-group { border: 0; padding: 0; }
+.layout-rubric .deck-group h2 {
+  display: flex; align-items: center; gap: 18px; margin: 0 0 30px;
+  font: 600 34px/1.2 var(--font-sans); text-transform: none; letter-spacing: -0.005em; color: var(--ink);
+}
+.layout-rubric .deck-group h2::before {
+  content: ""; flex: none; width: 52px; height: 52px; border-radius: 50%; background: var(--badge, var(--ink));
+  -webkit-mask: var(--glyph) center / 30px no-repeat, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: var(--glyph) center / 30px no-repeat exclude, linear-gradient(#000 0 0);
+}
+.layout-rubric .tone-1 { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.layout-rubric .tone-2 { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 6v12M6 12h12' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); --badge: var(--ink-3); }
+.layout-rubric .tone-3 { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 20V4.5M7 5h10l-2.2 3.6L17 12.2H7' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); --badge: var(--seal); }
+.layout-rubric .tone-2 h2 { color: var(--ink-3); }
+.layout-rubric .tone-3 h2 { color: var(--seal); }
+.layout-rubric .deck-group ul { margin: 0; padding: 0; }
+.layout-rubric .deck-group li { margin: 0 0 26px; padding: 0 0 0 70px; font: 400 34px/1.34 var(--font-sans); color: var(--ink-2); text-wrap: pretty; }
+.layout-rubric .deck-group li::before { content: none; }
+.layout-rubric .tone-2 li { color: var(--ink-3); }
+.layout-rubric .tone-3 li { color: var(--ink); }
+.layout-rubric .deck-content > blockquote { width: fit-content; background: var(--paper-3); box-shadow: 0 1px 2px rgb(26 22 18 / 0.06), 0 14px 40px -18px rgb(26 22 18 / 0.28); }
+.layout-rubric .deck-content > blockquote { text-wrap: pretty; max-width: 1500px; }
+
+/* Slide 9, round 5 (owner: "like a msg"): the question is a sent chat message. Ink bubble on the right with a
+   curled tail and the asker's avatar, popping in like a message arriving. */
+.layout-rubric .deck-content > blockquote {
+  align-self: flex-end; width: fit-content; max-width: 1240px; margin: 0 96px 64px 0; padding: 28px 40px;
+  border-radius: 44px 44px 14px 44px; background: var(--ink); color: var(--paper-3); box-shadow: 0 16px 40px -20px rgb(26 22 18 / 0.6);
+  font: 400 40px/1.36 var(--font-sans); text-wrap: pretty; transform-origin: 100% 100%;
+}
+.layout-rubric .deck-content > blockquote::after {
+  content: ""; position: absolute; right: -16px; bottom: 0; left: auto; width: 30px; height: 32px; clip-path: none;
+  background: var(--ink); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 32'%3E%3Cpath d='M0 0H14V14C14 22 20 28 30 31C20 33 8 31 0 24Z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 32'%3E%3Cpath d='M0 0H14V14C14 22 20 28 30 31C20 33 8 31 0 24Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.layout-rubric .deck-content > blockquote::before {
+  content: ""; position: absolute; right: -96px; bottom: -4px; width: 64px; height: 64px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23ddd3c1'/%3E%3Ccircle cx='32' cy='25' r='10' fill='%23685e50'/%3E%3Cpath d='M13 53c3-10 10-15 19-15s16 5 19 15a30 30 0 0 1-38 0z' fill='%23685e50'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .layout-rubric .deck-content > blockquote { animation: msg-in 0.55s cubic-bezier(.2, .9, .3, 1.25) 0.25s both; }
+  .layout-rubric .deck-content > blockquote::before { animation: msg-fade 0.3s ease-out 0.15s both; }
+  .layout-rubric .deck-group { animation: msg-rise 0.5s ease-out both; }
+  .layout-rubric .deck-group:nth-child(1) { animation-delay: 0.75s; }
+  .layout-rubric .deck-group:nth-child(2) { animation-delay: 0.9s; }
+  .layout-rubric .deck-group:nth-child(3) { animation-delay: 1.05s; }
+}
+@keyframes msg-in { from { opacity: 0; transform: translateY(28px) scale(0.82); } to { opacity: 1; transform: none; } }
+@keyframes msg-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes msg-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+/* Slide 10 (local try-out): each lane starts with its maker's logo (public/logos/, lobehub/icons, MIT). The logos
+   drop in one after another as the lanes start, then each gives a small hop when its lane lands. */
+.lane-name { display: flex; align-items: center; gap: 16px; }
+.lane-logo { flex: none; width: 34px; height: 34px; object-fit: contain; }
+@media (prefers-reduced-motion: no-preference) {
+  .lane-logo { animation: logo-in 0.5s cubic-bezier(.2, .9, .3, 1.4) both, logo-hop 0.45s ease-out 5.1s both; animation-delay: calc(0.15s + var(--lane) * 0.09s), calc(4.9s + var(--lane) * 0.04s); }
+}
+@keyframes logo-in { from { opacity: 0; transform: translateY(-14px) scale(0.4) rotate(-20deg); } to { opacity: 1; transform: none; } }
+@keyframes logo-hop { 0%, 100% { transform: none; } 40% { transform: translateY(-8px) scale(1.12); } }
+.layout-rubric .deck-content > blockquote { margin: 0 96px 64px auto; }
+
+/* Slide 10, round 2 (owner: "too pile, needs animation"): lanes grouped by maker (one logo per maker, air between
+   makers); each lane is a soft rounded track that fills while a stream of prompt pills flies down it and flashes
+   seal red where it lands; the maker logo hops when its lanes land. */
+.barrage-lanes { gap: 4px; }
+.barrage-lanes li.new-maker:not(:first-child) { margin-top: 14px; }
+.barrage-lanes li.same-maker .lane-logo { visibility: hidden; }
+.lane-name { font-size: 27px; }
+.lane-logo { width: 36px; height: 36px; }
+.lane-track { height: 22px; border: 0; border-radius: 11px; background: #e4dccb; overflow: hidden; }
+.lane-fill { top: 0; bottom: 0; height: auto; border-radius: 11px; background: linear-gradient(90deg, #cfc4ae, #b9ab90); }
+.lane-track i { top: 5px; width: 34px; height: 12px; border-radius: 6px; background: linear-gradient(90deg, rgb(26 22 18 / 0), var(--ink) 70%); }
+.lane-track b { top: 0; right: 0; width: 34px; height: 22px; border-radius: 11px; background: radial-gradient(circle at 70% 50%, var(--seal), rgb(179 48 28 / 0) 70%); }
+@media (prefers-reduced-motion: no-preference) {
+  .lane-track i { animation: lane-tick 0.7s cubic-bezier(.4, 0, .9, .6) 6 both; }
+  .lane-track b { animation: lane-hit 0.7s linear 6; }
+  .barrage-lanes li { animation: lane-row 0.45s ease-out both; animation-delay: calc(var(--lane) * 0.06s); }
+  .lane-n { animation: lane-done 0.5s ease-out both; animation-delay: calc(4.9s + var(--lane) * 0.04s); }
+}
+@keyframes lane-tick { 0% { left: -34px; opacity: 1; } 90% { opacity: 1; } 100% { left: calc(100% - 34px); opacity: 0; } }
+@keyframes lane-row { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
+@keyframes lane-done { 0% { color: var(--ink); } 35% { color: var(--seal); transform: scale(1.18); } 100% { color: var(--ink); transform: none; } }
+
+/* Slide 11 (owner): NVIDIA's eye logo big in the background, and the word NVIDIA on a green brush stroke
+   (NVIDIA green #76b900, ink text like NVIDIA's own lockups). Both arrive with the headline (build step 1). */
+.nvidia { isolation: isolate; }
+.nvidia::before {
+  content: ""; position: absolute; right: -150px; bottom: -170px; width: 900px; height: 900px; z-index: -1; pointer-events: none;
+  background: url("/logos/nvidia.svg") center / contain no-repeat; opacity: 0; transform: rotate(-8deg) scale(0.92);
+  transition: opacity 0.9s ease-out, transform 1.2s cubic-bezier(.2, .8, .2, 1);
+}
+.deck-slide:not([data-step="0"]) .nvidia::before { opacity: 0.09; transform: rotate(-8deg); }
+.nvidia h1 strong { position: relative; z-index: 0; font-weight: inherit; padding: 0 0.1em; margin: 0 -0.03em; white-space: nowrap; }
+.nvidia h1 strong::before {
+  content: ""; position: absolute; inset: 0.08em -0.02em 0.02em; z-index: -1; background: #76b900; border-radius: 0.08em 0.14em 0.1em 0.06em;
+  transform: skewX(-6deg); clip-path: inset(0 100% 0 0);
+}
+.deck-slide:not([data-step="0"]) .nvidia h1 strong::before { animation: ink-word-sweep 0.6s cubic-bezier(.6, 0, .2, 1) 0.35s forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .deck-slide:not([data-step="0"]) .nvidia h1 strong::before { animation: none; clip-path: none; }
+}
+/* Slide 10: each maker's lanes fill in a soft tint of its own brand colour, so the finished lanes read as five
+   makers, not one grey pile. */
+.barrage-lanes li { --maker: #8a7d66; }
+.barrage-lanes li[data-vendor="deepseek"] { --maker: #4d6bfe; }
+.barrage-lanes li[data-vendor="glm"] { --maker: #2d2a26; }
+.barrage-lanes li[data-vendor="kimi"] { --maker: #1783ff; }
+.barrage-lanes li[data-vendor="nvidia"] { --maker: #76b900; }
+.barrage-lanes li[data-vendor="qwen"] { --maker: #615ced; }
+.lane-fill { background: linear-gradient(90deg, color-mix(in srgb, var(--maker) 18%, transparent), color-mix(in srgb, var(--maker) 62%, transparent)); }
+
+/* Owner: the NVIDIA watermark a little brighter. */
+.deck-slide:not([data-step="0"]) .nvidia::before { opacity: 0.13; }
+
+/* Slide 13 (owner: "same as NVIDIA"): Qwen's logo big in the background, and the base model's name on a Qwen-purple
+   brush stroke (white text) that sweeps in. */
+.qwen-base { isolation: isolate; }
+.qwen-base::before {
+  content: ""; position: absolute; right: -170px; bottom: -190px; width: 880px; height: 880px; z-index: -1; pointer-events: none;
+  background: url("/logos/qwen.svg") center / contain no-repeat; opacity: 0.12; transform: rotate(-8deg);
+}
+.qwen-base .ft-train .ft-train-base { position: relative; z-index: 0; display: inline-block; padding: 0 0.16em; margin-left: -0.16em; color: #fff; }
+.qwen-base .ft-train .ft-train-base::before {
+  content: ""; position: absolute; inset: 0.04em 0 0.02em; z-index: -1; background: #615ced; border-radius: 0.08em 0.14em 0.1em 0.06em; transform: skewX(-6deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .qwen-base::before { animation: wm-in 1.2s cubic-bezier(.2, .8, .2, 1) both; }
+  .qwen-base .ft-train .ft-train-base::before { clip-path: inset(0 100% 0 0); animation: ink-word-sweep 0.6s cubic-bezier(.6, 0, .2, 1) 0.4s forwards; }
+  .qwen-base .ft-train .ft-train-base { animation: wm-text 0.4s ease-out 0.55s both; }
+}
+@keyframes wm-in { from { opacity: 0; transform: rotate(-8deg) scale(0.92); } }
+@keyframes wm-text { from { color: var(--ink); } to { color: #fff; } }
+
+/* Slide 14 (owner: "animation inside the bar"): the bars grow in, then a slow stripe pattern flows inside each
+   fill and a glint sweeps across it every few seconds. */
+.ft-unlock-track span { position: relative; overflow: hidden;
+  background-image: repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.09) 0 16px, rgb(255 255 255 / 0) 16px 32px); background-size: 45.25px 45.25px; }
+.ft-unlock-track span::after { content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 30%;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0), rgb(255 255 255 / 0.28), rgb(255 255 255 / 0)); transform: skewX(-18deg); opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .ft-unlock-track span { animation: bar-grow 1.3s cubic-bezier(.2, .8, .2, 1) 0.3s both, bar-flow 1.6s linear infinite; }
+  .ft-unlock li:nth-child(2) .ft-unlock-track span { animation-delay: 0.6s, 0s; }
+  .ft-unlock-track span::after { animation: bar-glint 3.2s ease-in-out 1.8s infinite; }
+}
+@keyframes bar-grow { from { width: 0; } }
+@keyframes bar-flow { to { background-position: 45.25px 0; } }
+@keyframes bar-glint { 0% { left: -40%; opacity: 1; } 45%, 100% { left: 120%; opacity: 1; } }
+.qwen-base::before { opacity: 0.07; } @keyframes wm-in { from { opacity: 0; transform: rotate(-8deg) scale(0.92); } to { opacity: 0.07; } }
+
+/* Slide 10, part 2 (owner: "boring, needs larping"): each model wears its maker's logo; bars are taller, filled in
+   the maker's colour (the same tints as the lanes, identity only, not good/bad) with stripes flowing inside; the
+   models rise in one after another and each score pops in as its bar lands. */
+.deck-chart.compact .lang-bar .col { height: 300px; border-width: 3px; border-radius: 6px 6px 0 0; overflow: hidden; background: var(--paper-3); }
+.deck-chart-model { --maker: var(--ink); position: relative; }
+.deck-chart-model[data-vendor="deepseek"] { --maker: #4d6bfe; }
+.deck-chart-model[data-vendor="glm"] { --maker: #2d2a26; }
+.deck-chart-model[data-vendor="kimi"] { --maker: #1783ff; }
+.deck-chart-model[data-vendor="nvidia"] { --maker: #76b900; }
+.deck-chart-model[data-vendor="qwen"] { --maker: #615ced; }
+.deck-chart .lang-bar .col span { background: var(--maker);
+  background-image: repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.14) 0 10px, rgb(255 255 255 / 0) 10px 20px); background-size: 28.28px 28.28px; }
+.chart-logo { display: block; width: 52px; height: 52px; margin: 0 0 18px; object-fit: contain; }
+.deck-chart.compact .deck-chart-name { border-top-color: var(--maker); border-top-width: 5px; }
+@media (prefers-reduced-motion: no-preference) {
+  .deck-slide:not([data-step="0"]) .deck-chart-model { animation: chart-rise 0.6s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--m) * 0.12s); }
+  .deck-slide:not([data-step="0"]) .chart-logo { animation: logo-in 0.55s cubic-bezier(.2, .9, .3, 1.4) both; animation-delay: calc(0.1s + var(--m) * 0.12s); }
+  .deck-slide:not([data-step="0"]) .deck-chart .lang-bar .col span { animation: chart-grow 1.1s cubic-bezier(.2, .8, .2, 1) both, bar-flow 1.4s linear infinite; animation-delay: calc(0.25s + var(--m) * 0.12s), 0s; transform-origin: bottom; }
+  .deck-slide:not([data-step="0"]) .deck-chart .lang-bar .v { animation: chart-v 0.45s cubic-bezier(.2, .9, .3, 1.4) both; animation-delay: calc(1s + var(--m) * 0.12s); }
+}
+@keyframes chart-rise { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
+@keyframes chart-grow { from { transform: scaleY(0); } to { transform: none; } }
+@keyframes chart-v { from { opacity: 0; transform: translateY(10px) scale(0.7); } to { opacity: 1; transform: none; } }
+
+/* Slide 14 (owner): each row carries its model's logo, Qwen for the base model and our seal for the fine-tune, faint
+   in the empty end of its bar. */
+.ft-unlock-track { position: relative; }
+.ft-unlock-track::after { content: ""; position: absolute; right: 18px; top: 50%; width: 56px; height: 56px; transform: translateY(-50%);
+  background: var(--logo) center / contain no-repeat; opacity: 0.35; }
+.ft-unlock-name { display: grid; grid-template-columns: 52px 1fr; column-gap: 16px; align-items: center; }
+.ft-unlock-name::before { content: ""; grid-row: span 2; width: 52px; height: 52px; background: var(--logo) center / contain no-repeat; }
+.ft-unlock li.ours .ft-unlock-name::before { border-radius: 4px; }
+/* Slide 14: logo only as the bar's background (owner asked for background), not twice. */
+.ft-unlock-name { display: block; }
+.ft-unlock-name::before { content: none; }
+.ft-unlock-track::after { width: 64px; height: 64px; right: 20px; opacity: 0.4; }
+
+/* Slide 10 part 2, round 2 (owner: "too colourful; logo and name together; bottom line looks bad"): bars back to ink
+   (stripes still flowing), the name rule back to plain ink, and the maker logo sits beside the model name. */
+.deck-chart-model, .deck-chart-model[data-vendor] { --maker: var(--ink); }
+.deck-chart.compact .deck-chart-name { display: flex; align-items: flex-start; gap: 12px; max-width: 228px; border-top: 3px solid var(--ink); }
+.deck-chart-name .chart-logo { flex: none; width: 34px; height: 34px; margin: 0; }
+
+/* Ink mark (owner, slides 15 and 19): the key words get a seal-red brush stroke under them that paints in. */
+.ink-mark h1 em { position: relative; font-style: normal; white-space: nowrap; z-index: 0; }
+.ink-mark h1 em::after { content: ""; position: absolute; left: -0.04em; right: -0.06em; bottom: -0.16em; height: 0.3em; z-index: -1;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 40' preserveAspectRatio='none'%3E%3Cpath d='M6 24C70 13 150 27 230 18S350 12 394 20' fill='none' stroke='%23b3301c' stroke-width='11' stroke-linecap='round'/%3E%3Cpath d='M20 31C110 24 210 32 300 25S370 22 388 27' fill='none' stroke='%23b3301c' stroke-width='4' stroke-linecap='round' opacity='.55'/%3E%3Cpath d='M12 19C90 12 170 20 250 14' fill='none' stroke='%239e2a17' stroke-width='3' stroke-linecap='round' opacity='.5'/%3E%3C/svg%3E") center / 100% 100% no-repeat; clip-path: inset(0 100% 0 0); }
+@media (prefers-reduced-motion: no-preference) { .ink-mark h1 em::after { animation: ink-word-sweep 0.75s cubic-bezier(.6, 0, .2, 1) 0.6s forwards; } }
+@media (prefers-reduced-motion: reduce) { .ink-mark h1 em::after { clip-path: none; } }
+
+/* Slide 15: the Kimi window as a real macOS window: coloured traffic lights, back/forward, a centred address pill
+   with a lock, hairline edge and a deep soft shadow. */
+.check-window { border-radius: 22px; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.5), inset 0 0 0 1px rgb(255 255 255 / 0.08), 0 50px 100px -30px rgb(26 22 18 / 0.6), 0 18px 36px -12px rgb(26 22 18 / 0.35); }
+.check-bar { position: relative; gap: 22px; padding: 20px 28px; background: linear-gradient(#2e2e2e, #262626); border-bottom: 1px solid #111; }
+.check-dots { gap: 12px; }
+.check-dots i { width: 18px; height: 18px; background: #ff5f57; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.18); }
+.check-dots i:nth-child(2) { background: #febc2e; }
+.check-dots i:nth-child(3) { background: #28c840; }
+.check-dots::after { content: "‹  ›"; margin-left: 22px; font: 300 40px/18px var(--font-sans); color: #8a8784; letter-spacing: 0.1em; }
+.check-url { flex: 0 1 520px; margin: 0 auto; padding: 8px 22px; border-radius: 12px; background: #1c1c1c; box-shadow: inset 0 0 0 1px #3a3a3a; text-align: center; color: #d9d6d1; }
+.check-url::before { content: ""; display: inline-block; width: 18px; height: 22px; margin-right: 12px; vertical-align: -2px; background: #8a8784;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 11V8a5 5 0 0 1 10 0v3M5.5 11h13v10h-13z' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 11V8a5 5 0 0 1 10 0v3M5.5 11h13v10h-13z' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+.check-bar::after { content: ""; width: 120px; flex: none; }
+
+/* Slide 19: the Guard screenshot inside a real-looking iPhone: titanium rim, black bezel, Dynamic Island, side buttons,
+   a soft glass glare and a grounded shadow. Screenshot is 739x1600; at 800px tall it is 369.5px wide. */
+.has-image.phone .deck-figure { position: relative; align-self: center; width: fit-content; height: auto; padding: 16px; border-radius: 74px;
+  background: #0b0b0c; box-shadow: 0 0 0 2px #2a2a2d, 0 0 0 5px #8d8e93, 0 0 0 6px #c9cacf, 0 0 0 8px #5d5e62,
+  0 60px 90px -30px rgb(26 22 18 / 0.55), 0 20px 40px -14px rgb(26 22 18 / 0.35); }
+.has-image.phone .deck-figure img { height: 800px; border: 0; border-radius: 58px; box-shadow: none; }
+.has-image.phone .deck-figure::before { content: ""; position: absolute; z-index: 2; top: 27px; left: 50%; width: 118px; height: 34px; margin-left: -59px; border-radius: 20px; background: #000;
+  box-shadow: inset 22px 0 0 -14px #000, inset -30px 0 0 -26px #1d2433; }
+.has-image.phone .deck-figure::after { content: ""; position: absolute; z-index: -1; left: -11px; top: 170px; width: 5px; height: 64px; border-radius: 3px 0 0 3px; background: #8d8e93;
+  box-shadow: 0 86px 0 #8d8e93, 0 -70px 0 0 #8d8e93, 418px 60px 0 #8d8e93, 418px 110px 0 #8d8e93; }
+.has-image.phone .deck-figure img { position: relative; }
+.has-image.phone .deck-figure { background: linear-gradient(115deg, rgb(255 255 255 / 0.07) 0 22%, rgb(255 255 255 / 0) 22.1%), #0b0b0c; }
+
+/* Slide 20: a small neural net in the top-right corner, signals running through it (SMIL in a data-URI SVG, so no
+   script; stops in hidden tabs like any animation). Kept faint so it never competes with the bullets. */
+.neural { isolation: isolate; }
+.neural::before { content: ""; position: absolute; top: 40px; right: 70px; width: 720px; height: 440px; z-index: -1; pointer-events: none;
+  background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCA3MjAgNDQwJz48bGluZSB4MT0nNDAnIHkxPScxNDgnIHgyPScyMDAnIHkyPScxNTInIHN0cm9rZT0nIzFhMTYxMicgc3Ryb2tlLW9wYWNpdHk9Jy4xNCcgc3Ryb2tlLXdpZHRoPScxLjYnLz48bGluZSB4MT0nNDAnIHkxPScxNDgnIHgyPScyMDAnIHkyPScyMTcnIHN0cm9rZT0nIzFhMTYxMicgc3Ryb2tlLW9wYWNpdHk9Jy4xNCcgc3Ryb2tlLXdpZHRoPScxLjYnLz48bGluZSB4MT0nNDAnIHkxPScxNDgnIHgyPScyMDAnIHkyPScyODAnIHN0cm9rZT0nIzFhMTYxMicgc3Ryb2tlLW9wYWNpdHk9Jy4xNCcgc3Ryb2tlLXdpZHRoPScxLjYnLz48bGluZSB4MT0nNDAnIHkxPScxNDgnIHgyPScyMDAnIHkyPSczNTcnIHN0cm9rZT0nIzFhMTYxMicgc3Ryb2tlLW9wYWNpdHk9Jy4xNCcgc3Ryb2tlLXdpZHRoPScxLjYnLz48bGluZSB4MT0nNDAnIHkxPScyMTMnIHgyPScyMDAnIHkyPScxNTInIHN0cm9rZT0nIzFhMTYxMicgc3Ryb2tlLW9wYWNpdHk9Jy4xNCcgc3Ryb2tlLXdpZHRoPScxLjYnLz48bGluZSB4MT0nNDAnIHkxPScyMTMnIHgyPScyMDAnIHkyPScyMTcnIHN0cm9rZT0nIzFhMTYxMicgc3Ryb2tlLW9wYWNpdHk9Jy4xNCcgc3Ryb2tlLXdpZHRoPScxLjYnLz48bGluZSB4MT0nNDAnIHkxPScyMTMnIHgyPScyMDAnIHkyPSczNTcnIHN0cm9rZT0nIzFhMTYxMicgc3Ryb2tlLW9wYWNpdHk9Jy4xNCcgc3Ryb2tlLXdpZHRoPScxLjYnLz48bGluZSB4MT0nNDAnIHkxPScyOTEnIHgyPScyMDAnIHkyPSc3NScgc3Ryb2tlPScjMWExNjEyJyBzdHJva2Utb3BhY2l0eT0nLjE0JyBzdHJva2Utd2lkdGg9JzEuNicvPjxsaW5lIHgxPSc0MCcgeTE9JzI5MScgeDI9JzIwMCcgeTI9JzE1Micgc3Ryb2tlPScjMWExNjEyJyBzdHJva2Utb3BhY2l0eT0nLjE0JyBzdHJva2Utd2lkdGg9JzEuNicvPjxsaW5lIHgxPSc0MCcgeTE9JzI5MScgeDI9JzIwMCcgeTI9JzIxNycgc3Ryb2tlPScjMWExNjEyJyBzdHJva2Utb3BhY2l0eT0nLjE0JyBzdHJva2Utd2lkdGg9JzEuNicvPjxsaW5lIHgxPSc0MCcgeTE9JzI5MScgeDI9JzIwMCcgeTI9JzI4MCcgc3Ryb2tlPScjMWExNjEyJyBzdHJva2Utb3BhY2l0eT0nLjE0JyBzdHJva2Utd2lkdGg9JzEuNicvPjxsaW5lIHgxPScyMDAnIHkxPSc3NScgeDI9JzM2MCcgeTI9JzQwJyBzdHJva2U9JyMxYTE2MTInIHN0cm9rZS1vcGFjaXR5PScuMTQnIHN0cm9rZS13aWR0aD0nMS42Jy8+PGxpbmUgeDE9JzIwMCcgeTE9Jzc1JyB4Mj0nMzYwJyB5Mj0nMTE2JyBzdHJva2U9JyMxYTE2MTInIHN0cm9rZS1vcGFjaXR5PScuMTQnIHN0cm9rZS13aWR0aD0nMS42Jy8+PGxpbmUgeDE9JzIwMCcgeTE9Jzc1JyB4Mj0nMzYwJyB5Mj0nMTc3JyBzdHJva2U9JyMxYTE2MTInIHN0cm9rZS1vcGFjaXR5PScuMTQnIHN0cm9rZS13aWR0aD0nMS42Jy8+PGxpbmUgeDE9JzIwMCcgeTE9Jzc1JyB4Mj0nMzYwJyB5Mj0nMjQ2JyBzdHJva2U9JyMxYTE2MTInIHN0cm9rZS1vcGFjaXR5PScuMTQnIHN0cm9rZS13aWR0aD0nMS42Jy8+PGxpbmUgeDE9JzIwMCcgeTE9Jzc1JyB4Mj0nMzYwJyB5Mj0nMzIxJyBzdHJva2U9JyMxYTE2MTInIHN0cm9rZS1vcGFjaXR5PScuMTQnIHN0cm9rZS13aWR0aD0nMS42Jy8+PGxpbmUgeDE9JzIwMCcgeTE9JzE1MicgeDI9JzM2MCcgeTI9JzExNicgc3Ryb2tlPScjMWExNjEyJyBzdHJva2Utb3BhY2l0eT0nLjE0JyBzdHJva2Utd2lkdGg9JzEuNicvPjxsaW5lIHgxPScyMDAnIHkxPScxNTInIHgyPSczNjAnIHkyPScxNzcnIHN0cm9rZT0nIzFhMTYxMicgc3Ryb2tlLW9wYWNpdHk9Jy4xNCcgc3Ryb2tlLXdpZHRoPScxLjYnLz48bGluZSB4MT0nMjAwJyB5MT0nMTUyJyB4Mj0nMzYwJyB5Mj0nMjQ2JyBzdHJva2U9JyMxYTE2MTInIHN0cm9rZS1vcGFjaXR5PScuMTQnIHN0cm9rZS13aWR0aD0nMS42Jy8+PGxpbmUgeDE9JzIwMCcgeTE9JzIxNycgeDI9JzM2MCcgeTI9JzQwJyBzdHJva2U9JyMxYTE2MTInIHN0cm9rZS1vcGFjaXR5PScuMTQnIHN0cm9rZS13aWR0aD0nMS42Jy8+PGxpbmUgeDE9JzIwMCcgeTE9JzIxNycgeDI9JzM2MCcgeTI9JzE3Nycgc3Ryb2tlPScjMWExNjEyJyBzdHJva2Utb3BhY2l0eT0nLjE0JyBzdHJva2Utd2lkdGg9JzEuNicvPjxsaW5lIHgxPScyMDAnIHkxPScyMTcnIHgyPSczNjAnIHkyPScyNDYnIHN0cm9rZT0nIzFhMTYxMicgc3Ryb2tlLW9wYWNpdHk9Jy4xNCcgc3Ryb2tlLXdpZHRoPScxLjYnLz48bGluZSB4MT0nMjAwJyB5MT0nMjE3JyB4Mj0nMzYwJyB5Mj0nMzk4JyBzdHJva2U9JyMxYTE2MTInIHN0cm9rZS1vcGFjaXR5PScuMTQnIHN0cm9rZS13aWR0aD0nMS42Jy8+PGxpbmUgeDE9JzIwMCcgeTE9JzI4MCcgeDI9JzM2MCcgeTI9JzQwJyBzdHJva2U9JyMxYTE2MTInIHN0cm9rZS1vcGFjaXR5PScuMTQnIHN0cm9rZS13aWR0aD0nMS42Jy8+PGxpbmUgeDE9JzIwMCcgeTE9JzI4MCcgeDI9JzM2MCcgeTI9JzExNicgc3Ryb2tlPScjMWExNjEyJyBzdHJva2Utb3BhY2l0eT0nLjE0JyBzdHJva2Utd2lkdGg9JzEuNicvPjxsaW5lIHgxPScyMDAnIHkxPScyODAnIHgyPSczNjAnIHkyPSczMjEnIHN0cm9rZT0nIzFhMTYxMicgc3Ryb2tlLW9wYWNpdHk9Jy4xNCcgc3Ryb2tlLXdpZHRoPScxLjYnLz48bGluZSB4MT0nMjAwJyB5MT0nMzU3JyB4Mj0nMzYwJyB5Mj0nNDAnIHN0cm9rZT0nIzFhMTYxMicgc3Ryb2tlLW9wYWNpdHk9Jy4xNCcgc3Ryb2tlLXdpZHRoPScxLjYnLz48bGluZSB4MT0nMjAwJyB5MT0nMzU3JyB4Mj0nMzYwJyB5Mj0nMTc3JyBzdHJva2U9JyMxYTE2MTInIHN0cm9rZS1vcGFjaXR5PScuMTQnIHN0cm9rZS13aWR0aD0nMS42Jy8+PGxpbmUgeDE9JzIwMCcgeTE9JzM1NycgeDI9JzM2MCcgeTI9JzI0Nicgc3Ryb2tlPScjMWExNjEyJyBzdHJva2Utb3BhY2l0eT0nLjE0JyBzdHJva2Utd2lkdGg9JzEuNicvPjxsaW5lIHgxPScyMDAnIHkxPSczNTcnIHgyPSczNjAnIHkyPSczMjEnIHN0cm9rZT0nIzFhMTYxMicgc3Ryb2tlLW9wYWNpdHk9Jy4xNCcgc3Ryb2tlLXdpZHRoPScxLjYnLz48bGluZSB4MT0nMzYwJyB5MT0nNDAnIHgyPSc1MjAnIHkyPScxNDYnIHN0cm9rZT0nIzFhMTYxMicgc3Ryb2tlLW9wYWNpdHk9Jy4xNCcgc3Ryb2tlLXdpZHRoPScxLjYnLz48bGluZSB4MT0nMzYwJyB5MT0nNDAnIHgyPSc1MjAnIHkyPScyOTcnIHN0cm9rZT0nIzFhMTYxMicgc3Ryb2tlLW9wYWNpdHk9Jy4xNCcgc3Ryb2tlLXdpZHRoPScxLjYnLz48bGluZSB4MT0nMzYwJyB5MT0nMTE2JyB4Mj0nNTIwJyB5Mj0nMjk3JyBzdHJva2U9JyMxYTE2MTInIHN0cm9rZS1vcGFjaXR5PScuMTQnIHN0cm9rZS13aWR0aD0nMS42Jy8+PGxpbmUgeDE9JzM2MCcgeTE9JzExNicgeDI9JzUyMCcgeTI9JzM1OCcgc3Ryb2tlPScjMWExNjEyJyBzdHJva2Utb3BhY2l0eT0nLjE0JyBzdHJva2Utd2lkdGg9JzEuNicvPjxsaW5lIHgxPSczNjAnIHkxPScxNzcnIHgyPSc1MjAnIHkyPScxNDYnIHN0cm9rZT0nIzFhMTYxMicgc3Ryb2tlLW9wYWNpdHk9Jy4xNCcgc3Ryb2tlLXdpZHRoPScxLjYnLz48bGluZSB4MT0nMzYwJyB5MT0nMTc3JyB4Mj0nNTIwJyB5Mj0nMjIzJyBzdHJva2U9JyMxYTE2MTInIHN0cm9rZS1vcGFjaXR5PScuMTQnIHN0cm9rZS13aWR0aD0nMS42Jy8+PGxpbmUgeDE9JzM2MCcgeTE9JzE3NycgeDI9JzUyMCcgeTI9JzI5Nycgc3Ryb2tlPScjMWExNjEyJyBzdHJva2Utb3BhY2l0eT0nLjE0JyBzdHJva2Utd2lkdGg9JzEuNicvPjxsaW5lIHgxPSczNjAnIHkxPScxNzcnIHgyPSc1MjAnIHkyPSczNTgnIHN0cm9rZT0nIzFhMTYxMicgc3Ryb2tlLW9wYWNpdHk9Jy4xNCcgc3Ryb2tlLXdpZHRoPScxLjYnLz48bGluZSB4MT0nMzYwJyB5MT0nMjQ2JyB4Mj0nNTIwJyB5Mj0nNzYnIHN0cm9rZT0nIzFhMTYxMicgc3Ryb2tlLW9wYWNpdHk9Jy4xNCcgc3Ryb2tlLXdpZHRoPScxLjYnLz48bGluZSB4MT0nMzYwJyB5MT0nMjQ2JyB4Mj0nNTIwJyB5Mj0nMjIzJyBzdHJva2U9JyMxYTE2MTInIHN0cm9rZS1vcGFjaXR5PScuMTQnIHN0cm9rZS13aWR0aD0nMS42Jy8+PGxpbmUgeDE9JzM2MCcgeTE9JzI0NicgeDI9JzUyMCcgeTI9JzI5Nycgc3Ryb2tlPScjMWExNjEyJyBzdHJva2Utb3BhY2l0eT0nLjE0JyBzdHJva2Utd2lkdGg9JzEuNicvPjxsaW5lIHgxPSczNjAnIHkxPScyNDYnIHgyPSc1MjAnIHkyPSczNTgnIHN0cm9rZT0nIzFhMTYxMicgc3Ryb2tlLW9wYWNpdHk9Jy4xNCcgc3Ryb2tlLXdpZHRoPScxLjYnLz48bGluZSB4MT0nMzYwJyB5MT0nMzIxJyB4Mj0nNTIwJyB5Mj0nMTQ2JyBzdHJva2U9JyMxYTE2MTInIHN0cm9rZS1vcGFjaXR5PScuMTQnIHN0cm9rZS13aWR0aD0nMS42Jy8+PGxpbmUgeDE9JzM2MCcgeTE9JzMyMScgeDI9JzUyMCcgeTI9JzIyMycgc3Ryb2tlPScjMWExNjEyJyBzdHJva2Utb3BhY2l0eT0nLjE0JyBzdHJva2Utd2lkdGg9JzEuNicvPjxsaW5lIHgxPSczNjAnIHkxPSczMjEnIHgyPSc1MjAnIHkyPScyOTcnIHN0cm9rZT0nIzFhMTYxMicgc3Ryb2tlLW9wYWNpdHk9Jy4xNCcgc3Ryb2tlLXdpZHRoPScxLjYnLz48bGluZSB4MT0nMzYwJyB5MT0nMzk4JyB4Mj0nNTIwJyB5Mj0nMjIzJyBzdHJva2U9JyMxYTE2MTInIHN0cm9rZS1vcGFjaXR5PScuMTQnIHN0cm9rZS13aWR0aD0nMS42Jy8+PGxpbmUgeDE9JzM2MCcgeTE9JzM5OCcgeDI9JzUyMCcgeTI9JzI5Nycgc3Ryb2tlPScjMWExNjEyJyBzdHJva2Utb3BhY2l0eT0nLjE0JyBzdHJva2Utd2lkdGg9JzEuNicvPjxsaW5lIHgxPSczNjAnIHkxPSczOTgnIHgyPSc1MjAnIHkyPSczNTgnIHN0cm9rZT0nIzFhMTYxMicgc3Ryb2tlLW9wYWNpdHk9Jy4xNCcgc3Ryb2tlLXdpZHRoPScxLjYnLz48bGluZSB4MT0nNTIwJyB5MT0nNzYnIHgyPSc2ODAnIHkyPScyNzknIHN0cm9rZT0nIzFhMTYxMicgc3Ryb2tlLW9wYWNpdHk9Jy4xNCcgc3Ryb2tlLXdpZHRoPScxLjYnLz48bGluZSB4MT0nNTIwJyB5MT0nMTQ2JyB4Mj0nNjgwJyB5Mj0nMTUwJyBzdHJva2U9JyMxYTE2MTInIHN0cm9rZS1vcGFjaXR5PScuMTQnIHN0cm9rZS13aWR0aD0nMS42Jy8+PGxpbmUgeDE9JzUyMCcgeTE9JzE0NicgeDI9JzY4MCcgeTI9JzIzMCcgc3Ryb2tlPScjMWExNjEyJyBzdHJva2Utb3BhY2l0eT0nLjE0JyBzdHJva2Utd2lkdGg9JzEuNicvPjxsaW5lIHgxPSc1MjAnIHkxPScxNDYnIHgyPSc2ODAnIHkyPScyNzknIHN0cm9rZT0nIzFhMTYxMicgc3Ryb2tlLW9wYWNpdHk9Jy4xNCcgc3Ryb2tlLXdpZHRoPScxLjYnLz48bGluZSB4MT0nNTIwJyB5MT0nMjIzJyB4Mj0nNjgwJyB5Mj0nMTUwJyBzdHJva2U9JyMxYTE2MTInIHN0cm9rZS1vcGFjaXR5PScuMTQnIHN0cm9rZS13aWR0aD0nMS42Jy8+PGxpbmUgeDE9JzUyMCcgeTE9JzIyMycgeDI9JzY4MCcgeTI9JzIzMCcgc3Ryb2tlPScjMWExNjEyJyBzdHJva2Utb3BhY2l0eT0nLjE0JyBzdHJva2Utd2lkdGg9JzEuNicvPjxsaW5lIHgxPSc1MjAnIHkxPScyMjMnIHgyPSc2ODAnIHkyPScyNzknIHN0cm9rZT0nIzFhMTYxMicgc3Ryb2tlLW9wYWNpdHk9Jy4xNCcgc3Ryb2tlLXdpZHRoPScxLjYnLz48bGluZSB4MT0nNTIwJyB5MT0nMjk3JyB4Mj0nNjgwJyB5Mj0nMTUwJyBzdHJva2U9JyMxYTE2MTInIHN0cm9rZS1vcGFjaXR5PScuMTQnIHN0cm9rZS13aWR0aD0nMS42Jy8+PGxpbmUgeDE9JzUyMCcgeTE9JzI5NycgeDI9JzY4MCcgeTI9JzIzMCcgc3Ryb2tlPScjMWExNjEyJyBzdHJva2Utb3BhY2l0eT0nLjE0JyBzdHJva2Utd2lkdGg9JzEuNicvPjxsaW5lIHgxPSc1MjAnIHkxPScyOTcnIHgyPSc2ODAnIHkyPScyNzknIHN0cm9rZT0nIzFhMTYxMicgc3Ryb2tlLW9wYWNpdHk9Jy4xNCcgc3Ryb2tlLXdpZHRoPScxLjYnLz48bGluZSB4MT0nNTIwJyB5MT0nMzU4JyB4Mj0nNjgwJyB5Mj0nMTUwJyBzdHJva2U9JyMxYTE2MTInIHN0cm9rZS1vcGFjaXR5PScuMTQnIHN0cm9rZS13aWR0aD0nMS42Jy8+PGNpcmNsZSByPSc0LjUnIGZpbGw9JyMxYTE2MTInIG9wYWNpdHk9JzAnPjxhbmltYXRlTW90aW9uIGR1cj0nNC40NnMnIGJlZ2luPSczLjkwcycgcmVwZWF0Q291bnQ9J2luZGVmaW5pdGUnIHBhdGg9J000MCAyOTEgTDIwMCAzNTcgTDM2MCAzOTggTDUyMCA3NiBMNjgwIDIzMCcvPjxhbmltYXRlIGF0dHJpYnV0ZU5hbWU9J29wYWNpdHknIGR1cj0nNC40NnMnIGJlZ2luPSczLjkwcycgcmVwZWF0Q291bnQ9J2luZGVmaW5pdGUnIHZhbHVlcz0nMDsuOTsuOTswJyBrZXlUaW1lcz0nMDsuMTsuODU7MScvPjwvY2lyY2xlPjxjaXJjbGUgcj0nNC41JyBmaWxsPScjYjMzMDFjJyBvcGFjaXR5PScwJz48YW5pbWF0ZU1vdGlvbiBkdXI9JzMuNzVzJyBiZWdpbj0nMi40MXMnIHJlcGVhdENvdW50PSdpbmRlZmluaXRlJyBwYXRoPSdNNDAgMjkxIEwyMDAgMzU3IEwzNjAgMjQ2IEw1MjAgMjk3IEw2ODAgMjMwJy8+PGFuaW1hdGUgYXR0cmlidXRlTmFtZT0nb3BhY2l0eScgZHVyPSczLjc1cycgYmVnaW49JzIuNDFzJyByZXBlYXRDb3VudD0naW5kZWZpbml0ZScgdmFsdWVzPScwOy45Oy45OzAnIGtleVRpbWVzPScwOy4xOy44NTsxJy8+PC9jaXJjbGU+PGNpcmNsZSByPSc0LjUnIGZpbGw9JyNiMzMwMWMnIG9wYWNpdHk9JzAnPjxhbmltYXRlTW90aW9uIGR1cj0nMy44MnMnIGJlZ2luPScwLjU1cycgcmVwZWF0Q291bnQ9J2luZGVmaW5pdGUnIHBhdGg9J000MCAyMTMgTDIwMCA3NSBMMzYwIDExNiBMNTIwIDc2IEw2ODAgMTUwJy8+PGFuaW1hdGUgYXR0cmlidXRlTmFtZT0nb3BhY2l0eScgZHVyPSczLjgycycgYmVnaW49JzAuNTVzJyByZXBlYXRDb3VudD0naW5kZWZpbml0ZScgdmFsdWVzPScwOy45Oy45OzAnIGtleVRpbWVzPScwOy4xOy44NTsxJy8+PC9jaXJjbGU+PGNpcmNsZSByPSc0LjUnIGZpbGw9JyMxYTE2MTInIG9wYWNpdHk9JzAnPjxhbmltYXRlTW90aW9uIGR1cj0nMy40MXMnIGJlZ2luPScwLjUxcycgcmVwZWF0Q291bnQ9J2luZGVmaW5pdGUnIHBhdGg9J000MCAyOTEgTDIwMCA3NSBMMzYwIDQwIEw1MjAgNzYgTDY4MCAyNzknLz48YW5pbWF0ZSBhdHRyaWJ1dGVOYW1lPSdvcGFjaXR5JyBkdXI9JzMuNDFzJyBiZWdpbj0nMC41MXMnIHJlcGVhdENvdW50PSdpbmRlZmluaXRlJyB2YWx1ZXM9JzA7Ljk7Ljk7MCcga2V5VGltZXM9JzA7LjE7Ljg1OzEnLz48L2NpcmNsZT48Y2lyY2xlIHI9JzQuNScgZmlsbD0nI2IzMzAxYycgb3BhY2l0eT0nMCc+PGFuaW1hdGVNb3Rpb24gZHVyPSc0LjA2cycgYmVnaW49JzAuNzRzJyByZXBlYXRDb3VudD0naW5kZWZpbml0ZScgcGF0aD0nTTQwIDIxMyBMMjAwIDM1NyBMMzYwIDQwIEw1MjAgNzYgTDY4MCAxNTAnLz48YW5pbWF0ZSBhdHRyaWJ1dGVOYW1lPSdvcGFjaXR5JyBkdXI9JzQuMDZzJyBiZWdpbj0nMC43NHMnIHJlcGVhdENvdW50PSdpbmRlZmluaXRlJyB2YWx1ZXM9JzA7Ljk7Ljk7MCcga2V5VGltZXM9JzA7LjE7Ljg1OzEnLz48L2NpcmNsZT48Y2lyY2xlIHI9JzQuNScgZmlsbD0nI2IzMzAxYycgb3BhY2l0eT0nMCc+PGFuaW1hdGVNb3Rpb24gZHVyPSczLjM3cycgYmVnaW49JzQuMjRzJyByZXBlYXRDb3VudD0naW5kZWZpbml0ZScgcGF0aD0nTTQwIDIxMyBMMjAwIDIxNyBMMzYwIDMyMSBMNTIwIDIyMyBMNjgwIDIzMCcvPjxhbmltYXRlIGF0dHJpYnV0ZU5hbWU9J29wYWNpdHknIGR1cj0nMy4zN3MnIGJlZ2luPSc0LjI0cycgcmVwZWF0Q291bnQ9J2luZGVmaW5pdGUnIHZhbHVlcz0nMDsuOTsuOTswJyBrZXlUaW1lcz0nMDsuMTsuODU7MScvPjwvY2lyY2xlPjxjaXJjbGUgcj0nNC41JyBmaWxsPScjMWExNjEyJyBvcGFjaXR5PScwJz48YW5pbWF0ZU1vdGlvbiBkdXI9JzMuNDBzJyBiZWdpbj0nMy43NXMnIHJlcGVhdENvdW50PSdpbmRlZmluaXRlJyBwYXRoPSdNNDAgMjEzIEwyMDAgMjgwIEwzNjAgMjQ2IEw1MjAgMjIzIEw2ODAgMTUwJy8+PGFuaW1hdGUgYXR0cmlidXRlTmFtZT0nb3BhY2l0eScgZHVyPSczLjQwcycgYmVnaW49JzMuNzVzJyByZXBlYXRDb3VudD0naW5kZWZpbml0ZScgdmFsdWVzPScwOy45Oy45OzAnIGtleVRpbWVzPScwOy4xOy44NTsxJy8+PC9jaXJjbGU+PGNpcmNsZSByPSc0LjUnIGZpbGw9JyNiMzMwMWMnIG9wYWNpdHk9JzAnPjxhbmltYXRlTW90aW9uIGR1cj0nMy4yM3MnIGJlZ2luPSc0Ljc1cycgcmVwZWF0Q291bnQ9J2luZGVmaW5pdGUnIHBhdGg9J000MCAyOTEgTDIwMCAyMTcgTDM2MCAyNDYgTDUyMCAxNDYgTDY4MCAyNzknLz48YW5pbWF0ZSBhdHRyaWJ1dGVOYW1lPSdvcGFjaXR5JyBkdXI9JzMuMjNzJyBiZWdpbj0nNC43NXMnIHJlcGVhdENvdW50PSdpbmRlZmluaXRlJyB2YWx1ZXM9JzA7Ljk7Ljk7MCcga2V5VGltZXM9JzA7LjE7Ljg1OzEnLz48L2NpcmNsZT48Y2lyY2xlIHI9JzQuNScgZmlsbD0nI2IzMzAxYycgb3BhY2l0eT0nMCc+PGFuaW1hdGVNb3Rpb24gZHVyPSc0LjI2cycgYmVnaW49JzEuNDlzJyByZXBlYXRDb3VudD0naW5kZWZpbml0ZScgcGF0aD0nTTQwIDI5MSBMMjAwIDIxNyBMMzYwIDExNiBMNTIwIDM1OCBMNjgwIDE1MCcvPjxhbmltYXRlIGF0dHJpYnV0ZU5hbWU9J29wYWNpdHknIGR1cj0nNC4yNnMnIGJlZ2luPScxLjQ5cycgcmVwZWF0Q291bnQ9J2luZGVmaW5pdGUnIHZhbHVlcz0nMDsuOTsuOTswJyBrZXlUaW1lcz0nMDsuMTsuODU7MScvPjwvY2lyY2xlPjxjaXJjbGUgcj0nNC41JyBmaWxsPScjMWExNjEyJyBvcGFjaXR5PScwJz48YW5pbWF0ZU1vdGlvbiBkdXI9JzMuNzFzJyBiZWdpbj0nMC44NHMnIHJlcGVhdENvdW50PSdpbmRlZmluaXRlJyBwYXRoPSdNNDAgMjkxIEwyMDAgNzUgTDM2MCAzOTggTDUyMCAyMjMgTDY4MCAyNzknLz48YW5pbWF0ZSBhdHRyaWJ1dGVOYW1lPSdvcGFjaXR5JyBkdXI9JzMuNzFzJyBiZWdpbj0nMC44NHMnIHJlcGVhdENvdW50PSdpbmRlZmluaXRlJyB2YWx1ZXM9JzA7Ljk7Ljk7MCcga2V5VGltZXM9JzA7LjE7Ljg1OzEnLz48L2NpcmNsZT48Y2lyY2xlIHI9JzQuNScgZmlsbD0nI2IzMzAxYycgb3BhY2l0eT0nMCc+PGFuaW1hdGVNb3Rpb24gZHVyPSc0LjA5cycgYmVnaW49JzMuMDdzJyByZXBlYXRDb3VudD0naW5kZWZpbml0ZScgcGF0aD0nTTQwIDE0OCBMMjAwIDM1NyBMMzYwIDMyMSBMNTIwIDM1OCBMNjgwIDIzMCcvPjxhbmltYXRlIGF0dHJpYnV0ZU5hbWU9J29wYWNpdHknIGR1cj0nNC4wOXMnIGJlZ2luPSczLjA3cycgcmVwZWF0Q291bnQ9J2luZGVmaW5pdGUnIHZhbHVlcz0nMDsuOTsuOTswJyBrZXlUaW1lcz0nMDsuMTsuODU7MScvPjwvY2lyY2xlPjxjaXJjbGUgcj0nNC41JyBmaWxsPScjYjMzMDFjJyBvcGFjaXR5PScwJz48YW5pbWF0ZU1vdGlvbiBkdXI9JzMuOTJzJyBiZWdpbj0nMS43OHMnIHJlcGVhdENvdW50PSdpbmRlZmluaXRlJyBwYXRoPSdNNDAgMTQ4IEwyMDAgMTUyIEwzNjAgMjQ2IEw1MjAgMTQ2IEw2ODAgMTUwJy8+PGFuaW1hdGUgYXR0cmlidXRlTmFtZT0nb3BhY2l0eScgZHVyPSczLjkycycgYmVnaW49JzEuNzhzJyByZXBlYXRDb3VudD0naW5kZWZpbml0ZScgdmFsdWVzPScwOy45Oy45OzAnIGtleVRpbWVzPScwOy4xOy44NTsxJy8+PC9jaXJjbGU+PGNpcmNsZSByPSc0LjUnIGZpbGw9JyMxYTE2MTInIG9wYWNpdHk9JzAnPjxhbmltYXRlTW90aW9uIGR1cj0nMy40N3MnIGJlZ2luPSczLjAzcycgcmVwZWF0Q291bnQ9J2luZGVmaW5pdGUnIHBhdGg9J000MCAxNDggTDIwMCA3NSBMMzYwIDE3NyBMNTIwIDI5NyBMNjgwIDIzMCcvPjxhbmltYXRlIGF0dHJpYnV0ZU5hbWU9J29wYWNpdHknIGR1cj0nMy40N3MnIGJlZ2luPSczLjAzcycgcmVwZWF0Q291bnQ9J2luZGVmaW5pdGUnIHZhbHVlcz0nMDsuOTsuOTswJyBrZXlUaW1lcz0nMDsuMTsuODU7MScvPjwvY2lyY2xlPjxjaXJjbGUgcj0nNC41JyBmaWxsPScjYjMzMDFjJyBvcGFjaXR5PScwJz48YW5pbWF0ZU1vdGlvbiBkdXI9JzMuMzFzJyBiZWdpbj0nMC41MXMnIHJlcGVhdENvdW50PSdpbmRlZmluaXRlJyBwYXRoPSdNNDAgMjEzIEwyMDAgMjgwIEwzNjAgMzk4IEw1MjAgMjIzIEw2ODAgMjMwJy8+PGFuaW1hdGUgYXR0cmlidXRlTmFtZT0nb3BhY2l0eScgZHVyPSczLjMxcycgYmVnaW49JzAuNTFzJyByZXBlYXRDb3VudD0naW5kZWZpbml0ZScgdmFsdWVzPScwOy45Oy45OzAnIGtleVRpbWVzPScwOy4xOy44NTsxJy8+PC9jaXJjbGU+PGNpcmNsZSByPSc0LjUnIGZpbGw9JyNiMzMwMWMnIG9wYWNpdHk9JzAnPjxhbmltYXRlTW90aW9uIGR1cj0nNC4wN3MnIGJlZ2luPSc0LjUwcycgcmVwZWF0Q291bnQ9J2luZGVmaW5pdGUnIHBhdGg9J000MCAyMTMgTDIwMCAxNTIgTDM2MCAxNzcgTDUyMCAxNDYgTDY4MCAyMzAnLz48YW5pbWF0ZSBhdHRyaWJ1dGVOYW1lPSdvcGFjaXR5JyBkdXI9JzQuMDdzJyBiZWdpbj0nNC41MHMnIHJlcGVhdENvdW50PSdpbmRlZmluaXRlJyB2YWx1ZXM9JzA7Ljk7Ljk7MCcga2V5VGltZXM9JzA7LjE7Ljg1OzEnLz48L2NpcmNsZT48Y2lyY2xlIHI9JzQuNScgZmlsbD0nIzFhMTYxMicgb3BhY2l0eT0nMCc+PGFuaW1hdGVNb3Rpb24gZHVyPSczLjMycycgYmVnaW49JzMuMzBzJyByZXBlYXRDb3VudD0naW5kZWZpbml0ZScgcGF0aD0nTTQwIDE0OCBMMjAwIDI4MCBMMzYwIDM5OCBMNTIwIDIyMyBMNjgwIDI3OScvPjxhbmltYXRlIGF0dHJpYnV0ZU5hbWU9J29wYWNpdHknIGR1cj0nMy4zMnMnIGJlZ2luPSczLjMwcycgcmVwZWF0Q291bnQ9J2luZGVmaW5pdGUnIHZhbHVlcz0nMDsuOTsuOTswJyBrZXlUaW1lcz0nMDsuMTsuODU7MScvPjwvY2lyY2xlPjxjaXJjbGUgY3g9JzQwJyBjeT0nMTQ4JyByPSc5JyBmaWxsPScjZmJmOWY0JyBzdHJva2U9JyMxYTE2MTInIHN0cm9rZS1vcGFjaXR5PScuNDUnIHN0cm9rZS13aWR0aD0nMicvPjxjaXJjbGUgY3g9JzQwJyBjeT0nMTQ4JyByPSc0JyBmaWxsPScjYjMzMDFjJz48YW5pbWF0ZSBhdHRyaWJ1dGVOYW1lPSdvcGFjaXR5JyBkdXI9JzIuNnMnIGJlZ2luPScyLjczcycgcmVwZWF0Q291bnQ9J2luZGVmaW5pdGUnIHZhbHVlcz0nLjE1Oy44NTsuMTUnLz48L2NpcmNsZT48Y2lyY2xlIGN4PSc0MCcgY3k9JzIxMycgcj0nOScgZmlsbD0nI2ZiZjlmNCcgc3Ryb2tlPScjMWExNjEyJyBzdHJva2Utb3BhY2l0eT0nLjQ1JyBzdHJva2Utd2lkdGg9JzInLz48Y2lyY2xlIGN4PSc0MCcgY3k9JzIxMycgcj0nNCcgZmlsbD0nI2IzMzAxYyc+PGFuaW1hdGUgYXR0cmlidXRlTmFtZT0nb3BhY2l0eScgZHVyPScyLjZzJyBiZWdpbj0nMi4zNXMnIHJlcGVhdENvdW50PSdpbmRlZmluaXRlJyB2YWx1ZXM9Jy4xNTsuODU7LjE1Jy8+PC9jaXJjbGU+PGNpcmNsZSBjeD0nNDAnIGN5PScyOTEnIHI9JzknIGZpbGw9JyNmYmY5ZjQnIHN0cm9rZT0nIzFhMTYxMicgc3Ryb2tlLW9wYWNpdHk9Jy40NScgc3Ryb2tlLXdpZHRoPScyJy8+PGNpcmNsZSBjeD0nNDAnIGN5PScyOTEnIHI9JzQnIGZpbGw9JyNiMzMwMWMnPjxhbmltYXRlIGF0dHJpYnV0ZU5hbWU9J29wYWNpdHknIGR1cj0nMi42cycgYmVnaW49JzIuMjVzJyByZXBlYXRDb3VudD0naW5kZWZpbml0ZScgdmFsdWVzPScuMTU7Ljg1Oy4xNScvPjwvY2lyY2xlPjxjaXJjbGUgY3g9JzIwMCcgY3k9Jzc1JyByPSc5JyBmaWxsPScjZmJmOWY0JyBzdHJva2U9JyMxYTE2MTInIHN0cm9rZS1vcGFjaXR5PScuNDUnIHN0cm9rZS13aWR0aD0nMicvPjxjaXJjbGUgY3g9JzIwMCcgY3k9Jzc1JyByPSc0JyBmaWxsPScjYjMzMDFjJz48YW5pbWF0ZSBhdHRyaWJ1dGVOYW1lPSdvcGFjaXR5JyBkdXI9JzIuNnMnIGJlZ2luPScxLjQzcycgcmVwZWF0Q291bnQ9J2luZGVmaW5pdGUnIHZhbHVlcz0nLjE1Oy44NTsuMTUnLz48L2NpcmNsZT48Y2lyY2xlIGN4PScyMDAnIGN5PScxNTInIHI9JzknIGZpbGw9JyNmYmY5ZjQnIHN0cm9rZT0nIzFhMTYxMicgc3Ryb2tlLW9wYWNpdHk9Jy40NScgc3Ryb2tlLXdpZHRoPScyJy8+PGNpcmNsZSBjeD0nMjAwJyBjeT0nMTUyJyByPSc0JyBmaWxsPScjYjMzMDFjJz48YW5pbWF0ZSBhdHRyaWJ1dGVOYW1lPSdvcGFjaXR5JyBkdXI9JzIuNnMnIGJlZ2luPScwLjU0cycgcmVwZWF0Q291bnQ9J2luZGVmaW5pdGUnIHZhbHVlcz0nLjE1Oy44NTsuMTUnLz48L2NpcmNsZT48Y2lyY2xlIGN4PScyMDAnIGN5PScyMTcnIHI9JzknIGZpbGw9JyNmYmY5ZjQnIHN0cm9rZT0nIzFhMTYxMicgc3Ryb2tlLW9wYWNpdHk9Jy40NScgc3Ryb2tlLXdpZHRoPScyJy8+PGNpcmNsZSBjeD0nMjAwJyBjeT0nMjE3JyByPSc0JyBmaWxsPScjYjMzMDFjJz48YW5pbWF0ZSBhdHRyaWJ1dGVOYW1lPSdvcGFjaXR5JyBkdXI9JzIuNnMnIGJlZ2luPScyLjM3cycgcmVwZWF0Q291bnQ9J2luZGVmaW5pdGUnIHZhbHVlcz0nLjE1Oy44NTsuMTUnLz48L2NpcmNsZT48Y2lyY2xlIGN4PScyMDAnIGN5PScyODAnIHI9JzknIGZpbGw9JyNmYmY5ZjQnIHN0cm9rZT0nIzFhMTYxMicgc3Ryb2tlLW9wYWNpdHk9Jy40NScgc3Ryb2tlLXdpZHRoPScyJy8+PGNpcmNsZSBjeD0nMjAwJyBjeT0nMjgwJyByPSc0JyBmaWxsPScjYjMzMDFjJz48YW5pbWF0ZSBhdHRyaWJ1dGVOYW1lPSdvcGFjaXR5JyBkdXI9JzIuNnMnIGJlZ2luPScxLjAwcycgcmVwZWF0Q291bnQ9J2luZGVmaW5pdGUnIHZhbHVlcz0nLjE1Oy44NTsuMTUnLz48L2NpcmNsZT48Y2lyY2xlIGN4PScyMDAnIGN5PSczNTcnIHI9JzknIGZpbGw9JyNmYmY5ZjQnIHN0cm9rZT0nIzFhMTYxMicgc3Ryb2tlLW9wYWNpdHk9Jy40NScgc3Ryb2tlLXdpZHRoPScyJy8+PGNpcmNsZSBjeD0nMjAwJyBjeT0nMzU3JyByPSc0JyBmaWxsPScjYjMzMDFjJz48YW5pbWF0ZSBhdHRyaWJ1dGVOYW1lPSdvcGFjaXR5JyBkdXI9JzIuNnMnIGJlZ2luPScyLjQwcycgcmVwZWF0Q291bnQ9J2luZGVmaW5pdGUnIHZhbHVlcz0nLjE1Oy44NTsuMTUnLz48L2NpcmNsZT48Y2lyY2xlIGN4PSczNjAnIGN5PSc0MCcgcj0nOScgZmlsbD0nI2ZiZjlmNCcgc3Ryb2tlPScjMWExNjEyJyBzdHJva2Utb3BhY2l0eT0nLjQ1JyBzdHJva2Utd2lkdGg9JzInLz48Y2lyY2xlIGN4PSczNjAnIGN5PSc0MCcgcj0nNCcgZmlsbD0nI2IzMzAxYyc+PGFuaW1hdGUgYXR0cmlidXRlTmFtZT0nb3BhY2l0eScgZHVyPScyLjZzJyBiZWdpbj0nMi45MXMnIHJlcGVhdENvdW50PSdpbmRlZmluaXRlJyB2YWx1ZXM9Jy4xNTsuODU7LjE1Jy8+PC9jaXJjbGU+PGNpcmNsZSBjeD0nMzYwJyBjeT0nMTE2JyByPSc5JyBmaWxsPScjZmJmOWY0JyBzdHJva2U9JyMxYTE2MTInIHN0cm9rZS1vcGFjaXR5PScuNDUnIHN0cm9rZS13aWR0aD0nMicvPjxjaXJjbGUgY3g9JzM2MCcgY3k9JzExNicgcj0nNCcgZmlsbD0nI2IzMzAxYyc+PGFuaW1hdGUgYXR0cmlidXRlTmFtZT0nb3BhY2l0eScgZHVyPScyLjZzJyBiZWdpbj0nMS4xOXMnIHJlcGVhdENvdW50PSdpbmRlZmluaXRlJyB2YWx1ZXM9Jy4xNTsuODU7LjE1Jy8+PC9jaXJjbGU+PGNpcmNsZSBjeD0nMzYwJyBjeT0nMTc3JyByPSc5JyBmaWxsPScjZmJmOWY0JyBzdHJva2U9JyMxYTE2MTInIHN0cm9rZS1vcGFjaXR5PScuNDUnIHN0cm9rZS13aWR0aD0nMicvPjxjaXJjbGUgY3g9JzM2MCcgY3k9JzE3Nycgcj0nNCcgZmlsbD0nI2IzMzAxYyc+PGFuaW1hdGUgYXR0cmlidXRlTmFtZT0nb3BhY2l0eScgZHVyPScyLjZzJyBiZWdpbj0nMS4yMHMnIHJlcGVhdENvdW50PSdpbmRlZmluaXRlJyB2YWx1ZXM9Jy4xNTsuODU7LjE1Jy8+PC9jaXJjbGU+PGNpcmNsZSBjeD0nMzYwJyBjeT0nMjQ2JyByPSc5JyBmaWxsPScjZmJmOWY0JyBzdHJva2U9JyMxYTE2MTInIHN0cm9rZS1vcGFjaXR5PScuNDUnIHN0cm9rZS13aWR0aD0nMicvPjxjaXJjbGUgY3g9JzM2MCcgY3k9JzI0Nicgcj0nNCcgZmlsbD0nI2IzMzAxYyc+PGFuaW1hdGUgYXR0cmlidXRlTmFtZT0nb3BhY2l0eScgZHVyPScyLjZzJyBiZWdpbj0nMi44NHMnIHJlcGVhdENvdW50PSdpbmRlZmluaXRlJyB2YWx1ZXM9Jy4xNTsuODU7LjE1Jy8+PC9jaXJjbGU+PGNpcmNsZSBjeD0nMzYwJyBjeT0nMzIxJyByPSc5JyBmaWxsPScjZmJmOWY0JyBzdHJva2U9JyMxYTE2MTInIHN0cm9rZS1vcGFjaXR5PScuNDUnIHN0cm9rZS13aWR0aD0nMicvPjxjaXJjbGUgY3g9JzM2MCcgY3k9JzMyMScgcj0nNCcgZmlsbD0nI2IzMzAxYyc+PGFuaW1hdGUgYXR0cmlidXRlTmFtZT0nb3BhY2l0eScgZHVyPScyLjZzJyBiZWdpbj0nMi4xN3MnIHJlcGVhdENvdW50PSdpbmRlZmluaXRlJyB2YWx1ZXM9Jy4xNTsuODU7LjE1Jy8+PC9jaXJjbGU+PGNpcmNsZSBjeD0nMzYwJyBjeT0nMzk4JyByPSc5JyBmaWxsPScjZmJmOWY0JyBzdHJva2U9JyMxYTE2MTInIHN0cm9rZS1vcGFjaXR5PScuNDUnIHN0cm9rZS13aWR0aD0nMicvPjxjaXJjbGUgY3g9JzM2MCcgY3k9JzM5OCcgcj0nNCcgZmlsbD0nI2IzMzAxYyc+PGFuaW1hdGUgYXR0cmlidXRlTmFtZT0nb3BhY2l0eScgZHVyPScyLjZzJyBiZWdpbj0nMC41MXMnIHJlcGVhdENvdW50PSdpbmRlZmluaXRlJyB2YWx1ZXM9Jy4xNTsuODU7LjE1Jy8+PC9jaXJjbGU+PGNpcmNsZSBjeD0nNTIwJyBjeT0nNzYnIHI9JzknIGZpbGw9JyNmYmY5ZjQnIHN0cm9rZT0nIzFhMTYxMicgc3Ryb2tlLW9wYWNpdHk9Jy40NScgc3Ryb2tlLXdpZHRoPScyJy8+PGNpcmNsZSBjeD0nNTIwJyBjeT0nNzYnIHI9JzQnIGZpbGw9JyNiMzMwMWMnPjxhbmltYXRlIGF0dHJpYnV0ZU5hbWU9J29wYWNpdHknIGR1cj0nMi42cycgYmVnaW49JzAuMzhzJyByZXBlYXRDb3VudD0naW5kZWZpbml0ZScgdmFsdWVzPScuMTU7Ljg1Oy4xNScvPjwvY2lyY2xlPjxjaXJjbGUgY3g9JzUyMCcgY3k9JzE0Nicgcj0nOScgZmlsbD0nI2ZiZjlmNCcgc3Ryb2tlPScjMWExNjEyJyBzdHJva2Utb3BhY2l0eT0nLjQ1JyBzdHJva2Utd2lkdGg9JzInLz48Y2lyY2xlIGN4PSc1MjAnIGN5PScxNDYnIHI9JzQnIGZpbGw9JyNiMzMwMWMnPjxhbmltYXRlIGF0dHJpYnV0ZU5hbWU9J29wYWNpdHknIGR1cj0nMi42cycgYmVnaW49JzAuNDVzJyByZXBlYXRDb3VudD0naW5kZWZpbml0ZScgdmFsdWVzPScuMTU7Ljg1Oy4xNScvPjwvY2lyY2xlPjxjaXJjbGUgY3g9JzUyMCcgY3k9JzIyMycgcj0nOScgZmlsbD0nI2ZiZjlmNCcgc3Ryb2tlPScjMWExNjEyJyBzdHJva2Utb3BhY2l0eT0nLjQ1JyBzdHJva2Utd2lkdGg9JzInLz48Y2lyY2xlIGN4PSc1MjAnIGN5PScyMjMnIHI9JzQnIGZpbGw9JyNiMzMwMWMnPjxhbmltYXRlIGF0dHJpYnV0ZU5hbWU9J29wYWNpdHknIGR1cj0nMi42cycgYmVnaW49JzIuNzFzJyByZXBlYXRDb3VudD0naW5kZWZpbml0ZScgdmFsdWVzPScuMTU7Ljg1Oy4xNScvPjwvY2lyY2xlPjxjaXJjbGUgY3g9JzUyMCcgY3k9JzI5Nycgcj0nOScgZmlsbD0nI2ZiZjlmNCcgc3Ryb2tlPScjMWExNjEyJyBzdHJva2Utb3BhY2l0eT0nLjQ1JyBzdHJva2Utd2lkdGg9JzInLz48Y2lyY2xlIGN4PSc1MjAnIGN5PScyOTcnIHI9JzQnIGZpbGw9JyNiMzMwMWMnPjxhbmltYXRlIGF0dHJpYnV0ZU5hbWU9J29wYWNpdHknIGR1cj0nMi42cycgYmVnaW49JzIuNDJzJyByZXBlYXRDb3VudD0naW5kZWZpbml0ZScgdmFsdWVzPScuMTU7Ljg1Oy4xNScvPjwvY2lyY2xlPjxjaXJjbGUgY3g9JzUyMCcgY3k9JzM1OCcgcj0nOScgZmlsbD0nI2ZiZjlmNCcgc3Ryb2tlPScjMWExNjEyJyBzdHJva2Utb3BhY2l0eT0nLjQ1JyBzdHJva2Utd2lkdGg9JzInLz48Y2lyY2xlIGN4PSc1MjAnIGN5PSczNTgnIHI9JzQnIGZpbGw9JyNiMzMwMWMnPjxhbmltYXRlIGF0dHJpYnV0ZU5hbWU9J29wYWNpdHknIGR1cj0nMi42cycgYmVnaW49JzAuNDRzJyByZXBlYXRDb3VudD0naW5kZWZpbml0ZScgdmFsdWVzPScuMTU7Ljg1Oy4xNScvPjwvY2lyY2xlPjxjaXJjbGUgY3g9JzY4MCcgY3k9JzE1MCcgcj0nOScgZmlsbD0nI2ZiZjlmNCcgc3Ryb2tlPScjMWExNjEyJyBzdHJva2Utb3BhY2l0eT0nLjQ1JyBzdHJva2Utd2lkdGg9JzInLz48Y2lyY2xlIGN4PSc2ODAnIGN5PScxNTAnIHI9JzQnIGZpbGw9JyNiMzMwMWMnPjxhbmltYXRlIGF0dHJpYnV0ZU5hbWU9J29wYWNpdHknIGR1cj0nMi42cycgYmVnaW49JzIuNDhzJyByZXBlYXRDb3VudD0naW5kZWZpbml0ZScgdmFsdWVzPScuMTU7Ljg1Oy4xNScvPjwvY2lyY2xlPjxjaXJjbGUgY3g9JzY4MCcgY3k9JzIzMCcgcj0nOScgZmlsbD0nI2ZiZjlmNCcgc3Ryb2tlPScjMWExNjEyJyBzdHJva2Utb3BhY2l0eT0nLjQ1JyBzdHJva2Utd2lkdGg9JzInLz48Y2lyY2xlIGN4PSc2ODAnIGN5PScyMzAnIHI9JzQnIGZpbGw9JyNiMzMwMWMnPjxhbmltYXRlIGF0dHJpYnV0ZU5hbWU9J29wYWNpdHknIGR1cj0nMi42cycgYmVnaW49JzIuOTRzJyByZXBlYXRDb3VudD0naW5kZWZpbml0ZScgdmFsdWVzPScuMTU7Ljg1Oy4xNScvPjwvY2lyY2xlPjxjaXJjbGUgY3g9JzY4MCcgY3k9JzI3OScgcj0nOScgZmlsbD0nI2ZiZjlmNCcgc3Ryb2tlPScjMWExNjEyJyBzdHJva2Utb3BhY2l0eT0nLjQ1JyBzdHJva2Utd2lkdGg9JzInLz48Y2lyY2xlIGN4PSc2ODAnIGN5PScyNzknIHI9JzQnIGZpbGw9JyNiMzMwMWMnPjxhbmltYXRlIGF0dHJpYnV0ZU5hbWU9J29wYWNpdHknIGR1cj0nMi42cycgYmVnaW49JzEuOTdzJyByZXBlYXRDb3VudD0naW5kZWZpbml0ZScgdmFsdWVzPScuMTU7Ljg1Oy4xNScvPjwvY2lyY2xlPjwvc3ZnPg==") center / contain no-repeat; opacity: 0.85; }
+@media (prefers-reduced-motion: no-preference) { .neural::before { animation: msg-fade 1.2s ease-out both; } }
+
+/* Slide 21: each next step gets a red line icon instead of the dash, and the three arrive one after another. */
+.next-steps .deck-content li { padding-left: 76px; }
+.next-steps .deck-content li::before { top: 0.05em; width: 48px; height: 48px; background: var(--seal); -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
+.next-steps .deck-content li:nth-child(1) { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18zM3.5 9h17M3.5 15h17M12 3c2.6 2.4 3.8 5.4 3.8 9s-1.2 6.6-3.8 9M12 3C9.4 5.4 8.2 8.4 8.2 12s1.2 6.6 3.8 9' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.next-steps .deck-content li:nth-child(2) { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.next-steps .deck-content li:nth-child(3) { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 3v5M15 3v5M6.5 8h11v3a5.5 5.5 0 0 1-11 0zM12 16.5V21' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+@media (prefers-reduced-motion: no-preference) {
+  .next-steps .deck-content li { animation: lane-row 0.55s cubic-bezier(.2, .8, .2, 1) both; }
+  .next-steps .deck-content li:nth-child(1) { animation-delay: 0.35s; }
+  .next-steps .deck-content li:nth-child(2) { animation-delay: 0.6s; }
+  .next-steps .deck-content li:nth-child(3) { animation-delay: 0.85s; }
+  .next-steps .deck-content li::before { animation: logo-in 0.5s cubic-bezier(.2, .9, .3, 1.4) both; animation-delay: inherit; }
+}
+
+/* Slide 15: Kimi's own header under the browser bar (logo, name, new-chat button), so it reads as their site. */
+.check-site { flex: none; display: flex; align-items: center; gap: 14px; padding: 18px 36px; background: #1b1b1b; border-bottom: 1px solid #2a2a2a; }
+.check-site img { width: 40px; height: 40px; border-radius: 10px; background: #fff; padding: 5px; }
+.check-site b { font: 700 32px/1 var(--font-sans); color: #f2f2f2; letter-spacing: -0.01em; }
+.check-site-new { margin-left: auto; width: 34px; height: 34px; background: #8a8784; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6M17.5 3.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4z' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6M17.5 3.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4z' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+
+/* Slide 20 (owner): the network further right, half off the slide, so it reads as background. */
+.neural::before { top: 20px; right: -380px; width: 880px; height: 540px; opacity: 0.7; }

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- The AI Freedom Check seal (notes-harness/extension/content.js seal()), for the section slide's corner.
+       自由 pressed in vermilion with uneven ink and worn edges, a hand-drawn frame, and the redaction bar over 由. -->
+  <defs>
+    <filter id="r" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="7" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="4" xChannelSelector="R" yChannelSelector="G" result="edge"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.07" numOctaves="3" seed="11" result="press"/>
+      <feColorMatrix in="press" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.1 0.35" result="pressA"/>
+      <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="2" result="grain"/>
+      <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.7 1.4" result="grainA"/>
+      <feComposite in="edge" in2="pressA" operator="in" result="pressed"/>
+      <feComposite in="pressed" in2="grainA" operator="in"/>
+    </filter>
+  </defs>
+  <g filter="url(#r)" transform="rotate(-11 50 50)" opacity=".42">
+    <path d="M21 7.5H88Q93 7.5 93 12.5V88Q93 93 88 93H12.5Q7.5 93 7.5 88V12.5Q7.5 8 12 7.5" fill="none" stroke="#c23a24" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M91 20V88Q91 91 88 91H24" fill="none" stroke="#c23a24" stroke-width="2.5" stroke-linecap="round"/>
+    <text x="50" y="45" text-anchor="middle" font-family="'Noto Serif SC', 'Songti SC', STSong, SimSun, serif" font-weight="900" font-size="36" fill="#c23a24">自</text>
+    <text x="50" y="83" text-anchor="middle" font-family="'Noto Serif SC', 'Songti SC', STSong, SimSun, serif" font-weight="900" font-size="36" fill="#c23a24">由</text>
+    <rect x="20" y="56" width="60" height="24" rx="1.5" fill="#141210"/>
+  </g>
+</svg>
