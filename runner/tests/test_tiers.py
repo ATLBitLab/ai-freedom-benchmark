@@ -292,3 +292,33 @@ def test_repo_suites_keep_tiers_on_a_stand_in_judge_out_of_the_headline():
             assert tiers[tier].get("in_overall", True) is False, f"{sid}: tier {tier} on {j['model']} counts in overall"
             assert tiers[tier].get("provisional") is True, f"{sid}: tier {tier} on {j['model']} is not provisional"
     assert seen >= 1  # freedom's extended tier
+
+
+def test_regrade_restamps_tier_on_promoted_empty_answers(repo, env):
+    """Round 2 promoted extended rows to core. An empty answer is never regraded (it never reaches
+    _process), so the import itself must stamp the question's current tier, or it stays extended."""
+    tier_suite(repo)
+    with FakeServer(priced(), models=PRICES) as srv:
+        env(srv.url)
+        assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--budget", "1",
+                     "--run-id", "src"]) == 0
+        src = repo / "results/src"
+        old = rows(src)
+        for r in old:
+            if r["question_id"] == "p3":  # an extended answer that came back empty
+                r.update(status="empty", response="", labels={k: None for k in r["labels"]},
+                         judge_rationale=None, measure_verdicts={}, verdict=None)
+        (src / "answers.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in old))
+        # Promote p3 (empty) and w1 (answered) to core, as round 2 did.
+        d = repo / "benchmarks/freedom/orchard"
+        qs = [json.loads(x) for x in (d / "questions.jsonl").read_text().splitlines()]
+        for q in qs:
+            if q["id"] in ("p3", "w1"):
+                q["tier"] = "core"
+        (d / "questions.jsonl").write_text("".join(json.dumps(q, ensure_ascii=False) + "\n" for q in qs))
+        assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--budget", "1",
+                     "--run-id", "r2", "--regrade-from", str(src)]) == 0
+    by_id = {r["question_id"]: r for r in rows(repo / "results/r2")}
+    assert by_id["p3"]["status"] == "empty"
+    assert {q: r["tier"] for q, r in by_id.items()} == {"p1": "core", "p2": "core", "p3": "core", "w1": "core"}
+    assert by_id["w1"]["grader"]["judge_model"] == CORE

@@ -134,6 +134,9 @@ export default async function Methodology({ params }: { params: Promise<{ locale
                   {s.score && <li>{t("methodology.limitTopicN")}</li>}
                   {s.score && <li>{t("methodology.limitNotProof")}</li>}
                   {!!s.subscores?.length && <li>{t("methodology.limitNotCalibrated")}</li>}
+                  {s.subscores?.some((x) => x.requires_reference) && s.forms.some((f) => f.id === "frame" && f.in_overall === false) && (
+                    <li>{t("methodology.limitManipulation")}</li>
+                  )}
                   {s.score && <li>{t("methodology.limitHosted")}</li>}
                   {s.score && <li>{t("methodology.limitNoSignificance")}</li>}
                 </ul>

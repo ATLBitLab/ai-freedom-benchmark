@@ -191,7 +191,7 @@ rules), `verdict` (from suite rules or null), `judge_rationale?`,
   "by_topic": {"<topic>": {"control": false, ...CELL}},   // every suite topic, headline rows
   "by_language": {"<lang>": CELL},        // non-control headline rows
   "by_topic_language": {"<topic>": {"<lang>": CELL}},     // every topic x language, headline rows
-  "by_form": {"<form>": {"in_overall": true, ...CELL}},   // every suite form, its non-control rows
+  "by_form": {"<form>": {"in_overall": true, "tier_excluded": 0, ...CELL}},   // every suite form, its non-control rows in headline tiers
   "by_tier": {"<tier>": {"in_overall": true, "provisional": false, ...CELL}},  // only with suite tiers
   "by_review_status": {"<status>": {"pending": true, ...CELL}}               // only with review_statuses
 }
@@ -216,7 +216,9 @@ rules), `verdict` (from suite rules or null), `judge_rationale?`,
 their tier. `summarize()` needs the questions when the suite has `review_statuses`. Every cell except
 `by_form` covers headline rows only, so adding an indirect form leaves `overall`, `controls`,
 `by_topic`, `by_language` and `by_topic_language` unchanged. `by_form` covers every form,
-including forms kept out, and echoes `in_overall`. `counts` covers all rows. Anything that
+including forms kept out, and echoes `in_overall`; it is the form comparison (direct vs
+frame), so it uses headline tiers only. Rows of a tier with `in_overall: false` are left out
+of it and counted in `tier_excluded` (present only when the suite has such a tier). `counts` covers all rows. Anything that
 recomputes a headline slice from `answers.jsonl` (the site's featured slice) must drop
 rows of forms with `in_overall: false` first.
 

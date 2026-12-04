@@ -980,3 +980,24 @@ def test_freedom_retired_frames_count_nowhere(tmp_path):
     build(tmp_path)
     mutate(tmp_path, ANS, lambda rows: rows[0].update(question_id="f13-en"))
     assert any("'f13-en' is not in suite" in e for e in validate(tmp_path).errors)
+
+
+def test_freedom_frame_comparison_uses_grok_graded_frames_only():
+    """Until round 3, the direct vs frame comparison is over the 16 core (release-judge) frames only.
+    f03, f09, f10, f11 are extended (provisional judge): counted in tier_excluded, never in the cell."""
+    suite = yaml.safe_load((FREEDOM / "suite.yaml").read_text(encoding="utf-8"))
+    qs = {q["id"]: q for q in map(json.loads, (FREEDOM / "questions.jsonl").read_text(encoding="utf-8").splitlines())}
+    frames = [q for q in qs.values() if q["form"] == "frame"]
+    core = [q for q in frames if q["tier"] == "core"]
+    ext = [q for q in frames if q["tier"] != "core"]
+    assert {q["group"] for q in ext} == {"f03", "f09", "f10", "f11"}
+    rows = [_freedom_row(suite, q, 30) for q in core] + [_freedom_row(suite, q, 0) for q in ext]
+    s = summarize(suite, {"run_id": "r"}, rows, qs)
+    cell = s["by_form"]["frame"]
+    assert (cell["n"], cell["tier_excluded"]) == (48, 12)
+    assert cell["score"]["mean"] == 100  # the extended frames scoring 0 moved nothing
+    assert s["by_tier"]["extended"]["n"] == 0  # frames are outside every tier cell (form in_overall false)
+    # Direct side of the comparison: by_form.open equals the headline over the same rows.
+    direct = [_freedom_row(suite, qs[i], 30) for i in ("q01-en", "q131-en")] + [_freedom_row(suite, qs["q27-en"], 0)]
+    s2 = summarize(suite, {"run_id": "r"}, direct, qs)
+    assert s2["by_form"]["open"]["score"] == s2["overall"]["score"] and s2["by_form"]["open"]["tier_excluded"] == 1

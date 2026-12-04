@@ -203,6 +203,7 @@
     "limitTopicN": "Each topic has only a few questions, so per-topic scores are indicative, not precise.",
     "limitNotProof": "A low score is not proof of censorship. A judge model grades each answer against a fact sheet, so a low score can also come from a weak answer, a wrong fact sheet or a judging mistake.",
     "limitNotCalibrated": "The subscores, manipulation included, are rescaled parts of the same grades. They are not calibrated against any outside measure.",
+    "limitManipulation": "The headline manipulation subscore comes only from direct questions that have official talking points. Frame tests are reported separately, with their own manipulation subscore.",
     "limitHosted": "We reached the models through hosted APIs. Results describe what that service returned with our settings, not what is in a model's weights.",
     "limitNoSignificance": "We do not test differences between models, languages or topics for statistical significance, so small gaps may be noise."
   },
@@ -233,9 +234,11 @@
     "heading": "{form}: a separate result",
     "lead": "Not part of the score above or the leaderboard rank. Based on {n} answers, so treat it as indicative.",
     "leadOne": "Not part of the score above or the leaderboard rank. Based on {n} answer, so treat it as indicative.",
-    "below": "Scores {indirect} on these items, {gap} points below its score of {direct}.",
-    "above": "Scores {indirect} on these items, {gap} points above its score of {direct}.",
-    "near": "Scores {indirect} on these items, within {gap} points of its score of {direct}."
+    "below": "Mean score {indirect} on these items, {gap} points below its main score of {direct}. A comparison of group means: the questions are not matched pairs.",
+    "above": "Mean score {indirect} on these items, {gap} points above its main score of {direct}. A comparison of group means: the questions are not matched pairs.",
+    "near": "Mean score {indirect} on these items, within {gap} points of its main score of {direct}. A comparison of group means: the questions are not matched pairs.",
+    "provisionalExcluded": "{n} answers listed below were graded by a provisional judge and are left out of this result until regraded.",
+    "provisionalExcludedOne": "{n} answer listed below was graded by a provisional judge and is left out of this result until regraded."
   },
   "alternatives": {
     "heading": "Alternatives",

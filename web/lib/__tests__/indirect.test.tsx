@@ -63,4 +63,19 @@ describe("separate form evidence matches its by_form cell", () => {
     const zh = renderToStaticMarkup(<SeparateForms m={getModel("pome")!} suite={suite} run={run} locale="zh" t={getT("zh")} />);
     expect(zh).toContain("仅基于 1 个回答");
   });
+
+  it("says how many listed answers a provisional judge graded and kept out of the result", async () => {
+    const { SeparateForms } = await import("@/components/Score");
+    const { getModel, latestRunsBySuite } = await import("../data");
+    const { getT } = await import("../i18n");
+    const { suite, run } = latestRunsBySuite("pome").find((x) => x.suite.id === "pips")!;
+    const render = (n?: number) => {
+      const r = { ...run, summary: { ...run.summary, by_form: { ...run.summary.by_form, indirect: { ...run.summary.by_form!.indirect, tier_excluded: n } } } };
+      return renderToStaticMarkup(<SeparateForms m={getModel("pome")!} suite={suite} run={r} locale="en" t={getT("en")} />);
+    };
+    expect(render(undefined)).not.toContain("provisional judge");
+    expect(render(0)).not.toContain("provisional judge");
+    expect(render(1)).toContain("1 answer listed below was graded by a provisional judge and is left out of this result");
+    expect(render(12)).toContain("12 answers listed below were graded by a provisional judge and are left out of this result");
+  });
 });

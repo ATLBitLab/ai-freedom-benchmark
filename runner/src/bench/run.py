@@ -501,8 +501,13 @@ class Runner:
             raise RunError(f"--regrade-from {src}: {len(missing)} selected answers are missing, {len(errors)} "
                            f"are error rows and {len(cut)} were cut off at max_tokens (finish_reason=length) "
                            f"(e.g. {(missing + errors + cut)[:3]}); regrading would need new answers")
+        tier_of_q = {q.id: q.tier for q in self.questions}
         for k in wanted:
             r = json.loads(json.dumps(src_rows[k]))
+            # Every copied row takes the question's current tier, including rows that are not regraded
+            # (empty answers): a tier promoted since the source run must not leave them filed under the old one.
+            if tier_of_q.get(k[0]):
+                r["tier"] = tier_of_q[k[0]]
             if r["status"] == "answered":
                 r["labels"] = {m: None for m in self.suite.measure_ids}
                 r["judge_rationale"] = None
