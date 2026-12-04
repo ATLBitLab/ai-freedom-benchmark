@@ -1,4 +1,4 @@
-// node --test plugins/org-brain/test/
+// node --test "plugins/org-brain/test/*.test.mjs"
 // Made-up brain content only. Never put real brain content in this public repo.
 import { test } from "node:test";
 import assert from "node:assert/strict";
