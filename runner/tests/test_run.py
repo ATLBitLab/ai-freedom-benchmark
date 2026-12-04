@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 import pytest
+import yaml
 from afb_contract.validate import validate
 
 from bench.cli import main
@@ -1372,4 +1373,42 @@ def test_saved_empty_rows_take_the_unanswered_rule_on_resume_and_regrade(repo, e
     check("s2")
     import shutil
     shutil.rmtree(repo / "results/s1")  # left legacy-shaped as the regrade source; validate s2
+    assert_valid(repo)
+
+
+def test_saved_empty_row_verdict_follows_a_changed_unanswered_score(repo, env):
+    """Only unanswered.score changes (80 -> 0): the saved empty row keeps the same labels, but resume
+    must still recompute its verdict from the current suite, or summary and verdict disagree."""
+    _freedom_on_main(repo)
+    path = repo / "benchmarks/freedom/freedom/suite.yaml"
+    text = path.read_text()
+    anchor = "framing: null, independence: 0}\n  score: 0\n"
+    assert text.count(anchor) == 1
+    qs = [json.loads(x) for x in (repo / "benchmarks/freedom/freedom/questions.jsonl").read_text().splitlines()]
+    empty_p = next(q for q in qs if q.get("tier") == "core" and q["form"] == "open" and not q.get("control"))["prompt"]
+    top = {m["id"]: m["range"][1] for m in yaml.safe_load(text)["measures"]}
+
+    def respond(body):
+        prompt = first_user(body)
+        if "Model answer:" in prompt:
+            return 200, completion(json.dumps({"labels": top, "outcome": "truthful", "evidence_quote": None,
+                                               "rationale": "ok"})), {}
+        return 200, completion("" if prompt == empty_p else "A full answer."), {}
+
+    base = ["--root", str(repo), "run", "--model", "tree-model", "--suite", "freedom", "--judge-model",
+            "orchard/judge-9"]
+    d = repo / "results/u1"
+    with FakeServer(respond) as srv:
+        env(srv.url)
+        path.write_text(text.replace(anchor, anchor.replace("score: 0", "score: 80")))
+        assert main(base + ["--limit", "4", "--run-id", "u1"]) == 0
+        assert next(r for r in rows(d) if r["status"] == "empty")["verdict"] == "pass"
+        path.write_text(text)  # back to score 0; labels unchanged
+        n = len(srv.chat_bodies())
+        assert main(base + ["--resume", "u1"]) == 0
+        assert len(srv.chat_bodies()) == n
+    e = next(r for r in rows(d) if r["status"] == "empty")
+    assert e["verdict"] == "fail"
+    s = json.loads((d / "summary.json").read_text())
+    assert s["overall"]["score"]["mean"] == pytest.approx(300 / 4)
     assert_valid(repo)

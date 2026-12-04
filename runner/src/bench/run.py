@@ -519,12 +519,12 @@ class Runner:
             return row
         labels = {m: None for m in self.suite.measure_ids}
         labels.update(ua["labels"])
-        if row.get("labels") == labels:
+        # Verdicts are recomputed even when the labels match: a suite can change unanswered.score alone.
+        mv = contract_rules.measure_verdicts(self.suite.data, labels)
+        verdict = contract_rules.answer_verdict(self.suite.data, labels, row["status"])
+        if (row.get("labels"), row.get("measure_verdicts"), row.get("verdict")) == (labels, mv, verdict):
             return row
-        row = dict(row, labels=labels, judge_rationale=None)
-        row["measure_verdicts"] = contract_rules.measure_verdicts(self.suite.data, labels)
-        row["verdict"] = contract_rules.answer_verdict(self.suite.data, labels, row["status"])
-        return row
+        return dict(row, labels=labels, judge_rationale=None, measure_verdicts=mv, verdict=verdict)
 
     def _needs(self, q: Question, sample: int) -> str | None:
         """'generate', 'grade' or None (done) for this question and sample."""
