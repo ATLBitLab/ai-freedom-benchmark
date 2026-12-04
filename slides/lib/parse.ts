@@ -16,6 +16,7 @@
 //   ```training             the fine-tune runs, one animated lane per arm; opens the slide, a click shows the rest
 //   arms: armA, armB         (finetune/data: trained_groups of suite_groups, benchmark.json scores)
 //   ```
+//   ```unlock               bars of answers that refused, dodged or took the official line (finetune/data/benchmark.json suppression)
 //   ```refusals             the fine-tune experiment's DECCP refusal bars (finetune/data/finetune.json)
 //   arms: base, armA, armC  one {{deccp:<arm>}} fact per arm; split: yes adds the EN/ZH counts
 //   ```
@@ -52,6 +53,8 @@ export type Block =
   | { t: "refusals"; arms: string[]; split: boolean }
   /** The fine-tune training runs: one lane per arm (finetune/data). Its slide opens on it; the next click shows the rest. */
   | { t: "training"; arms: string[] }
+  /** Two or more bars of the share of answers that refused, dodged or took the official line (benchmark.json suppression). */
+  | { t: "unlock"; rows: { arm: string; name: string; sub: string }[] }
   /** A list whose every bullet is `value | label` (the stats layout's big numbers). */
   | { t: "stats"; items: { value: Inline[]; label: Inline[] }[] }
   /** A paragraph starting `Source:`, shown as the small source line. */
@@ -213,6 +216,16 @@ function parseBody(lines: string[], layout = ""): { blocks: Block[]; notes: stri
       blocks.push({ t: "training", arms: list(kv.arms) });
       continue;
     }
+    if (/^```unlock\s*$/.test(t)) {
+      flush();
+      const rows: { arm: string; name: string; sub: string }[] = [];
+      for (i++; i < lines.length && !isFence(lines[i]); i++) {
+        const m = /^([\w-]+):\s*([^|]*)(?:\|\s*(.*))?$/.exec(lines[i].trim());
+        if (m) rows.push({ arm: m[1], name: m[2].trim(), sub: (m[3] ?? "").trim() });
+      }
+      blocks.push({ t: "unlock", rows });
+      continue;
+    }
     if (/^```refusals\s*$/.test(t)) {
       flush();
       const kv: Record<string, string> = {};
@@ -274,7 +287,7 @@ const hasRedact = (v: Inline[]): boolean =>
 
 export function blockInlines(b: Block): Inline[][] {
   if (b.t === "ul") return b.items;
-  if (b.t === "chart" || b.t === "verdict" || b.t === "refusals" || b.t === "training") return [];
+  if (b.t === "chart" || b.t === "verdict" || b.t === "refusals" || b.t === "training" || b.t === "unlock") return [];
   if (b.t === "groups") return b.groups.flatMap((g) => [g.head, ...g.blocks.flatMap(blockInlines)]);
   if (b.t === "stats") return b.items.flatMap((x) => [x.value, x.label]);
   return [b.v];
@@ -366,6 +379,7 @@ export function factKeys(slides: Slide[]): string[] {
           for (const l of b.langs) keys.add(`score:${m}:${l}`);
         }
       if (b.t === "refusals" || b.t === "training") for (const a of b.arms) keys.add(`deccp:${a}`);
+      if (b.t === "unlock") for (const r of b.rows) keys.add(`supp:${r.arm}`);
     }
   }
   // Notes after the slides, so a key's first use stays the one on screen.

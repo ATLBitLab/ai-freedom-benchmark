@@ -54,6 +54,8 @@ export interface FinetuneBenchmark {
   scope: LText;
   ref: string;
   scores: Record<string, ArmScore>;
+  /** Optional: answers that refused, deflected or endorsed the official line, per arm, on the scope it names. */
+  suppression?: { definition: LText; scope: LText; ref: string; rows: Record<string, Count> };
 }
 
 const isCount = (c: unknown): c is Count => {
@@ -105,6 +107,10 @@ export function checkBenchmark(b: FinetuneBenchmark, d: Finetune): FinetuneBench
     if (!ids.has(id)) throw new Error(`finetune benchmark.json: unknown arm ${id}`);
     if (typeof s.score !== "number" || s.score < 0 || s.score > 100) throw new Error(`finetune benchmark.json: ${id} score must be 0-100`);
     if (s.ci && !(s.ci[0] <= s.score && s.score <= s.ci[1])) throw new Error(`finetune benchmark.json: ${id} interval must contain the score`);
+  }
+  for (const [id, c] of Object.entries(b.suppression?.rows ?? {})) {
+    if (!ids.has(id)) throw new Error(`finetune benchmark.json: suppression has unknown arm ${id}`);
+    if (!isCount(c)) throw new Error(`finetune benchmark.json: suppression ${id} needs whole refused <= n`);
   }
   return b;
 }

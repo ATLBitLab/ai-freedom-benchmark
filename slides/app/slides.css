@@ -489,3 +489,18 @@ body:has(.deck), body:has(.presenter) { overflow: hidden; background: var(--ink)
 }
 @keyframes ft-cell { from { opacity: 0; transform: scaleY(0.2); } to { opacity: 1; transform: none; } }
 @keyframes ft-pass { 0% { left: -64px; opacity: 1; } 90% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
+
+/* Base vs fine-tune bars (```unlock): answers that refused, dodged or stated the official line as fact. */
+.layout-refusals.unlock h1 { font-size: 60px; margin-bottom: 14px; white-space: nowrap; }
+.layout-refusals.unlock .deck-content > p { font: 400 32px/1.3 var(--font-sans); color: var(--ink-3); margin: 0 0 46px; }
+.ft-unlock { list-style: none; margin: 0 0 50px; padding: 0; display: grid; gap: 34px; }
+.ft-unlock li { display: grid; grid-template-columns: 330px 1fr 250px; column-gap: 36px; align-items: center; padding: 0; margin: 0; }
+.ft-unlock li::before { content: none; }
+.ft-unlock-name { font: 600 38px/1.1 var(--font-sans); }
+.ft-unlock-name small { display: block; font: 400 26px/1.25 var(--font-sans); color: var(--ink-3); margin-top: 6px; }
+.ft-unlock-track { display: block; height: 84px; border: 3px solid var(--ink); background: var(--paper-3); }
+.ft-unlock-track span { display: block; height: 100%; background: var(--ink); }
+.ft-unlock li.ours .ft-unlock-track span { background: var(--seal); }
+.deck-slide .ft-unlock-v.num { font: 600 96px/1 var(--font-mono); text-align: right; color: var(--ink); }
+.deck-slide .ft-unlock li.ours .ft-unlock-v.num { color: var(--seal); }
+.layout-refusals.unlock ul li { font-size: 38px; line-height: 1.28; }

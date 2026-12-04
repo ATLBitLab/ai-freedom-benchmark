@@ -39,6 +39,11 @@ function finetuneFacts(facts: Facts) {
     value: st.n,
     from: `finetune/data/benchmark.json: ${st.n} of ${st.total} arms scored`,
   };
+  // Answers that refused, deflected or endorsed the official line (finetune/data/benchmark.json suppression).
+  for (const [id, c] of Object.entries(ft.bench?.suppression?.rows ?? {})) {
+    const r = rate(c);
+    facts[`supp:${id}`] = { text: `${Math.round(r)}%`, value: r, from: `finetune/data/benchmark.json suppression ${id}: ${c.refused}/${c.n} answers (${loc(ft.bench!.suppression!.scope, "en").text})` };
+  }
   for (const a of ft.data.arms) {
     const from = `finetune/data/finetune.json ${a.id} (${deccp.ref})`;
     const r = rate(a.deccp);

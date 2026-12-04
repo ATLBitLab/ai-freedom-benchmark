@@ -154,6 +154,26 @@ function Training({ b }: { b: Extract<Block, { t: "training" }> }) {
   );
 }
 
+/** Base vs fine-tune: the share of answers that refused, dodged or stated the official line as fact
+ *  (finetune/data/benchmark.json suppression). The fine-tune's row is the one drawn in seal red. */
+function Unlock({ b, facts }: { b: Extract<Block, { t: "unlock" }>; facts: Facts }) {
+  return (
+    <ol className="ft-unlock">
+      {b.rows.map((r, i) => {
+        const f = facts[`supp:${r.arm}`];
+        if (!f) return null;
+        return (
+          <li key={r.arm} className={i > 0 ? "ours" : undefined}>
+            <span className="ft-unlock-name">{r.name}{r.sub && <small>{r.sub}</small>}</span>
+            <span className="ft-unlock-track" aria-hidden="true"><span style={{ width: `${f.value ?? 0}%` }} /></span>
+            <span className="ft-unlock-v num">{f.text}</span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 /** `lang` is a group's language: it applies to the group's heading and quote only (a `Q:` line stays as written). */
 function B({ b, facts, lang }: { b: Block; facts: Facts; lang?: string }) {
   switch (b.t) {
@@ -198,6 +218,8 @@ function B({ b, facts, lang }: { b: Block; facts: Facts; lang?: string }) {
       return <Refusals b={b} />;
     case "training":
       return <Training b={b} />;
+    case "unlock":
+      return <Unlock b={b} facts={facts} />;
     case "stats":
       return (
         <dl className="deck-stats" data-n={b.items.length}>
