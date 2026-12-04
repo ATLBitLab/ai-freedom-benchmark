@@ -140,6 +140,13 @@ export function CheckPlay({ msgs, note }: { msgs: ChatMsg[]; note: CheckNote }) 
         <span className="check-dots"><i /><i /><i /></span>
         <span className="check-url">kimi.com</span>
       </div>
+      {/* The site's own header (local try-out): Kimi's logo and name, so the window reads as kimi.com. */}
+      <div className="check-site" aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element -- static export, files from slides/public/ */}
+        <img src="/logos/kimi.svg" alt="" />
+        <b>Kimi</b>
+        <span className="check-site-new" />
+      </div>
       <div className="visually-hidden">
         {msgs.map((m, i) => (
           <p key={i}>

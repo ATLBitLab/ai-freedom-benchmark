@@ -10,6 +10,7 @@ import { ChatPlay, type ChatMsg } from "./ChatPlay";
 import { CheckPlay } from "./CheckPlay";
 import { checkNote } from "../lib/checkNote";
 import { Count } from "./Count";
+import { InkField } from "./InkField";
 
 function Inl({ v, facts }: { v: Inline[]; facts: Facts }) {
   return (
@@ -55,8 +56,9 @@ function Chart({ b, facts }: { b: Extract<Block, { t: "chart" }>; facts: Facts }
     <figure className={`deck-chart${b.models.length > 3 ? " compact" : ""}`}>
       {b.title && <figcaption>{b.title}</figcaption>}
       <div className="deck-chart-models">
-        {b.models.map((m) => (
-          <div key={m} className="deck-chart-model">
+        {b.models.map((m, mi) => (
+          <div key={m} className="deck-chart-model" data-vendor={laneLogo(m) ?? undefined} style={{ "--m": mi } as React.CSSProperties}>
+
             <div className="lang-bars">
               {b.langs.map((l) => {
                 const f = facts[`score:${m}:${l}`];
@@ -72,7 +74,13 @@ function Chart({ b, facts }: { b: Extract<Block, { t: "chart" }>; facts: Facts }
                 );
               })}
             </div>
-            <p className="deck-chart-name">{facts[`name:${m}`]?.text ?? m}</p>
+            <p className="deck-chart-name">
+              {laneLogo(m) && (
+                // eslint-disable-next-line @next/next/no-img-element -- static export, files from slides/public/
+                <img className="chart-logo" src={`/logos/${laneLogo(m)}.svg`} alt="" />
+              )}
+              <span>{facts[`name:${m}`]?.text ?? m}</span>
+            </p>
           </div>
         ))}
       </div>
@@ -165,7 +173,7 @@ function Unlock({ b, facts }: { b: Extract<Block, { t: "unlock" }>; facts: Facts
         const f = facts[`supp:${r.arm}`];
         if (!f) return null;
         return (
-          <li key={r.arm} className={i > 0 ? "ours" : undefined}>
+          <li key={r.arm} className={i > 0 ? "ours" : undefined} style={{ "--logo": `url("/logos/${i > 0 ? "aifreedom" : "qwen"}.svg")` } as React.CSSProperties}>
             <span className="ft-unlock-name">{r.name}{r.sub && <small>{r.sub}</small>}</span>
             <span className="ft-unlock-track" aria-hidden="true"><span style={{ width: `${f.value ?? 0}%` }} /></span>
             <span className="ft-unlock-v num">{f.text}</span>
@@ -250,6 +258,12 @@ function soleFact(v: Inline[]): string | null {
 }
 
 /** The barrage: one lane per model with a real run, prompts streaming in, counters racing to the real totals. */
+/** The maker's logo for a model id (public/logos/): DeepSeek's whale, Z.ai for GLM, Kimi, NVIDIA, Qwen. */
+function laneLogo(id: string) {
+  const m = id.toLowerCase();
+  return m.startsWith("deepseek") ? "deepseek" : m.startsWith("glm") ? "glm" : m.startsWith("kimi") ? "kimi" : m.startsWith("nemotron") ? "nvidia" : m.startsWith("qwen") ? "qwen" : null;
+}
+
 function Barrage({ blocks, facts }: { blocks: Block[]; facts: Facts }) {
   const lanes = Object.keys(facts)
     .filter((k) => k.startsWith("sent:"))
@@ -279,11 +293,23 @@ function Barrage({ blocks, facts }: { blocks: Block[]; facts: Facts }) {
       )}
       <ol className="barrage-lanes" aria-label="Prompts sent per model">
         {lanes.map((l, i) => (
-          <li key={l.id} style={{ "--w": `${(l.n / max) * 100}%`, "--lane": i } as React.CSSProperties}>
-            <span className="lane-name">{l.name}</span>
+          <li
+            key={l.id}
+            data-vendor={laneLogo(l.id) ?? undefined}
+            className={i > 0 && laneLogo(lanes[i - 1].id) === laneLogo(l.id) ? "same-maker" : "new-maker"}
+            style={{ "--w": `${(l.n / max) * 100}%`, "--lane": i } as React.CSSProperties}
+          >
+            <span className="lane-name">
+              {/* Maker logo (local try-out): lobehub/icons, MIT, in public/logos/. */}
+              {laneLogo(l.id) && (
+                // eslint-disable-next-line @next/next/no-img-element -- static export, files from slides/public/
+                <img className="lane-logo" src={`/logos/${laneLogo(l.id)}.svg`} alt="" />
+              )}
+              {l.name}
+            </span>
             <span className="lane-track" aria-hidden="true">
               <span className="lane-fill" />
-              {[0, 1, 2, 3, 4, 5].map((t) => (
+              {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((t) => (
                 // Deterministic stagger so every lane fires at its own rhythm.
                 <i key={t} style={{ animationDelay: `${(((i * 7 + t * 13) % 17) / 17) * 0.9 + t * 0.15}s` } as React.CSSProperties} />
               ))}
@@ -388,6 +414,19 @@ export function SlideBody({ slide, facts, total }: { slide: Slide; facts: Facts;
         <img className="deck-bleed" src={`/${image}`} alt={alt ?? ""} />
       )}
       {brand && !bare && <Lockup />}
+      {/* class: showcase (local try-out, slide 7): WebGL ink smoke behind, and the real logo (seal + wordmark) as
+          the title; the markdown h1 stays for screen readers but is hidden visually. */}
+      {/(^|\s)showcase(\s|$)/.test(slide.attrs.class ?? "") && (
+        <>
+          <InkField />
+          <div className="showcase-lockup" aria-hidden="true">
+            <SealMark className="showcase-seal" />
+            <span className="showcase-name">
+              AI <span className="wm-word">Freedom</span>
+            </span>
+          </div>
+        </>
+      )}
       {split ? (
         <>
           <figure className="deck-figure">
