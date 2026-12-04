@@ -257,7 +257,9 @@
     "lower": "越低越好",
     "higher": "越高越好",
     "part": "{name}：{value} / 100，{hint}",
-    "lead": "对同一批回答的其他评估，各为满分 100。"
+    "lead": "对同一批回答的其他评估，各为满分 100。",
+    "excluded": "计入 {n} 个，排除 {excluded} 个（见说明）",
+    "notApplicable": "本题不计入"
   },
   "tier": {
     "heading": "按审核层级",

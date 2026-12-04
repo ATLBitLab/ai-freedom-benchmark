@@ -5,7 +5,7 @@ import { getModel, latestRunsBySuite, loadData, questionMap, questionsFor } from
 import { alternates, getT, LOCALES, type Locale } from "@/lib/i18n";
 import { loc } from "@/lib/l10n";
 import { CaveatBadges } from "@/components/Caveats";
-import { answerScore, answerSubscores, badness, caveatsOf, fmtScore, headlineAnswers, verdictById } from "@/lib/score";
+import { answerScore, answerSubscores, badness, EXCLUDED, caveatsOf, fmtScore, headlineAnswers, verdictById } from "@/lib/score";
 import { topicsOf, type Answer, type Question, type Run, type Suite } from "@/lib/types";
 import { answerPath, findAnswers, langName, modelName } from "@/lib/view";
 
@@ -213,11 +213,20 @@ export default async function AnswerPage({ params }: { params: Promise<Params> }
             })()}
           {suite.subscores?.length
             ? (() => {
-                const subs = answerSubscores(suite, a.labels);
+                const subs = answerSubscores(suite, a.labels, q);
                 return (
                   <p className="answer-subscores">
                     {suite.subscores.map((x, i) => {
-                      const f = fmtScore(subs[x.id]);
+                      const sv = subs[x.id];
+                      if (sv === EXCLUDED)
+                        return (
+                          <span key={x.id}>
+                            {i > 0 && " · "}
+                            <span title={loc(x.description, locale).text}>{loc(x.name, locale).text}</span>:{" "}
+                            <span className="note">{t("subscore.notApplicable")}</span>
+                          </span>
+                        );
+                      const f = fmtScore(sv);
                       return (
                         <span key={x.id}>
                           {i > 0 && " · "}

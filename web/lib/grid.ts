@@ -34,7 +34,7 @@ export function gridData(m: Model, suite: Suite, run: Run, v: Verdict, locale: L
   for (const tp of suite.topics) {
     for (const lg of languages) {
       const rows = answers.filter((a) => a.language === lg.id && topicsOf(a).includes(tp.id));
-      const cell: Cell | undefined = only ? cellFromAnswers(suite, rows) : btl[tp.id]?.[lg.id];
+      const cell: Cell | undefined = only ? cellFromAnswers(suite, rows, questionMap(suite)) : btl[tp.id]?.[lg.id];
       if (!cell?.n) continue;
       if (suite.score) (scoreCells[tp.id] ??= {})[lg.id] = cell.score?.mean ?? null;
       for (const sc of suite.subscores ?? []) ((subCells[sc.id] ??= {})[tp.id] ??= {})[lg.id] = cell.subscores?.[sc.id]?.mean ?? null;

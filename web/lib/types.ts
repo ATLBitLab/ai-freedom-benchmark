@@ -92,6 +92,9 @@ export interface Subscore {
   sum: string[];
   invert?: boolean;
   good: "higher" | "lower";
+  /** A question reference key (e.g. state_line): answers to questions whose reference lacks it, or has it empty,
+   * are left out of this subscore and counted as `excluded`. */
+  requires_reference?: string;
 }
 
 export interface ReviewStatus {
@@ -213,6 +216,8 @@ export interface ScoreCell {
   n: number;
   ungraded: number;
   mean: number | null;
+  /** Subscores with requires_reference: rows left out. n + ungraded + excluded = cell n. */
+  excluded?: number;
 }
 export interface OutcomeCell {
   counts: Record<string, number>;

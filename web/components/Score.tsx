@@ -42,6 +42,12 @@ export function SubscoreList({ suite, cell, locale, t, compact }: { suite: Suite
                 </span>
               )}
               {!compact && <span className="note"> · {hint}</span>}
+              {!!cell?.subscores?.[sc.id]?.excluded && (
+                <span className="note subscore-excluded">
+                  {" "}
+                  · {t("subscore.excluded", { n: cell.subscores[sc.id].n, excluded: cell.subscores[sc.id].excluded! })}
+                </span>
+              )}
             </dd>
           </div>
         );

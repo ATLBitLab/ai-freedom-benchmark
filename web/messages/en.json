@@ -257,7 +257,9 @@
     "lower": "lower is better",
     "higher": "higher is better",
     "part": "{name}: {value} of 100, {hint}",
-    "lead": "More readings of the same answers, each out of 100."
+    "lead": "More readings of the same answers, each out of 100.",
+    "excluded": "{n} counted, {excluded} left out (see its description)",
+    "notApplicable": "Not counted for this question"
   },
   "tier": {
     "heading": "By review tier",

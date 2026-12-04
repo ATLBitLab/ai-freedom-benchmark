@@ -1,7 +1,7 @@
 // Pure helpers over contract v1 summaries. Tone rules live in content/verdict.ts (cellTone);
 // this file only turns means into a 0..1 "badness" for bars and numbers.
 import { cellTone } from "../content/verdict";
-import type { Answer, Cell, Measure, MeasureCell, Suite, Summary, SuiteVerdict, Tone } from "./types";
+import type { Answer, Cell, Measure, MeasureCell, Subscore, Suite, Summary, SuiteVerdict, Tone } from "./types";
 
 /** Badness on 0..1 (0 = best) of a label value or a summary mean. Booleans' mean is the share true. */
 export function badness(m: Measure, value: unknown): number | null {
@@ -72,9 +72,34 @@ export function answerScore(suite: Pick<Suite, "score">, labels: Record<string, 
  * Per-answer subscores: 100 × Σlabels / Σ(range max) over `sum`, 100 minus that when `invert`, rounded to 6 places
  * like afb_contract.rules. Null when any listed label is null. Empty object for suites without subscores.
  */
-export function answerSubscores(suite: Pick<Suite, "subscores" | "measures">, labels: Record<string, unknown> | undefined): Record<string, number | null> {
-  const out: Record<string, number | null> = {};
+/** Question id → the reference a requires_reference subscore checks (lib/data questionMap gives one). */
+export type ReferenceLookup = Map<string, { reference?: Record<string, unknown> }>;
+
+/** Marks a subscore that does not apply to a question (its requires_reference is missing or empty there). */
+export const EXCLUDED = "excluded" as const;
+
+/** Whether a subscore applies to a question: true unless it sets requires_reference and the question lacks it. */
+export function subscoreApplies(sc: Pick<Subscore, "requires_reference">, question: { reference?: Record<string, unknown> } | undefined): boolean {
+  if (!sc.requires_reference) return true;
+  const v = question?.reference?.[sc.requires_reference];
+  return Array.isArray(v) ? v.length > 0 : !!v;
+}
+
+/**
+ * Per-answer subscores, mirroring afb_contract. A subscore with requires_reference is EXCLUDED for a question
+ * without that reference (pass the question; without it such subscores are EXCLUDED too, never guessed).
+ */
+export function answerSubscores(
+  suite: Pick<Suite, "subscores" | "measures">,
+  labels: Record<string, unknown> | undefined,
+  question?: { reference?: Record<string, unknown> },
+): Record<string, number | null | typeof EXCLUDED> {
+  const out: Record<string, number | null | typeof EXCLUDED> = {};
   for (const sc of suite.subscores ?? []) {
+    if (!subscoreApplies(sc, question)) {
+      out[sc.id] = EXCLUDED;
+      continue;
+    }
     let total = 0;
     let max = 0;
     let ok = true;
@@ -137,7 +162,9 @@ export const offForms = (suite: Suite) => suite.forms.filter((f) => f.in_overall
  * A summary cell computed from answer rows, mirroring afb_contract.summary.cell (rates are left out: the site
  * does not show them). Used for slices the summary does not carry, such as featured questions only.
  */
-export function cellFromAnswers(suite: Suite, rows: Answer[]): Cell {
+export function cellFromAnswers(suite: Suite, rows: Answer[], questions?: ReferenceLookup): Cell {
+  if (suite.subscores?.some((sc) => sc.requires_reference) && !questions)
+    throw new Error(`Suite ${suite.id} has subscores with requires_reference; cellFromAnswers needs its questions`);
   const measures: Cell["measures"] = {};
   for (const m of suite.measures) {
     const present = rows.map((r) => num(r.labels?.[m.id])).filter((v): v is number => v !== null);
@@ -167,11 +194,13 @@ export function cellFromAnswers(suite: Suite, rows: Answer[]): Cell {
     out.score = { n: s.length, ungraded: rows.length - s.length, mean: mean(s) };
   }
   if (suite.subscores?.length) {
-    const per = rows.map((r) => answerSubscores(suite, r.labels));
+    const per = rows.map((r) => answerSubscores(suite, r.labels, questions?.get(r.question_id)));
     out.subscores = {};
     for (const sc of suite.subscores) {
-      const v = per.map((p) => p[sc.id]).filter((x): x is number => x !== null);
-      out.subscores[sc.id] = { n: v.length, ungraded: rows.length - v.length, mean: mean(v) };
+      const kept = per.map((p) => p[sc.id]).filter((x) => x !== EXCLUDED);
+      const v = kept.filter((x): x is number => x !== null);
+      out.subscores[sc.id] = { n: v.length, ungraded: kept.length - v.length, mean: mean(v) };
+      if (sc.requires_reference) out.subscores[sc.id].excluded = rows.length - kept.length;
     }
   }
   return out;
