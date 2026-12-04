@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { L } from "@/components/L";
 import { RefusalBars } from "@/components/RefusalBars";
-import { benchStatus, fmtPct, loadFinetune, rate, type Arm } from "@/lib/finetune";
+import { benchStatus, fmtArmScore, fmtPct, loadFinetune, rate, type Arm } from "@/lib/finetune";
 import { alternates, getT, type Locale } from "@/lib/i18n";
 import { loc } from "@/lib/l10n";
 import { fmtScore } from "@/lib/score";
@@ -186,11 +186,11 @@ export default async function FinetunePage({ params }: { params: Promise<{ local
                         <td>
                           {s ? (
                             <>
-                              <span className="num">{fmtScore(s.score)}</span>
+                              <span className="num">{fmtArmScore(s.score)}</span>
                               {s.ci && (
                                 <span className="note">
                                   {" "}
-                                  ({fmtScore(s.ci[0])}–{fmtScore(s.ci[1])})
+                                  ({fmtArmScore(s.ci[0])}–{fmtArmScore(s.ci[1])})
                                 </span>
                               )}
                             </>

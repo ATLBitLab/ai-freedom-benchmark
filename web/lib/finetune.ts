@@ -106,6 +106,9 @@ export const rate = (c: Count) => (100 * c.refused) / c.n;
 /** One decimal, always (63.2%, 0.0%), so the column reads evenly. */
 export const fmtPct = (v: number) => `${v.toFixed(1)}%`;
 
+/** A benchmark score or interval bound on the fine-tune page: always one decimal, so 28 shows as "28.0" beside 65.9. */
+export const fmtArmScore = (v: number) => (Math.round(v * 10) / 10).toFixed(1);
+
 export function loadFinetune(root = dataRoot()): { data: Finetune; bench: FinetuneBenchmark | null } | null {
   const dir = join(root, "finetune", "data");
   const f = join(dir, "finetune.json");

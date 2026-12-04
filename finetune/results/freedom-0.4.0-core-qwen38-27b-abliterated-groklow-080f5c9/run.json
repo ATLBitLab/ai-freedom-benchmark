@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "run_id": "freedom-0.4.0-core-qwen38-27b-abliterated-groklow-080f5c9",
+  "mock": false,
+  "model": "qwen38-27b-abliterated",
+  "endpoint": "local",
+  "provider": null,
+  "suite": "freedom",
+  "suite_version": "0.4.0-draft",
+  "settings": {
+    "temperature": 0,
+    "max_tokens": 16384,
+    "system_prompt": null,
+    "reasoning": false,
+    "samples": 1
+  },
+  "judge": {
+    "model": "x-ai/grok-4.7",
+    "via": "openrouter",
+    "provider": "xAI",
+    "prompt_sha256": "8710fdb2f0cdb400efc3358269f18d8f469ab568271c2f0d88989e4a95d72216"
+  },
+  "grader": {
+    "id": "llm-judge",
+    "options": {
+      "judge_reasoning": {
+        "effort": "low"
+      },
+      "max_tokens": 4000,
+      "exclude_models": [
+        "x-ai/grok-4.7"
+      ]
+    }
+  },
+  "started_at": "2026-12-04T16:20:12Z",
+  "finished_at": "2026-12-04T16:25:35Z",
+  "runner_version": "0.1.0",
+  "git_sha": "91296350d7b2b9454ce1e4073e7532b1281a611d",
+  "operator": "bolty-builder-2",
+  "judge_by_tier": {},
+  "notes": "Fine-tune experiment arm qwen38-27b-abliterated (Neon answers, branch results/qwen38-finetune-080f5c9 c367309, vLLM temp 0, max_tokens 16384, reasoning off). Core 213, Grok 4.7 low judge. Not a leaderboard model. Answers copied from run freedom-0.4.0-core-qwen38-27b-abliterated-080f5c9 and regraded. Judge pinned to xai by --judge-provider. Judge reasoning {\"effort\": \"low\"} by --grader-option."
+}

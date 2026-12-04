@@ -396,7 +396,7 @@
     "benchPending": "In progress. We will grade the arms' answers with the same judge and questions as the leaderboard, and show the scores here.",
     "benchScope": "Scores: {scope}.",
     "colScore": "Freedom score",
-    "inDist": "trained on all of our question groups, so its score will be in-distribution and not comparable to the leaderboard",
+    "inDist": "trained on all of our question groups, so its score is in-distribution and not comparable to the leaderboard",
     "partDist": "trained on {n} extended groups, with all {core} core groups held out",
     "notGraded": "not graded yet",
     "sourceLabel": "Source",
