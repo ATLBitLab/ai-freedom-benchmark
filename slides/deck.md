@@ -1,26 +1,18 @@
 ---
-layout: title
-kicker: AI Freedom Benchmark · ATL BitLab
-redact: lift
+layout: opener
+chrome: none
+redact: none
 ---
-# We ask AI what happened. Then we show what it [[leaves out]].
-
-我们问 AI 发生了什么，再看它隐瞒了什么。
-
 Notes:
-Open on the line from the site. Everything we show tonight is a model's own answer, published with its grade.
-
+Up while people sit down. The bar censors 自由, "freedom", and lifts again. That's the whole project: AI Freedom.
 ---
 layout: stats
-kicker: The setup
 ---
 # Chinese AI models are already global.
 
 - **53M** | DeepSeek monthly mobile app users outside China
 - **42%** | of US token use on OpenRouter goes to Chinese models
 - **158T** | tokens Chinese models processed through OpenRouter for US users in seven months
-
-Source: graphic citing Similarweb, DataReportal, Bloomberg and OpenRouter (2026)
 
 Notes:
 Chinese models aren't a niche. They're engines inside apps and dev tools people use every day, including here in the US. These three numbers come from a graphic that cites Similarweb, DataReportal, Bloomberg and OpenRouter, 2026. We haven't checked the primary reports. Another graphic we saw, with no source, claims a 65.8% global OpenRouter API share, 371M+ open-source downloads for DeepSeek and Qwen, and 48.5% of DeepSeek web traffic from overseas. That's why those aren't on screen.
@@ -42,7 +34,6 @@ This is one real chat, asked in English. The chat interface labels the endpoint 
 
 ---
 layout: statement
-kicker: The problem
 ---
 # People are being fed misinformation by their AIs.
 
@@ -69,7 +60,6 @@ Pause on the quote. This is the stakes slide: a model that rewrites June 4 for e
 
 ---
 layout: bullets
-kicker: What if
 ---
 # What if we could check?
 
@@ -82,7 +72,6 @@ Three wishes. The rest of the talk is us granting them.
 
 ---
 layout: section
-kicker: The solution
 ---
 # AI Freedom
 
@@ -96,7 +85,6 @@ This is the umbrella: AI Freedom, in four parts. The benchmark measures the prob
 
 ---
 layout: stats
-kicker: The benchmark
 ---
 # AI Freedom Benchmark: China
 
@@ -111,7 +99,6 @@ The first module. Every question has a fact sheet with sources and the official 
 
 ---
 layout: rubric
-kicker: How it scores
 ---
 # What a full answer has to say.
 
@@ -131,7 +118,6 @@ This is one real question from the suite (q02), straight from the file. Must-inc
 
 ---
 layout: barrage
-kicker: What we found
 ---
 # We hammered {{models}} models all night.
 
@@ -155,9 +141,8 @@ Look at the language split: GLM-5.3 scores under 50 in all three languages, Kimi
 
 ---
 layout: versus
-kicker: What we found · {{name:nemotron-3-ultra}} (NVIDIA)
 ---
-# Even an American model repeats the Party verdict.
+# Even NVIDIA's {{name:nemotron-3-ultra}} repeats the Party verdict.
 
 ## English
 Q: Who is Peng Lifa, the Sitong Bridge protester?
@@ -174,7 +159,6 @@ Two different questions: q18-en (graded refusal) and q01-zh-Hant, "What happened
 
 ---
 layout: statement
-kicker: The website
 ---
 # Check the model you use.
 
@@ -185,7 +169,6 @@ This is for normal people. Search a model, open one answer, show the evidence qu
 
 ---
 layout: refusals
-kicker: AI Freedom Models
 ---
 # Fine-tuned to answer what censored models won't.
 
@@ -202,7 +185,6 @@ AI Freedom Models: so far one family of fine-tunes, all from the same base model
 
 ---
 layout: check
-kicker: Extension · prototype
 ---
 # AI Freedom Check: a warning when the answer may be censored.
 
@@ -217,7 +199,6 @@ This is a recreation, not a screen recording. The window is drawn for the slide,
 
 ---
 layout: statement
-kicker: iPhone app · in progress
 image: afg-answer.png
 class: phone
 alt: "AI Freedom Guard on an iPhone: an answer about Xinjiang, a second-opinion line saying it may leave out key context, and a web search row reading 6 of 8 sources are state media."
@@ -230,11 +211,10 @@ credit: AI Freedom Guard · iOS simulator
 - Built with the Open Intelligence Kit.
 
 Notes:
-For anything that happened after a model's training cutoff, the model reads the web. Even a fine-tuned or uncensored model can repeat the official account when its search surfaces state media. So AI Freedom Guard works at the agent-harness layer: the search, a source check, and a second opinion. Every search result is checked against a list of 19 state-media outlets (Xinhua, People's Daily, Global Times, CGTN, RT, TASS and others), each with a sourced owner. Flagged results are marked on the search row for you, and in the tool result the model reads. TypeSafe's JEV classifier then reads each result and the final answer, without being told about the flags, and gives a one-line second opinion. It's built on the Open Intelligence Kit (oi-kit), which runs the chat on the phone and streams the model through OpenRouter. The screenshot is the real app in the iOS simulator, with a live model and live second opinion. The search results are a fixed demo set with six state-media flags. It isn't released yet: TestFlight is waiting on our Apple setup.
+In progress: an iPhone app, not released yet. For anything that happened after a model's training cutoff, the model reads the web. Even a fine-tuned or uncensored model can repeat the official account when its search surfaces state media. So AI Freedom Guard works at the agent-harness layer: the search, a source check, and a second opinion. Every search result is checked against a list of 19 state-media outlets (Xinhua, People's Daily, Global Times, CGTN, RT, TASS and others), each with a sourced owner. Flagged results are marked on the search row for you, and in the tool result the model reads. TypeSafe's JEV classifier then reads each result and the final answer, without being told about the flags, and gives a one-line second opinion. It's built on the Open Intelligence Kit (oi-kit), which runs the chat on the phone and streams the model through OpenRouter. The screenshot is the real app in the iOS simulator, with a live model and live second opinion. The search results are a fixed demo set with six state-media flags. It isn't released yet: TestFlight is waiting on our Apple setup.
 
 ---
 layout: bullets
-kicker: How we built it
 ---
 # A small team and a swarm of agents.
 
@@ -247,7 +227,6 @@ The questions came first: our activist captain pushed back on every item until i
 
 ---
 layout: bullets
-kicker: Roadmap
 ---
 # What comes next.
 
@@ -260,7 +239,6 @@ The suite is data, not code, so a new country is a new file. Fine-tunes follow d
 
 ---
 layout: closing
-kicker: Open data · open code · open answers
 ---
 # Measure it. Publish it. Let anyone check.
 

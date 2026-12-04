@@ -1,5 +1,6 @@
 // Server-rendered slide content. Uses the site's Redact and Wordmark directly (no forks).
 import { Redact } from "@/components/Redact";
+import { SEAL_INK, SealMark } from "@/components/SealMark";
 import { RefusalBars } from "@/components/RefusalBars";
 import { loadFinetune } from "@/lib/finetune";
 import { Wordmark } from "@/components/Wordmark";
@@ -223,8 +224,34 @@ export function Lockup() {
   );
 }
 
+/** The opening slide (round 6, owner): the seal mark fills the screen and its redaction bar, frayed like a brush
+ *  stroke, censors 由 on and off in a loop over moving grain; "AI Freedom" sits small at the bottom. The bar's
+ *  rectangle is the masthead seal's own; an SVG displacement filter frays its edges. Reduced motion: censored, still. */
+function Opener() {
+  const bar = (
+    <g filter="url(#opener-fray)">
+      <rect className="opener-bar" x="7.9" y="58" width="84.2" height="26" fill={SEAL_INK} />
+    </g>
+  );
+  return (
+    <div className="opener">
+      <svg width="0" height="0" aria-hidden="true" style={{ position: "absolute" }}>
+        <filter id="opener-fray" x="-10%" y="-20%" width="120%" height="140%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.9 0.25" numOctaves="3" seed="4" result="n" />
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </svg>
+      <SealMark className="opener-mark" bar={bar} />
+      <p className="opener-name wordmark-text">
+        AI <span className="wm-word">Freedom</span>
+      </p>
+    </div>
+  );
+}
+
 export function SlideBody({ slide, facts, total }: { slide: Slide; facts: Facts; total: number }) {
   const layout = slide.attrs.layout ?? "default";
+  if (layout === "opener") return <div className="deck-slide-inner layout-opener chrome-none"><Opener /></div>;
   const brand = layout === "title" || layout === "closing";
   const { image, credit, alt } = slide.attrs;
   // Any layout with `image:` puts the picture beside the text (class: full puts it behind, full-bleed).
@@ -303,7 +330,7 @@ export function SlideBody({ slide, facts, total }: { slide: Slide; facts: Facts;
       {layout === "chat" && credit && <p className="chat-credit">{credit}</p>}
       {!brand && !bare && (
         <footer className="deck-foot" aria-hidden="true">
-          <span>AI <span className="wm-word">Freedom</span> Benchmark</span>
+          <span>AI <span className="wm-word">Freedom</span></span>
           <span className="num">
             {slide.n} / {total}
           </span>
