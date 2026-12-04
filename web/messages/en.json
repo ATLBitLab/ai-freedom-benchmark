@@ -57,6 +57,7 @@
     "echo": "我们问 AI 发生了什么，再看它隐瞒了什么。",
     "echoLang": "zh-Hans",
     "statModels": "models tested",
+    "statModel": "model tested",
     "statItems": "questions",
     "statPrompts": "prompts",
     "statLangs": "languages",
