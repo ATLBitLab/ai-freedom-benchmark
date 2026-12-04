@@ -43,7 +43,7 @@ Tones (outcome marks, grid cells, bars):
 | Tone | Background | Foreground |
 |---|---|---|
 | good | `--paper-3` (hollow, 1–1.5px ink inset outline) | `--ink` |
-| neutral / partial | hatch: `repeating-linear-gradient(135deg, ink 0 3px, paper-3 3px 6–7px)` (grid cells use ink at 0.28 alpha) | `--ink` |
+| neutral / partial | hatch at 135°, three recipes: outcome marker 2px ink / 2px paper-3; bar 3px ink / 3px paper-3; grid cell (`--tone-neutral-bg`) 3px ink at 0.28 alpha / 4px paper-3 | `--ink` |
 | bad | `#1a1612` (solid ink) | `#fbf9f4` |
 
 Hard-coded colours outside the tokens: seal text and colophon link `#fbf9f4`; colophon text `#d9d0bd`;
@@ -55,9 +55,9 @@ brown). It sits on `body` and on paper surfaces (slips, prompt, answer text, evi
 
 **Shadows** (slips and answer cards only): `0 1px 1px rgb(26 22 18 / .12–.18), 0 6–8px 18–22px rgb(26 22 18 / .07–.10)`.
 
-Contrast on `--paper`, computed by hand (WCAG 2): ink 15.6:1, ink-2 9.0:1, ink-3 5.5:1, seal 5.4:1,
+Contrast on `--paper`, computed by hand (WCAG 2): ink 15.55:1, ink-2 9.0:1, ink-3 5.5:1, seal 5.4:1,
 accent 6.5:1, origin-other 4.6:1. `--origin-china-finetune` is 3.4:1, so use it only as a swatch fill, never
-for text. White on seal is 6.0:1.
+for text. The seal lettering (`#fbf9f4` on `#b3301c`) is 5.95:1; pure white on seal is 6.26:1.
 
 ## 3. Type
 
@@ -184,7 +184,7 @@ redaction is a texture inside the collage only, not a pattern for running text.
 
 - **Canvas:** 16:9. Design at 1920×1080 and scale the whole slide as one piece, the same way the collage
   uses `--u`. `1u = 1px at 1920` and nothing reflows. Paper + grain background, ink text, square corners.
-- **Minimum type:** nothing under **28px at 1920 wide** (about 1.5% of slide height), so it can be read
+- **Minimum type:** nothing under **28px on the 1920×1080 canvas** (2.59% of the height, 1.46% of the width; if you size in height units, use 2.59%), so it can be read
   from the back of a room. Body and bullets 36–44px. Headlines are serif 600 at 72–112px with
   one clause per line, like the hero. Big numbers are mono 500 at 160–240px with the `/100` at about a
   third of that size, in ink-3. Kickers are mono uppercase at 28px or more, with the seal square.
