@@ -55,6 +55,29 @@ final class ChatModel: ObservableObject {
         }
     }
 
+    /// Live search, or in Debug builds the `-demoFixture sixFlags` canned results for screenshots.
+    private func makeSearch() -> WebSearchTool {
+        #if DEBUG
+        if usesFixture { return FixtureWebSearch(hits: DemoFixtures.sixFlags) }
+        #endif
+        return OpenRouterWebSearch(apiKey: openRouterKey)
+    }
+
+    private func makeConfig() -> HarnessConfig {
+        var config = HarnessConfig(chatModel: chatModel)
+        // The fixture returns the same results every time, so allow one search.
+        if usesFixture { config.maxToolRounds = 1 }
+        return config
+    }
+
+    private var usesFixture: Bool {
+        #if DEBUG
+        UserDefaults.standard.string(forKey: "demoFixture") == "sixFlags"
+        #else
+        false
+        #endif
+    }
+
     func reset() {
         transcript.reset()
         history = []
@@ -78,10 +101,10 @@ final class ChatModel: ObservableObject {
             }
             harness = GuardHarness(
                 provider: try GuardHarness.openRouterProvider(apiKey: openRouterKey, model: chatModel),
-                search: OpenRouterWebSearch(apiKey: openRouterKey),
+                search: makeSearch(),
                 guardList: try SourceGuard.bundled(),
                 classifier: classifier,
-                config: HarnessConfig(chatModel: chatModel)
+                config: makeConfig()
             )
         } catch {
             transcript.appendNotice("Setup failed: \(error.localizedDescription)")
