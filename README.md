@@ -66,3 +66,13 @@ More detail in each folder's README: [`web/`](web/README.md), [`runner/`](runner
 
 Run the benchmark, commit the new `results/<run-id>/` folder, open a PR.
 Want a model tested? [Request a benchmark](https://github.com/ATLBitLab/ai-freedom-benchmark/issues/new?labels=benchmark-request&title=Benchmark%20request%3A%20).
+
+## License
+
+- **Code:** MIT, see [LICENSE](LICENSE).
+- **Benchmark data:** the freedom suite's questions and fact sheets (`benchmarks/freedom/`)
+  and the results data (`results/`) are licensed
+  [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/), as the suite declares in its
+  `suite.yaml`.
+- Third-party suites in `benchmarks/external/` keep their upstream licenses (Nous
+  Propaganda_Eval: MIT; DECCP: Apache-2.0), as recorded in each `suite.yaml`.
