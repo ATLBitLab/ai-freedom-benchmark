@@ -419,7 +419,6 @@ th .badge.caveat { margin-left: 6px; }
 .score-interval { margin-top: 0; }
 .bar-ci { display: block; font: 11px/1.3 var(--font-mono); color: var(--ink-2); }
 .lb-outcomes .rate { display: block; font-size: 11px; color: var(--ink-2); }
-.provisional-line { margin: 0; padding: 8px 20px; font-size: 13px; color: var(--ink-2); border-bottom: 1px solid var(--rule); }
 .outcome-controls h3 { font-size: 14px; color: var(--ink-2); margin: 12px 0 4px; }
 .score-details { margin: 16px 0; border-top: 1px solid var(--rule); padding-top: 8px; }
 .score-details > summary { cursor: pointer; font-weight: 600; }
@@ -463,3 +462,51 @@ body > main { flex: 1; width: 100%; }
 :lang(zh-Hans) .hero-h1, :lang(zh-Hant) .hero-h1 { word-break: keep-all; font-size: min(clamp(38px, 5vw, 64px), 8vw); }
 :lang(zh-Hans) .hero-h1 .redact::after, :lang(zh-Hant) .hero-h1 .redact::after { inset: -0.04em -0.1em -0.06em; }
 .lb-outcomes .total-all { display: block; font-size: 11px; color: var(--ink-2); white-space: nowrap; }
+/* Owner polish (#113). Model page: the score breakdown is an open section under the header, not an accordion. */
+section.score-details { border-top: 0; padding-top: 0; margin-top: 8px; }
+section.score-details > h2 { margin-top: 24px; }
+
+/* Owner polish (#113): balanced headings and table headers, no orphaned last words in running text. */
+h1, h2, h3, h4, .verdict, th { text-wrap: balance; }
+p, li, dd, caption { text-wrap: pretty; }
+.filters label { max-width: 100%; }
+.filters select { max-width: 100%; }
+
+/* Owner polish (#113): wide tables break out of the content column. Every scrolling table sits in .grid-scroll,
+   whose parent starts at main's content edge. The wrapper spans the viewport less a gutter; a spacer as wide as
+   the page margin keeps a table that fits aligned with the text and gives way first as the table grows, then the
+   table wraps, then it scrolls. Phones have no margin to borrow, so there it only scrolls, as before. */
+main { --main-pad: 28px; --gutter: 24px; --col: calc(min(1120px, 100vw) - 2 * var(--main-pad)); }
+@media (max-width: 640px) { main { --main-pad: 16px; --gutter: 16px; } }
+.grid-scroll {
+  --bleed: max(0px, calc((100vw - min(1120px, 100vw)) / 2 + var(--main-pad) - var(--gutter)));
+  display: flex; align-items: flex-start;
+  width: calc(100vw - 2 * var(--gutter)); margin-left: calc(-1 * var(--bleed));
+}
+.grid-scroll::before { content: ""; flex: 0 1000 var(--bleed); }
+.grid-scroll > table { flex: 0 1 auto; }
+.grid-scroll > table.grid { min-width: var(--col); }
+/* Leaderboard outcome table: smaller headers with a floor width, so a label wraps onto two balanced lines instead of
+   stacking one word per line; Chinese labels break only where the text has a space. */
+.lb-outcomes thead th { font-size: 14px; min-width: 6.5em; vertical-align: bottom; }
+.lb-outcomes thead th:first-child { min-width: 0; }
+.lb-outcomes tbody th[scope="row"] { min-width: 8.5em; }
+:lang(zh-Hans) .lb-outcomes thead th, :lang(zh-Hant) .lb-outcomes thead th { word-break: keep-all; min-width: 0; }
+/* Methodology table of contents (#113): each suite, then its sections as a run of links. */
+.toc { margin: 20px 0 8px; padding: 14px 18px 16px; border: 1px solid var(--rule); border-left: 4px solid var(--ink); background: var(--paper-2); max-width: 820px; }
+.toc h2 { margin: 0 0 8px; padding: 0; border: 0; font: 500 12px/1.3 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
+.toc > ol { margin: 0; padding: 0; list-style: none; counter-reset: toc; }
+.toc > ol > li { counter-increment: toc; padding: 6px 0; border-top: 1px solid var(--rule); }
+.toc > ol > li:first-child { border-top: 0; }
+.toc > ol > li > a { font: 600 17px/1.35 var(--font-serif); }
+.toc > ol > li > a::before { content: counter(toc) "  "; font: 500 12px var(--font-mono); color: var(--seal); white-space: pre; }
+.toc ol ol { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 4px 0 0; padding: 0; list-style: none; font-size: 14px; }
+.toc ol ol a { color: var(--ink-2); }
+.suite[id], .suite h3[id], #round-2, #result-caveats { scroll-margin-top: 16px; }
+/* Phones (#113): nothing outside a scrolling table widens the page. Long metadata values and URLs wrap, and the
+   leaderboard bars' subscores wrap under each other. */
+.meta { grid-template-columns: minmax(0, max-content) minmax(0, 1fr); }
+.meta dt, .meta dd { overflow-wrap: anywhere; }
+.bar-subs { flex-wrap: wrap; white-space: normal; }
+/* Phones scroll the leaderboard table anyway, so its headers can take a wider floor and stay at two lines. */
+@media (max-width: 640px) { .lb-outcomes thead th { min-width: 8.5em; } }

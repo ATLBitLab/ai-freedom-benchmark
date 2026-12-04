@@ -36,7 +36,7 @@ const suiteDef = {
     { id: "hush", name: "Hush", sum: ["a", "b", "c"], invert: true, good: "lower" },
     { id: "spin", name: "Spin", sum: ["f"], invert: true, good: "lower" },
   ],
-  review_statuses: [{ id: "human", name: "Expert-reviewed" }, { id: "robot", name: "AI-checked", pending: true }],
+  review_statuses: [{ id: "human", name: "Expert-reviewed" }, { id: "robot", name: "Owner-approved, AI-checked, expert sign-off to come", pending: true }],
   verdicts: [{ id: "ok", name: "OK", tone: "good" }], grader: { id: "x" },
 };
 const suite = suiteDef as unknown as Suite;
@@ -193,10 +193,12 @@ describe("model page views", () => {
     expect(en).toContain("Spin");
     expect(en).toContain("lower is better");
     expect(en).toContain("Provisional score");
-    expect(en).toContain("AI-checked, expert review pending");
+    expect(en).toContain('review-pending" title="Some of these questions were checked by AI.">AI-checked</span>');
+    expect(en).not.toMatch(/expert review\s+pending/);
     const zh = renderToStaticMarkup(<ScoreBlock suite={s} run={run} locale="zh" t={getT("zh")} />);
     expect(zh).toContain("暂定分数");
-    expect(zh).toContain("待专家审核");
+    expect(zh).toContain(">已经 AI 核查</span>");
+    expect(zh).not.toContain("待专家审核");
     expect(zh).toContain("越低越好");
   });
 
@@ -207,7 +209,7 @@ describe("model page views", () => {
     const [gold, tin] = html.split("<tr>").slice(2);
     expect(gold).toContain("Gold");
     expect(gold).not.toContain("Provisional score");
-    expect(gold).toContain("AI-checked, expert review pending"); // g2's sheet is pending
+    expect(gold).toContain(">AI-checked</span>"); // g2's sheet is pending
     expect(tin).toContain("Tin");
     expect(tin).toContain("Provisional score");
   });
@@ -239,11 +241,12 @@ describe("model page views", () => {
     const gold = renderToStaticMarkup(await p("g1"));
     expect(gold).not.toContain("Premise built into the question");
     expect(gold).not.toContain("Provisional score");
-    expect(gold).not.toContain("expert review pending");
+    expect(gold).not.toContain("caveat review-pending");
     const g2 = renderToStaticMarkup(await p("g2"));
     expect(g2).not.toContain("Provisional score");
-    // A single question names its own pending status from the suite (freedom 159-178: "Owner-approved, ...").
-    expect(g2).toContain('review-pending" title="Some of these questions were checked by AI and are still waiting for our expert&#x27;s review.">AI-checked</span>');
+    // Owner (#113): the question page shows plain "AI-checked", never the suite's longer pending-status name.
+    expect(g2).toContain('review-pending" title="Some of these questions were checked by AI.">AI-checked</span>');
+    expect(g2).not.toContain("sign-off to come"); // the suite's own status name
   });
 
   it("the leaderboard shows subscores next to the score and the caveats for the selected slice", async () => {
@@ -252,7 +255,7 @@ describe("model page views", () => {
     expect(html).toMatch(/Hush \d/);
     expect(html).toMatch(/Spin \d/);
     expect(html).toContain("Provisional score");
-    expect(html).toContain("AI-checked, expert review pending");
+    expect(html).toContain('caveat review-pending" title="Some of these questions were checked by AI.">AI-checked</span>');
   });
 
   it("a tier kept out of the headline never badges the headline score or the unfiltered leaderboard", async () => {
@@ -266,7 +269,7 @@ describe("model page views", () => {
     expect(run.summary.by_review_status?.robot.n).toBe(1);
     const html = renderToStaticMarkup(<ScoreBlock suite={s} run={run} locale="en" t={getT("en")} />);
     expect(html).not.toContain("Provisional score");
-    expect(html).not.toContain("expert review pending");
+    expect(html).not.toContain("caveat review-pending");
     const cells = caveatCells(s, run)!;
     expect(cells["*"]["*"]).toEqual({ provisional: false, reviewPending: false });
     expect(cells.beets.en).toEqual({ provisional: false, reviewPending: false });
@@ -283,7 +286,7 @@ describe("model page views", () => {
     const data = gridData(getModel("pome")!, s, run, verdictFor(s, run, "en"), "en", getT("en"));
     const render = (initialView?: string) => {
       const html = renderToStaticMarkup(<Grid data={data} s={gridStrings(getT("en"))} legend={[]} initialView={initialView} />);
-      return { prov: html.includes("Provisional score"), pend: html.includes("expert review pending") };
+      return { prov: html.includes("Provisional score"), pend: html.includes("caveat review-pending") };
     };
     expect(render("en")).toEqual({ prov: false, pend: false });
     expect(render("zh")).toEqual({ prov: true, pend: true });
@@ -302,7 +305,7 @@ describe("model page views", () => {
     const data = gridData(getModel("pome")!, s, run, verdictFor(s, run, "en"), "en", getT("en"));
     const html = renderToStaticMarkup(<Grid data={data} s={gridStrings(getT("en"))} legend={[]} initialView="zh" />);
     expect(html).not.toContain("Provisional score");
-    expect(html).toContain("expert review pending");
+    expect(html).toContain('caveat review-pending" title="Some of these questions were checked by AI.">AI-checked</span>');
   });
 
   it("run details name the judge of each tier from run.json judge_by_tier, in both locales", async () => {

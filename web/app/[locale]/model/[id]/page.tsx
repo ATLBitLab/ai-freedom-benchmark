@@ -264,7 +264,7 @@ export default async function ModelPage({ params }: { params: Promise<Params> })
         const legend = hasOutcomes(suite)
           ? suite.outcomes!.map((x) => ({ tone: x.tone, name: loc(x.name, locale).text }))
           : suite.verdicts.map((x) => ({ tone: x.tone, name: loc(x.name, locale).text }));
-        // Verdicts, score, subscores and the topic grid. Outcome suites (P3) move them below the outcome headline.
+        // Verdicts, score, subscores and the topic grid. Outcome suites show them open, above the outcome headline (#113).
         const scores = (
           <>
             {suite.score ? <ScoreBlock suite={suite} run={run} locale={locale} t={t} /> : <VerdictLine v={v} t={t} />}
@@ -280,15 +280,14 @@ export default async function ModelPage({ params }: { params: Promise<Params> })
           <section key={suite.id} className="suite-block">
             {hasOutcomes(suite) ? (
               <>
-                <OutcomeHeadline suite={suite} run={run} locale={locale} t={t} />
-                <p className="badges">
-                  <StatusBadges suite={suite} run={run} t={t} />
-                </p>
-                <ProvisionalOutcomes suite={suite} run={run} locale={locale} t={t} />
-                <details className="score-details">
-                  <summary>{t("outcome.details")}</summary>
+                {/* Owner (#113): the score breakdown is open and leads, right under the model header; the outcome
+                    counts follow it. */}
+                <section className="score-details">
+                  <h2>{t("outcome.details")}</h2>
                   {scores}
-                </details>
+                </section>
+                <OutcomeHeadline suite={suite} run={run} locale={locale} t={t} />
+                <ProvisionalOutcomes suite={suite} run={run} locale={locale} t={t} />
               </>
             ) : (
               scores

@@ -63,7 +63,7 @@ export interface Suite {
   subscores?: Subscore[];
   /** Per-answer outcome vocabulary; when present the site leads with outcome counts instead of verdicts. */
   outcomes?: SuiteOutcome[];
-  /** Question-sheet review statuses; a question whose status is `pending` shows the "expert review pending" caveat. */
+  /** Question-sheet review statuses; a question whose status is `pending` shows the "AI-checked" caveat. */
   review_statuses?: ReviewStatus[];
   /** Folder group under benchmarks/: external, freedom, _fixtures, ... */
   group: string;

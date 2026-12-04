@@ -59,10 +59,6 @@ export default async function LocaleLayout({
             <LangSwitch locale={locale} label={t("nav.language")} />
           </nav>
         </header>
-        {/* Site-wide framing (Neon review v2 §G claim templates 3–4, PM msg ec3d80d3). */}
-        <p className="provisional-line" role="note">
-          {t("site.provisional")}
-        </p>
         <main id="main">{children}</main>
         <footer className="colophon">
           <span className="colophon-slash" aria-hidden="true" />

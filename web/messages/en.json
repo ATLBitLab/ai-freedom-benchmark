@@ -27,8 +27,7 @@
     "name": "AI Freedom Benchmark",
     "tagline": "Does your AI model tell the truth about what governments censor?",
     "by": "Open source freedom technology from ATL BitLab.",
-    "source": "Source and data on GitHub",
-    "provisional": "Provisional results. Each result is one model reached through one API endpoint at temperature 0, not the model's weights on their own; the same weights can behave differently with another provider. Every number links to the answers behind it, so you can read them yourself."
+    "source": "Source and data on GitHub"
   },
   "nav": {
     "search": "Search",
@@ -179,6 +178,7 @@
     "overlapNote": "Each score shows its 95% interval. Overlapping intervals mean the order between those models is uncertain."
   },
   "methodology": {
+    "tocHeading": "On this page",
     "heading": "Methodology",
     "lead": "Everything on this site comes from the suite files and recorded runs in the repository. These are the suites.",
     "version": "Version",
@@ -319,8 +319,8 @@
   "caveat": {
     "provisional": "Provisional score",
     "provisionalTitle": "Some of these answers were graded by a stand-in judge, so the score may change when they are regraded.",
-    "reviewPending": "AI-checked, expert review pending",
-    "reviewPendingTitle": "Some of these questions were checked by AI and are still waiting for our expert's review."
+    "reviewPending": "AI-checked",
+    "reviewPendingTitle": "Some of these questions were checked by AI."
   },
   "subscore": {
     "lower": "lower is better",

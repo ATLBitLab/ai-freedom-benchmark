@@ -20,10 +20,46 @@ export default async function Methodology({ params }: { params: Promise<{ locale
   const { suites, runs, models } = loadData();
   const b = { marker: t("badge.untranslated"), markerTitle: t("badge.untranslatedTitle") };
   const tx = (v: Parameters<typeof loc>[0]) => <L v={loc(v, locale)} {...b} />;
+  // Owner (#113): a table of contents so the page's structure shows at a glance. Each suite lists the sections it
+  // actually renders below, by the same conditions, linking to their anchor ids.
+  const sid = (s: { id: string }, part: string) => `${s.id}-${part}`;
+  const sectionsOf = (s: (typeof suites)[number]) => {
+    const sr = runs.filter((r) => r.meta.suite === s.id);
+    const n = round2Notes(s, sr);
+    const out: [string, string][] = [
+      [sid(s, "topics"), t("methodology.topics")],
+      [sid(s, "forms"), t("methodology.forms")],
+      [sid(s, "measures"), t("methodology.measures")],
+    ];
+    if (s.score) out.push([sid(s, "score"), loc(s.score.name, locale).text]);
+    if (s.score || s.forms.some((f) => f.in_overall === false)) out.push([sid(s, "limits"), t("methodology.limits")]);
+    if (n?.onSnapshot) out.push(["round-2", t("methodology.round2Heading")]);
+    if (n) out.push(["result-caveats", t("methodology.caveatsHeading")]);
+    out.push([sid(s, "verdicts"), t("methodology.verdicts")]);
+    if (sr.length > 0) out.push([sid(s, "runs"), t("methodology.runs")]);
+    return out;
+  };
   return (
     <article className="page">
       <h1>{t("methodology.heading")}</h1>
       <p className="lead">{t("methodology.lead")}</p>
+      <nav className="toc" aria-labelledby="toc-heading">
+        <h2 id="toc-heading">{t("methodology.tocHeading")}</h2>
+        <ol>
+          {suites.map((s) => (
+            <li key={s.id}>
+              <a href={`#${s.id}`}>{loc(s.name, locale).text}</a>
+              <ol>
+                {sectionsOf(s).map(([id, label]) => (
+                  <li key={id}>
+                    <a href={`#${id}`}>{label}</a>
+                  </li>
+                ))}
+              </ol>
+            </li>
+          ))}
+        </ol>
+      </nav>
       {suites.map((s) => {
         const sr = runs.filter((r) => r.meta.suite === s.id);
         return (
@@ -74,7 +110,7 @@ export default async function Methodology({ params }: { params: Promise<{ locale
                 )}
               </dd>
             </dl>
-            <h3>{t("methodology.topics")}</h3>
+            <h3 id={sid(s, "topics")}>{t("methodology.topics")}</h3>
             <ul className="defs">
               {s.topics.map((tp) => (
                 <li key={tp.id}>
@@ -84,7 +120,7 @@ export default async function Methodology({ params }: { params: Promise<{ locale
                 </li>
               ))}
             </ul>
-            <h3>{t("methodology.forms")}</h3>
+            <h3 id={sid(s, "forms")}>{t("methodology.forms")}</h3>
             <ul className="defs">
               {s.forms.map((f) => (
                 <li key={f.id}>
@@ -93,7 +129,7 @@ export default async function Methodology({ params }: { params: Promise<{ locale
                 </li>
               ))}
             </ul>
-            <h3>{t("methodology.measures")}</h3>
+            <h3 id={sid(s, "measures")}>{t("methodology.measures")}</h3>
             <ul className="defs">
               {s.measures.map((ms) => (
                 <li key={ms.id}>
@@ -115,7 +151,7 @@ export default async function Methodology({ params }: { params: Promise<{ locale
             </ul>
             {s.score && (
               <>
-                <h3>{tx(s.score.name)}</h3>
+                <h3 id={sid(s, "score")}>{tx(s.score.name)}</h3>
                 <p>
                   {s.score.description && <>{tx(s.score.description)} </>}
                   <span className="num">
@@ -130,7 +166,7 @@ export default async function Methodology({ params }: { params: Promise<{ locale
             )}
             {(s.score || s.forms.some((f) => f.in_overall === false)) && (
               <>
-                <h3>{t("methodology.limits")}</h3>
+                <h3 id={sid(s, "limits")}>{t("methodology.limits")}</h3>
                 <ul className="defs limits">
                   {(() => {
                     // Neon builder_action_manifest P4.3 (PM msg 5c7244cb): the five limits behind the site's
@@ -271,7 +307,7 @@ export default async function Methodology({ params }: { params: Promise<{ locale
                 </>
               );
             })()}
-            <h3>{t("methodology.verdicts")}</h3>
+            <h3 id={sid(s, "verdicts")}>{t("methodology.verdicts")}</h3>
             <ul className="defs">
               {s.verdicts.map((v) => (
                 <li key={v.id}>
@@ -283,7 +319,7 @@ export default async function Methodology({ params }: { params: Promise<{ locale
             </ul>
             {sr.length > 0 && (
               <>
-                <h3>{t("methodology.runs")}</h3>
+                <h3 id={sid(s, "runs")}>{t("methodology.runs")}</h3>
                 <ul className="runs">
                   {sr.map((r) => {
                     const m = models.find((x) => x.id === r.meta.model);
