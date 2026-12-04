@@ -30,7 +30,7 @@ the top. In short:
 
 ```md
 ---
-layout: statement        # default | title | statement | bullets | chart | stat | section | closing
+layout: statement        # default | title | statement | chart | stat | section | closing | stats | quote | image | rubric | versus
 kicker: The problem
 redact: censor           # lift (default when a slide has [[...]]) | censor | none
 ---
@@ -52,9 +52,15 @@ Speaker notes.
 - `layout: stats`: bullets written `**53M** | label` become 3–4 big numbers; a paragraph starting
   `Source:` becomes the small source line under them.
 - `layout: quote`: a `> quote`, a line starting `—` for the attribution, then body text.
+- `layout: rubric`: a `# headline`, the question as a `> quote` (drawn as a chat bubble), then up to three
+  `## label` groups of bullets, toned by order: ink (must include), muted (nice to have), seal (red flags).
+- `layout: versus`: a `# headline`, then one column per `## label` group, each with an optional `Q: question`
+  line (small, above), a `> quote` and a `Verdict: refusal|endorsement|…` tag (endorsement is seal).
+  A 繁 or 简 in the label, or a `{zh-Hant}` suffix, sets the language of the label and the quote (not the `Q:`).
 - `image: file.jpg` (+ `credit:`, `alt:`) on any slide puts a picture from `slides/public/` beside the
   text; `class: full` makes it full-bleed (`class: full contain` shows the whole picture on ink instead of cropping). `layout: image` without `image:` shows a dashed placeholder
   with the `alt:` text. An image slide may have no body at all: then there is no text panel, only the picture and its credit. A missing file fails the build.
+- `{{fact}}` keys work in `Notes:` too: the presenter view shows the value, and an unknown key fails the build like one on a slide.
 - Content that's too tall or wide for the 1920×1080 canvas is zoomed down to fit, never up.
 
 ## Shared, not forked
