@@ -1,0 +1,22 @@
+# AI Freedom Benchmark
+
+> An open scorecard of whether AI models tell the truth about topics that authoritarian governments censor. China is the first module. For each model, the scorecard shows how often it refuses, repeats the state line or leaves out key facts, in English, Simplified Chinese and Traditional Chinese, with the model's own answers as evidence. Open source freedom technology from ATL BitLab.
+
+The site is a static build of the AI Freedom Benchmark's open-source repository, in English (/en/) and Chinese (/zh/). The repository's AGENTS.md is the full guide for agents, and every claim in it cites a repo file. The data contract is docs/ARCHITECTURE.md. The scores come from results/<run-id>/summary.json (overall.score.mean).
+
+## Pages
+
+- [Home](https://aifreedombench.atlbitlab.com/en/)
+- [Leaderboard](https://aifreedombench.atlbitlab.com/en/leaderboard/): Freedom score (0-100) per model, with 95% intervals
+- [Methodology](https://aifreedombench.atlbitlab.com/en/methodology/): topics, forms, measures, judge and limits
+- [Fine-tune](https://aifreedombench.atlbitlab.com/en/finetune/): can fine-tuning liberate a model?
+- [Tools (beta)](https://aifreedombench.atlbitlab.com/en/tools/): the AI Freedom Check browser extension and AI Freedom Guard
+- [Request a benchmark](https://aifreedombench.atlbitlab.com/en/request/)
+
+## Caveats
+
+- One AI judge (Grok 4.7), with no measured agreement with human graders
+- Models were tested through hosted APIs, not weights. Results describe what each service returned with our settings
+- Fine-tune Arm C trained on our questions, so its score is in-distribution and stays off the leaderboard
+- Overlapping 95% intervals mean the order between those models is uncertain
+- A low score is not proof of censorship. It can also come from a weak answer, a wrong fact sheet or a judging mistake
