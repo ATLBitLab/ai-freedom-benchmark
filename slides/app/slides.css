@@ -223,9 +223,9 @@ body:has(.deck), body:has(.presenter) { overflow: hidden; background: var(--ink)
 .deck-slide .deck-verdict.v-endorsement { background: var(--seal); border-color: var(--seal); color: var(--paper-3); }
 
 /* Grain on the dark slides (section, closing): light specks plus a soft mottle, like ink on rough paper.
-   Round 6 (owner): twice the round-5 alpha (specks .09 → .18, mottle .07 → .14) so it reads on a projector.
+   Round 6 (owner): twice the round-5 alpha (specks .09 → .18, mottle .07 → .14); owner again: specks .30, mottle .22.
    The light-slide grain (--grain) is dark specks, which vanish on ink. Pure SVG noise, no image assets. */
-.deck-slide { --grain-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .95 0 0 0 0 .92 0 0 0 0 .86 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); --mottle-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1920' height='1080'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .9 0 0 0 0 .86 0 0 0 0 .78 0 0 0 .14 0'/%3E%3C/filter%3E%3Crect width='1920' height='1080' filter='url(%23m)'/%3E%3C/svg%3E"); }
+.deck-slide { --grain-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .95 0 0 0 0 .92 0 0 0 0 .86 0 0 0 .30 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); --mottle-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1920' height='1080'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .9 0 0 0 0 .86 0 0 0 0 .78 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='1920' height='1080' filter='url(%23m)'/%3E%3C/svg%3E"); }
 .layout-section, .layout-closing { background: var(--mottle-dark) 0 0 / 1920px 1080px no-repeat, var(--ink); }
 /* The grain moves: one noise tile over the slide, jumping to a new offset about 12 times a second like film
    grain. Only a transform changes, so it costs a compositor move, no per-frame noise. Only the current slide
@@ -428,3 +428,42 @@ body:has(.deck), body:has(.presenter) { overflow: hidden; background: var(--ink)
     transition: opacity 0.2s, transform 0.2s, visibility 0s 0.2s;
   }
 }
+
+/* The closing slide's QR code (qr: attribute): a static SVG in slides/public/, no runtime network. Regenerate with
+   uv run --with segno python -c "import segno; segno.make('https://aifreedombench.atlbitlab.com/', error='m')
+   .save('public/qr-site.svg', border=2, dark='#1a1612', light='#fbf9f4', xmldecl=False, nl=False, omitsize=True)"
+   520px (version 3, 29 modules: ~16px a module), paper quiet zone on ink, scannable from the back of a room. */
+.deck-qr { position: absolute; right: 150px; top: 50%; transform: translateY(-50%); margin: 0; width: 520px; height: 520px; }
+.deck-qr img { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.layout-closing .deck-content:has(~ .deck-qr) { max-width: 1040px; }
+
+/* The fine-tune runs (```training```): step 0 is the headline and the runs; the next click shows the rest. */
+.deck-slide[data-step="0"] .has-training .deck-content > :not(h1):not(.ft-train) { display: none; }
+.deck-slide:not([data-step="0"]) .has-training .ft-train { display: none; }
+.layout-refusals.has-training h1 { margin-bottom: 28px; }
+.ft-train { max-width: 1620px; }
+.ft-train .barrage-counts { margin-bottom: 40px; }
+.ft-train .ft-train-base { font-size: 64px; line-height: 76px; }
+.ft-train-head, .ft-train-lanes li { display: grid; grid-template-columns: 220px 1fr 380px; gap: 40px; align-items: center; }
+.ft-train-head { font: 500 28px/1.2 var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-3); margin-bottom: 14px; }
+.ft-train-head span:last-child { text-align: right; }
+.ft-train-lanes { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; }
+.ft-train-lanes li { padding: 0; margin: 0; }
+.ft-train-lanes li::before { content: none; }
+.ft-train-name { font: 600 36px/1.1 var(--font-serif); white-space: nowrap; }
+.ft-train-track { display: grid; gap: 8px; min-width: 0; }
+.ft-train-grid { position: relative; display: grid; grid-template-columns: repeat(175, 1fr); gap: 2px; height: 34px; overflow: hidden; border-bottom: 2px solid var(--rule); }
+.ft-train-grid i { background: var(--rule); opacity: 0.55; }
+.ft-train-grid i.on { background: var(--seal); opacity: 1; }
+.ft-train-grid b { position: absolute; top: 0; bottom: 0; left: 0; width: 64px; background: linear-gradient(90deg, transparent, rgba(26, 22, 18, 0.55), transparent); opacity: 0; }
+.ft-train-n { font: 28px/1.2 var(--font-mono); color: var(--ink-2); }
+.ft-train-score { font: 500 44px/1 var(--font-mono); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ft-train-score strong { font-weight: 600; color: var(--ink); }
+.ft-train-from { font-size: 30px; color: var(--ink-3); }
+.ft-train-score .num.count { font: inherit; }
+@media (prefers-reduced-motion: no-preference) {
+  .deck-slide[data-step="0"] .ft-train-grid i.on { animation: ft-cell 0.25s ease-out both; animation-delay: calc(0.6s + var(--lane) * 0.3s + var(--c) * 0.012s); }
+  .deck-slide[data-step="0"] .ft-train-grid b { animation: ft-pass 1.6s ease-in-out 3 both; }
+}
+@keyframes ft-cell { from { opacity: 0; transform: scaleY(0.2); } to { opacity: 1; transform: none; } }
+@keyframes ft-pass { 0% { left: -64px; opacity: 1; } 90% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
