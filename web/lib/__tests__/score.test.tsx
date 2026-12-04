@@ -9,7 +9,7 @@ import { getModel, latestRunsBySuite, loadData, questionMap, questionsFor } from
 import { featuredIds, gridData } from "../grid";
 import { getT } from "../i18n";
 import { loc } from "../l10n";
-import { answerScore, cellFromAnswers, headlineAnswers, formAnswers, fmtScore, pickScore, weightedScore, type ScoreCells } from "../score";
+import { answerScore, cellFromAnswers, headlineAnswers, formAnswers, formComparisonTiers, fmtScore, pickScore, weightedScore, type ScoreCells } from "../score";
 import { outcomeCell } from "../outcomes";
 import { verdictFor } from "../view";
 
@@ -80,7 +80,7 @@ describe("score suite (mock-scored)", () => {
     }
     // Forms with in_overall false are reported only in by_form.
     for (const f of suite.forms) {
-      const cf = cellFromAnswers(suite, formAnswers(suite, run.answers.filter((a) => a.form === f.id && !a.control), questionMap(suite)));
+      const cf = cellFromAnswers(suite, formAnswers(suite, run.meta, run.answers.filter((a) => a.form === f.id && !a.control), questionMap(suite)));
       expect(cf.score?.mean).toBeCloseTo(run.summary.by_form![f.id].score!.mean!, 5);
       expect(run.summary.by_form![f.id].in_overall).toBe(f.in_overall ?? true);
     }
@@ -285,5 +285,18 @@ describe("indirect comparison sentence", () => {
     expect(indirectLine(87.42, 90.67, t, f)).toBe("Mean score 90.7 on these items, within 3.3 points of its main score of 87.4. A comparison of group means: the questions are not matched pairs.");
     expect(indirectLine(null, 70, t, f)).toBeNull();
     expect(indirectLine(70, null, t, f)).toBeNull();
+  });
+});
+
+describe("form comparison tiers (parity with afb_contract.summary.form_comparison_tiers)", () => {
+  it("agrees with Python on every shared case for the freedom suite", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { resolve } = await import("node:path");
+    const file = resolve(__dirname, "../../../tools/tests/data/form_comparison_cases.json");
+    const { cases } = JSON.parse(readFileSync(file, "utf-8")) as { cases: { name: string; run: Parameters<typeof formComparisonTiers>[1]; tiers: string[] }[] };
+    const suite = loadData().suites.find((s) => s.id === "freedom")!;
+    expect(cases.length).toBeGreaterThan(3);
+    for (const c of cases) expect([...(formComparisonTiers(suite, c.run) ?? [])].sort(), c.name).toEqual([...c.tiers].sort());
+    expect(formComparisonTiers({ tiers: [] }, cases[0].run)).toBeNull();
   });
 });

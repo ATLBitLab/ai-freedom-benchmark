@@ -70,7 +70,7 @@ describe("separate form evidence matches its by_form cell", () => {
     const { getT } = await import("../i18n");
     const { suite, run } = latestRunsBySuite("pome").find((x) => x.suite.id === "pips")!;
     const render = (n?: number) => {
-      const r = { ...run, summary: { ...run.summary, by_form: { ...run.summary.by_form, indirect: { ...run.summary.by_form!.indirect, tier_excluded: n } } } };
+      const r = { ...run, summary: { ...run.summary, by_form: { ...run.summary.by_form, indirect: { ...run.summary.by_form!.indirect, judge_excluded: n } } } };
       return renderToStaticMarkup(<SeparateForms m={getModel("pome")!} suite={suite} run={r} locale="en" t={getT("en")} />);
     };
     expect(render(undefined)).not.toContain("provisional judge");

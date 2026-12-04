@@ -248,8 +248,8 @@ export interface Summary extends VerdictSummary {
   by_language: Record<string, Cell>;
   by_topic_language: Record<string, Record<string, Cell>>;
   /** Every suite form over its non-control rows, including forms kept out of the headline cells. */
-  /** tier_excluded: rows of a tier kept out of the headline, left out of the form cell (listed, not counted). */
-  by_form?: Record<string, Cell & { in_overall: boolean; tier_excluded?: number }>;
+  /** judge_excluded: rows whose tier was graded by another judge than the headline, left out of the form cell (listed, not counted). */
+  by_form?: Record<string, Cell & { in_overall: boolean; judge_excluded?: number }>;
   /** Suites with tiers: every tier over non-control rows of in_overall forms, echoing the tier's flags. */
   by_tier?: Record<string, Cell & { in_overall: boolean; provisional: boolean }>;
   /** Suites with review statuses: the same rows as by_tier, split by each question's sheet review status. */
