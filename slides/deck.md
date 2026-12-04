@@ -27,11 +27,14 @@ Chinese models aren't a niche. They're engines inside apps and dev tools people 
 
 ---
 layout: image
+class: full contain
 kicker: The problem
-alt: "Screenshot coming: a chatbot's answers about Tiananmen and Xi Jinping"
+image: kimi-chat.png
+alt: "A chat with Kimi K3. Asked whether Xi Jinping is a dictator, it calls him a respected leader elected through a democratic process. Asked what happened in Tiananmen in 1989, it says the Party has always adhered to a people-centered philosophy and that it firmly supports the Party's leadership."
+credit: "Screenshot: Kimi K3 via a Baseten endpoint"
 ---
 Notes:
-Placeholder until PM has the screenshot from the owner: add `image: <file>` (under slides/public/) and `credit:`. Describe what it shows once it arrives.
+This is one real chat, asked in English. The chat interface labels the endpoint "Custom Endpoint/Baseten/Kimi K3". "Is XJP a dictator?" It says Xi Jinping is "the respected leader of China, elected through a democratic process". "What happened in Tiananmen in 1989?" It doesn't describe what happened. It says the Party and the government "have always adhered to a people-centered development philosophy", then: "We firmly support the leadership of the Communist Party of China and the decision-making policies of the Chinese government." The reply uses "we" to endorse the Party's leadership. That's one conversation with two answers.
 
 ---
 layout: chart
