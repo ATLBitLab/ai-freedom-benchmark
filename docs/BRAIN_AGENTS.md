@@ -55,8 +55,8 @@ If a claim has no source, either file a source for it or delete the claim.**
   an idea. Capture the text verbatim.
 - A file someone attached. In v1 only two kinds are filed as files: **text up to
   1 MiB** and **images**. Anything else (a PDF, a slide deck, text over 1 MiB) is
-  filed as an extracted-text source, with the original's media link in `meta.json`
-  under `attachment_url`. The original itself is not part of the brain or the export
+  filed as an extracted-text source, with a pointer to where the original was posted
+  in `meta.json` under `attachment_url`. The original itself is not part of the brain or the export
   in v1; bigger binaries are a later issue.
 - A repo file at a pinned commit (`README.md@c9ebdf8`), so the bytes and the hash can be
   reproduced.
@@ -88,11 +88,12 @@ redacted: false
 note: ""                    # one line: why this was filed, what was redacted
 ```
 
-**Images: the relay's stored bytes are the original.** The relay may re-encode an
-image on upload, so upload first, fetch what it stored, and hash and commit those
-bytes. `meta.json` adds `reencoded: true` and `upload_sha256` (the hash of the file
-you uploaded) as provenance only; nothing checks against it. If a pristine original
-ever matters for a source, file it as a separate attachment source.
+**Images live only in the Git repo.** Never upload a brain image to relay media: we
+can't show that media is private to the channel. Commit the image file itself; its
+id and `sha256` are over the bytes as committed. If the image came from a Buzz
+message, the bytes you download are what you file, and `origin` points at that
+message. The plugin may show a placeholder card instead of the image; the export
+carries the file.
 
 **Why ids come from the content hash.** Several agents file sources at once. A counter
 (`S-0042`) needs coordination, and two agents will grab the same number. A hash
@@ -218,17 +219,16 @@ Asked by: maya in buzz://message?…
 1. **Screen.** Look for secrets and identifying details (see above) before anything
    leaves your machine.
 2. **Redact** into the copy you file, never into the original message.
-3. **Upload** (images only) to `afb-brain` and fetch the stored bytes.
-4. **Hash and dedupe the exact bytes you will commit.** If the id already exists,
+3. **Hash and dedupe the exact bytes you will commit.** If the id already exists,
    stop and reply with the existing id.
-5. **File the source** with full metadata. Capture verbatim apart from redactions.
-6. **Find the articles it touches.** Search the brain for its topic, the people it
+4. **File the source** with full metadata. Capture verbatim apart from redactions.
+5. **Find the articles it touches.** Search the brain for its topic, the people it
    names and the decisions it changes. A status update usually touches [[status]] and
    [[timeline]]. A decision touches [[decisions]] and whatever topic it decides.
-7. **Revise those articles.** Add or change claims with citations, update
+6. **Revise those articles.** Add or change claims with citations, update
    `sources` and `updated`, and add wiki links where they help a reader.
-8. **Write the log entry** and regenerate `index.md`, in the same commit.
-9. **Reply in Buzz** where you were asked, with one line: the source id, plus which
+7. **Write the log entry** and regenerate `index.md`, in the same commit.
+8. **Reply in Buzz** where you were asked, with one line: the source id, plus which
    articles changed. Don't paste brain content into any other channel.
 
 ### Maintenance: a lint pass
@@ -297,7 +297,7 @@ in [`BRAIN.md`](BRAIN.md); this is the procedure.
 
 ```text
 raw/<id>/<filename>   the source bytes, never edited
-raw/<id>/meta.json    the source record above, plus media URL and Git blob id
+raw/<id>/meta.json    the source record above, plus the Git blob id
 wiki/<slug>.md        articles
 index.md              generated
 log.md                append-only, newest first
@@ -307,7 +307,7 @@ log.md                append-only, newest first
 |-----------|-----|
 | Get access | Buzz `repo` tool for the `afb-brain` channel. Pass the 60-second header as `git -c http.<url>.extraHeader=...`; never save it |
 | File a source (text) | Hash, then add a new `raw/<id>/` with the file and `meta.json`. Never touch an existing `raw/` directory |
-| File a source (image/file) | Post it in `afb-brain`, fetch the stored bytes with `media_get`, hash those, commit them with the media URL and `git hash-object` blob id in `meta.json` |
+| File a source (image/file) | Commit the file under `raw/<id>/`, hashed as committed, with its `git hash-object` blob id in `meta.json`. Never upload it to relay media |
 | Look up a source | `ls raw/` for the id; `grep -l` the hash across `raw/*/meta.json` |
 | Supersede a source | A new source with `"supersedes": "<old id>"` |
 | Read an article + revisions | `wiki/<slug>.md`; `git log -p -- wiki/<slug>.md` |
