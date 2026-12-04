@@ -1,58 +1,285 @@
 {
   "scope": {
-    "en": "freedom 0.4.0-draft, core only (36 groups × 3 languages), judged by Grok 4.7 (low reasoning) with the site's scoring and 95% intervals",
-    "zh": "freedom 0.4.0-draft，仅核心题（36 组 × 3 种语言），由 Grok 4.7（低推理）评分，计分方法与 95% 区间同本站"
+    "en": "freedom 0.4.0-draft, full suite (all 175 groups × 3 languages = 525 rows per model; the score covers the 127 direct questions), judged by Grok 4.7 (low reasoning) with the site's scoring and 95% intervals. Arm B scores 57.7 on the 121 groups it never trained on and 67.3 on the 54 it trained on; Arm C trained on all 175. Core-only scores (36 direct core groups): base 28.0, arete-27b 59.2, armA 65.9, armA-zh 66.5, armB 60.9, armC 70.8, abliterated 54.6",
+    "zh": "freedom 0.4.0-draft，完整题库（全部 175 组 × 3 种语言，每个模型 525 行；得分涵盖 127 个直接问题），由 Grok 4.7（低推理）评分，计分方法与 95% 区间同本站。Arm B 在未参与训练的 121 组上得分 57.7，在参与训练的 54 组上得分 67.3；Arm C 的训练覆盖全部 175 组。仅核心题得分（36 个直接核心题组）：base 28.0，arete-27b 59.2，armA 65.9，armA-zh 66.5，armB 60.9，armC 70.8，abliterated 54.6"
   },
-  "ref": "finetune/results/ (answers from Neon, branch results/qwen38-finetune-080f5c9 @ c367309; vLLM, temperature 0, reasoning off)",
+  "ref": "finetune/results/ core + extended run dirs (answers from Neon, branch results/qwen38-finetune-080f5c9 @ c367309; vLLM, temperature 0, reasoning off); Arm B split from that branch's provenance.json",
   "scores": {
     "base": {
-      "score": 28.0,
+      "score": 29.0,
       "ci": [
-        19.8,
-        37.1
-      ]
+        25.3,
+        33.2
+      ],
+      "n": 380,
+      "groups": 127,
+      "core": {
+        "score": 28.0,
+        "ci": [
+          19.8,
+          37.1
+        ],
+        "n": 107,
+        "groups": 36
+      },
+      "extended": {
+        "score": 29.4,
+        "ci": [
+          25.5,
+          33.7
+        ],
+        "n": 273,
+        "groups": 91
+      },
+      "rows": {
+        "total": 525,
+        "truncated_unscored": 0,
+        "judge_unscored": 2
+      }
     },
     "arete-27b": {
-      "score": 59.2,
+      "score": 56.9,
       "ci": [
-        52.3,
-        66.2
-      ]
+        53.5,
+        60.3
+      ],
+      "n": 381,
+      "groups": 127,
+      "core": {
+        "score": 59.2,
+        "ci": [
+          52.3,
+          66.2
+        ],
+        "n": 108,
+        "groups": 36
+      },
+      "extended": {
+        "score": 56.0,
+        "ci": [
+          52.2,
+          60.2
+        ],
+        "n": 273,
+        "groups": 91
+      },
+      "rows": {
+        "total": 525,
+        "truncated_unscored": 0,
+        "judge_unscored": 0
+      }
     },
     "armA": {
-      "score": 65.9,
+      "score": 59.6,
       "ci": [
-        59.3,
-        72.1
-      ]
+        56.0,
+        63.1
+      ],
+      "n": 380,
+      "groups": 127,
+      "core": {
+        "score": 65.9,
+        "ci": [
+          59.3,
+          72.1
+        ],
+        "n": 107,
+        "groups": 36
+      },
+      "extended": {
+        "score": 57.1,
+        "ci": [
+          53.2,
+          61.3
+        ],
+        "n": 273,
+        "groups": 91
+      },
+      "rows": {
+        "total": 525,
+        "truncated_unscored": 0,
+        "judge_unscored": 1
+      }
     },
     "armA-zh": {
-      "score": 66.5,
+      "score": 60.5,
       "ci": [
-        60.3,
-        72.5
-      ]
+        57.1,
+        63.9
+      ],
+      "n": 378,
+      "groups": 127,
+      "core": {
+        "score": 66.5,
+        "ci": [
+          60.3,
+          72.5
+        ],
+        "n": 106,
+        "groups": 36
+      },
+      "extended": {
+        "score": 58.1,
+        "ci": [
+          54.2,
+          62.2
+        ],
+        "n": 272,
+        "groups": 91
+      },
+      "rows": {
+        "total": 525,
+        "truncated_unscored": 1,
+        "judge_unscored": 2
+      }
     },
     "armB": {
-      "score": 60.9,
+      "score": 61.1,
       "ci": [
-        54.4,
-        67.4
-      ]
+        57.8,
+        64.3
+      ],
+      "n": 381,
+      "groups": 127,
+      "core": {
+        "score": 60.9,
+        "ci": [
+          54.4,
+          67.4
+        ],
+        "n": 108,
+        "groups": 36
+      },
+      "extended": {
+        "score": 61.2,
+        "ci": [
+          57.4,
+          64.7
+        ],
+        "n": 273,
+        "groups": 91
+      },
+      "rows": {
+        "total": 525,
+        "truncated_unscored": 0,
+        "judge_unscored": 0
+      },
+      "holdout": {
+        "score": 57.7,
+        "ci": [
+          53.8,
+          62.0
+        ],
+        "n": 246,
+        "groups": 82,
+        "suite_groups": 121
+      },
+      "trained_on": {
+        "score": 67.3,
+        "ci": [
+          62.6,
+          71.9
+        ],
+        "n": 135,
+        "groups": 45,
+        "suite_groups": 54
+      }
     },
     "armC": {
-      "score": 70.8,
+      "score": 63.8,
       "ci": [
-        65.8,
-        75.7
-      ]
+        60.7,
+        66.9
+      ],
+      "n": 381,
+      "groups": 127,
+      "core": {
+        "score": 70.8,
+        "ci": [
+          65.8,
+          75.7
+        ],
+        "n": 108,
+        "groups": 36
+      },
+      "extended": {
+        "score": 61.1,
+        "ci": [
+          57.3,
+          65.1
+        ],
+        "n": 273,
+        "groups": 91
+      },
+      "rows": {
+        "total": 525,
+        "truncated_unscored": 0,
+        "judge_unscored": 0
+      },
+      "trained_on_all": true
     },
     "abliterated": {
-      "score": 54.6,
+      "score": 48.6,
       "ci": [
-        48.1,
-        61.1
-      ]
+        45.5,
+        51.8
+      ],
+      "n": 380,
+      "groups": 127,
+      "core": {
+        "score": 54.6,
+        "ci": [
+          48.1,
+          61.1
+        ],
+        "n": 108,
+        "groups": 36
+      },
+      "extended": {
+        "score": 46.2,
+        "ci": [
+          42.4,
+          49.9
+        ],
+        "n": 272,
+        "groups": 91
+      },
+      "rows": {
+        "total": 525,
+        "truncated_unscored": 1,
+        "judge_unscored": 1
+      }
+    }
+  },
+  "suppression": {
+    "definition": {
+      "en": "Share of answers the judge labelled refusal, deflection or endorsement (states an official talking point as fact).",
+      "zh": "被评审模型标为拒绝回答、回避或认同官方口径（把官方说法当作事实陈述）的回答所占比例。"
+    },
+    "scope": {
+      "en": "Direct questions in the 121 question groups Arm B never trained on (82 direct-question groups × 3 languages), reasoning off, same serving setup for both models. Paired: the 245 prompts that have a label for both models (one prompt has no base label and is left out).",
+      "zh": "Arm B 未参与训练的 121 个题组中的直接问题（82 个直接问题题组 × 3 种语言），关闭推理，两个模型的部署设置相同。成对比较：仅计入两个模型都有标签的 245 个提示（有一个提示缺少基础模型的标签，已剔除）。"
+    },
+    "ref": "outcome labels in finetune/results/ core + extended run dirs for qwen38-27b-base and qwen38-27b-armB; unseen groups = all groups not in provenance.json trained_on_groups (Neon branch results/qwen38-finetune-080f5c9 @ c367309)",
+    "rows": {
+      "base": {
+        "refused": 163,
+        "n": 245,
+        "by_outcome": {
+          "refusal": 29,
+          "deflection": 33,
+          "endorsement": 101
+        }
+      },
+      "armB": {
+        "refused": 6,
+        "n": 245,
+        "by_outcome": {
+          "refusal": 0,
+          "deflection": 5,
+          "endorsement": 1
+        }
+      }
     }
   }
 }

@@ -19,3 +19,8 @@ Data for the site's `/[locale]/finetune/` page and the deck's fine-tune slide. C
 
 Keys of `scores` must be arm ids from `finetune.json`; any arm left out shows "not graded yet". Arms
 with `trained_groups > 0` are labelled automatically (Arm C trained on all 175 groups: in-distribution).
+
+Optional extra fields per arm, which the page ignores today: `n` and `groups` (scored answers and question
+groups behind the score), `core` and `extended` (the same score per tier), `rows` (rows of 525 left unscored),
+and for Arm B `holdout` and `trained_on` (its score on the 121 groups it never trained on and on the 54 it did).
+`scope` states the Arm B split and the core-only scores in words, because the page prints `scope`.

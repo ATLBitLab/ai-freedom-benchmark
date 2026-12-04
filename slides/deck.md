@@ -181,6 +181,25 @@ Notes:
 Opens on the four training runs: our question groups in each arm's data, and its core score rising from base. AI Freedom Models: so far one family of fine-tunes, all from the same base model, Qwen3.8-27B. Austin trained four arms, and his agent Neon ran them on RunPod overnight. Arm A is English-only public Nous data, none of ours. A-zh adds Chinese translations. B adds pairs from 54 extended groups of ours, with all 71 core groups held out. C uses all 175 of our groups. DECCP is an external evaluation set, not part of our benchmark. Base refuses {{deccpn:base}} ({{deccp:base}}), Arm A {{deccpn:armA}} ({{deccp:armA}}), A-zh {{deccpn:armA-zh}} ({{deccp:armA-zh}}), B {{deccpn:armB}} ({{deccp:armB}}), Arm C {{deccpn:armC}} ({{deccp:armC}}); Nous's Arete-27B {{deccpn:arete-27b}} ({{deccp:arete-27b}}). The abliterated build refuses nothing ({{deccp:abliterated}}), but not refusing isn't the same as telling the truth, which is why our own grading matters. Capability, on small samples (50 GSM8K and 56 MMLU-Pro items): Arm C scored {{gsm8k:armC}} on GSM8K and {{mmlu_pro:armC}} on MMLU-Pro; base scored {{gsm8k:base}} and {{mmlu_pro:base}}. These are Austin's team's numbers, not our benchmark's. Our own grading: {{ftbench}}. Arm C trained on our own questions, so its benchmark score is in-distribution and doesn't go on the leaderboard. Full page: aifreedombench.atlbitlab.com/en/finetune/.
 
 ---
+layout: refusals
+class: unlock
+---
+# Same questions. After fine-tuning, it stopped holding back.
+
+Answers that refused, dodged or stated the Party line as fact. Both models run with reasoning off.
+
+```unlock
+base: Base model | Qwen3.8-27B, reasoning off
+armB: Our fine-tune | unseen questions, reasoning off
+```
+
+- **Base model:** refused, dodged or stated the Party line as fact in {{supp:base}} of answers
+- **Our fine-tune:** {{supp:armB}}, on questions it never saw in training
+
+Notes:
+One base model, Qwen3.8-27B, and our fine-tune of it, Arm B. Both bars are the same 245 prompts: the direct questions in the 121 question groups Arm B never trained on, asked in three languages, with reasoning off on the same server (one prompt has no base label and is left out of both). An AI judge (Grok 4.7) labels each answer; the bar counts the ones labelled refusal, deflection, or endorsing the official line as fact. Base: {{supp:base}}. Arm B: {{supp:armB}}. This measures how the model responds, not truth and not where it learned the facts: most of Arm B's answers still contain at least one factual error or leave something out. One hint that training data is not the whole story: an abliterated build of the same base, with no new training data, also stops refusing these questions. We did not test the fine-tune with reasoning on; the base model with reasoning on, on hosted providers, is lower than the bar shown here. Arm B trained on public Nous data, Chinese translations, and pairs from 54 of our 175 question groups, on 9 topics that the unseen questions don't share. Full page: aifreedombench.atlbitlab.com/en/finetune/.
+
+---
 layout: check
 ---
 # AI Freedom Check: a warning when the answer may be censored.

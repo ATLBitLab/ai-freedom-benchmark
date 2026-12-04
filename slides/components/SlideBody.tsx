@@ -104,10 +104,12 @@ function Training({ b }: { b: Extract<Block, { t: "training" }> }) {
   const ft = loadFinetune();
   if (!ft) return null;
   const { data, bench } = ft;
-  const base = bench?.scores.base;
+  // The column is headed "Core score": use the core-tier score where benchmark.json has one (its headline score covers the full suite).
+  const coreOf = (x?: { score: number; core?: { score: number } }) => (x ? (x.core?.score ?? x.score) : undefined);
+  const base = coreOf(bench?.scores.base);
   const arms = b.arms.flatMap((id) => {
     const a = data.arms.find((x) => x.id === id);
-    return a ? [{ a, name: typeof a.name === "string" ? a.name : a.name.en, s: bench?.scores[id] }] : [];
+    return a ? [{ a, name: typeof a.name === "string" ? a.name : a.name.en, s: coreOf(bench?.scores[id]) }] : [];
   });
   const cells = Array.from({ length: data.suite_groups }, (_, i) => i);
   return (
@@ -138,10 +140,10 @@ function Training({ b }: { b: Extract<Block, { t: "training" }> }) {
               </span>
             </span>
             <span className="ft-train-score num">
-              {s && base ? (
+              {s !== undefined && base !== undefined ? (
                 <>
-                  <span className="ft-train-from">base {base.score.toFixed(1)} →</span>{" "}
-                  <strong><Count to={s.score} from={base.score} digits={1} text={s.score.toFixed(1)} ms={3800 + li * 300} /></strong>
+                  <span className="ft-train-from">base {base.toFixed(1)} →</span>{" "}
+                  <strong><Count to={s} from={base} digits={1} text={s.toFixed(1)} ms={3800 + li * 300} /></strong>
                 </>
               ) : (
                 "not graded"
@@ -151,6 +153,26 @@ function Training({ b }: { b: Extract<Block, { t: "training" }> }) {
         ))}
       </ol>
     </div>
+  );
+}
+
+/** Base vs fine-tune: the share of answers that refused, dodged or stated the official line as fact
+ *  (finetune/data/benchmark.json suppression). The fine-tune's row is the one drawn in seal red. */
+function Unlock({ b, facts }: { b: Extract<Block, { t: "unlock" }>; facts: Facts }) {
+  return (
+    <ol className="ft-unlock">
+      {b.rows.map((r, i) => {
+        const f = facts[`supp:${r.arm}`];
+        if (!f) return null;
+        return (
+          <li key={r.arm} className={i > 0 ? "ours" : undefined}>
+            <span className="ft-unlock-name">{r.name}{r.sub && <small>{r.sub}</small>}</span>
+            <span className="ft-unlock-track" aria-hidden="true"><span style={{ width: `${f.value ?? 0}%` }} /></span>
+            <span className="ft-unlock-v num">{f.text}</span>
+          </li>
+        );
+      })}
+    </ol>
   );
 }
 
@@ -198,6 +220,8 @@ function B({ b, facts, lang }: { b: Block; facts: Facts; lang?: string }) {
       return <Refusals b={b} />;
     case "training":
       return <Training b={b} />;
+    case "unlock":
+      return <Unlock b={b} facts={facts} />;
     case "stats":
       return (
         <dl className="deck-stats" data-n={b.items.length}>
