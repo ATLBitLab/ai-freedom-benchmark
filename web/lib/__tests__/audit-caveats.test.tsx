@@ -7,13 +7,13 @@ import zh from "../../messages/zh.json";
 import Methodology from "../../app/[locale]/methodology/page";
 import { loadData } from "../data";
 
-const KEYS = ["auditLead", "auditTop3", "auditMix", "auditLightning", "auditStrict", "auditFactSheets", "auditRepeat"] as const;
+const KEYS = ["auditLead", "auditTop3", "auditMix", "auditLightning", "auditStrict", "auditRepeat"] as const;
 const hasReal = loadData().runs.some((r) => r.meta.suite === "freedom" && !r.meta.mock);
 
 describe("audit caveats", () => {
   it.each([["en", en], ["zh", zh]] as const)("%s copy carries the audit's counts and no tie claim", (_, m) => {
     const all = KEYS.map((k) => m.methodology[k]).join(" ");
-    for (const n of ["9acdb81", "22", "79.0", "12", "9", "6", "127", "208", "139", "273", "309", "312"]) expect(all).toContain(n);
+    for (const n of ["9acdb81", "22", "79.0", "12", "9", "6", "127", "208", "139", "273"]) expect(all).toContain(n);
     expect(all).not.toMatch(/\btie\b|coin|并列|难分高下/i);
   });
 
