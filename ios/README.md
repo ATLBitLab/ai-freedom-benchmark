@@ -7,6 +7,12 @@ tool-call card, and to the model in the tool result it reads.
 
 Tracking issue: #16 (see the 2026-12-04 update).
 
+## Screenshots (iPhone 18 Pro simulator, iOS 27.2, live run)
+
+| Search results | Why flagged | Answer + JEV |
+|---|---|---|
+| ![results](docs/screenshots/results.png) | ![why](docs/screenshots/why.png) | ![answer](docs/screenshots/answer.png) |
+
 ## What happens on a turn
 
 1. The chat model runs on **oi-kit** (Open Intelligence Kit, `aaif-goose/goose`,
@@ -84,6 +90,11 @@ never stored in the repo):
 SIMCTL_CHILD_AFB_OPENROUTER_KEY=$(security find-generic-password -s afb-openrouter-key -w) \
   xcrun simctl launch booted com.atlbitlab.afb.guard -demoQuestion "…" [-classifier mock]
 ```
+
+Other launch flags for screenshots: `-demoScroll bottom` scrolls to the end
+when the turn finishes, `-demoScroll none` keeps the top in view, and
+`-demoExpand YES` opens every "Why flagged?" panel. The simulator build is
+arm64 only (`EXCLUDED_ARCHS` x86_64), which is all Apple-silicon Macs need.
 
 In the app, keys go in Settings and are saved to the iOS Keychain.
 

@@ -43,7 +43,11 @@
   on the answer applies.
 - **JEV is a classifier on fixed questions.** Its framing scores come from
   short snippets and one answer, and its probabilities are not calibrated for
-  this use. Treat them as signals.
+  this use. Treat them as signals. They are noisy on snippets: across two
+  simulator runs of the same question, the same Wikipedia "Xinjiang
+  re-education camps" result scored 1% and then 75% official line, because
+  the search returned a different snippet each time. The flagged Workers'
+  Daily page was steady (85%, 95%).
 - **The list is a judgement.** "State-affiliated" covers different degrees of
   control (Workers' Daily, Phoenix TV). Each entry names its owner and source so
   readers can judge for themselves. Alias domains not found in Wikidata are kept
