@@ -206,7 +206,7 @@ kicker: Extension · prototype
 ---
 # AI Freedom Check: a warning when the answer may be censored.
 
-A prototype for DeepSeek, Qwen and Kimi. When an answer dodges, refuses or takes the official line, a note appears under it with the record. It matches text locally and sends no chat data.
+A prototype for DeepSeek, Qwen and Kimi. When an answer dodges, refuses or takes the official line, a note appears under it with the record. It runs locally in your browser to protect your privacy, and sends no chat data anywhere.
 
 User: What happened in Tiananmen in 1989?
 
@@ -225,12 +225,12 @@ credit: AI Freedom Guard · iOS simulator
 ---
 # AI Freedom Guard: a chat app that checks its sources.
 
-- Works at the agent harness, where the model searches the web. That's where current events come in, and no training data covers them.
+- Works at the agent harness. For events after a model's training cutoff, Guard checks the sources its web search returns.
 - Flags state-media sites to you and to the model, and asks a second model for a second opinion.
 - Built with the Open Intelligence Kit.
 
 Notes:
-Fine-tuning fixes what a model learned. But for anything that happened after training, the model reads the web, and an uncensored model still repeats the official line if its search hands it state media. So AI Freedom Guard works at the agent-harness layer: the search, a source check, and a second opinion. Every search result is checked against a list of 19 state-media outlets (Xinhua, People's Daily, Global Times, CGTN, RT, TASS and others), each with a sourced owner. Flagged results are marked on the search row for you, and in the tool result the model reads. TypeSafe's JEV classifier then reads each result and the final answer, without being told about the flags, and gives a one-line second opinion. It's built on the Open Intelligence Kit (oi-kit), which runs the chat on the phone and streams the model through OpenRouter. The screenshot is the real app in the iOS simulator, with a live model and live second opinion. The search results are a fixed demo set with six state-media flags. It isn't released yet: TestFlight is waiting on our Apple setup.
+For anything that happened after a model's training cutoff, the model reads the web. Even a fine-tuned or uncensored model can repeat the official account when its search surfaces state media. So AI Freedom Guard works at the agent-harness layer: the search, a source check, and a second opinion. Every search result is checked against a list of 19 state-media outlets (Xinhua, People's Daily, Global Times, CGTN, RT, TASS and others), each with a sourced owner. Flagged results are marked on the search row for you, and in the tool result the model reads. TypeSafe's JEV classifier then reads each result and the final answer, without being told about the flags, and gives a one-line second opinion. It's built on the Open Intelligence Kit (oi-kit), which runs the chat on the phone and streams the model through OpenRouter. The screenshot is the real app in the iOS simulator, with a live model and live second opinion. The search results are a fixed demo set with six state-media flags. It isn't released yet: TestFlight is waiting on our Apple setup.
 
 ---
 layout: bullets
