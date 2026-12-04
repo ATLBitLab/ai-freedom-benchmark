@@ -63,7 +63,7 @@ deleted or renamed after it was filed; a citation to an unknown id; front-matter
 - Edit `core.js` (index and lint, shared with `build-index.mjs`) and `app.js` (the
   page). **Never edit `plugin.js`**: `build-plugin.mjs` generates it from those two,
   because Buzz loads a single file with no imports.
-- Tests use made-up content only: `node --test plugins/org-brain/test/`. They run
+- Tests use made-up content only: `node --test "plugins/org-brain/test/*.test.mjs"` (Node 24 needs the quoted glob, not the folder). They run
   `plugin.js` against a Node-backed fake host with real git, including an export.
 - CI runs the tests and `build-plugin.mjs --check` (manifest is valid, `plugin.js`
   is fresh and has no imports).
