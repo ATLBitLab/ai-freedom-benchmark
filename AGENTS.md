@@ -134,9 +134,9 @@ cd slides && npm ci && npm test && npm run typecheck && npm run build && cd ..  
   and [`schema/`](schema/).
 
 ```sh
-# Headline score of one run (the leaderboard's number, before interval and rounding)
-python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['overall']['score'])" \
-  results/<run-id>/summary.json
+# Headline Freedom score of one run (the leaderboard's number, before rounding)
+python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['overall']['score']['mean'])" \
+  results/freedom-0.4.0-glm-5.3-groklow-080f5c9/summary.json
 ```
 
 ## Key caveats: read before you summarize results
