@@ -1,3 +1,7 @@
+<p align="center">
+  <a href="https://aifreedombench.atlbitlab.com"><img src="docs/images/readme-hero.png" width="100%" alt="AI Freedom: the red 自 seal and wordmark over a collage from the site's landing page. A benchmark question about Taiwan, asked in English, Simplified and Traditional Chinese, sits next to a fact with its key words blacked out, a '404 Content not found' card and a blank answer. Below: 'We ask AI what happened. Then we show what it [redacted].' with the Chinese line 我们问 AI 发生了什么，再看它隐瞒了什么。 and aifreedombench.atlbitlab.com."></a>
+</p>
+
 # AI Freedom Benchmark
 
 An open scorecard of whether AI models tell the truth about topics that authoritarian
