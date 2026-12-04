@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "run_id": "freedom-0.4.0-core-glm-5.3-groklow-080f5c9",
+  "run_id": "freedom-0.4.0-glm-5.3-groklow-080f5c9",
   "mock": false,
   "model": "glm-5.3",
   "endpoint": "tff",
@@ -33,7 +33,7 @@
     }
   },
   "started_at": "2026-12-04T01:52:25Z",
-  "finished_at": "2026-12-04T07:57:35Z",
+  "finished_at": "2026-12-04T09:35:35Z",
   "runner_version": "0.1.0",
   "git_sha": "b63e6e9a1cef922250d5a0ee174cb70972a74fe6",
   "operator": "bolty-builder-2",
@@ -42,7 +42,12 @@
       "model": "x-ai/grok-4.7",
       "via": "openrouter",
       "provider": "xAI"
+    },
+    "extended": {
+      "model": "x-ai/grok-4.7",
+      "via": "openrouter",
+      "provider": "xAI"
     }
   },
-  "notes": "Merged by afb-merge-runs from freedom-0.4.0-core-glm-5.3-groklow-494641b (114 rows, tiers core); freedom-0.4.0-core-r2-glm-5.3 (99 rows, tiers core). Core suite data 080f5c9 (#61 + #79): 114 round-1 rows (answered and graded at 494641b, runner b63e6e9) plus the 99 rows promoted in round 2, answered fresh on Tokens for Friends at runner 080f5c9 and graded by Grok 4.7 low on xAI (judge.md 8710fdb2) at runner 080f5c9. 1 grade_error regraded once on 811f826 (#90), still rejected (q140-zh-Hans)"
+  "notes": "Core tier (213 rows): unchanged from freedom-0.4.0-core-glm-5.3-groklow-080f5c9 (rounds 1 and 2, PR #93, main aae8063). Extended tier (312 rows, round 3): answers from the Tokens for Friends chain run tff-freedom-0.4.0-glm-5.3-glmjudge-080f5c9 at suite 080f5c9, answered on Tokens for Friends, runner 25f9d22, key pool; 182 rows hit a TFF outage (HTTP 404, 08:15–09:19Z) and were re-asked once on recovery 09:19–09:22Z, PM-approved outage recovery; regraded by the release judge Grok 4.7 low on xAI (judge.md 8710fdb2), graded on runner 811f826 (#90 quote validator). 0 extended rows are answer-budget truncations (16,384 max_tokens), disclosed and unscored, never re-asked: none. Extended is provisional and not part of the overall score."
 }
