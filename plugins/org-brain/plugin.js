@@ -1083,7 +1083,12 @@ export function apply(ctx) {
         h("div", { style: { ...META, marginTop: "var(--space-1)", minHeight: "1.3em" } }, meta ?? (index.error ? null : bar("40%", "0.85rem", { maxWidth: 320 }))),
       ),
       h("div", { style: { display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "var(--space-2)", marginBottom: "var(--space-4)" } }, tabs, actions),
-      index.error && shown ? h("p", { style: { ...META, color: "var(--text-danger)" } }, `Refresh failed: ${index.error}`) : null,
+      index.error && shown
+        ? h("div", { role: "alert", style: { display: "flex", flexWrap: "wrap", alignItems: "center", gap: "var(--space-2)", marginBottom: "var(--space-4)" } },
+            h("span", { style: { ...META, margin: 0, color: "var(--text-danger)", flex: "1 1 16rem" }, title: index.error }, "Refresh failed. You're seeing the brain as it was before."),
+            action("Retry", () => setReload((n) => n + 1)),
+          )
+        : null,
       body,
     );
   }
@@ -1262,7 +1267,7 @@ export function apply(ctx) {
 
   function Article({ store, repoUrl, index, slug, open, setView, session, narrow }) {
     const meta = index.data.articles.find((a) => a.slug === slug);
-    const text = useAsync(async () => (meta ? (await store.read(meta.path)).content : null), [store, slug]);
+    const text = useAsync(async () => (meta ? (await store.read(meta.path)).content : null), [store, slug, index.head]);
     const body = typeof text.value === "string" ? brainCore.parseFrontMatter(text.value).body : null;
     const articleTitle = (s) => index.data.articles.find((a) => a.slug === s)?.title;
     const cited = React.useMemo(
@@ -1341,7 +1346,7 @@ export function apply(ctx) {
   function Source({ store, repoUrl, index, id, setView, open, session }) {
     const source = index.data.sources.find((s) => s.id === id);
     const state = useBadge(store, index, source);
-    const content = useAsync(async () => (source ? (await store.read(source.path)).content : null), [store, id]);
+    const content = useAsync(async () => (source ? (await store.read(source.path)).content : null), [store, id, index.head]);
     const head = back("Sources", () => setView({ kind: "sources" }));
     if (!source) return h("div", null, head, h("div", { style: { marginTop: "var(--space-4)" } }, notice("A source that isn't in the brain", `${id} isn't in the brain, so a citation to it is broken.`)));
     const citedBy = index.data.articles.filter((a) => a.sources.includes(id));
@@ -1408,7 +1413,7 @@ export function apply(ctx) {
 
   function Log({ store, index, setView }) {
     const titleOf = (slug) => index.data.articles.find((a) => a.slug === slug)?.title ?? slug;
-    const text = useAsync(async () => (await store.read("log.md")).content, [store]);
+    const text = useAsync(async () => (await store.read("log.md")).content, [store, index.head]);
     if (text.loading) return Skeleton.stack();
     if (typeof text.value !== "string") return notice("Couldn't read the log", "Reading log.md failed.", null, text.error);
     const entries = parseLog(text.value);
@@ -1431,7 +1436,9 @@ export function apply(ctx) {
 
   function Search({ store, index, setView, narrow }) {
     const [q, setQ] = React.useState("");
-    const [full, setFull] = React.useState(null);
+    // Article text read for full-text search, kept only for the revision it was read at.
+    const [fullAt, setFullAt] = React.useState(null);
+    const full = fullAt && fullAt.store === store && fullAt.head === index.head ? fullAt.out : null;
     const [reading, setReading] = React.useState(false);
     const needle = q.trim().toLowerCase();
     const hit = (...xs) => needle && xs.some((x) => String(x ?? "").toLowerCase().includes(needle));
@@ -1448,7 +1455,7 @@ export function apply(ctx) {
             setReading(true);
             const out = {};
             for (const a of index.data.articles) out[a.slug] = (await store.read(a.path)).content ?? "";
-            setFull(out);
+            setFullAt({ store, head: index.head, out });
             setReading(false);
           }, { disabled: reading }),
       ),
