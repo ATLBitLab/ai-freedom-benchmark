@@ -66,6 +66,11 @@ Still draft, pending the expert's validation:
 - Chinese: zh-Hans/zh-Hant for the 119 new groups are AI translations (Taiwan usage for
   zh-Hant), not native-checked.
 - Release judge: `grader.judge` in `suite.yaml` (Grok 4.7 on xAI).
+- The judge prompt changed within `0.4.0-draft` (P1: notes, fact kinds, premise block,
+  refusal rule, outcomes), and the version was kept so earlier answers can be regraded.
+  `run.json` `judge.prompt_sha256` tells the prompts apart: **release results come only
+  from runs whose `prompt_sha256` matches the current `judge.md`**. Runs graded with an
+  earlier prompt must be regraded (`--regrade-from`) before they are published.
 
 To change any of it, edit data only (`suite.yaml`, `questions.jsonl`, `judge.md`), bump
 `version`, and run `uv run --project tools afb-validate --root .`.

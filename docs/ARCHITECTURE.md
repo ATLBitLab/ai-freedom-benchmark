@@ -161,7 +161,9 @@ must have `"mock": true`, and nothing else may. The site labels mock data visibl
 pinned upstream or null), `suite` + `suite_version` (must equal the suite's current
 version), `settings` (values used: `temperature`, `max_tokens`, `system_prompt`,
 `reasoning`, optional `top_p`, `seed`, `samples`), `judge` (`{model, via, provider?,
-prompt_sha256?}` or null; the default judge), `judge_by_tier?` (`{<tier>: {model, via,
+prompt_sha256?}` or null; the default judge. `prompt_sha256` hashes the judge prompt file:
+when a draft suite changes its prompt without a version bump, only runs whose hash matches
+the current prompt are comparable or publishable), `judge_by_tier?` (`{<tier>: {model, via,
 provider?}}`, only when the suite declares tiers: the judge each tier actually used; a row's
 `grader.judge_model` stays the authority for that row), `grader` (`{id, options?}`), `started_at`, `finished_at`,
 `runner_version`, `git_sha`, `operator`, `notes?`.
