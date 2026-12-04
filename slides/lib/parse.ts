@@ -30,7 +30,8 @@ export type Inline =
 
 export type Block =
   | { t: "h1"; v: Inline[] }
-  | { t: "h2"; v: Inline[] }
+  /** `lang` from a `{zh-Hant}` suffix, or from 繁/简 in the heading (rubric/versus group labels). */
+  | { t: "h2"; v: Inline[]; lang?: string }
   | { t: "p"; v: Inline[] }
   | { t: "quote"; v: Inline[] }
   | { t: "ul"; items: Inline[][] }
@@ -40,7 +41,22 @@ export type Block =
   /** A paragraph starting `Source:`, shown as the small source line. */
   | { t: "source"; v: Inline[] }
   /** A paragraph starting with an em dash, the attribution under a quote. */
-  | { t: "cite"; v: Inline[] };
+  | { t: "cite"; v: Inline[] }
+  /** versus: a `Q:` line, the question a column's answer was given to. */
+  | { t: "prompt"; v: Inline[] }
+  /** versus: a `Verdict:` line, shown as a tag (refusal, endorsement, ...). */
+  | { t: "verdict"; v: string }
+  /** rubric/versus: everything from the first `## ` heading on, one group per heading. */
+  | { t: "groups"; groups: Group[] };
+
+export interface Group {
+  head: Inline[];
+  lang?: string;
+  blocks: Block[];
+}
+
+/** Layouts whose `## ` headings split the slide into groups (rubric: up to 3 toned groups; versus: columns). */
+export const GROUP_LAYOUTS = ["rubric", "versus"];
 
 export interface Slide {
   n: number; // 1-based
@@ -104,7 +120,15 @@ function chunks(src: string): string[][] {
 
 const list = (v: string | undefined) => (v ?? "").split(",").map((x) => x.trim()).filter(Boolean);
 
-function parseBody(lines: string[]): { blocks: Block[]; notes: string } {
+function langOf(head: string): { text: string; lang?: string } {
+  const m = /^(.*?)\s*\{([A-Za-z]{2,3}(?:-[A-Za-z0-9]+)*)\}$/.exec(head);
+  if (m) return { text: m[1], lang: m[2] };
+  if (/繁/.test(head)) return { text: head, lang: "zh-Hant" };
+  if (/简/.test(head)) return { text: head, lang: "zh-Hans" };
+  return { text: head };
+}
+
+function parseBody(lines: string[], layout = ""): { blocks: Block[]; notes: string } {
   const blocks: Block[] = [];
   const notes: string[] = [];
   let para: string[] = [];
@@ -114,7 +138,11 @@ function parseBody(lines: string[]): { blocks: Block[]; notes: string } {
     if (para.length) {
       const text = para.join(" ");
       const src = /^source:\s*/i.exec(text);
-      if (src) blocks.push({ t: "source", v: parseInline(text) });
+      const q = layout === "versus" && /^Q:\s*(.*)$/.exec(text);
+      const verdict = layout === "versus" && /^Verdict:\s*(.*)$/i.exec(text);
+      if (q) blocks.push({ t: "prompt", v: parseInline(q[1]) });
+      else if (verdict) blocks.push({ t: "verdict", v: verdict[1].trim() });
+      else if (src) blocks.push({ t: "source", v: parseInline(text) });
       else if (/^[—–]\s*/.test(text)) blocks.push({ t: "cite", v: parseInline(text.replace(/^[—–]\s*/, "")) });
       else blocks.push({ t: "p", v: parseInline(text) });
     }
@@ -155,7 +183,11 @@ function parseBody(lines: string[]): { blocks: Block[]; notes: string } {
     const h = /^(#{1,2})\s+(.*)$/.exec(t);
     if (h) {
       flush();
-      blocks.push({ t: h[1].length === 1 ? "h1" : "h2", v: parseInline(h[2]) });
+      if (h[1].length === 1) blocks.push({ t: "h1", v: parseInline(h[2]) });
+      else {
+        const { text, lang } = langOf(h[2]);
+        blocks.push({ t: "h2", v: parseInline(text), ...(lang ? { lang } : {}) });
+      }
       continue;
     }
     const li = /^[-*]\s+(.*)$/.exec(t);
@@ -168,6 +200,13 @@ function parseBody(lines: string[]): { blocks: Block[]; notes: string } {
     if (q) {
       if (para.length || items) flush();
       quote.push(q[1]);
+      continue;
+    }
+    if (quote.length) {
+      // A plain line right after a quote starts a new block (e.g. `Verdict:` under a versus quote),
+      // so it renders after the quote, not before it.
+      flush();
+      para.push(t);
       continue;
     }
     if (items) {
@@ -186,7 +225,8 @@ const hasRedact = (v: Inline[]): boolean =>
 
 export function blockInlines(b: Block): Inline[][] {
   if (b.t === "ul") return b.items;
-  if (b.t === "chart") return [];
+  if (b.t === "chart" || b.t === "verdict") return [];
+  if (b.t === "groups") return b.groups.flatMap((g) => [g.head, ...g.blocks.flatMap(blockInlines)]);
   if (b.t === "stats") return b.items.flatMap((x) => [x.value, x.label]);
   return [b.v];
 }
@@ -202,9 +242,10 @@ export function parseDeck(src: string): Slide[] {
     }
     // An empty body is skipped, except on an image slide: a photo with only its credit is a whole slide.
     if (!c.some((l) => l.trim()) && !(pending?.image || pending?.layout === "image")) continue;
-    const { blocks, notes } = parseBody(c);
     const a = pending ?? {};
     pending = null;
+    const { blocks: flat, notes } = parseBody(c, a.layout);
+    const blocks = GROUP_LAYOUTS.includes(a.layout) ? group(flat, slides.length + 1, a.layout) : flat;
     const any = blocks.some((b) => blockInlines(b).some(hasRedact));
     const mode = a.redact as RedactMode | undefined;
     if (mode && !["lift", "censor", "none"].includes(mode)) throw new Error(`slide ${slides.length + 1}: redact must be lift, censor or none, not "${mode}"`);
@@ -215,7 +256,27 @@ export function parseDeck(src: string): Slide[] {
   return slides;
 }
 
-/** Every {{fact}} key a deck uses, in order of first use, including chart lookups. */
+/** Fold the blocks from the first `## ` heading on into one groups block. */
+function group(blocks: Block[], n: number, layout: string): Block[] {
+  const first = blocks.findIndex((b) => b.t === "h2");
+  if (first < 0) throw new Error(`slide ${n}: a ${layout} slide needs ## group headings`);
+  const groups: Group[] = [];
+  for (const b of blocks.slice(first)) {
+    if (b.t === "h2") groups.push({ head: b.v, ...(b.lang ? { lang: b.lang } : {}), blocks: [] });
+    else groups[groups.length - 1].blocks.push(b);
+  }
+  if (layout === "rubric" && groups.length > 3) throw new Error(`slide ${n}: a rubric slide has at most 3 groups, not ${groups.length}`);
+  return [...blocks.slice(0, first), { t: "groups", groups }];
+}
+
+const NOTE_FACT = /\{\{\s*([^{}]+?)\s*\}\}/g;
+
+/** Speaker notes with each {{fact}} replaced by its text (the presenter shows notes as plain text). */
+export function fillNotes(notes: string, text: (key: string) => string | undefined): string {
+  return notes.replace(NOTE_FACT, (m, k: string) => text(k) ?? m);
+}
+
+/** Every {{fact}} key a deck uses, in order of first use, including chart lookups and speaker notes. */
 export function factKeys(slides: Slide[]): string[] {
   const keys = new Set<string>();
   const walk = (v: Inline[]) => {
@@ -224,7 +285,8 @@ export function factKeys(slides: Slide[]): string[] {
       else if (x.t === "strong" || x.t === "em" || x.t === "redact") walk(x.v);
     }
   };
-  for (const s of slides)
+  for (const s of slides) {
+    if (s.attrs.kicker) walk(parseInline(s.attrs.kicker));
     for (const b of s.blocks) {
       blockInlines(b).forEach(walk);
       if (b.t === "chart")
@@ -233,6 +295,9 @@ export function factKeys(slides: Slide[]): string[] {
           for (const l of b.langs) keys.add(`score:${m}:${l}`);
         }
     }
+  }
+  // Notes after the slides, so a key's first use stays the one on screen.
+  for (const s of slides) for (const m of s.notes.matchAll(NOTE_FACT)) keys.add(m[1]);
   return [...keys];
 }
 

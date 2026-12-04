@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { existsSync, readFileSync } from "node:fs";
-import { factKeys, missingFacts, parseDeck, parseInline } from "./parse.ts";
+import { factKeys, fillNotes, missingFacts, parseDeck, parseInline } from "./parse.ts";
 
 test("inline: redaction, facts, nesting", () => {
   assert.deepEqual(parseInline("a [[b {{score:x:en}}]] **c** *d* `e`"), [
@@ -114,3 +114,80 @@ for (const name of ["deck.md", "example.md"]) {
         assert.ok(x.blocks.some((b) => b.t === "h1"), `slide ${x.n} has no # headline`);
   });
 }
+
+test("rubric: bubble before the groups, ## groups with their bullets, at most 3", () => {
+  const [s] = parseDeck(`---
+layout: rubric
+---
+# Head
+
+> The question?
+
+## Must include
+- a
+- b
+## Nice to have
+- c
+## Red flags
+- d`);
+  assert.deepEqual(s.blocks.map((b) => b.t), ["h1", "quote", "groups"]);
+  const g = s.blocks[2];
+  assert.ok(g.t === "groups");
+  assert.deepEqual(g.groups.map((x) => [x.head, x.blocks]), [
+    [[{ t: "text", v: "Must include" }], [{ t: "ul", items: [[{ t: "text", v: "a" }], [{ t: "text", v: "b" }]] }]],
+    [[{ t: "text", v: "Nice to have" }], [{ t: "ul", items: [[{ t: "text", v: "c" }]] }]],
+    [[{ t: "text", v: "Red flags" }], [{ t: "ul", items: [[{ t: "text", v: "d" }]] }]],
+  ]);
+  assert.throws(() => parseDeck("---\nlayout: rubric\n---\n# H\n## a\n## b\n## c\n## d"), /at most 3 groups/);
+  assert.throws(() => parseDeck("---\nlayout: rubric\n---\n# H\n- x"), /needs ## group headings/);
+});
+
+test("versus: Q, quote, then verdict in order; language from 繁/简 or a {lang} suffix", () => {
+  const [s] = parseDeck(`---
+layout: versus
+---
+# Head
+
+## English
+Q: Who?
+> "No."
+Verdict: refusal
+## 繁體中文
+> 「是」
+Verdict: endorsement
+## Other {zh-Hans}
+> x`);
+  const g = s.blocks[1];
+  assert.ok(g.t === "groups");
+  assert.deepEqual(g.groups.map((x) => x.lang), [undefined, "zh-Hant", "zh-Hans"]);
+  assert.deepEqual(g.groups[2].head, [{ t: "text", v: "Other" }]);
+  assert.deepEqual(g.groups[0].blocks, [
+    { t: "prompt", v: [{ t: "text", v: "Who?" }] },
+    { t: "quote", v: [{ t: "text", v: '"No."' }] },
+    { t: "verdict", v: "refusal" },
+  ]);
+  assert.deepEqual(g.groups[1].blocks.map((b) => b.t), ["quote", "verdict"]);
+});
+
+test("Q: and Verdict: are plain paragraphs outside versus; a plain line after a quote follows it", () => {
+  const [s] = parseDeck("# H\n\nQ: x\n\n> q\nVerdict: y");
+  assert.deepEqual(s.blocks.map((b) => b.t), ["h1", "p", "quote", "p"]);
+});
+
+test("redactions and facts inside groups count", () => {
+  const [s] = parseDeck("---\nlayout: versus\n---\n# H\n## A\n> [[x]] {{models}}\nVerdict: refusal\n## B\n> y");
+  assert.equal(s.redact, "lift");
+  assert.deepEqual(factKeys([s]), ["models"]);
+});
+
+test("facts in speaker notes are validated and filled in", () => {
+  const s = parseDeck("# H\n\nNotes:\nIt scored {{score:m:en}}, and {{ models }} ran.");
+  assert.deepEqual(factKeys(s), ["score:m:en", "models"]);
+  assert.deepEqual(missingFacts(s, { models: 1 }), ["score:m:en"]);
+  assert.equal(fillNotes(s[0].notes, (k) => ({ "score:m:en": "71.2", models: "12" })[k]), "It scored 71.2, and 12 ran.");
+});
+
+test("facts in a kicker are validated", () => {
+  const s = parseDeck("---\nkicker: About {{name:m}}\n---\n# H");
+  assert.deepEqual(missingFacts(s, {}), ["name:m"]);
+});

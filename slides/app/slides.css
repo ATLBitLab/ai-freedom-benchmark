@@ -59,6 +59,8 @@ body:has(.deck), body:has(.presenter) { overflow: hidden; background: var(--ink)
 .layout-chart .kicker { margin-bottom: 28px; }
 .layout-closing { background: var(--ink); color: var(--paper-3); }
 .layout-closing h1 { color: var(--paper-3); }
+/* The kicker's default ink-2 is 1.73:1 on ink; #d9d0bd (as on section slides) is 11.74:1. */
+.layout-closing .kicker { color: #d9d0bd; }
 .layout-closing .wordmark, .layout-closing .wordmark-text { color: var(--paper-3); }
 .layout-closing .wm-word::before { background: var(--paper-3); }
 .layout-closing .colophon-slash { right: 14%; top: -120px; width: 22px; height: 560px; }
@@ -173,3 +175,47 @@ body:has(.deck), body:has(.presenter) { overflow: hidden; background: var(--ink)
 /* class: full contain: show the whole picture (e.g. a screenshot) on ink instead of cropping to fill. */
 .has-image.full.contain .deck-figure { background: var(--ink); }
 .has-image.full.contain .deck-figure img { object-fit: contain; }
+
+/* Rubric: a question in a chat bubble, then up to three labelled groups.
+   Tones by order: 1 must include (ink), 2 nice to have (muted ink-3), 3 red flags (seal). */
+.layout-rubric h1 { font-size: 76px; margin-bottom: 32px; }
+.layout-rubric .deck-content > blockquote {
+  position: relative; align-self: flex-start; max-width: 1500px; margin: 0 0 52px; padding: 22px 36px;
+  border: 3px solid var(--ink); border-radius: 36px 36px 36px 6px; background: var(--paper-3);
+  font: 400 38px/1.35 var(--font-sans);
+}
+.layout-rubric .deck-content > blockquote::after {
+  content: ""; position: absolute; left: -3px; bottom: -26px; width: 36px; height: 26px;
+  background: var(--ink); clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+.deck-groups { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 64px; max-width: 1620px; }
+.deck-groups[data-n="2"] { --cols: 2; }
+.deck-groups[data-n="1"] { --cols: 1; }
+.deck-group { border-top: 8px solid var(--ink); padding-top: 22px; min-width: 0; }
+.deck-group h2 { font: 500 28px/1.3 var(--font-mono); text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink); margin: 0 0 24px; }
+.layout-rubric .deck-group li { font-size: 34px; line-height: 1.28; margin-bottom: 16px; padding-left: 44px; }
+.layout-rubric .deck-group li::before { width: 20px; }
+.layout-rubric .tone-2 { border-color: var(--ink-3); }
+.layout-rubric .tone-2 h2, .layout-rubric .tone-2 li { color: var(--ink-3); }
+.layout-rubric .tone-2 li::before { background: var(--ink-3); }
+.layout-rubric .tone-3 { border-color: var(--seal); }
+.layout-rubric .tone-3 h2 { color: var(--seal); }
+.layout-rubric .tone-3 li::before { background: var(--seal); height: 6px; }
+
+/* Versus: two columns, each a language label, the question (small), the answer quoted, and a verdict tag. */
+.layout-versus h1 { font-size: 80px; margin-bottom: 48px; }
+.layout-versus .deck-groups { gap: 96px; }
+.layout-versus .deck-group { display: flex; flex-direction: column; align-items: flex-start; }
+.layout-versus .deck-group h2 { font-size: 32px; }
+.layout-versus .deck-group h2:lang(zh-Hant), .layout-versus .deck-group h2:lang(zh-Hans) { font-family: var(--font-serif); font-weight: 600; letter-spacing: 0.08em; }
+.deck-slide .deck-prompt { font: 30px/1.35 var(--font-sans); color: var(--ink-3); margin: 0 0 24px; }
+.deck-prompt-q { font: 500 28px/1 var(--font-mono); color: var(--ink-2); border: 2px solid currentColor; padding: 2px 8px; margin-right: 8px; vertical-align: 2px; }
+.layout-versus .deck-group blockquote { font: 400 48px/1.3 var(--font-serif); margin: 0 0 32px; }
+.layout-versus .deck-group blockquote:lang(zh-Hant), .layout-versus .deck-group blockquote:lang(zh-Hans) { font-weight: 600; }
+/* .deck-slide scope beats the `blockquote + p` echo style the verdict line would otherwise get. */
+.deck-slide .deck-verdict {
+  margin: auto 0 0; padding: 8px 20px; font: 500 30px/1.2 var(--font-mono); text-transform: uppercase; letter-spacing: 0.12em;
+  border: 3px solid var(--ink); color: var(--ink);
+}
+/* Endorsement of the official line in the seal colour (paper-3 on seal is 5.95:1); refusal stays ink. */
+.deck-slide .deck-verdict.v-endorsement { background: var(--seal); border-color: var(--seal); color: var(--paper-3); }

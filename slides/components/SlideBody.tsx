@@ -1,7 +1,7 @@
 // Server-rendered slide content. Uses the site's Redact and Wordmark directly (no forks).
 import { Redact } from "@/components/Redact";
 import { Wordmark } from "@/components/Wordmark";
-import type { Block, Inline, Slide } from "../lib/parse";
+import { parseInline, type Block, type Inline, type Slide } from "../lib/parse";
 import type { Facts } from "../lib/facts";
 
 function Inl({ v, facts }: { v: Inline[]; facts: Facts }) {
@@ -65,16 +65,36 @@ function Chart({ b, facts }: { b: Extract<Block, { t: "chart" }>; facts: Facts }
   );
 }
 
-function B({ b, facts }: { b: Block; facts: Facts }) {
+/** `lang` is a group's language: it applies to the group's heading and quote only (a `Q:` line stays as written). */
+function B({ b, facts, lang }: { b: Block; facts: Facts; lang?: string }) {
   switch (b.t) {
     case "h1":
       return <h1><Inl v={b.v} facts={facts} /></h1>;
     case "h2":
-      return <h2><Inl v={b.v} facts={facts} /></h2>;
+      return <h2 lang={b.lang}><Inl v={b.v} facts={facts} /></h2>;
     case "p":
       return <p><Inl v={b.v} facts={facts} /></p>;
     case "quote":
-      return <blockquote><Inl v={b.v} facts={facts} /></blockquote>;
+      return <blockquote lang={lang}><Inl v={b.v} facts={facts} /></blockquote>;
+    case "prompt":
+      return (
+        <p className="deck-prompt">
+          <span className="deck-prompt-q">Q</span> <Inl v={b.v} facts={facts} />
+        </p>
+      );
+    case "verdict":
+      return <p className={`deck-verdict v-${b.v.toLowerCase().replace(/[^a-z]+/g, "-")}`}>{b.v}</p>;
+    case "groups":
+      return (
+        <div className="deck-groups" data-n={b.groups.length}>
+          {b.groups.map((g, i) => (
+            <section key={i} className={`deck-group tone-${i + 1}`}>
+              <h2 lang={g.lang}><Inl v={g.head} facts={facts} /></h2>
+              {g.blocks.map((x, j) => <B key={j} b={x} facts={facts} lang={g.lang} />)}
+            </section>
+          ))}
+        </div>
+      );
     case "ul":
       return (
         <ul>
@@ -124,7 +144,8 @@ export function SlideBody({ slide, facts, total }: { slide: Slide; facts: Facts;
   // An image layout without one shows a placeholder, so a missing screenshot is obvious in rehearsal.
   const split = !!image || layout === "image";
   const body = slide.blocks.map((b, i) => <B key={i} b={b} facts={facts} />);
-  const kicker = slide.attrs.kicker && <p className="kicker">{slide.attrs.kicker}</p>;
+  // Kickers take inline markup and {{facts}} like the body (a model's display name, say).
+  const kicker = slide.attrs.kicker && <p className="kicker"><Inl v={parseInline(slide.attrs.kicker)} facts={facts} /></p>;
   return (
     <div className={`deck-slide-inner layout-${layout}${split ? " has-image" : ""}${slide.attrs.class ? ` ${slide.attrs.class}` : ""}`}>
       {brand && <Lockup />}
