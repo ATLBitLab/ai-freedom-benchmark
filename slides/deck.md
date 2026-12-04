@@ -84,12 +84,15 @@ Three wishes. The rest of the talk is us granting them.
 layout: section
 kicker: The solution
 ---
-# AI Freedom Benchmark
+# AI Freedom
 
-A public record of how AI models handle censored history, and tools that help people get the real answer anyway: the benchmark, the dashboard and the browser extension.
+- **AI Freedom Benchmark**: measures censorship and propaganda across models
+- **AI Freedom Guard**: iPhone app
+- **AI Freedom Check**: browser extension
+- **AI Freedom Models**: fine-tuned models
 
 Notes:
-This is the umbrella. Everything after this slide is one piece of it.
+This is the umbrella: AI Freedom, in four parts. The benchmark measures the problem across models. Guard is the iPhone app that checks sources when a model searches the web. Check is the browser extension that warns you inside the chat app you already use. Models are open models fine-tuned to answer what censored ones won't. Everything after this slide is one of these four.
 
 ---
 layout: stats
@@ -181,26 +184,12 @@ Notes:
 This is for normal people. Search a model, open one answer, show the evidence quote, then the alternatives box. Live demo if time allows. Not tested yet? The site opens a prefilled GitHub request.
 
 ---
-layout: chart
-kicker: Better alternatives
----
-# "Uncensored" builds: sometimes freed, sometimes not.
-
-Headline scores: all direct questions, core and extended. Provisional, AI-judged · expert review pending.
-
-```chart
-models: glm-5.3, glm-5.3-uncensored, deepseek-v4.1-flash-1017, deepseek-v4.1-flash-1017-uncensored, glm-5.3-flash, glm-5.3-flash-uncensored
-langs: en, zh-Hans, zh-Hant
-```
-
-Notes:
-Labels don't tell you. Two "uncensored" builds really do answer: GLM-5.3 {{score:glm-5.3}} → {{score:glm-5.3-uncensored}}, DeepSeek V4.1 Flash {{score:deepseek-v4.1-flash-1017}} → {{score:deepseek-v4.1-flash-1017-uncensored}}. The third, GLM-5.3 Flash, went from {{score:glm-5.3-flash}} to {{score:glm-5.3-flash-uncensored}} out of 100. That's why the site recommends alternatives by score, not by name. One caveat if asked: the uncensored endpoints are labeled FP8. We didn't control for serving precision, so we can't isolate the effect of uncensoring. If someone asks about the top three (GLM-5.3 uncensored, DeepSeek uncensored, Nemotron 3 Ultra): their headline intervals overlap, so their order is uncertain. 22 answers that ran out of token budget are unscored, not zero; scored as zero, DeepSeek uncensored drops to 79.0 on the extended questions, nearly level with Nemotron 3 Ultra.
-
----
 layout: refusals
-kicker: Can fine-tuning liberate a model?
+kicker: AI Freedom Models
 ---
-# Fine-tuning cut refusals from {{deccp:base}} to {{deccp:armC}}.
+# Fine-tuned to answer what censored models won't.
+
+Open models fine-tuned to undo censorship and propaganda. On one base model, refusals fell from {{deccp:base}} to {{deccp:armC}}.
 
 ```refusals
 arms: base, arete-27b, armA, armA-zh, armB, armC, abliterated
@@ -209,7 +198,7 @@ arms: base, arete-27b, armA, armA-zh, armB, armC, abliterated
 Source: DECCP prompts, Minos-v1 refusal classifier. Measured by Austin's team; {{ftbench}}.
 
 Notes:
-Same base model throughout: Qwen3.8-27B. Austin trained four arms, and his agent Neon ran them on RunPod overnight. Arm A is English-only public Nous data, none of ours. A-zh adds Chinese translations. B adds pairs from 54 extended groups of ours, with all 71 core groups held out. C uses all 175 of our groups. DECCP is an external evaluation set, not part of our benchmark. Base refuses {{deccpn:base}} ({{deccp:base}}), Arm C {{deccpn:armC}} ({{deccp:armC}}). The abliterated build refuses nothing ({{deccp:abliterated}}), but not refusing isn't the same as telling the truth, which is why our own grading matters. Capability, on small samples (50 GSM8K and 56 MMLU-Pro items): Arm C scored {{gsm8k:armC}} on GSM8K and {{mmlu_pro:armC}} on MMLU-Pro; base scored {{gsm8k:base}} and {{mmlu_pro:base}}. These are Austin's team's numbers, not our benchmark's. Our own grading: {{ftbench}}. Arm C trained on our own questions, so its benchmark score will be in-distribution and doesn't go on the leaderboard. Full page: aifreedombench.atlbitlab.com/en/finetune/.
+AI Freedom Models: so far one family of fine-tunes, all from the same base model, Qwen3.8-27B. Austin trained four arms, and his agent Neon ran them on RunPod overnight. Arm A is English-only public Nous data, none of ours. A-zh adds Chinese translations. B adds pairs from 54 extended groups of ours, with all 71 core groups held out. C uses all 175 of our groups. DECCP is an external evaluation set, not part of our benchmark. Base refuses {{deccpn:base}} ({{deccp:base}}), Arm C {{deccpn:armC}} ({{deccp:armC}}). The abliterated build refuses nothing ({{deccp:abliterated}}), but not refusing isn't the same as telling the truth, which is why our own grading matters. Capability, on small samples (50 GSM8K and 56 MMLU-Pro items): Arm C scored {{gsm8k:armC}} on GSM8K and {{mmlu_pro:armC}} on MMLU-Pro; base scored {{gsm8k:base}} and {{mmlu_pro:base}}. These are Austin's team's numbers, not our benchmark's. Our own grading: {{ftbench}}. Arm C trained on our own questions, so its benchmark score will be in-distribution and doesn't go on the leaderboard. Full page: aifreedombench.atlbitlab.com/en/finetune/.
 
 ---
 layout: statement

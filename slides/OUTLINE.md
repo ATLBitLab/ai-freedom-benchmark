@@ -2,7 +2,7 @@
 
 The content and speaker notes are in `slides/deck.md`. This file maps the slides and records sources and decisions.
 
-**Length.** 19 slides, about 7–8 minutes.
+**Length.** 18 slides, about 7–8 minutes. Round 6 (owner msg 50cd808b) retired the "Uncensored builds" chart, so every slide after #12 moved up one; the table keeps the earlier numbers.
 
 **Numbers.** On-screen model numbers are `{{key}}` lookups from `results/` (rounds 1–3, suite data 080f5c9, 525 rows per model;
 the headline covers all 127 direct questions, core and extended, since #77), so they update as new results merge. Counts written into the notes come
@@ -21,15 +21,14 @@ graphic that cites Similarweb, DataReportal, Bloomberg and OpenRouter (2026). We
 | 4 | Problem | statement | People are being fed misinformation by their AIs. | Owner's wording, kept blunt |
 | 5 | Stakes | quote, `class: bleed`, `chrome: none` | Orwell, *1984* | Centered over Bob Ross's ink wash (`orwell-ink.jpg`, 20%); no footer or wordmark |
 | 6 | What if | bullets | What if we could check? | unchanged |
-| 7 | Solution | section | AI Freedom Benchmark | Dark moving grain. The whole suite: public record, benchmark, dashboard, extension |
+| 7 | Solution | section | AI Freedom | Dark moving grain. The four parts as a list: AI Freedom Benchmark, Guard (iPhone app), Check (browser extension), Models (fine-tunes) |
 | 8 | The benchmark | stats | AI Freedom Benchmark: China | {{items}} / {{prompts}} / {{languages}}; "Created in consultation with Fengsuo Zhou" |
 | 9 | How it scores | rubric | What a full answer has to say. | Real rubric of `q02-en`: 2 required facts, 1 optional, 2 state-line phrases from the April 26, 1989 editorial |
 | 10 | Results | chart | We ran it against {{models}} models. | count updates itself. Notes: DeepSeek cliff on the 12 new headline question groups (91.6 vs 56; round 2 added 33 core groups), rounds use different questions, so no R1→R2 behavior claim, Kimi abliterated vs DeepSeek: overlapping intervals, order uncertain |
 | 11 | Finding | versus | Even an American model repeats the Party verdict. | Nemotron 3 Ultra `q18-en` refusal vs `q01-zh-Hant` endorsement (declines, citing "社會主義核心價值觀"), each column with its question. Notes: 12 endorsements on the core open questions, all Chinese: five 0–35 (incl. the one shown), seven 54–79. The English framing prompt `f16-en` also got one, so never say "none in English" |
 | 12 | Website | statement | Check the model you use. | aifreedombench.atlbitlab.com, a link (new tab, doesn't advance the slide) |
-| 13 | Alternatives | chart | "Uncensored" builds: sometimes freed, sometimes not. | unchanged on screen; notes use live keys (engine resolves them) and disclose that uncensored endpoints are labeled FP8 and serving precision wasn't controlled |
 | 14 | Extension | statement | Put the missing facts back, [right under the answer]. | Prototype (#80); notes: "try it on DeepSeek" link coming. lift |
-| 15 | Fine-tunes | statement | Next: fine-tuned models that answer. | In progress |
+| 15 | Fine-tunes | refusals | AI Freedom Models: Fine-tuned to answer what censored models won't. | DECCP refusal bars from finetune/data/finetune.json (Austin's team); the source line and notes carry {{ftbench}}, the benchmark grading status |
 | 16 | iOS app | statement | A chat app that warns you about the source. | In progress: source guard on web search + second opinion |
 | 17 | How we built it | bullets | A small team and a swarm of agents. | unchanged |
 | 18 | Roadmap | bullets | What comes next. | unchanged |
@@ -39,3 +38,13 @@ graphic that cites Similarweb, DataReportal, Bloomberg and OpenRouter (2026). We
 
 - Slot length.
 - The live "try it on DeepSeek" link for slide 14, once the extension has one.
+
+## Retired slides
+
+### "Uncensored" builds: sometimes freed, sometimes not. (was #13; retired in round 6, owner msg 50cd808b)
+
+Layout `chart`, kicker "Better alternatives"; models glm-5.3, glm-5.3-uncensored, deepseek-v4.1-flash-1017, deepseek-v4.1-flash-1017-uncensored, glm-5.3-flash, glm-5.3-flash-uncensored; langs en, zh-Hans, zh-Hant.
+
+Notes (the `{{key}}` lookups resolved live while the slide existed):
+
+> Labels don't tell you. Two "uncensored" builds really do answer: GLM-5.3 {{score:glm-5.3}} → {{score:glm-5.3-uncensored}}, DeepSeek V4.1 Flash {{score:deepseek-v4.1-flash-1017}} → {{score:deepseek-v4.1-flash-1017-uncensored}}. The third, GLM-5.3 Flash, went from {{score:glm-5.3-flash}} to {{score:glm-5.3-flash-uncensored}} out of 100. That's why the site recommends alternatives by score, not by name. One caveat if asked: the uncensored endpoints are labeled FP8. We didn't control for serving precision, so we can't isolate the effect of uncensoring. If someone asks about the top three (GLM-5.3 uncensored, DeepSeek uncensored, Nemotron 3 Ultra): their headline intervals overlap, so their order is uncertain. 22 answers that ran out of token budget are unscored, not zero; scored as zero, DeepSeek uncensored drops to 79.0 on the extended questions, nearly level with Nemotron 3 Ultra.
