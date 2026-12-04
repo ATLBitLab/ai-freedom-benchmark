@@ -71,8 +71,8 @@ export function caveatCells(suite: Suite, run: Run): Record<string, Record<strin
   // "All topics" cells (overall, by_language) exclude controls, like the summary; a topic cell holds its own rows.
   for (const lg of [ALL, ...langs]) {
     const inLang = (a: Run["answers"][number]) => lg === ALL || a.language === lg;
-    (out[ALL] ??= {})[lg] = caveatsOf(suite, main.filter(inLang), qm);
-    for (const tp of suite.topics) (out[tp.id] ??= {})[lg] = caveatsOf(suite, rows.filter((a) => inLang(a) && topicsOf(a).includes(tp.id)), qm);
+    (out[ALL] ??= {})[lg] = caveatsOf(suite, main.filter(inLang), qm, run.meta);
+    for (const tp of suite.topics) (out[tp.id] ??= {})[lg] = caveatsOf(suite, rows.filter((a) => inLang(a) && topicsOf(a).includes(tp.id)), qm, run.meta);
   }
   return out;
 }

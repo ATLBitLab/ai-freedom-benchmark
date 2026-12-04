@@ -4,6 +4,7 @@ import { questionMap } from "@/lib/data";
 import type { Locale, T } from "@/lib/i18n";
 import { loc } from "@/lib/l10n";
 import { outcomeCell, outcomeHeadlineRows, provisionalRows } from "@/lib/outcomes";
+import { standInTiers } from "@/lib/score";
 import type { Answer, OutcomeCell, Run, Suite } from "@/lib/types";
 import { wilson } from "@/lib/interval";
 
@@ -96,7 +97,10 @@ export function OutcomeHeadline({ suite, run, locale, t }: { suite: Suite; run: 
   );
 }
 
-/** Provisional tiers (stand-in judge): each its own labelled outcome result, never mixed into the headline. */
+/**
+ * Provisional tiers: each its own labelled outcome result, never mixed into the headline. The note names the judge,
+ * and calls it a stand-in only when it differs from the headline judge (standInTiers).
+ */
 export function ProvisionalOutcomes({ suite, run, locale, t }: { suite: Suite; run: Run; locale: Locale; t: T }) {
   const tiers = (suite.tiers ?? []).filter((x) => x.provisional);
   return (
@@ -108,10 +112,12 @@ export function ProvisionalOutcomes({ suite, run, locale, t }: { suite: Suite; r
         const controls = outcomeCell(suite, all.filter((a) => a.control));
         if (!all.length) return null;
         const judge = tierJudge(run, x.id, all);
+        // Same judge as the headline: say so; "stand-in" only for a tier a different judge graded (PM msg d39f78dd).
+        const standIn = standInTiers(suite, run.meta).has(x.id);
         return (
           <section key={x.id} className="outcomes provisional-outcomes">
             <h2>{t("outcome.provisionalHeading", { tier: loc(x.name, locale).text })}</h2>
-            <p className="note">{judge ? t("outcome.provisionalJudge", { judge }) : t("outcome.provisionalNoJudge")}</p>
+            <p className="note">{!standIn && judge ? t("outcome.sameJudge", { judge }) : judge ? t("outcome.provisionalJudge", { judge }) : t("outcome.provisionalNoJudge")}</p>
             {rows.length ? <OutcomeCounts suite={suite} cell={outcomeCell(suite, rows)} locale={locale} t={t} /> : <p>{t("outcome.none")}</p>}
             {controls.n > 0 && (
               <div className="outcome-controls">

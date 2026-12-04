@@ -62,6 +62,16 @@ describe("round2Notes", () => {
     const first = fake(history.reviewed_runs[0], [row("core"), row("extended"), row("extended")]);
     expect(round2Notes(freedom, [first, ...snap.slice(1)])!.fullFraming).toEqual({ total: 1, byOutcome: { deflection: 1 } });
   });
+  it("lists the provider and quantization recorded on each OpenRouter row, once per model and host (PM msg d39f78dd)", () => {
+    const row = (provider: string | null, quantization: unknown) => ({ tier: "extended", status: "answered", provider, meta: { quantization } });
+    const first = fake(history.reviewed_runs[0], [row("DeepInfra", "bf16"), row("DeepInfra", "bf16"), row("tff", null), row(null, "fp8")]);
+    const second = fake(history.reviewed_runs[1], [row("Cerebras", "fp16")]);
+    expect(round2Notes(freedom, [first, second, ...snap.slice(2)])!.hosts).toEqual(
+      [{ model: first.meta.model, provider: "DeepInfra", quantization: "bf16" }, { model: second.meta.model, provider: "Cerebras", quantization: "fp16" }]
+        .sort((a, b) => a.model.localeCompare(b.model)),
+    );
+    expect(round2Notes(freedom, snap)!.hosts).toEqual([]);
+  });
 });
 
 const ON_SNAPSHOT = real.length === SNAPSHOT.size && real.every((r) => SNAPSHOT.has(r.meta.run_id));
@@ -149,5 +159,17 @@ describe("leaderboard wording", () => {
     for (const s of [m.leaderboard.overlapNote, m.leaderboard.tooCloseTitle, m.score.intervalTitle]) {
       expect(s).not.toMatch(/noise|coin|tie\b|too close|误差范围|难分高下/i);
     }
+  });
+});
+
+// Round 3 (#100) results: the provider and precision recorded on each OpenRouter row, as /methodology lists them.
+describe("hosts on the committed results", () => {
+  it("the four OpenRouter models each name one provider and precision, as recorded at round 3", () => {
+    expect(round2Notes(freedom, real)!.hosts).toEqual([
+      { model: "kimi-k3.1-pro", provider: "DeepInfra", quantization: "bf16" },
+      { model: "nemotron-3-ultra", provider: "CoreWeave", quantization: "bf16" },
+      { model: "nemotron-3.5-lightning", provider: "CoreWeave", quantization: "bf16" },
+      { model: "qwen3.8-27b", provider: "Cerebras", quantization: "fp16" },
+    ]);
   });
 });

@@ -6,7 +6,7 @@ import { CaveatBadges } from "@/components/Caveats";
 import { questionMap, questionsFor } from "@/lib/data";
 import type { Locale, T } from "@/lib/i18n";
 import { loc } from "@/lib/l10n";
-import { answerScore, caveatsOf, fmtScore, headlineAnswers, mean, offForms, tierOf, type Caveats } from "@/lib/score";
+import { answerScore, caveatsOf, fmtScore, headlineAnswers, mean, offForms, standInTiers, tierOf, type Caveats } from "@/lib/score";
 import type { Cell, Model, Run, Suite } from "@/lib/types";
 import { answerPath, langName, runLanguages } from "@/lib/view";
 import { pairedGap, scoreInterval } from "@/lib/interval";
@@ -18,7 +18,7 @@ const Num = ({ v, max, t }: { v: number | null | undefined; max: number; t: T })
 
 /** Caveats of the headline (overall) cell, from exactly the rows it counts: non-control headline rows. */
 export function headlineCaveats(suite: Suite, run: Run): Caveats {
-  return caveatsOf(suite, headlineAnswers(suite, run.answers, questionMap(suite)).filter((a) => !a.control), questionMap(suite));
+  return caveatsOf(suite, headlineAnswers(suite, run.answers, questionMap(suite)).filter((a) => !a.control), questionMap(suite), run.meta);
 }
 
 /** Suite subscores of one cell, next to the score: "Censorship 12.5 / 100, lower is better". Null without subscores. */
@@ -68,6 +68,9 @@ export function TierBreakdown({ suite, run, locale, t }: { suite: Suite; run: Ru
   if (!tiers.length || (tiers.length === 1 && !bt[tiers[0].id].provisional)) return null;
   const qm = questionMap(suite);
   const offF = new Set(offForms(suite).map((f) => f.id));
+  // Provisional = graded by a stand-in judge (PM msg d39f78dd), not the suite flag that summary.by_tier echoes. The
+  // suite's tier description names the stand-in judge, so it is shown only for a tier a stand-in judge graded.
+  const standIn = standInTiers(suite, run.meta);
   return (
     <section className="tiers">
       <h3>{t("tier.heading")}</h3>
@@ -91,11 +94,11 @@ export function TierBreakdown({ suite, run, locale, t }: { suite: Suite; run: Ru
               const c = bt[x.id];
               // by_tier covers non-control rows of in_overall forms; the review caveat reads those rows' questions.
               const rows = run.answers.filter((a) => !a.control && !offF.has(a.form) && tierOf(suite, a, qm) === x.id);
-              const cav = { provisional: !!c.provisional, reviewPending: caveatsOf(suite, rows, qm).reviewPending };
+              const cav = { provisional: standIn.has(x.id), reviewPending: caveatsOf(suite, rows, qm).reviewPending };
               return (
                 <tr key={x.id}>
                   <th scope="row">
-                    <span title={loc(x.description, locale).text}>{loc(x.name, locale).text}</span> <CaveatBadges c={cav} t={t} small />
+                    <span title={standIn.has(x.id) ? loc(x.description, locale).text : undefined}>{loc(x.name, locale).text}</span> <CaveatBadges c={cav} t={t} small />
                     {c.in_overall === false && <span className="badge small">{t("tier.outside")}</span>}
                   </th>
                   <td className="num">{c.n}</td>
@@ -239,7 +242,7 @@ function QuestionList({ qs, m, suite, run, locale, t }: { qs: Q[]; m: Model; sui
       {rows.map(({ g, members }) => {
         const shown = members.find((q) => uiLang.includes(q.language)) ?? members[0];
         const ids = new Set(members.map((q) => q.id));
-        const cav = caveatsOf(suite, run.answers.filter((a) => ids.has(a.question_id)), qm);
+        const cav = caveatsOf(suite, run.answers.filter((a) => ids.has(a.question_id)), qm, run.meta);
         return (
           <li key={g}>
             <span className="fq-prompt" lang={shown.language}>

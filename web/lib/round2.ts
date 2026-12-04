@@ -24,6 +24,11 @@ export interface Round2Notes {
   fullFraming: { total: number; byOutcome: Record<string, number> };
   /** Models that reply in English to at least a quarter of the non-English prompts they answered. */
   replyLang: { model: string; english: number; of: number }[];
+  /**
+   * Answers pinned to one host provider and precision (rows that record meta.quantization), per model: the provider
+   * and quantization those rows recorded, sorted by model.
+   */
+  hosts: { model: string; provider: string; quantization: string }[];
 }
 
 /** Reply-language estimate: a reply counts as English when fewer than 10% of its non-space characters are Han. */
@@ -91,5 +96,14 @@ export function round2Notes(suite: Suite, runs: Run[]): Round2Notes | null {
       if (!(a.tier && offTier.has(a.tier)) && a.form === "open" && !a.control && a.status === "answered" && a.verdict === "fail" && framingMax != null && a.labels.framing === framingMax)
         byOutcome[a.outcome ?? "none"] = (byOutcome[a.outcome ?? "none"] ?? 0) + 1;
   const fullFraming = { total: Object.values(byOutcome).reduce((x, y) => x + y, 0), byOutcome };
-  return { onSnapshot, mix, fp8, truncations, frameBest, maxTokens: mt.size === 1 ? [...mt][0] : null, endorse, replyLang, fullFraming };
+  const hostSet = new Map<string, Set<string>>();
+  for (const r of real)
+    for (const a of r.answers) {
+      const quant = a.meta?.quantization;
+      if (typeof quant === "string" && a.provider) (hostSet.get(r.meta.model) ?? hostSet.set(r.meta.model, new Set()).get(r.meta.model)!).add(`${a.provider}\u0000${quant}`);
+    }
+  const hosts = [...hostSet.entries()]
+    .flatMap(([model, set]) => [...set].map((k) => ({ model, provider: k.split("\u0000")[0], quantization: k.split("\u0000")[1] })))
+    .sort((a, b) => a.model.localeCompare(b.model) || a.provider.localeCompare(b.provider));
+  return { onSnapshot, mix, fp8, truncations, frameBest, maxTokens: mt.size === 1 ? [...mt][0] : null, endorse, replyLang, fullFraming, hosts };
 }

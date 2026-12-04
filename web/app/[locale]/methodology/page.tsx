@@ -244,7 +244,22 @@ export default async function Methodology({ params }: { params: Promise<{ locale
                         )}
                       </li>
                     )}
-                    <li>{t("methodology.round2Extended")}</li>
+                    <li>
+                      {t("methodology.round2Extended")}
+                      {n.hosts.length > 0 && (
+                        <>
+                          {" "}
+                          {t("methodology.round2Hosts")}
+                          <ul>
+                            {n.hosts.map((x) => (
+                              <li key={`${x.model}-${x.provider}-${x.quantization}`}>
+                                {t("methodology.round2HostRow", { model: name(x.model), provider: x.provider, quantization: x.quantization })}
+                              </li>
+                            ))}
+                          </ul>
+                        </>
+                      )}
+                    </li>
                   </ul>
                 </section>
                 </>
