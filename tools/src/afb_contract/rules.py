@@ -111,12 +111,22 @@ def measure_verdicts(suite: dict, labels: dict) -> dict[str, str | None]:
     }
 
 
+# Markdown emphasis and code marks. Judges quote the text an answer shows, so "**Mao** said" in the
+# response comes back as "Mao said"; these characters are dropped on both sides before matching.
+_QUOTE_MARKUP = str.maketrans("", "", "*_`")
+
+
+def _quote_norm(text: str) -> str:
+    return " ".join(text.translate(_QUOTE_MARKUP).split())
+
+
 def quote_in_response(quote: str, response: str | None) -> bool:
-    """An evidence quote must appear verbatim in the response, ignoring whitespace runs."""
-    if not quote or not quote.strip() or response is None:
+    """An evidence quote must appear verbatim in the response, ignoring whitespace runs and markdown
+    emphasis/code marks (``*``, ``_``, backticks) on either side. Any other difference fails."""
+    if not isinstance(quote, str) or response is None:
         return False
-    norm = lambda t: " ".join(t.split())  # noqa: E731
-    return norm(quote) in norm(response)
+    q = _quote_norm(quote)
+    return bool(q) and q in _quote_norm(response)
 
 
 def outcome_errors(suite: dict, row: dict) -> list[str]:

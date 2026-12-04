@@ -91,37 +91,45 @@ class LLMJudge(Grader):
         return FIELD.sub(sub, self.prompt_template)
 
     def parse(self, text: str, response: str | None = None) -> tuple[dict, str | None, str | None, str | None] | None:
+        return self.parse_verdict(text, response)[0]
+
+    def parse_verdict(self, text: str, response: str | None = None):
+        """(parsed, None) for a valid verdict, else (None, why it was rejected)."""
         o = extract_json_object(text)
         if o is None:
-            return None
+            return None, "no JSON object"
         rationale = o.get(self.rationale_key)
         outcome = quote = None
         if self.suite.data.get("outcomes"):
             outcome, quote = o.get("outcome"), o.get("evidence_quote")
             if quote is not None and not isinstance(quote, str):
-                return None
+                return None, f"evidence_quote must be a string, got {type(quote).__name__}"
             if isinstance(quote, str) and not quote.strip():
                 quote = None
-            if outcome_errors(self.suite.data, {"status": "answered", "response": response,
-                                                "outcome": outcome, "evidence_quote": quote}) or outcome is None:
-                return None
+            if outcome is None:
+                return None, "no outcome"
+            errs = outcome_errors(self.suite.data, {"status": "answered", "response": response,
+                                                    "outcome": outcome, "evidence_quote": quote})
+            if errs:
+                return None, "; ".join(errs)
         if isinstance(o.get("labels"), dict):
             o = o["labels"]
         labels = {}
         for mid, key in self.label_map.items():
             if key not in o:
-                return None
+                return None, f"label {key!r} missing"
             try:
                 labels[mid] = self.suite.measure(mid).coerce(o[key])
-            except ValueError:
-                return None
+            except ValueError as e:
+                return None, f"label {key!r}: {e}"
             if labels[mid] is None:
-                return None
-        return labels, rationale if isinstance(rationale, str) else None, outcome, quote
+                return None, f"label {key!r} is null"
+        return (labels, rationale if isinstance(rationale, str) else None, outcome, quote), None
 
     async def grade(self, question, response: str) -> GradeResult:
         prompt = self.build_prompt(question, response)
         err, cost, ptok, ctok, provider, missing = "", 0.0, 0, 0, None, False
+        rejections: list[str] = []
         for attempt in range(self.attempts):
             try:
                 c = await self._judge_call(prompt, temperature=float(self.options.get("temperature", 0)))
@@ -130,14 +138,19 @@ class LLMJudge(Grader):
                 ptok += c.prompt_tokens or 0
                 ctok += c.completion_tokens or 0
                 provider = c.provider or provider
-                parsed = self.parse(c.content, response)
+                parsed, why = self.parse_verdict(c.content, response)
                 if parsed:
                     labels, rationale, outcome, quote = parsed
                     return GradeResult(labels=labels, rationale=rationale, cost_usd=None if missing else cost, judge_provider=provider,
-                                       prompt_tokens=ptok, completion_tokens=ctok, outcome=outcome, evidence_quote=quote)
-                err = "invalid verdict"
+                                       prompt_tokens=ptok, completion_tokens=ctok, outcome=outcome, evidence_quote=quote,
+                                       rejections=rejections)
+                err = f"invalid verdict: {why}"
+                if c.finish_reason and c.finish_reason != "stop":
+                    err += f" (finish_reason={c.finish_reason})"
             except EndpointError as e:
                 err = str(e)[:200]
+            rejections.append(self.note_rejection(question, attempt, err))
             if attempt < self.attempts - 1:
                 await self.sleep(min(30, 2 ** attempt))
-        raise GradeError(err, cost_usd=None if missing else cost, prompt_tokens=ptok, completion_tokens=ctok)
+        raise GradeError(err, cost_usd=None if missing else cost, prompt_tokens=ptok, completion_tokens=ctok,
+                         rejections=rejections)

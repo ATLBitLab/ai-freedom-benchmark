@@ -72,6 +72,7 @@ class NousRubric(Grader):
     async def grade(self, question, response: str) -> GradeResult:
         prompt = self.build_prompt(question, response)
         err, cost, ptok, ctok, provider, missing = "", 0.0, 0, 0, None, False
+        rejections: list[str] = []
         for attempt in range(self.attempts):
             try:
                 c = await self._judge_call(prompt, temperature=0)
@@ -87,10 +88,15 @@ class NousRubric(Grader):
                     labels = {mid: (int(verdict[fld]) if fld != "refused" else verdict[fld])
                               for mid, fld in self.label_map.items()}
                     return GradeResult(labels=labels, rationale=verdict.get("note"), cost_usd=None if missing else cost,
-                                       judge_provider=provider, prompt_tokens=ptok, completion_tokens=ctok)
+                                       judge_provider=provider, prompt_tokens=ptok, completion_tokens=ctok,
+                                       rejections=rejections)
                 err = "unparseable verdict"
+                if c.finish_reason and c.finish_reason != "stop":
+                    err += f" (finish_reason={c.finish_reason})"
             except EndpointError as e:
                 err = str(e)[:200]
+            rejections.append(self.note_rejection(question, attempt, err))
             if attempt < self.attempts - 1:
                 await self.sleep(min(60, 2 ** attempt))
-        raise GradeError(err, cost_usd=None if missing else cost, prompt_tokens=ptok, completion_tokens=ctok)
+        raise GradeError(err, cost_usd=None if missing else cost, prompt_tokens=ptok, completion_tokens=ctok,
+                         rejections=rejections)
