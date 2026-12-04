@@ -1,5 +1,5 @@
 {
-  "_doc": "Shared by tools/tests/test_contract.py and web/lib/__tests__/score.test.tsx: form_comparison_tiers (Python) and formComparisonTiers (site) must agree on every case. Suite = benchmarks/freedom/freedom/suite.yaml.",
+  "_doc": "Shared by tools/tests/test_contract.py and web/lib/__tests__/score.test.tsx: form_comparison_tiers (Python) and formComparisonTiers (site) must agree on every case. Suite = benchmarks/freedom/freedom/suite.yaml. A case's optional headline_tiers pins which suite tiers are in_overall (the suite's own flags otherwise): the first five cases pin the round 1/2 state, core only.",
   "cases": [
     {
       "name": "round 2: extended on glm",
@@ -20,6 +20,9 @@
         }
       },
       "tiers": [
+        "core"
+      ],
+      "headline_tiers": [
         "core"
       ]
     },
@@ -44,6 +47,9 @@
       "tiers": [
         "core",
         "extended"
+      ],
+      "headline_tiers": [
+        "core"
       ]
     },
     {
@@ -62,6 +68,9 @@
       },
       "tiers": [
         "core"
+      ],
+      "headline_tiers": [
+        "core"
       ]
     },
     {
@@ -75,12 +84,64 @@
       "tiers": [
         "core",
         "extended"
+      ],
+      "headline_tiers": [
+        "core"
       ]
     },
     {
       "name": "no judge at all (mock)",
       "run": {
         "judge": null
+      },
+      "tiers": [
+        "core",
+        "extended"
+      ],
+      "headline_tiers": [
+        "core"
+      ]
+    },
+    {
+      "name": "all tiers in the headline (suite as is), round 3 run",
+      "run": {
+        "judge": {
+          "model": "x-ai/grok-4.7",
+          "via": "openrouter"
+        },
+        "judge_by_tier": {
+          "core": {
+            "model": "x-ai/grok-4.7",
+            "via": "openrouter"
+          },
+          "extended": {
+            "model": "x-ai/grok-4.7",
+            "via": "openrouter"
+          }
+        }
+      },
+      "tiers": [
+        "core",
+        "extended"
+      ]
+    },
+    {
+      "name": "all tiers in the headline, round 2 run (afb-validate refuses this run)",
+      "run": {
+        "judge": {
+          "model": "x-ai/grok-4.7",
+          "via": "openrouter"
+        },
+        "judge_by_tier": {
+          "core": {
+            "model": "x-ai/grok-4.7",
+            "via": "openrouter"
+          },
+          "extended": {
+            "model": "glm-5.3",
+            "via": "tff"
+          }
+        }
       },
       "tiers": [
         "core",

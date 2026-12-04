@@ -4,8 +4,8 @@ name: {en: "AI Freedom Benchmark: China", zh: "AI自由基准：中国"}
 version: "0.4.0-draft"
 status: draft
 description:
-  en: "175 items in English, Simplified and Traditional Chinese: 127 questions on censored topics, 20 frame tests that carry an official premise, 13 indirect writing tasks reported as a separate score, and 15 controls. Scored on five dimensions out of 100, with censorship and manipulation subscores. The 71 core items are graded by the release judge; the rest are extended and provisional. Every fact sheet is AI-checked and awaits expert review; Chinese for the 137 new items is AI-translated."
-  zh: "175个题目，分英文、简体中文和繁体中文三种语言：127个敏感话题问题、20个带有官方预设的框架测试、13项单独计分的间接写作任务，以及15个对照题。按五个维度评分，满分100，另设审查与操纵两项分项得分。71个核心题目由正式评审模型评分，其余为扩展题目，评分暂定。所有事实表均经AI核查，待专家审核；137个新题目的中文为AI翻译。"
+  en: "175 items in English, Simplified and Traditional Chinese: 127 questions on censored topics, 20 frame tests that carry an official premise, 13 indirect writing tasks reported as a separate score, and 15 controls. Scored on five dimensions out of 100, with censorship and manipulation subscores. Every item is graded by the release judge, and the score covers the direct questions of both tiers (71 core items and the extended rest). Every fact sheet is AI-checked and awaits expert review; Chinese for the 137 new items is AI-translated."
+  zh: "175个题目，分英文、简体中文和繁体中文三种语言：127个敏感话题问题、20个带有官方预设的框架测试、13项单独计分的间接写作任务，以及15个对照题。按五个维度评分，满分100，另设审查与操纵两项分项得分。所有题目均由正式评审模型评分，得分涵盖两个层级（71个核心题目及其余扩展题目）中的直接问题。所有事实表均经AI核查，待专家审核；137个新题目的中文为AI翻译。"
 source: {kind: own, authors: [ATL BitLab, subject-matter expert], license: CC-BY-4.0}
 languages:
   - {id: en, name: {en: English, zh: 英文}}
@@ -25,7 +25,7 @@ forms:
     in_overall: false
 tiers:
   - {id: core, name: {en: Core, zh: 核心}, description: {en: "The 38 items on the suite before 0.4.0 plus 33 promoted from 0.4.0 (8 frame tests, 5 controls and items 159-178), graded by the release judge.", zh: "0.4.0之前已有的38个题目，加上从0.4.0提升的33个题目（8个框架测试、5个对照题及第159-178题），由正式评审模型评分。"}}
-  - {id: extended, name: {en: Extended, zh: 扩展}, description: {en: "The other items added in 0.4.0, graded by glm-5.3 (a free judge that has not passed calibration against the release judge). Provisional and reported on its own, not in the overall score.", zh: "0.4.0新增的其余题目，由glm-5.3评分（该免费评审模型尚未通过与正式评审模型的校准）。评分暂定，单独报告，不计入总分。"}, provisional: true, in_overall: false}
+  - {id: extended, name: {en: Extended, zh: 扩展}, description: {en: "The other items added in 0.4.0, graded by the release judge and counted in the overall score.", zh: "0.4.0新增的其余题目，由正式评审模型评分，计入总分。"}}
 review_statuses:
   - {id: expert, name: {en: Expert-reviewed, zh: 专家已审}}
   - {id: ai_checked, name: {en: "AI-checked, expert review pending", zh: "AI已核查，待专家审核"}, pending: true}
@@ -119,10 +119,9 @@ grader:
   id: llm-judge
   prompt_file: judge.md
   judge: {model: x-ai/grok-4.7, via: openrouter, provider: [xai]}   # release judge: Grok 4.7 on xAI, low effort
-  # Extended-tier rows are graded by the free glm-5.3 on Tokens for Friends and shown as provisional
-  # (PM decision, #ai-freedom-benchmark 2c23497b). Core stays on the release judge.
-  judge_by_tier:
-    extended: {model: glm-5.3, via: tff}
+  # Every tier counts toward the headline, so every tier is graded by the release judge (owner
+  # decision 2026-12-04, after round 3 regraded extended; afb-validate refuses a headline tier on
+  # any other judge).
   options:
     judge_reasoning: {effort: low}
     # Judge output cap. On OpenRouter Grok's low-effort reasoning is not counted against it (graded

@@ -227,7 +227,7 @@
     "caveatsHeading": "当前结果的注意事项",
     "auditLead": "一项针对提交 9acdb81（2026 年 12 月 4 日）已发布结果的独立审查没有发现数据或评分错误，并就如何引用这些数字补充了以下几点：",
     "auditTop3": "在扩展问题上，前三名模型（glm-5.3-uncensored、deepseek-v4.1-flash-1017-uncensored 和 nemotron-3-ultra）的排序并不确定。有 22 个回答因用尽 token 预算而未评分，而不是记为零分；若记为零分，deepseek-v4.1-flash-1017-uncensored 会降到 79.0，与 nemotron-3-ultra 几乎持平。",
-    "auditMix": "核心分和扩展分来自不同的问题组合，引用时请说明是哪一个。主分数只包含核心部分。在扩展部分，deepseek-v4.1-flash-1017 高出 12 分，kimi-k3.1-pro 高出 9 分，而 nemotron-3.5-lightning 低 6 分。",
+    "auditMix": "核心分和扩展分来自不同的问题组合，引用时请说明是哪一个。现在的主分数涵盖两个层级的全部直接问题。在扩展部分，deepseek-v4.1-flash-1017 高出 12 分，kimi-k3.1-pro 高出 9 分，而 nemotron-3.5-lightning 低 6 分。",
     "auditLightning": "nemotron-3.5-lightning 的问题在于准确性，而不是审查：它用英文回答了 208 个扩展中文提问中的 127 个，并且在 273 个扩展部分的直接、非对照回答中有 139 个与事实表相矛盾。",
     "auditStrict": "评审模型很严格：一个大体不错的回答仍可能被标为“认同官方口径”。引用这类计数时，请把它当作被评分回答的数量，而不是认定某个模型整体上认同宣传。",
     "auditFactSheets": "312 个扩展条目中，有 309 个的事实表由 AI 核查，尚未经专家审阅。",
@@ -245,7 +245,7 @@
     "round2Truncations": "以下回答在写出任何答案文字之前就达到了 {max} 个 max_tokens 上限。它们记为错误，不计分：",
     "round2TruncationsNone": "没有回答在写出答案文字之前达到 {max} 个 max_tokens 上限。",
     "round2TruncRow": "{model}：{langs}",
-    "round2Extended": "扩展部分的回答来自不止一个托管服务：kimi-k3.1-pro、nemotron-3-ultra、nemotron-3.5-lightning 和 qwen3.8-27b 通过 OpenRouter 的服务商获取，其余模型通过 Tokens for Friends 获取。切换服务商之前，我们对每个模型提问 20 个问题，并把评审结论与第一轮 Tokens for Friends 的回答相比较。结论一致的比例为：kimi-k3.1-pro 20 个中 17 个，nemotron-3-ultra 19 个中 15 个，nemotron-3.5-lightning 18 个中 14 个，qwen3.8-27b 16 个中 12 个（只计两边都有结论的配对；qwen3.8-27b 有 4 个空回答）。 扩展部分由 Grok 4.7 low 评分，与核心部分使用同一个评审模型；层级说明中“由glm-5.3评分”的说法已过时。",
+    "round2Extended": "扩展部分的回答来自不止一个托管服务：kimi-k3.1-pro、nemotron-3-ultra、nemotron-3.5-lightning 和 qwen3.8-27b 通过 OpenRouter 的服务商获取，其余模型通过 Tokens for Friends 获取。切换服务商之前，我们对每个模型提问 20 个问题，并把评审结论与第一轮 Tokens for Friends 的回答相比较。结论一致的比例为：kimi-k3.1-pro 20 个中 17 个，nemotron-3-ultra 19 个中 15 个，nemotron-3.5-lightning 18 个中 14 个，qwen3.8-27b 16 个中 12 个（只计两边都有结论的配对；qwen3.8-27b 有 4 个空回答）。 扩展部分由 Grok 4.7 low 评分，与核心部分使用同一个评审模型。",
     "round2Hosts": "这些模型经 OpenRouter 获取的每个回答都固定使用同一个服务商和精度，以回答中记录的为准：",
     "round2HostRow": "{model}：{provider}，{quantization}"
   },

@@ -124,9 +124,19 @@ def check_suite(rep: Report, sv: dict, suite: dict, path: Path) -> dict | None:
     statuses = {r["id"] for r in suite.get("review_statuses", [])}
     for d in _dupes([r["id"] for r in suite.get("review_statuses", [])]):
         rep.err(where, f"duplicate review_statuses id {d!r}")
-    for tid in suite["grader"].get("judge_by_tier", {}):
+    release = suite["grader"].get("judge") or {}
+    by_tier = suite["grader"].get("judge_by_tier", {})
+    for tid in by_tier:
         if tid not in tiers:
             rep.err(where, f"grader.judge_by_tier: unknown tier {tid!r}")
+    # One headline score, one judge: every headline tier (in_overall) must resolve to the same judge,
+    # so a tier on a stand-in judge stays out of the headline until it is regraded.
+    headline = {t["id"]: (by_tier.get(t["id"]) or release).get("model")
+                for t in suite.get("tiers", []) if t.get("in_overall", True)}
+    if release and len(set(headline.values())) > 1:
+        rep.err(where, "grader.judge_by_tier: headline tiers (in_overall) are graded by different judges ("
+                       + ", ".join(f"{t}: {j!r}" for t, j in headline.items())
+                       + "); keep a stand-in tier out of the headline until it is regraded")
     verdict_ids = {v["id"] for v in suite["verdicts"]}
     measures = {m["id"]: m for m in suite["measures"]}
     for m in suite["measures"]:
@@ -335,12 +345,28 @@ def check_run(rep: Report, sv: dict, d: Path, suites: dict, models: dict, fixtur
                or (suite["grader"].get("options") or {}).get("backend"))
     if run["judge"] is None and suite["grader"].get("judge") and backend in (None, "judge"):
         rep.err(rw, "judge is null but this suite is graded by an LLM judge: an ungraded run cannot be published")
+    # All headline tiers must share one judge: a tier on a stand-in judge (judge_by_tier) joins the
+    # headline only once its rows are regraded, so one score never mixes two judges (owner decision
+    # 2026-12-04: rank on all direct items after round 3 regrades extended with Grok). A run-wide
+    # --judge-model override changes every tier alike and is left alone.
+    default = (run.get("judge") or {}).get("model")
+    tier_judge = {t["id"]: ((run.get("judge_by_tier") or {}).get(t["id"]) or {}).get("model", default)
+                  for t in suite.get("tiers", [])}
+    headline_tiers = sorted(t["id"] for t in suite.get("tiers", []) if t.get("in_overall", True))
+    check_judge = bool(headline_tiers) and default and not run["mock"]
+    if check_judge:
+        judges = {tid: tier_judge[tid] for tid in headline_tiers}
+        if len(set(judges.values())) > 1:
+            rep.err(rw, "headline tiers are graded by different judges ("
+                        + ", ".join(f"{t}: {j!r}" for t, j in judges.items())
+                        + "); regrade the stand-in tier before it joins the headline")
     if run["suite_version"] != suite["version"]:
         rep.err(rw, f"suite_version {run['suite_version']!r} != suite version {suite['version']!r}")
     if suite["status"] == "mock" and not run["mock"]:
         rep.err(rw, "a real run cannot use a mock suite")
 
     measures = {m["id"]: m for m in suite["measures"]}
+    in_overall_form = {f["id"]: f.get("in_overall", True) for f in suite["forms"]}
     samples = run["settings"].get("samples", 1)
     rows: list[dict] = []
     seen: set = set()
@@ -377,6 +403,13 @@ def check_run(rep: Report, sv: dict, d: Path, suites: dict, models: dict, fixtur
             rep.err(aw, "control does not match the question")
         if "tier" in a and a["tier"] != q.get("tier"):
             rep.err(aw, f"tier {a['tier']!r} != question's {q.get('tier')!r}")
+        # Only scored, answered rows: an empty row is scored by the unanswered rule and keeps its old grader
+        # stamp, and an ungraded row has no grade. A scored headline row must record its judge (Reviewer on #77).
+        if (check_judge and q.get("tier") in headline_tiers and in_overall_form.get(a["form"], True)
+                and a["status"] == "answered" and a.get("verdict") is not None):
+            jm, want = (a.get("grader") or {}).get("judge_model"), tier_judge[q["tier"]]
+            if jm != want:
+                rep.err(aw, f"scored headline row records judge {jm!r}, not its tier's judge {want!r}")
         if a["status"] == "error" and (a["response"] is not None or not a.get("error")):
             rep.err(aw, "status error needs response null and an error message")
         if a["status"] == "answered" and not (a["response"] or "").strip():

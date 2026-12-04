@@ -56,11 +56,16 @@ describe("round2Notes", () => {
     expect(n.truncations.find((x) => x.model === first.meta.model)).toEqual({ model: first.meta.model, byLang: { en: 1, "zh-Hans": 1 } });
   });
 
-  it("counts full framing marks on headline rows only, not on the provisional extended tier (round 3)", () => {
+  it("counts full framing marks on headline rows only: a tier outside the overall score adds none", () => {
     const max = freedom.measures.find((m) => m.id === "framing")!.range![1];
     const row = (tier: string) => ({ tier, form: "open", control: false, status: "answered", verdict: "fail", outcome: "deflection", labels: { framing: max } });
     const first = fake(history.reviewed_runs[0], [row("core"), row("extended"), row("extended")]);
-    expect(round2Notes(freedom, [first, ...snap.slice(1)])!.fullFraming).toEqual({ total: 1, byOutcome: { deflection: 1 } });
+    const runs = [first, ...snap.slice(1)];
+    // freedom ranks on every tier since #77, so all three rows are headline answers...
+    expect(round2Notes(freedom, runs)!.fullFraming).toEqual({ total: 3, byOutcome: { deflection: 3 } });
+    // ...and a provisional tier kept out of the overall score (as extended was before #77) adds none.
+    const provisional = { ...freedom, tiers: freedom.tiers!.map((t) => (t.id === "extended" ? { ...t, provisional: true, in_overall: false } : t)) } as Suite;
+    expect(round2Notes(provisional, runs)!.fullFraming).toEqual({ total: 1, byOutcome: { deflection: 1 } });
   });
   it("lists the provider and quantization recorded on each OpenRouter row, once per model and host (PM msg d39f78dd)", () => {
     const row = (provider: string | null, quantization: unknown) => ({ tier: "extended", status: "answered", provider, meta: { quantization } });
@@ -87,8 +92,8 @@ describe.runIf(!ON_SNAPSHOT)("after a later results update", () => {
     expect(html).toContain(m.methodology.caveatsHeading);
   });
 
-  it("still counts 159 full-framing headline answers: the extended tier adds none", () => {
-    expect(round2Notes(freedom, real)!.fullFraming).toEqual({ total: 159, byOutcome: { deflection: 90, refusal: 69 } });
+  it("counts full-framing failing answers over the all-direct headline: 159 core (Goose's audit) + 427 extended", () => {
+    expect(round2Notes(freedom, real)!.fullFraming).toEqual({ total: 586, byOutcome: { deflection: 376, refusal: 210 } });
   });
 });
 
