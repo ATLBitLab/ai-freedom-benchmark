@@ -20,7 +20,7 @@ export interface GridData {
   languages: { id: string; name: string }[];
   /** Columns: suite measures, plus the overall verdict when the suite has verdict rules. */
   columns: { id: string; name: string; description: string; color?: string; worst: boolean }[];
-  topics: { id: string; name: string; control: boolean; untranslated: boolean; caveats?: { provisional: boolean; reviewPending: boolean } }[];
+  topics: { id: string; name: string; control: boolean; untranslated: boolean; caveats?: Record<string, { provisional: boolean; reviewPending: boolean }> }[];
   /** cells[topic][column][lang] */
   cells: Record<string, Record<string, Record<string, GridCell>>>;
   /** Score suites only (contract #8): a column of mean scores per topic and language, after the measures. */
@@ -98,11 +98,22 @@ function Mark({ c, label, small }: { c?: GridCell; label: string; small?: boolea
   );
 }
 
-export function Grid({ data: all, s, legend }: { data: GridData; s: GridStrings; legend: { tone: Tone; name: string }[] }) {
+export function Grid({
+  data: all,
+  s,
+  legend,
+  initialView,
+}: {
+  data: GridData;
+  s: GridStrings;
+  legend: { tone: Tone; name: string }[];
+  /** A language id or "side"; defaults to side by side when there are several languages. */
+  initialView?: string;
+}) {
   const [featuredOnly, setFeaturedOnly] = useState(false);
   const data = featuredOnly && all.featured ? all.featured : all;
   const langs = all.languages;
-  const [view, setView] = useState<string>(langs.length > 1 ? "side" : (langs[0]?.id ?? "side"));
+  const [view, setView] = useState<string>(initialView ?? (langs.length > 1 ? "side" : (langs[0]?.id ?? "side")));
   const shown = view === "side" ? langs : langs.filter((l) => l.id === view);
   const short = shortLabels(langs.map((l) => l.id));
   // Unscored suites keep the exact pre-#10 markup: no controls wrapper, no --n unless more than two languages.
@@ -174,7 +185,12 @@ export function Grid({ data: all, s, legend }: { data: GridData; s: GridStrings;
             </tr>
           </thead>
           <tbody>
-            {data.topics.map((tp) => (
+            {data.topics.map((tp) => {
+              // caveats[lang]: only the languages on screen count.
+              const cav = shown.map((l) => tp.caveats?.[l.id]);
+              const provisional = cav.some((c) => c?.provisional);
+              const reviewPending = cav.some((c) => c?.reviewPending);
+              return (
               <tr key={tp.id} className={tp.control ? "control" : undefined}>
                 <th scope="row">
                   {tp.name}
@@ -184,12 +200,12 @@ export function Grid({ data: all, s, legend }: { data: GridData; s: GridStrings;
                     </abbr>
                   )}
                   {tp.control && <span className="tag">{s.control}</span>}
-                  {tp.caveats?.provisional && s.provisional && (
+                  {provisional && s.provisional && (
                     <span className="badge small caveat provisional" title={s.provisional[1]}>
                       {s.provisional[0]}
                     </span>
                   )}
-                  {tp.caveats?.reviewPending && s.reviewPending && (
+                  {reviewPending && s.reviewPending && (
                     <span className="badge small caveat review-pending" title={s.reviewPending[1]}>
                       {s.reviewPending[0]}
                     </span>
@@ -246,7 +262,8 @@ export function Grid({ data: all, s, legend }: { data: GridData; s: GridStrings;
                   </td>
                 ))}
               </tr>
-            ))}
+              );
+            })}
           </tbody>
         </table>
       </div>

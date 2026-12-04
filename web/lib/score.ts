@@ -251,9 +251,5 @@ export function caveatsOf(
   };
 }
 
-/** Provisional from summary.by_tier alone: any provisional tier with rows (the contract's aggregate test). */
-export const summaryProvisional = (sm: Pick<Summary, "by_tier">) => Object.values(sm.by_tier ?? {}).some((c) => c.provisional && c.n > 0);
-
-/** Review pending from summary.by_review_status: any status the suite marks pending, with rows. */
-export const summaryReviewPending = (suite: Pick<Suite, "review_statuses">, sm: Pick<Summary, "by_review_status">) =>
-  (suite.review_statuses ?? []).some((x) => x.pending && (sm.by_review_status?.[x.id]?.n ?? 0) > 0);
+// Caveats are always computed from the rows that contribute to the displayed number. summary.by_tier and
+// by_review_status are not used for this: they also count tiers kept out of the headline (in_overall false).

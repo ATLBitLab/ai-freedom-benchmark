@@ -88,8 +88,14 @@ export function gridData(m: Model, suite: Suite, run: Run, v: Verdict, locale: L
         const n = loc(tp.name, locale);
         const row = { id: tp.id, name: n.text, control: !!tp.control, untranslated: n.fallback };
         if (!suite.tiers?.length && !suite.review_statuses?.length) return row;
-        const c = caveatsOf(suite, answers.filter((a) => topicsOf(a).includes(tp.id)), questionMap(suite));
-        return c.provisional || c.reviewPending ? { ...row, caveats: c } : row;
+        // Per language, so the grid can show only the caveats of the languages on screen.
+        const byLang = Object.fromEntries(
+          languages.map((lg) => [
+            lg.id,
+            caveatsOf(suite, answers.filter((a) => a.language === lg.id && topicsOf(a).includes(tp.id)), questionMap(suite)),
+          ]),
+        );
+        return Object.values(byLang).some((c) => c.provisional || c.reviewPending) ? { ...row, caveats: byLang } : row;
       }),
     cells,
     score: suite.score && {

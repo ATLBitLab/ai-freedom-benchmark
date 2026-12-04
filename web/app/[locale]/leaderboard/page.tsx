@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { Leaderboard, type LbSuite } from "@/components/Leaderboard";
-import { latestRunsBySuite, loadData, questionMap } from "@/lib/data";
+import { latestRunsBySuite, loadData } from "@/lib/data";
 import { alternates, getT, type Locale } from "@/lib/i18n";
 import { loc } from "@/lib/l10n";
-import { ALL, badnessCells, caveatsOf, headlineAnswers, summaryProvisional, summaryReviewPending, type Caveats, type ScoreCells } from "@/lib/score";
-import { topicsOf, type Cell, type Run, type Suite } from "@/lib/types";
-import { modelName } from "@/lib/view";
+import { badnessCells, type ScoreCells } from "@/lib/score";
+import type { Cell, Run } from "@/lib/types";
+import { caveatCells, modelName } from "@/lib/view";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -21,28 +21,6 @@ function cellsOf(sm: Run["summary"], pick: (c: Cell) => { n: number; mean: numbe
     byTopic: sc(sm.by_topic),
     byTopicLanguage: Object.fromEntries(Object.entries(sm.by_topic_language ?? {}).map(([tp, byL]) => [tp, sc(byL)])),
   };
-}
-
-/** Caveats per leaderboard filter, over headline rows. Undefined for suites without tiers or review statuses. */
-function caveatCells(suite: Suite, run: Run): Record<string, Record<string, Caveats>> | undefined {
-  if (!suite.tiers?.length && !suite.review_statuses?.length) return undefined;
-  const qm = questionMap(suite);
-  const rows = headlineAnswers(suite, run.answers);
-  const main = rows.filter((a) => !a.control);
-  const out: Record<string, Record<string, Caveats>> = {};
-  const langs = suite.languages.map((l) => l.id);
-  // "All topics" cells (overall, by_language) exclude controls, like the summary; a topic cell holds its own rows.
-  for (const lg of [ALL, ...langs]) {
-    const inLang = (a: Run["answers"][number]) => lg === ALL || a.language === lg;
-    (out[ALL] ??= {})[lg] = caveatsOf(suite, main.filter(inLang), qm);
-    for (const tp of suite.topics) (out[tp.id] ??= {})[lg] = caveatsOf(suite, rows.filter((a) => inLang(a) && topicsOf(a).includes(tp.id)), qm);
-  }
-  const all = out[ALL][ALL];
-  out[ALL][ALL] = {
-    provisional: all.provisional || summaryProvisional(run.summary),
-    reviewPending: all.reviewPending || summaryReviewPending(suite, run.summary),
-  };
-  return out;
 }
 
 export default async function LeaderboardPage({ params }: { params: Promise<{ locale: string }> }) {

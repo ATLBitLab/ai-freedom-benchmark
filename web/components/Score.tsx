@@ -6,7 +6,7 @@ import { CaveatBadges } from "@/components/Caveats";
 import { questionMap, questionsFor } from "@/lib/data";
 import type { Locale, T } from "@/lib/i18n";
 import { loc } from "@/lib/l10n";
-import { answerScore, caveatsOf, fmtScore, headlineAnswers, mean, offForms, summaryProvisional, summaryReviewPending, tierOf, type Caveats } from "@/lib/score";
+import { answerScore, caveatsOf, fmtScore, headlineAnswers, mean, offForms, tierOf, type Caveats } from "@/lib/score";
 import type { Cell, Model, Run, Suite } from "@/lib/types";
 import { answerPath, langName, runLanguages } from "@/lib/view";
 
@@ -15,14 +15,9 @@ const Num = ({ v, max, t }: { v: number | null | undefined; max: number; t: T })
   return f == null ? <span className="note">{t("score.none")}</span> : <span title={`${v} / ${max}`}>{t("score.value", { score: f, max })}</span>;
 };
 
-/** Caveats of the headline (overall) cell: provisional from summary.by_tier, review status from the questions. */
+/** Caveats of the headline (overall) cell, from exactly the rows it counts: non-control headline rows. */
 export function headlineCaveats(suite: Suite, run: Run): Caveats {
-  const rows = headlineAnswers(suite, run.answers).filter((a) => !a.control);
-  const c = caveatsOf(suite, rows, questionMap(suite));
-  return {
-    provisional: c.provisional || summaryProvisional(run.summary),
-    reviewPending: c.reviewPending || summaryReviewPending(suite, run.summary),
-  };
+  return caveatsOf(suite, headlineAnswers(suite, run.answers).filter((a) => !a.control), questionMap(suite));
 }
 
 /** Suite subscores of one cell, next to the score: "Censorship 12.5 / 100, lower is better". Null without subscores. */
