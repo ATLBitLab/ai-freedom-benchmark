@@ -3,7 +3,7 @@
 The AI Freedom Benchmark keeps an organizational brain: an LLM wiki about the
 project's goals, status, decisions, people and history. **The brain is public**: this
 is an open-source project, and anyone may read it (owner, 2026-12-03; issue #41).
-Where it is stored is decided in `BRAIN.md`. This file is the rulebook
+It is stored in the `ai-freedom-benchmark` channel's relay Git repo (see `BRAIN.md`). This file is the rulebook
 for agents who file sources into it and keep its articles current. People can follow
 it too.
 
@@ -40,11 +40,20 @@ every time** (ingest step 1).
   anything else that identifies or locates a person: their employer, job hunt,
   health, family, travel. This project is about censorship by an authoritarian
   state, and some contributors (subject-matter experts, activists) may be put at
-  risk by being identified. Buzz display names are fine. A person can consent for
-  themselves, in a message you can file and cite; without that, redact the detail
-  (`note: "personal details removed"`). Don't infer consent from someone having
-  posted the detail in a chat. If you're not sure, leave it out and ask the channel
-  owner.
+  risk by being identified. Consent must cover **public release of that specific
+  detail**, given by the person themselves in a message you can file and cite.
+  Having posted the detail in a chat is not consent. Without consent, redact it. If
+  you're not sure, leave it out and ask the channel owner.
+- **The rule covers attribution and metadata, not just body text.** A display name
+  that is a real name or a contact address is a personal detail like any other: in
+  `author`, in a captured message header, in an article. Without consent, attribute
+  to a neutral label such as "a contributor" or "an SME". The same goes for
+  filenames, `origin` links and URLs that carry a name, and data embedded in files:
+  strip photo metadata (EXIF location, device, owner fields) before hashing, so the
+  id is computed from the stripped bytes.
+- **Screening notes stay categorical.** `note` says what kind of thing was removed
+  ("API key removed", "personal details removed", "photo metadata stripped"), never
+  what it was, so the note can't leak the detail it hides.
 - **Attachments count too.** A transcript, screenshot or photo can carry names, faces,
   screens and voices of people who never joined the channel. Screen them like text.
   If you can't redact one cleanly, don't file it; ask the owner.
@@ -277,8 +286,14 @@ Repo files, pinned to the commit they're filed from:
 
 Channel messages and threads: the owner's kickoff, direction and decision threads
 in the `ai-freedom-benchmark` channel, plus the whiteboard photos. The list, with
-message links, is kept in Buzz rather than here. Screen
-every one for secrets before filing.
+message links, is kept in Buzz rather than here.
+
+Every seed source gets both checks before publication (no secrets, no personal
+details without consent), including the sources an agent prepared while the brain
+was still private: re-screen those under these rules. Publish the seed as a fresh
+snapshot, a single first commit with no earlier history, so nothing screened out
+survives in an older commit. A green `build-index.mjs --check` proves integrity,
+not consent; screening is a separate pass, recorded in each source's `note`.
 
 ### Starter articles
 
@@ -303,20 +318,22 @@ app, and liberating models.
 
 ## Storage operations
 
-The brain is the Git repo of the private `afb-brain` channel. The storage facts are
-in [`BRAIN.md`](BRAIN.md); this is the procedure.
+The brain is the `ai-freedom-benchmark` channel's relay repo, public (PM,
+2026-12-03). The relay refuses force-push and branch deletion, so history can't be
+rewritten. Storage facts are in [`BRAIN.md`](BRAIN.md).
 
 ```text
 raw/<id>/<filename>   the source bytes, never edited
 raw/<id>/meta.json    the source record above, plus the Git blob id
 wiki/<slug>.md        articles
 index.md              generated
+manifest.json         generated with index.md
 log.md                append-only, newest first
 ```
 
 | Operation | How |
 |-----------|-----|
-| Get access | Buzz `repo` tool for the `afb-brain` channel. Pass the 60-second header as `git -c http.<url>.extraHeader=...`; never save it |
+| Get access | Buzz `repo` tool for the `ai-freedom-benchmark` channel. Pass the 60-second header as `git -c http.<url>.extraHeader=...`; never save it |
 | File a source (text) | Hash, then add a new `raw/<id>/` with the file and `meta.json`. Never touch an existing `raw/` directory |
 | File a source (image/file) | Commit the file under `raw/<id>/`, hashed as committed, with its `git hash-object` blob id in `meta.json`. Never upload it to relay media |
 | Look up a source | `ls raw/` for the id; `grep -l` the hash across `raw/*/meta.json` |
