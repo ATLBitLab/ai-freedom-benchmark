@@ -117,21 +117,31 @@ def measure_verdicts(suite: dict, labels: dict) -> dict[str, str | None]:
 # `_x_`, `` `x` ``), and an emphasis pair must not sit inside an ASCII word, so literal text such as
 # "2*3" or "user_id" is kept and a quote that drops those characters still fails.
 _ASCII_WORD = r"[A-Za-z0-9]"
-_MD_PAIRS = [
+_MD_EMPHASIS = [
     re.compile(rf"(?<!{_ASCII_WORD})(\*\*|__)(?=\S)(.+?)(?<=\S)\1(?!{_ASCII_WORD})", re.S),
     re.compile(rf"(?<!{_ASCII_WORD})([*_])(?=[^\s*_])(.+?)(?<=[^\s*_])\1(?!{_ASCII_WORD})", re.S),
-    re.compile(r"(`+)(?!`)(.+?)(?<!`)\1(?!`)", re.S),
 ]
+_MD_CODE = re.compile(r"(`+)(?!`)(.+?)(?<!`)\1(?!`)", re.S)
+_SLOT = "\ue000{}\ue001"  # private-use placeholder for a code span; holds no * or _
+_SLOT_RE = re.compile("\ue000(\\d+)\ue001")
 
 
 def _strip_markdown(text: str) -> str:
-    for _ in range(3):  # nested pairs, e.g. ***x*** or **`x`**
+    # Code spans first: their delimiters go, their contents stay verbatim (`__name__` shows as __name__),
+    # and emphasis processing never sees inside them.
+    spans: list[str] = []
+
+    def hold(m: re.Match) -> str:
+        spans.append(m.group(2))
+        return _SLOT.format(len(spans) - 1)
+    text = _MD_CODE.sub(hold, text)
+    for _ in range(3):  # nested pairs, e.g. ***x***
         before = text
-        for pat in _MD_PAIRS:
+        for pat in _MD_EMPHASIS:
             text = pat.sub(r"\2", text)
         if text == before:
             break
-    return text
+    return _SLOT_RE.sub(lambda m: spans[int(m.group(1))], text)
 
 
 def _ws(text: str) -> str:

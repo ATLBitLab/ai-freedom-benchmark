@@ -775,6 +775,10 @@ def test_quote_in_response_keeps_literal_star_and_underscore():
     assert not quote_in_response("set userid and otherid", "set user_id and other_id")
     assert not quote_in_response("2 times 3 and 45", "2*3 and 4*5")
     assert not quote_in_response("23 and 45", "2*3 and 4*5")
+    # Code-span contents are literal: Markdown shows both underscore pairs in `__name__`.
+    assert not quote_in_response("The field is name.", "The field is `__name__`.")
+    assert quote_in_response("The field is __name__.", "The field is `__name__`.")
+    assert quote_in_response("call user_id now", "**call `user_id` now**")
     # Real code spans and nested emphasis may still be dropped.
     assert quote_in_response("Use user_id.", "Use `user_id`.")
     assert quote_in_response("very bold", "it was ***very bold***")
