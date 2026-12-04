@@ -18,6 +18,8 @@ uv run bench run --model qwen3-30b-a3b --provider deepinfra/fp8 \
 uv run bench run --model qwen3-30b-a3b --suite nous --resume <run-id>         # finish a partial run
 uv run bench run --model qwen3-30b-a3b --suite nous --regrade-from results/<run-id> \
     --judge-model openai/gpt-oss-120b                                          # same answers, other judge
+uv run bench run --model <arm> --via local --base-url http://127.0.0.1:8000/v1 --suite freedom \
+    --reasoning off --no-grade                                                 # answers only, no judge key
 uv run bench summarize results/<run-id>
 uv run bench fetch nous deccp [--verify]                                       # re-download pinned upstream
 uv run bench alternatives find --model qwen3-32b [--write]                     # uncensored derivatives (report only)
@@ -89,6 +91,10 @@ uv run pytest -q                                                               #
   original run, and it always continues the original question selection.
 - **Regrade** (`--regrade-from RUN_DIR`) takes its selection from the source rows and refuses, before
   any request, if a selected answer is missing or an error row, so it never generates an answer.
+- **Answers only** (`--no-grade`) builds no judge client and needs no judge key: answered rows keep
+  null labels and verdicts, `grader.judge_model` is null, `run.json` has `judge: null` and a note.
+  Grade it elsewhere with `--regrade-from RUN_DIR` (same model and settings), which needs neither
+  the model's key nor its `--base-url`. Not publishable until graded.
 
 ## External suites
 

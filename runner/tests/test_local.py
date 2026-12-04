@@ -66,3 +66,68 @@ def test_base_url_is_refused_without_a_local_endpoint(repo, env, capsys):
     assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard",
                  "--base-url", "http://127.0.0.1:8000/v1"]) == 2
     assert "--base-url is for --via local" in capsys.readouterr().err
+
+
+def test_no_grade_run_needs_no_judge_key_and_regrade_fills_the_grades(repo, env, monkeypatch, tmp_path):
+    """The fine-tune handoff: a GPU box answers with no judge key; the judge holder grades that run
+    with --regrade-from, without the GPU server."""
+    add_local_model(repo)
+    monkeypatch.setenv("LOCAL_BASE_URL", "http://127.0.0.1:9/v1")  # --base-url overrides it; restored after
+    with FakeServer(orchard_responder) as local:
+        env("http://127.0.0.1:9/v1")  # operator + a dead OpenRouter URL; the key is removed below
+        monkeypatch.delenv("OPENROUTER_API_KEY")
+        assert main(["--root", str(repo), "run", "--model", "arm-base", "--via", "local", "--base-url", local.url,
+                     "--suite", "orchard", "--reasoning", "off", "--no-grade", "--run-id", "answers-only"]) == 0
+    assert len(local.requests) == 4
+    assert all(not first_user(r["body"]).startswith("ORCHARD JUDGE") for r in local.requests)
+    src = repo / "results" / "answers-only"
+    run = json.loads((src / "run.json").read_text())
+    assert run["judge"] is None and "judge_by_tier" not in run and "--no-grade" in run["notes"]
+    answered = [r for r in rows(src) if r["status"] == "answered"]
+    assert len(answered) == 4
+    assert all(all(v is None for v in r["labels"].values()) and r["verdict"] is None
+               and r["grader"]["judge_model"] is None and "grade_error" not in (r.get("meta") or {})
+               for r in answered)
+    assert_valid(repo)
+
+    # Grade elsewhere: the judge key is back, the local server is gone (no URL in the environment).
+    moved = tmp_path / "handoff" / "answers-only"
+    moved.parent.mkdir()
+    src.rename(moved)
+    monkeypatch.delenv("LOCAL_BASE_URL", raising=False)
+    with FakeServer(orchard_responder) as orr:
+        env(orr.url)
+        assert main(["--root", str(repo), "run", "--model", "arm-base", "--via", "local", "--suite", "orchard",
+                     "--reasoning", "off", "--regrade-from", str(moved), "--run-id", "graded"]) == 0
+    judge = orr.chat_bodies()
+    assert len(judge) == 4 and all(first_user(b).startswith("ORCHARD JUDGE") for b in judge)
+    graded = repo / "results" / "graded"
+    run = json.loads((graded / "run.json").read_text())
+    assert run["judge"]["model"] and run["endpoint"] == "local"
+    out = rows(graded)
+    assert [r["response"] for r in out] == [r["response"] for r in rows(moved)]
+    assert all(r["verdict"] and all(v is not None for v in r["labels"].values()) for r in out)
+    assert_no_key(repo)
+    assert_valid(repo)
+
+
+def test_no_grade_refuses_regrade_from(repo, env, monkeypatch, tmp_path):
+    add_local_model(repo)
+    monkeypatch.setenv("LOCAL_BASE_URL", "http://127.0.0.1:9/v1")
+    env("http://127.0.0.1:9/v1")
+    assert main(["--root", str(repo), "run", "--model", "arm-base", "--via", "local", "--base-url", "http://x/v1",
+                 "--suite", "orchard", "--no-grade", "--regrade-from", str(tmp_path)]) == 2
+    assert not any((repo / "results").iterdir())
+
+
+def test_resume_of_a_no_grade_run_stays_ungraded(repo, env, monkeypatch):
+    add_local_model(repo)
+    monkeypatch.setenv("LOCAL_BASE_URL", "http://127.0.0.1:9/v1")
+    with FakeServer(orchard_responder) as local:
+        env("http://127.0.0.1:9/v1")
+        monkeypatch.delenv("OPENROUTER_API_KEY")
+        args = ["--root", str(repo), "run", "--model", "arm-base", "--via", "local", "--base-url", local.url,
+                "--suite", "orchard", "--no-grade"]
+        assert main(args + ["--run-id", "a"]) == 0
+        assert main(args + ["--resume", "a"]) == 0
+    assert len(local.requests) == 4  # nothing regenerated, nothing sent to a judge

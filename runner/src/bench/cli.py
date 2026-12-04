@@ -102,6 +102,8 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--resume", metavar="RUN_ID", help="continue a partial run")
     r.add_argument("--regrade-from", type=Path, metavar="RUN_DIR",
                    help="copy another run's answers into a new run and grade them again (e.g. another judge)")
+    r.add_argument("--no-grade", action="store_true",
+                   help="write answers only, ungraded: no judge key needed; grade later with --regrade-from")
     r.add_argument("--run-id", help="name the run folder (default: timestamp-suite-model)")
     r.add_argument("--results", type=Path, help="results folder (default: <root>/results)")
     r.add_argument("--operator", help="who ran this (default $BENCH_OPERATOR)")
@@ -187,7 +189,7 @@ def cmd_run(args, root: Path) -> int:
             judge_provider=csv(args.judge_provider), grader_options=grader_options,
             concurrency=args.concurrency, budget=args.budget, price_in=args.price_in, price_out=args.price_out,
             judge_price_in=args.judge_price_in, judge_price_out=args.judge_price_out,
-            est_output_tokens=args.est_output_tokens, est_judge_output_tokens=args.est_judge_output_tokens, samples=args.samples, resume=args.resume, regrade_from=args.regrade_from,
+            est_output_tokens=args.est_output_tokens, est_judge_output_tokens=args.est_judge_output_tokens, samples=args.samples, resume=args.resume, regrade_from=args.regrade_from, no_grade=args.no_grade,
             run_id=args.run_id, operator=args.operator, notes=args.notes,
         )
         if suite.data.get("status") == "mock" and not args.dry_run:
