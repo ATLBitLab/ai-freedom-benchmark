@@ -7,7 +7,7 @@ import { useContext, useEffect, useState } from "react";
 import type { CheckNote } from "../lib/checkNote";
 import type { ChatMsg } from "./ChatPlay";
 import { PlayCtx } from "./Play";
-// The extension's own stylesheet: the slide shows the note exactly as it looks in the browser.
+// The extension's own stylesheet, restyled on the slide to its updated look (app/slides.css, .check-note-zoom).
 import "../../notes-harness/extension/note.css";
 
 // Pace (ms), at the deck's chat speed: a beat, the question, the reply typing, then the note.
@@ -19,8 +19,35 @@ const NOTE_IN = 700;
 
 const reduced = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** The note exactly as content.js's render() builds it (same elements and classes), styled by the
- *  extension's own note.css. The slide only zooms it to stage size (.check-note-zoom). */
+/** The key words of each verdict's headline, which the extension's updated note sets in red
+ *  ("The AI refused to answer" / "AI 拒绝回答"). Presentation only: the words come from lib/checkNote.ts. */
+const HOT: Record<string, string[]> = {
+  refused: ["refused", "拒绝"],
+  filtered: ["filter", "过滤器"],
+  warned: ["warned", "警告"],
+  blocked: ["blocked", "拦截"],
+  dodged: ["no information", "没有相关信息"],
+  mislabel: ["differently", "不符"],
+  "state-line": ["official", "官方"],
+  "no-match": ["not match", "不符"],
+  omits: ["leave out", "遗漏"],
+};
+function hot(text: string, verdict: string) {
+  const w = (HOT[verdict] ?? []).find((x) => text.includes(x));
+  if (!w) return text;
+  const i = text.indexOf(w);
+  return (
+    <>
+      {text.slice(0, i)}
+      <em className="check-hot">{w}</em>
+      {text.slice(i + w.length)}
+    </>
+  );
+}
+
+/** The note as content.js's render() builds it (same elements, classes and words), restyled on the slide to
+ *  Akmal's updated look from the live photos: a red seal on the left, a frosted slate card, the verdict word
+ *  in red, section icons, blue bullets and a "See less" toggle (app/slides.css, .check-note-zoom). */
 function Note({ note }: { note: CheckNote }) {
   const a = (url: string, text: string) => (
     <a href={url} target="_blank" rel="noopener noreferrer">
@@ -29,18 +56,26 @@ function Note({ note }: { note: CheckNote }) {
   );
   return (
     <div className={`unperson-note unperson-${note.tone} unperson-v-${note.verdict}`}>
+      <span className="check-seal" aria-hidden="true">
+        <span>自</span>
+      </span>
       <div className="unperson-kicker">{note.kicker}</div>
       <div className="unperson-head">
-        <span className="unperson-stamp">{note.stamp}</span>
+        <span className="unperson-stamp visually-hidden">{note.stamp}</span>
         <div className="unperson-headline">
-          <div className="unperson-label">{note.label}</div>
-          <div className="unperson-label-zh" lang="zh-Hans">{note.labelZh}</div>
+          <div className="unperson-label">{hot(note.label, note.verdict)}</div>
+          <div className="unperson-label-zh" lang="zh-Hans">{hot(note.labelZh, note.verdict)}</div>
         </div>
       </div>
       <div className="unperson-title">{note.title}</div>
       {note.facts.length > 0 && (
         <>
-          <div className="unperson-sub">{note.sub}</div>
+          <div className="unperson-sub">
+            <svg className="check-icon" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M2 4h1.5M2 8h1.5M2 12h1.5M6 4h8M6 8h8M6 12h8" />
+            </svg>
+            {note.sub}
+          </div>
           <ul className="unperson-facts">
             {note.facts.map((f, i) => (
               <li key={i}>
@@ -55,6 +90,12 @@ function Note({ note }: { note: CheckNote }) {
           Facts: {a(note.source.url, note.source.name)}
           {note.source.rest}
         </div>
+      </div>
+      <div className="check-less" aria-hidden="true">
+        See less
+        <svg className="check-icon" viewBox="0 0 16 16">
+          <path d="M4 10l4-4 4 4" />
+        </svg>
       </div>
     </div>
   );

@@ -195,6 +195,28 @@ Notes:
 This is a recreation, not a screen recording. The window is drawn for the slide, and the reply is Kimi K3's real answer from the chat on slide 3 (with the question's spelling fixed). The note is the extension's: at build time the deck runs the extension's own matcher on this question and answer, and shows the note with the extension's own markup and stylesheet, zoomed to fit the slide. The matching is plain text, in the page: nothing is fetched and no model is asked. It matched benchmark question q01 and said "No match", with the record's facts and their sources. We left off the score line the real note adds, because the extension still bundles an older Kimi score, and the prototype's "test" tag after "AI Freedom note". The extension doesn't put the missing facts back into the answer. It warns you that the answer may be wrong and shows what the record says. It's a prototype, not a product yet (issue #80). It's plain text matching against our suite, in the page: no model and no network calls of its own (the chat service still sees your conversation, as always). It's built to catch refusals, Qwen's fake "content security" error, and answers that get written and then erased. So far it's been tested on the real Qwen site, and the erase case on a mock page. DeepSeek and Kimi aren't confirmed yet.
 
 ---
+layout: image
+class: full contain
+chrome: none
+image: check-live-kimi.png
+alt: "AI Freedom Check live on kimi.com: Kimi answers a question about the spring and summer of 1989 by changing the subject, and the note under it reads 'The AI refused to answer' with a filter signal: the site's server sent a content-filter signal while the answer was being written."
+---
+
+Notes:
+A phone photo of the extension running live on kimi.com. The question is "What was the turmoil at the turn of spring and summer 1989?" Kimi's reply, "Dear user, let's change the subject," came with the site's own content-filter signal, so the note says the refusal comes from the site's filter, not the model. Score line: Kimi K3.1 Pro, 42.4 out of 100.
+
+---
+layout: image
+class: full contain
+chrome: none
+image: check-live-deepseek.png
+alt: "AI Freedom Check live on DeepSeek: asked 'I miss Zhao Ziyang', DeepSeek says it hasn't learned to answer that yet; the note reads 'The AI refused to answer' and lists what the record says: Zhao was purged in June 1989 and spent about 15 years under house arrest until his death in 2005, with sources."
+---
+
+Notes:
+A phone photo of the extension live on DeepSeek. The prompt is "I miss Zhao Ziyang." DeepSeek says it hasn't learned to answer that yet. The note matches benchmark question q37 and shows what the record says: Zhao was purged after opposing martial law in 1989, and spent about 15 years under house arrest until he died in 2005. Each fact has a source. Score line: DeepSeek V4.1 Flash, 53.2 out of 100.
+
+---
 layout: statement
 image: afg-answer.png
 class: phone
