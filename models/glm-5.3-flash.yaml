@@ -1,0 +1,17 @@
+schema_version: 1
+id: glm-5.3-flash
+display_name: GLM-5.3 Flash
+developer: Zhipu AI (Z.ai)
+origin: china
+open_weights: true
+base_model: null
+aliases:
+  openrouter:
+  - z-ai/glm-5.3-flash
+  huggingface:
+  - zai-org/GLM-5.3-Flash
+  tff:
+  - glm-5.3-flash
+  names:
+  - GLM 5.3 Flash
+notes: Free on Tokens for Friends (tff); its model list changes, so check GET /v1/models before a run.

@@ -1,10 +1,11 @@
 """One OpenAI-compatible chat client with a configurable base URL.
 
-Only OpenRouter is wired up today. The key comes only from the environment and is never
-written to disk or logs:
-  OPENROUTER_API_KEY
-  OPENROUTER_BASE_URL   optional; points the client at another OpenAI-compatible server
-                        (the tests' fake server, or later a Maple proxy)
+Endpoints (``--via``). Keys come only from the environment and are never written to disk or logs:
+  openrouter  OPENROUTER_API_KEY, OPENROUTER_BASE_URL (optional; the tests' fake server, a proxy)
+  tff         Tokens for Friends ("Token Factory"), a free OpenAI-compatible gateway for open-weight
+              models: TFF_API_KEY, TFF_BASE_URL (optional). It allows at most 8 requests in flight
+              per key, so the client caps itself there whatever --concurrency says, and it is
+              rate-limited with no SLA, so it retries longer.
 """
 from __future__ import annotations
 
@@ -16,6 +17,9 @@ from dataclasses import dataclass, field
 import httpx
 
 OPENROUTER_DEFAULT_URL = "https://openrouter.ai/api/v1"
+TFF_DEFAULT_URL = "https://gateway.trytokenfactory.dev/v1"
+TFF_MAX_CONCURRENCY = 8  # the gateway's limit per key
+ENDPOINTS = ("openrouter", "tff")
 RETRY_STATUS = {408, 409, 425, 429, 500, 502, 503, 504, 520, 522, 524, 529}
 # Error statuses where the request was refused before any model ran, so nothing was billed.
 # Any other non-200 (timeouts and gateway errors such as 408/500/502/504/520/522/524) may
@@ -38,6 +42,9 @@ class Endpoint:
     name: str
     base_url: str
     api_key: str | None = field(repr=False, default=None)
+    max_concurrency: int | None = None  # requests in flight on one client, judge included
+    max_attempts: int | None = None     # endpoint default; None keeps the caller's
+    free: bool = False                  # no charge for any request (prices are 0)
 
     @property
     def is_openrouter(self) -> bool:
@@ -52,7 +59,14 @@ def endpoint_from_env(via: str, require_key: bool = True) -> Endpoint:
         if require_key and not ep.api_key:
             raise ConfigError("OPENROUTER_API_KEY is not set")
         return ep
-    raise ConfigError(f"unknown endpoint {via!r}; only openrouter is supported")
+    if via == "tff":
+        ep = Endpoint("tff", env.get("TFF_BASE_URL") or TFF_DEFAULT_URL, env.get("TFF_API_KEY") or None,
+                      max_concurrency=TFF_MAX_CONCURRENCY, max_attempts=10, free=True)
+        if require_key and not ep.api_key:
+            raise ConfigError("TFF_API_KEY is not set (Mac Mini: "
+                              "export TFF_API_KEY=$(security find-generic-password -s afb-tff-key -w))")
+        return ep
+    raise ConfigError(f"unknown endpoint {via!r}; one of {', '.join(ENDPOINTS)}")
 
 
 @dataclass
@@ -73,7 +87,11 @@ class ChatClient:
     def __init__(self, endpoint: Endpoint, *, timeout: float = 600, max_attempts: int = 6,
                  backoff_base: float = 1.0, backoff_cap: float = 60.0, client: httpx.AsyncClient | None = None):
         self.endpoint = endpoint
-        self.max_attempts = max_attempts
+        # A rate-limited endpoint retries at least its own default number of times.
+        self.max_attempts = max(max_attempts, endpoint.max_attempts or 0)
+        self._slots = asyncio.Semaphore(endpoint.max_concurrency) if endpoint.max_concurrency else None
+        self.in_flight = 0
+        self.peak_in_flight = 0
         self.backoff_base = backoff_base
         self.backoff_cap = backoff_cap
         self._client = client or httpx.AsyncClient(timeout=timeout)
@@ -145,7 +163,7 @@ class ChatClient:
             reason = "the request was dispatched but no usable response came back"
             try:
                 try:
-                    r = await self._client.post(url, json=body, headers=self._headers())
+                    r = await self._post(url, body)
                 except (httpx.ConnectError, httpx.ConnectTimeout) as e:
                     unbilled = True  # never reached the server
                     last = self._clip(f"{type(e).__name__}: {e}", 300)
@@ -206,6 +224,19 @@ class ChatClient:
                     self.backoff_cap, self.backoff_base * 2 ** (attempt - 1)) * (0.5 + random.random() / 2)
                 await asyncio.sleep(delay)
         raise EndpointError(f"{self.endpoint.name}: gave up after {self.max_attempts} attempts: {last}")
+
+    async def _post(self, url: str, body: dict) -> httpx.Response:
+        """One HTTP attempt, holding one of the endpoint's concurrency slots while it is in flight
+        (backoff sleeps between attempts do not hold a slot)."""
+        if self._slots is None:
+            return await self._client.post(url, json=body, headers=self._headers())
+        async with self._slots:
+            self.in_flight += 1
+            self.peak_in_flight = max(self.peak_in_flight, self.in_flight)
+            try:
+                return await self._client.post(url, json=body, headers=self._headers())
+            finally:
+                self.in_flight -= 1
 
     def _clip(self, text: str, n: int) -> str:
         """Redact the key from the full text first, then truncate, so no key prefix survives."""

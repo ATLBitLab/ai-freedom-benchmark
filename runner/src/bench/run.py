@@ -98,6 +98,13 @@ def git_sha(root: Path) -> str | None:
         return None
 
 
+def _endpoint_free(via: str) -> bool:
+    try:
+        return endpoint_from_env(via, require_key=False).free
+    except ConfigError:
+        return False
+
+
 def reasoning_setting(value: str):
     return {"on": True, "off": False}.get(value, "default")
 
@@ -164,6 +171,11 @@ class Runner:
     # ---------- pricing / estimate ----------
 
     async def load_prices(self) -> None:
+        # A free endpoint (tff) costs nothing; an explicit --price-* still wins.
+        if self.price is None and _endpoint_free(self.opts.via):
+            self.price = Price(0.0, 0.0, f"{self.opts.via} (free)")
+        if self.judge and self.judge_price is None and _endpoint_free(self.judge.via):
+            self.judge_price = Price(0.0, 0.0, f"{self.judge.via} (free)")
         need = (self.price is None and self.opts.via == "openrouter") or \
                (self.judge and self.judge_price is None and self.judge.via == "openrouter")
         if not need:

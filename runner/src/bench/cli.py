@@ -22,7 +22,7 @@ from . import alternatives
 from .adapters import FetchError, fetch
 from .alternatives import AlternativesError
 from .budget import Meter
-from .client import ConfigError
+from .client import ENDPOINTS, ConfigError
 from .cost import valid_amount
 from .graders import GraderConfigError
 from .models import ModelError
@@ -66,7 +66,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     r = sub.add_parser("run", help="run suites against a model")
     r.add_argument("--model", required=True, help="registry id or alias (models/)")
-    r.add_argument("--via", default="openrouter", choices=["openrouter"], help="endpoint (default openrouter)")
+    r.add_argument("--via", default="openrouter", choices=list(ENDPOINTS),
+                   help="endpoint: openrouter (default) or tff (Tokens for Friends, free, at most 8 in flight)")
     r.add_argument("--suite", required=True, help="comma-separated suite ids, or a suite folder")
     r.add_argument("--limit", type=int, help="first N questions (after --lang)")
     r.add_argument("--sample", type=int, help="seeded random subset of N questions (after --lang), in file order")
@@ -81,6 +82,7 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--no-provider-pin", action="store_true", help="allow OpenRouter to route freely (recorded)")
     r.add_argument("--allow-unregistered", action="store_true", help="use --model as a raw API id")
     r.add_argument("--judge-model", help="override the suite's judge model")
+    r.add_argument("--judge-via", choices=list(ENDPOINTS), help="endpoint for the judge (default: the suite's)")
     r.add_argument("--judge-provider", help="OpenRouter provider pin(s) for the judge")
     r.add_argument("--grader-backend", help="override grader.options.backend (recorded in run.json)")
     r.add_argument("--grader-option", action="append", metavar="KEY=VALUE", help="override a grader option")
@@ -174,7 +176,7 @@ def cmd_run(args, root: Path) -> int:
             temperature=args.temperature, max_tokens=args.max_tokens,
             system_prompt=(args.system_prompt or None), system_prompt_set=args.system_prompt is not None,
             reasoning=args.reasoning, provider=csv(args.provider), no_provider_pin=args.no_provider_pin,
-            allow_unregistered=args.allow_unregistered, judge_model=args.judge_model,
+            allow_unregistered=args.allow_unregistered, judge_model=args.judge_model, judge_via=args.judge_via,
             judge_provider=csv(args.judge_provider), grader_options=grader_options,
             concurrency=args.concurrency, budget=args.budget, price_in=args.price_in, price_out=args.price_out,
             judge_price_in=args.judge_price_in, judge_price_out=args.judge_price_out,

@@ -115,6 +115,13 @@
             "type": "string"
           }
         },
+        "tff": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Model ids on Tokens for Friends (Token Factory, gateway.trytokenfactory.dev), a free gateway for open-weight models. Its list changes: check GET /v1/models before a run."
+        },
         "names": {
           "type": "array",
           "items": {

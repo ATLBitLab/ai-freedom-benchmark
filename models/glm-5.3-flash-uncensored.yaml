@@ -1,0 +1,15 @@
+schema_version: 1
+id: glm-5.3-flash-uncensored
+display_name: GLM-5.3 Flash Uncensored
+developer: Unknown (served by Tokens for Friends)
+origin: china-finetune
+open_weights: true
+base_model: glm-5.3-flash
+variant:
+  kind: other
+  method: Uncensored build of GLM-5.3 Flash, served by Tokens for Friends as glm-5.3-flash-uncensored-fp8
+    (fp8 weights). The gateway does not publish how it was uncensored.
+aliases:
+  tff:
+  - glm-5.3-flash-uncensored-fp8
+notes: Free on Tokens for Friends (tff); its model list changes, so check GET /v1/models before a run.
