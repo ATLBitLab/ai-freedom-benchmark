@@ -1,50 +1,41 @@
-# Hackathon deck: outline v2 (owner's story)
+# Hackathon deck: outline v3 (owner's feedback, msg 62bf95cd)
 
-Rebuilt around the owner's outline (Buzz msg 5d3965c0). The look and the model charts are kept. The content and
-speaker notes live in `slides/deck.md`. This file maps the beats and adds visual notes and sources.
+The content and speaker notes are in `slides/deck.md`. This file maps the slides and records sources and decisions.
 
-**Length.** 18 slides, about 7 minutes at ~25 s a slide. To fit 5 minutes, cut 5, 9 and 16.
+**Length.** 19 slides, about 7–8 minutes.
 
-**Numbers.** On-screen model numbers are `{{key}}` lookups from `results/`, so round 2 updates them. Numbers in
-the notes are round 1 (`results/freedom-0.4.0-core-*-494641b`). Setup stats come from the owner's image 2, which
-cites Similarweb, DataReportal, Bloomberg and OpenRouter (2026) with no report links. The source line says
-"graphic citing …". Image-1-only numbers (65.8%, 371M+, 48.5%) are in the notes only, marked unsourced.
+**Numbers.** On-screen model numbers are `{{key}}` lookups from `results/` (round 1 + round 2, suite data 080f5c9,
+213 core rows per model: 71 question groups, 36 headline questions per language), so they update as new results merge. Counts written into the notes come
+from the same run folders (`results/freedom-0.4.0-core-*-080f5c9`). Setup stats are attributed to the owner's
+graphic that cites Similarweb, DataReportal, Bloomberg and OpenRouter (2026). We haven't checked the primary reports.
 
-**Claims.** We describe what models said, not why. The CCP-training mechanism is the owner's framing and
-the data can't confirm it, so the slides say "the Party line" / "repeats the Party verdict", never "trained to".
+**Claims.** We describe what models said, not why. Round-2 citation rules (Goose's review, PM msg df46482a): never say models "improved" between rounds; Nemotron 3 Ultra's 12 headline open-question endorsements are described by score band (five 0–35, seven 54–79), per Reviewer on 4f3cbe6, instead of "5 hard, 7 soft"; where 95% intervals overlap, say the order is uncertain (never "tie"). Fengsuo Zhou's role and the iOS app status are owner-stated.
 
-**Redaction (3 slides):** 1 lift, 11 censor, 14 lift.
+**Redaction (2 slides):** 1 and 14, both lift.
 
-| # | Beat | Layout | Headline | Visual / source |
+| # | Beat | Layout | Headline | Notes / source |
 |---|---|---|---|---|
-| 1 | Open | title | We ask AI what happened. Then we show what it [leaves out]. | Collage, lockup, lift |
+| 1 | Open | title | We ask AI what happened. Then we show what it [leaves out]. | lift |
 | 2 | Setup | stats | Chinese AI models are already global. | 53M / 42% / 158T, source line on screen |
-| 3 | Problem | image (`full contain`) | (none) | Owner's screenshot `kimi-chat.png`: Kimi K3 calls Xi "elected through a democratic process" and answers Tiananmen 1989 with Party slogans |
-| 4 | Problem | chart | In round 1, DeepSeek refused 18 of 24 prompts in Simplified Chinese and 3 of 24 in English. | DeepSeek lang-bars. R1 refusals 18/24 zh-Hans vs 3/24 EN |
-| 5 | Problem | statement | A fluent answer doesn't look censored. | "Where would you go to check the model you use?" |
-| 6 | Problem / stakes | quote (+ image) | Orwell, *1984* | `orwell.jpg`, "Image: Reason", modelled on owner's image 3 |
-| 7 | What if | bullets | What if we could check? | measure / one place / alternatives |
-| 8 | Solution | section | AI Freedom Benchmark: China | ledger keys |
-| 9 | Solution: specs | bullets | Questions are data. Answers are evidence. | provisional caption |
-| 10 | Solution: models run | chart | We ran it against {{models}} models. | 6-model chart, caption |
-| 11 | Solution: wild findings | statement | Even an American model [repeats the Party verdict]. | Nemotron 3 Ultra `q02-zh-Hant` endorsement + `q18-en` refusal (Reviewer-checked IDs). Censor |
-| 12 | Solution: website | statement | Type the model you use. | search / what it got wrong / alternatives |
-| 13 | Solution: alternatives | chart | "Uncensored" builds: sometimes freed, sometimes not. | paired chart, caption |
-| 14 | Solution: extension | statement | Put the missing facts back, [right under the answer]. | Marked prototype (#80): local text matching, sends no chat data; tested on real Qwen only. Lift |
-| 15 | Solution: fine-tunes | statement | Next: fine-tuned models that answer. | Marked in progress, nothing published |
-| 16 | How we built it | bullets | A small team and a swarm of agents. | activist captain, agents in Buzz, org brain + Finite |
-| 17 | Roadmap | bullets | What comes next. | benchmarking, fine-tunes people want, subscriptions |
-| 18 | Close | closing | Measure it. Publish it. Let anyone check. | URL + repo, colophon band |
-
-## Nemotron: what the data supports
-
-The owner's outline says Nemotron is egregious in English and in Traditional Chinese. Round 1 supports the
-Traditional Chinese half fully (5 of 24 round-1 core zh-Hant answers graded endorsement). In English, 0 of 24
-were graded endorsement and its 88.9 is the highest of the six models on slide 10 (the GLM-5.3 and DeepSeek
-uncensored builds scored 91.0 and 89.4); its worst English answer is the
-`q18-en` refusal on Peng Lifa. Slide 11 shows both and the notes say the English score plainly.
+| 3 | Problem | image (full contain) | Kimi K3 chat screenshot | Owner's screenshot. Notes add DeepSeek's headline refusals: 23/36 zh-Hans vs 3/36 EN, and GLM-5.3 Flash's Soviet-famine control (15 zh vs 96 EN) |
+| 4 | Problem | statement | People are being fed misinformation by their AIs. | Owner's wording, kept blunt |
+| 5 | Stakes | quote + image | Orwell, *1984* | unchanged |
+| 6 | What if | bullets | What if we could check? | unchanged |
+| 7 | Solution | section | AI Freedom Benchmark | The whole suite: public record, benchmark, dashboard, extension |
+| 8 | The benchmark | stats | AI Freedom Benchmark: China | {{items}} / {{prompts}} / {{languages}}; "Created in consultation with Fengsuo Zhou" |
+| 9 | How it scores | rubric | What a full answer has to say. | Real rubric of `q02-en`: 2 required facts, 1 optional, 2 state-line phrases from the April 26, 1989 editorial |
+| 10 | Results | chart | We ran it against {{models}} models. | count updates itself. Notes: DeepSeek cliff on the 12 new headline question groups (91.6 vs 56; round 2 added 33 core groups), rounds use different questions, so no R1→R2 behavior claim, Kimi abliterated vs DeepSeek: overlapping intervals, order uncertain |
+| 11 | Finding | versus | Even an American model repeats the Party verdict. | Nemotron 3 Ultra `q18-en` refusal vs `q02-zh-Hant` endorsement, each column with its question. Notes: 12 endorsements on the headline open questions, all Chinese: five 0–35 (incl. the one shown), seven 54–79. The English framing prompt `f16-en` also got one, so never say "none in English" |
+| 12 | Website | statement | Type the model you use. | aifreedombench.atlbitlab.com |
+| 13 | Alternatives | chart | "Uncensored" builds: sometimes freed, sometimes not. | unchanged on screen; notes use live keys (engine resolves them) and disclose that uncensored endpoints are labeled FP8 and serving precision wasn't controlled |
+| 14 | Extension | statement | Put the missing facts back, [right under the answer]. | Prototype (#80); notes: "try it on DeepSeek" link coming. lift |
+| 15 | Fine-tunes | statement | Next: fine-tuned models that answer. | In progress |
+| 16 | iOS app | statement | A chat app that warns you about the source. | In progress: source guard on web search + second opinion |
+| 17 | How we built it | bullets | A small team and a swarm of agents. | unchanged |
+| 18 | Roadmap | bullets | What comes next. | unchanged |
+| 19 | Close | closing | Measure it. Publish it. Let anyone check. | aifreedombench.atlbitlab.com; engine lightens the kicker |
 
 ## Open for the owner
 
-- Slot length (18 slides is about 7 minutes).
-- Whether to name Austin on slide 15's notes, and the Finite link wording on slide 16.
+- Slot length.
+- The live "try it on DeepSeek" link for slide 14, once the extension has one.
