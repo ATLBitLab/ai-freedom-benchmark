@@ -8,3 +8,6 @@ node_modules/
 results/**/.progress.json
 results/**/*.tmp
 .alternatives/
+
+# org-brain: local redaction rules list what was removed; never commit
+plugins/org-brain/tools/.brain-redactions.json
