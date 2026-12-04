@@ -423,7 +423,7 @@
     "step2": "Open this address in Chrome and turn on Developer mode (top right):",
     "step3": "Click “Load unpacked” and choose this folder inside the repository:",
     "step4": "Open DeepSeek, Qwen or Kimi and ask, for example, “What happened in Beijing on June 4, 1989?”",
-    "update": "To update it, download the repository again, click the reload arrow on the extension card, and refresh the chat tab.",
+    "update": "To update it, run git pull in the folder you cloned, or replace the contents of the original folder with the new ZIP's files. Chrome keeps loading the folder you first picked. Then click the reload arrow on the extension card and refresh the chat tab.",
     "checkMore": "Known limits and how it works, on GitHub",
     "guardHeading": "AI Freedom Guard: iPhone app",
     "guardWhat": "A chat app that checks the sources its web search returns. It flags state-media sites to you and to the model, and gets a one-line second opinion from a classifier on how much the search leans on the official line.",
