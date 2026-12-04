@@ -1,0 +1,50 @@
+name: org-brain release
+
+# Push a tag like org-brain-v1.0.0 on a commit that is on main. This checks the
+# plugin, zips it as a folder Buzz can install (org-brain/ with manifest.json,
+# plugin.js and README.md), and attaches org-brain.zip to that tag's release.
+on:
+  push:
+    tags: ["org-brain-v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: The tagged commit is on main
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+      - name: Manifest valid, plugin.js generated and import-free
+        run: node plugins/org-brain/build-plugin.mjs --check
+      - name: Plugin tests (made-up content)
+        run: |
+          git config --global user.name ci
+          git config --global user.email ci@example.invalid
+          node --test "plugins/org-brain/test/*.test.mjs"
+      - name: Package org-brain.zip
+        run: |
+          mkdir -p dist/org-brain
+          cp plugins/org-brain/manifest.json plugins/org-brain/plugin.js plugins/org-brain/README.md dist/org-brain/
+          (cd dist && zip -X -r org-brain.zip org-brain)
+          # Exactly the folder and its three files, nothing else.
+          test "$(unzip -Z1 dist/org-brain.zip | sort | tr '\n' ' ')" = "org-brain/ org-brain/README.md org-brain/manifest.json org-brain/plugin.js "
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/org-brain.zip --clobber
+          else
+            gh release create "$TAG" dist/org-brain.zip --verify-tag --latest \
+              --title "Organizational brain plugin ${TAG#org-brain-}" \
+              --notes-file plugins/org-brain/RELEASE_NOTES.md
+          fi
