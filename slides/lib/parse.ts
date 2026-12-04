@@ -150,7 +150,7 @@ function parseBody(lines: string[], layout = ""): { blocks: Block[]; notes: stri
       const src = /^source:\s*/i.exec(text);
       const q = layout === "versus" && /^Q:\s*(.*)$/.exec(text);
       const verdict = layout === "versus" && /^Verdict:\s*(.*)$/i.exec(text);
-      const msg = layout === "chat" && /^(User|AI):\s*(.*)$/.exec(text);
+      const msg = (layout === "chat" || layout === "check") && /^(User|AI):\s*(.*)$/.exec(text);
       if (msg) {
         const v = parseInline(msg[2]);
         // The reply types out character by character, so a bubble is plain text (no markup, links or {{facts}}).
