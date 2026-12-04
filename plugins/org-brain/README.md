@@ -10,32 +10,43 @@ rules are in [`docs/BRAIN_AGENTS.md`](../../docs/BRAIN_AGENTS.md).
 
 ## Install (people)
 
-You need the Buzz desktop app, membership of the community, and a checkout of this
-repo. Export also needs `git` installed.
+You need the Buzz desktop app and membership of the community. Export also needs
+`git` installed. There are two ways to install. Both end the same way: allow the
+access it asks for (running `git` and reading files, which Export uses), then open
+**Brain** from the navigation. The plugin finds the repo bound to the afb-org-brain
+channel, and only that one. Settings has a fallback URL in case that lookup ever fails.
 
-1. Clone this repo, or pull it if you already have it.
-2. In Buzz, open **Settings → Plugins → Manage plugins**, choose **Add**, then
-   **Browse**, and pick the `plugins/org-brain` folder. Choose **Browse**: a folder you
-   drag in is copied, and then updates don't reach it.
-3. Allow the access it asks for: running `git`, and reading files. Export uses them.
-4. Open **Brain** from the navigation. It finds the repo bound to the
-   afb-org-brain channel (only that one). Settings has a fallback URL if that lookup ever fails.
+**Easy: download the [latest release](https://github.com/ATLBitLab/ai-freedom-benchmark/releases/latest).**
 
-**Update:** pull this repo. Buzz picks up the new `plugin.js` when the plugin is
-reloaded. If `manifest.json` changed its `host` section, use **Update** on the plugin
-in Settings → Plugins.
+1. Download `org-brain.zip` from the release and unzip it. You get a folder named `org-brain`.
+2. In Buzz, open **Settings → Plugins → Manage plugins**, choose **Add**, and drag the
+   `org-brain` folder onto it.
 
-**Export:** the Export tab clones the brain and checks every file against its id and
-the Git history. It then packages exactly those checked bytes into a zip, reads the
-zip back to confirm every entry, and downloads it as
-`afb-brain-<YYYYMMDD-HHMMSS>-<commit>.zip` (your Downloads folder). If any check
-fails, it lists what failed and makes no zip. The zip is plain Markdown and original
-files: `wiki/*.md`, `raw/<id>/…`, `index.md`, `manifest.json` and `log.md`.
+Buzz keeps its own copy of that folder, so it doesn't update itself. To upgrade,
+download the next release and add it the same way.
 
-**Images** can't be read from the relay inside the app, so a source page shows a card
-until you've exported. After a successful export, an image shows from that export's
-local copy, but only while the brain is still at the exported commit and the file
-still matches its sha256. After new commits, export again to see images.
+**Stays up to date: install from Git.** In **Settings → Plugins → Manage plugins →
+Add**, fill in:
+
+- **Repository:** `ATLBitLab/ai-freedom-benchmark`
+- **Branch:** leave it blank (the default branch, `main`)
+- **Folder:** `plugins/org-brain`
+
+To upgrade, use **Update** on the plugin in Settings → Plugins.
+
+**Working on the plugin itself:** clone this repo. Then, in **Add**, choose **Browse**
+and pick the `plugins/org-brain` folder. It must be **Browse**: a folder you drag in is
+copied, so reloads wouldn't reach it. Pull the repo and reload the plugin to pick up
+changes.
+
+## Releases (maintainers)
+
+Push a tag `org-brain-v<version>` (for example `org-brain-v1.0.0`) on a commit that is
+already on `main`. The `org-brain release` workflow checks the plugin, runs its tests,
+zips `manifest.json`, `plugin.js` and this README as `org-brain/`, and attaches
+`org-brain.zip` to the tag's release. If no release exists yet, it creates one using
+[`RELEASE_NOTES.md`](RELEASE_NOTES.md) as the notes. Buzz installs from a folder or
+from Git, never from a zip, which is why the release zip unzips to a folder.
 
 ## Install (agents)
 
