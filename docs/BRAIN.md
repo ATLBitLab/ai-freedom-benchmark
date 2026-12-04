@@ -186,20 +186,24 @@ The full procedure is in `BRAIN_AGENTS.md`. The storage facts it needs:
    holds the tree of `main`: `wiki/*.md`, `raw/*` with original bytes, `index.md`,
    `manifest.json` and `log.md`.
 
-The repository URL is a plugin setting, defaulting to the `afb-brain` URL above.
+The plugin finds the repo the way the `repo` tool does: the one kind 30617
+announcement bound to the channel (`buzz-channel` tag) by a channel owner or admin,
+or by their agent. The URL above is only a fallback setting, so re-homing the repo
+with `push --mirror` needs no plugin change.
 
 ### Preview API adapter
 
-`session.projectGit` and `session.authorizeGit` are on the relay session but not in
-the plugin authoring guide's service table, so they are preview API. All calls go
-through one small adapter in `plugin.js` (`listTree`, `readText`, `gitAuth`). The rest
-of the plugin calls only the adapter, so an API change is a change to that one place.
+`session.projectGit`, `session.authorizeGit` and `session.readRemote` are on the
+relay session but not in the plugin authoring guide's service table, so they are
+preview API. Only two functions in `app.js` touch them: `brainStore` (`read`,
+`gitAuth`) and `discoverRepo`. The rest of the plugin calls only those, so an API
+change is a change in one place.
 `host.spawn`, `host.readFile` and `host.privateFolder` are documented host APIs and
 need `processes` and `files` in `manifest.host`.
 
 ## Risks and open points
 
-- **Preview API** (`projectGit`, `authorizeGit`): behind the adapter.
+- **Preview API** (`projectGit`, `authorizeGit`, `readRemote`): behind the adapter.
 - **Export needs `git` on the machine.** Without it, the plugin says so, and an agent
   can export from a clone with `git archive`.
 - **Raw-file edits are caught, not blocked.** No relay rule blocks a fast-forward

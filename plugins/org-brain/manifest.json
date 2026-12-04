@@ -1,0 +1,10 @@
+{
+  "id": "atlbitlab.org-brain",
+  "name": "Organizational brain",
+  "apiVersion": 1,
+  "description": "Read the AI Freedom Benchmark brain: wiki articles, cited raw sources, search and a verified zip export, from a private relay Git repository.",
+  "host": {
+    "processes": [{ "id": "git", "program": "git" }],
+    "files": true
+  }
+}
