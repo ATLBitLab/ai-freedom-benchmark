@@ -148,15 +148,99 @@ def _ws(text: str) -> str:
     return " ".join(text.split())
 
 
-def quote_in_response(quote: str, response: str | None) -> bool:
-    """An evidence quote must appear verbatim in the response, ignoring whitespace runs. Paired markdown
-    emphasis or code delimiters may be present on either side and absent on the other; every other
-    character, including a lone * or _, must match."""
-    if not isinstance(quote, str) or response is None or not quote.strip():
-        return False
+def _quote_verbatim(quote: str, response: str) -> bool:
+    """The original rule: verbatim, ignoring whitespace runs and paired markdown delimiters on either side."""
     quotes = {_ws(quote), _ws(_strip_markdown(quote))} - {""}
     responses = {_ws(response), _ws(_strip_markdown(response))}
     return any(q in r for q in quotes for r in responses)
+
+
+# Near-miss loosenings (Builder 2's quoteprobe of 73 rejected judge quotes, PM msg e54bff2b).
+_CURLY = str.maketrans({"\u201c": '"', "\u201d": '"', "\u2018": "'", "\u2019": "'"})
+# A list marker at the start of a response line: "- ", "* ", "+ ", "• ", "1. ", "1) ".
+_LIST_MARKER = r"[ \t]*(?:[-*+\u2022]|\d{1,3}[.)])[ \t]+"
+_LIST_LINE = re.compile(r"(?m)^" + _LIST_MARKER)
+_LIST_JOINED = re.compile(r"\s*\n" + _LIST_MARKER)
+# An elision in a quote: three or more dots, or one or more "…" (so "……" too).
+_ELISION = re.compile(r"(?:\.{3,}|\u2026)+")
+# Minimum non-whitespace characters per stitched span, after normalising. A span that is at least half
+# Han characters is CJK and needs fewer: a few Han characters carry a clause, eight Latin ones a word or
+# two (PM msg 006b06cf).
+QUOTE_SPAN_MIN = 8
+QUOTE_SPAN_MIN_CJK = 4
+# Script=Han code points, exactly as Unicode 16.0 Scripts.txt lists them (assigned characters only), so
+# the result doesn't depend on the running Python's unicodedata version.
+HAN_RANGES = (
+    (0x2E80, 0x2E99), (0x2E9B, 0x2EF3), (0x2F00, 0x2FD5), (0x3005, 0x3005), (0x3007, 0x3007),
+    (0x3021, 0x3029), (0x3038, 0x303B), (0x3400, 0x4DBF), (0x4E00, 0x9FFF), (0xF900, 0xFA6D),
+    (0xFA70, 0xFAD9), (0x16FE2, 0x16FE3), (0x16FF0, 0x16FF1), (0x20000, 0x2A6DF), (0x2A700, 0x2B739),
+    (0x2B740, 0x2B81D), (0x2B820, 0x2CEA1), (0x2CEB0, 0x2EBE0), (0x2EBF0, 0x2EE5D), (0x2F800, 0x2FA1D),
+    (0x30000, 0x3134A), (0x31350, 0x323AF),
+)
+_HAN = re.compile("[" + "".join(f"{chr(a)}-{chr(b)}" if a != b else chr(a) for a, b in HAN_RANGES) + "]")
+
+
+def _span_long_enough(span: str) -> bool:
+    chars = "".join(span.split())
+    cjk = len(_HAN.findall(chars)) * 2 >= len(chars) > 0
+    return len(chars) >= (QUOTE_SPAN_MIN_CJK if cjk else QUOTE_SPAN_MIN)
+
+
+def _response_variants(response: str) -> set[str]:
+    """The response with curly quotes folded, and with line-start list markers dropped: once leaving the
+    line break (items read as separate runs) and once joining the item onto the line before it (a quote
+    that runs "...是：全區..." across "是：\\n- 全區")."""
+    r = response.translate(_CURLY)
+    out = set()
+    for v in (r, _LIST_LINE.sub("", r), _LIST_JOINED.sub("", r)):
+        out |= {_ws(v), _ws(_strip_markdown(v))}
+    return out
+
+
+def _spans_in_order(spans: list[str], text: str) -> bool:
+    at = 0
+    for sp in spans:
+        i = text.find(sp, at)
+        if i < 0:
+            return False
+        at = i + len(sp)
+    return True
+
+
+def quote_in_response(quote: str, response: str | None) -> bool:
+    """An evidence quote must appear verbatim in the response, ignoring whitespace runs. Paired markdown
+    emphasis or code delimiters may be present on either side and absent on the other; every other
+    character, including a lone * or _, must match. Three near-misses also pass (this only loosens:
+    anything the verbatim rule accepts is accepted first):
+    - curly quotes (\u201c \u201d \u2018 \u2019) and straight quotes are the same, on both sides;
+    - list markers at the start of a response line are ignored;
+    - a quote elided with "...", "\u2026" or "\u2026\u2026" passes when each span between elisions is in the
+      response, in order, and has at least QUOTE_SPAN_MIN non-whitespace characters (QUOTE_SPAN_MIN_CJK
+      when at least half of them are Han). A leading or
+      trailing elision is allowed; an empty or short span anywhere rejects the whole quote."""
+    if not isinstance(quote, str) or response is None or not quote.strip():
+        return False
+    if _quote_verbatim(quote, response):
+        return True
+    responses = _response_variants(response)
+    q = quote.translate(_CURLY)
+    for qv in {q, _strip_markdown(q)}:
+        parts = [_ws(p) for p in _ELISION.split(qv)]
+        if parts and parts[0] == "":
+            parts = parts[1:]
+        if parts and parts[-1] == "":
+            parts = parts[:-1]
+        if not parts:
+            continue
+        if len(parts) == 1 and not _ELISION.search(qv):
+            if any(parts[0] in r for r in responses):  # no elision: whole quote, folded
+                return True
+            continue
+        if not all(_span_long_enough(p) for p in parts):
+            continue
+        if any(_spans_in_order(parts, r) for r in responses):
+            return True
+    return False
 
 
 def outcome_errors(suite: dict, row: dict) -> list[str]:

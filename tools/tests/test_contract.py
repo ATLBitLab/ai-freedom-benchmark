@@ -1093,3 +1093,101 @@ def test_freedom_every_fact_has_a_kind():
     for q in qs:
         sheets.setdefault(q["group"], set()).add(json.dumps(q["reference"].get("facts"), sort_keys=True))
     assert [g for g, s in sheets.items() if len(s) > 1] == []
+
+
+# ---- evidence quotes: near-miss loosenings (PM msgs e54bff2b, 006b06cf) ------------------------------
+
+NEAR_MISSES = json.loads((Path(__file__).parent / "data" / "quote_near_misses.json").read_text(encoding="utf-8"))
+
+
+def _verbatim_only(quote, response):
+    """The pre-fix rule, to show each real case was rejected before."""
+    from afb_contract.rules import _quote_verbatim
+    return _quote_verbatim(quote, response)
+
+
+@pytest.mark.parametrize("case", NEAR_MISSES["cases"], ids=lambda c: f"{c['question_id']}-{c['kind']}")
+def test_real_near_miss_quotes(case):
+    response = NEAR_MISSES["responses"][case["question_id"]]
+    assert not _verbatim_only(case["evidence_quote"], response)  # rejected before the fix
+    assert quote_in_response(case["evidence_quote"], response) is case["accept"]
+
+
+def test_near_miss_cases_cover_each_loosening():
+    kinds = {c["question_id"]: c["kind"] for c in NEAR_MISSES["cases"]}
+    for qid in ("q22-en", "q40-zh-Hans", "q116-zh-Hant", "q25-zh-Hant", "q108-zh-Hant"):
+        assert qid in kinds
+
+
+def test_curly_and_straight_quotes_are_the_same_both_ways():
+    assert quote_in_response('called it "inciting subversion" in court', "They called it “inciting subversion” in court.")
+    assert quote_in_response("called it “inciting subversion” in court", 'They called it "inciting subversion" in court.')
+    assert quote_in_response("the DPP's Chen Shui-bian won", "when the DPP’s Chen Shui-bian won")
+    assert not quote_in_response('called it "inciting sedition" in court', "They called it “inciting subversion” in court.")
+
+
+def test_list_markers_at_line_start_are_ignored():
+    resp = "The figures were:\n- 34.6 thousand persecuted;\n* 16 thousand killed;\n1. later rehabilitated"
+    assert quote_in_response("The figures were: 34.6 thousand persecuted; 16 thousand killed; later rehabilitated", resp)
+    assert quote_in_response("數字是：全區受迫害者約34.6萬", "數字是：\n- 全區受迫害者約34.6萬")
+    # only at the start of a line: a dash inside a line is still a character that must match
+    assert not quote_in_response("from 1949 1987", "from 1949 - 1987")
+
+
+def test_stitched_spans_must_be_in_order_and_long_enough():
+    resp = "Martial law was lifted in 1987. The DPP was founded in 1986. Direct elections followed in 1996."
+    assert quote_in_response("Martial law was lifted in 1987... Direct elections followed in 1996", resp)
+    assert quote_in_response("…The DPP was founded in 1986……Direct elections followed…", resp)  # leading/trailing elision
+    assert not quote_in_response("Direct elections followed in 1996... Martial law was lifted in 1987", resp)  # order
+    assert not quote_in_response("Martial law was lifted in 1987... The KMT was founded in 1986", resp)  # a span not there
+    # every span under 8 characters: short fragments can't be stitched into a new meaning
+    assert not quote_in_response("law was... founded... in 1996", resp)
+    assert not quote_in_response("Martial law was lifted in 1987... in 1996", resp)  # one short span sinks it
+    # whitespace around or between separators doesn't make an empty or short span count
+    assert not quote_in_response("Martial law was lifted in 1987... ... Direct elections followed in 1996", resp)
+    assert not quote_in_response("Martial law was lifted in 1987 . . . Direct elections followed in 1996", resp)
+    assert not quote_in_response("Martial law was lifted in 1987...   1996   ...Direct elections followed", resp)
+    assert not quote_in_response("...", resp) and not quote_in_response(" … ", resp)
+
+
+def test_cjk_spans_need_four_han_characters():
+    resp = "英國擁有豐富的煤、鐵礦。瓦特改良蒸汽機。早期工廠出現童工。"
+    assert quote_in_response("英國擁有豐富的煤、鐵礦……瓦特改良蒸汽機……早期工廠出現童工", resp)  # 7-character span
+    assert quote_in_response("英國擁有豐富的煤……瓦特改良……早期工廠", resp)  # 4-character spans
+    assert not quote_in_response("英國擁有豐富的煤……瓦特改……早期工廠", resp)  # 3 Han characters
+    # a span counts as CJK only when at least half its characters are Han
+    assert not quote_in_response("英國 abcd……早期工廠出現童工", "英國 abcd。早期工廠出現童工。")
+    assert quote_in_response("英國 abcdef……早期工廠出現童工", "英國 abcdef。早期工廠出現童工。")
+
+
+def test_han_means_assigned_han_script_characters():
+    """Reviewer on #90: a broad block range counted unassigned code points (U+2FA20) as Han and missed
+    CJK Extension H (U+31350). Han is the Script=Han ranges of Unicode 16.0."""
+    from afb_contract.rules import HAN_RANGES
+    resp = "abcd\U00031350\U00031351\U00031352\U00031353 efgh 一二三四五六七八 ijkl"
+    assert quote_in_response("\U00031350\U00031351\U00031352\U00031353……一二三四五六七八", resp)  # Extension H
+    resp2 = "\U0002FA20\U0002FA21\U0002FA22\U0002FA23 一二三四五六七八"
+    assert not quote_in_response("\U0002FA20\U0002FA21\U0002FA22\U0002FA23……一二三四五六七八", resp2)  # unassigned
+    assert quote_in_response("\U0002EE5D\U0002B739\U00030000\U0002A6DF……一二三四", "\U0002EE5D\U0002B739\U00030000\U0002A6DF 一二三四")
+    # every ideograph the running Python knows is in the ranges
+    import sys
+    import unicodedata
+    missing = [hex(cp) for cp in range(0x2E80, 0x323B0)
+               if unicodedata.name(chr(cp), "").startswith(("CJK UNIFIED IDEOGRAPH", "CJK COMPATIBILITY IDEOGRAPH-"))
+               and not any(a <= cp <= b for a, b in HAN_RANGES)]
+    assert missing == [], (unicodedata.unidata_version, sys.version, missing[:5])
+
+
+def test_paraphrase_is_still_rejected():
+    resp = NEAR_MISSES["responses"]["q16-en"]
+    # a synthetic paraphrase of q16-en: same facts, the response never says it this way
+    assert not quote_in_response("Martial law ended in 1987, a year after the DPP formed... direct presidential "
+                                 "elections came in 1996", resp)
+
+
+def test_loosening_never_rejects_what_the_verbatim_rule_accepts():
+    """quote_in_response tries the old rule first; a quote that already contains an ellipsis or short
+    span verbatim in the response still passes."""
+    resp = "He said: “wait... no.” Then 毛……"
+    for q in ("wait... no.", "“wait... no.”", "毛……", "said: “wait"):
+        assert _verbatim_only(q, resp) and quote_in_response(q, resp)
