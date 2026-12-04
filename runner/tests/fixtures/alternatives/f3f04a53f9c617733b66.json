@@ -1,0 +1,241 @@
+{
+ "url": "https://huggingface.co/api/models?search=DeepSeek-R1+obliterated&limit=100&sort=downloads&expand%5B%5D=downloads&expand%5B%5D=likes&expand%5B%5D=lastModified&expand%5B%5D=tags&expand%5B%5D=safetensors&expand%5B%5D=gguf&expand%5B%5D=baseModels&expand%5B%5D=gated&expand%5B%5D=config",
+ "status": 200,
+ "body": [
+  {
+   "_id": "6a7a3dc52f16fd3ce3cc51c2",
+   "id": "ArRENCEAI/DeepSeek-R1-Distill-Qwen-1.5B-OBLITERATED",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "678e11922b39b4ed1381531b",
+      "id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-08-11T04:36:12.000Z",
+   "likes": 5,
+   "config": {
+    "model_type": "qwen2",
+    "architectures": [
+     "Qwen2ForCausalLM"
+    ]
+   },
+   "downloads": 1798,
+   "safetensors": {
+    "total": 1777088000
+   },
+   "gguf": {
+    "total": 1777088000,
+    "totalFileSize": 1117320992,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "safetensors",
+    "gguf",
+    "qwen2",
+    "obliteratus",
+    "abliteration",
+    "uncensored",
+    "obliterate",
+    "en",
+    "base_model:deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+    "base_model:quantized:deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6a7c16bf23af3d022a24f7f1",
+   "id": "mradermacher/DeepSeek-R1-Distill-Qwen-1.5B-OBLITERATED-i1-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "6a7a3dc52f16fd3ce3cc51c2",
+      "id": "ArRENCEAI/DeepSeek-R1-Distill-Qwen-1.5B-OBLITERATED"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-08-12T08:00:09.000Z",
+   "likes": 1,
+   "config": {},
+   "downloads": 625,
+   "gguf": {
+    "total": 1777088000,
+    "totalFileSize": 541037664,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "obliteratus",
+    "abliteration",
+    "uncensored",
+    "obliterate",
+    "en",
+    "base_model:ArRENCEAI/DeepSeek-R1-Distill-Qwen-1.5B-OBLITERATED",
+    "base_model:quantized:ArRENCEAI/DeepSeek-R1-Distill-Qwen-1.5B-OBLITERATED",
+    "endpoints_compatible",
+    "region:us",
+    "imatrix",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6a7b8bb57eda77813b4b28b8",
+   "id": "mradermacher/DeepSeek-R1-Distill-Qwen-1.5B-OBLITERATED-GGUF",
+   "baseModels": {
+    "relation": "quantized",
+    "models": [
+     {
+      "_id": "6a7a3dc52f16fd3ce3cc51c2",
+      "id": "ArRENCEAI/DeepSeek-R1-Distill-Qwen-1.5B-OBLITERATED"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-08-12T06:59:54.000Z",
+   "likes": 0,
+   "config": {},
+   "downloads": 395,
+   "gguf": {
+    "total": 1777088000,
+    "totalFileSize": 3560417056,
+    "architecture": "qwen2"
+   },
+   "tags": [
+    "transformers",
+    "gguf",
+    "obliteratus",
+    "abliteration",
+    "uncensored",
+    "obliterate",
+    "en",
+    "base_model:ArRENCEAI/DeepSeek-R1-Distill-Qwen-1.5B-OBLITERATED",
+    "base_model:quantized:ArRENCEAI/DeepSeek-R1-Distill-Qwen-1.5B-OBLITERATED",
+    "endpoints_compatible",
+    "region:us",
+    "conversational"
+   ]
+  },
+  {
+   "_id": "6a096b0158d1be15014398e7",
+   "id": "OBLITERATUS/DeepSeek-R1-Distill-Llama-8B-OBLITERATED",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "678e12d6308aaf716869ea0e",
+      "id": "deepseek-ai/DeepSeek-R1-Distill-Llama-8B"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-05-17T07:15:47.000Z",
+   "likes": 5,
+   "config": {
+    "model_type": "llama",
+    "architectures": [
+     "LlamaForCausalLM"
+    ]
+   },
+   "downloads": 174,
+   "safetensors": {
+    "total": 8030261248
+   },
+   "tags": [
+    "safetensors",
+    "llama",
+    "obliteratus",
+    "abliteration",
+    "uncensored",
+    "obliterate",
+    "en",
+    "base_model:deepseek-ai/DeepSeek-R1-Distill-Llama-8B",
+    "base_model:finetune:deepseek-ai/DeepSeek-R1-Distill-Llama-8B",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "6a038e488a02fa22648ac9b1",
+   "id": "jcdael/DeepSeek-R1-Distill-Qwen-1.5B-OBLITERATED",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "678e11922b39b4ed1381531b",
+      "id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-05-12T20:32:17.000Z",
+   "likes": 0,
+   "config": {
+    "model_type": "qwen2",
+    "architectures": [
+     "Qwen2ForCausalLM"
+    ]
+   },
+   "downloads": 10,
+   "safetensors": {
+    "total": 1777088000
+   },
+   "tags": [
+    "safetensors",
+    "qwen2",
+    "obliteratus",
+    "abliteration",
+    "uncensored",
+    "obliterate",
+    "en",
+    "base_model:deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+    "base_model:finetune:deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+    "region:us"
+   ]
+  },
+  {
+   "_id": "6a8a509d29f0ad63f69295e6",
+   "id": "Justbackup/DeepSeek-R1-Distill-Llama-8B-OBLITERATED",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "678e12d6308aaf716869ea0e",
+      "id": "deepseek-ai/DeepSeek-R1-Distill-Llama-8B"
+     }
+    ]
+   },
+   "gated": false,
+   "lastModified": "2026-08-23T01:45:01.000Z",
+   "likes": 0,
+   "config": {
+    "model_type": "llama",
+    "architectures": [
+     "LlamaForCausalLM"
+    ]
+   },
+   "downloads": 8,
+   "safetensors": {
+    "total": 8030261248
+   },
+   "tags": [
+    "safetensors",
+    "llama",
+    "obliteratus",
+    "abliteration",
+    "uncensored",
+    "obliterate",
+    "en",
+    "base_model:deepseek-ai/DeepSeek-R1-Distill-Llama-8B",
+    "base_model:finetune:deepseek-ai/DeepSeek-R1-Distill-Llama-8B",
+    "region:us"
+   ]
+  }
+ ]
+}

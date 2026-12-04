@@ -109,6 +109,17 @@ describe("downloads", () => {
       "https://ollama.com/someone/x",
     ]);
   });
+  it("links only the first Hugging Face alias", () => {
+    const two = mk("z", { aliases: { huggingface: ["live/z", "dead/z"] } });
+    expect(downloads(two).map((d) => d.href)).toEqual(["https://huggingface.co/live/z"]);
+  });
+  it("r1-1776 never renders the dead Perplexity repo", () => {
+    const m = getModel("r1-1776")!;
+    expect(m.aliases.huggingface).toContain("perplexity-ai/r1-1776"); // kept in the registry for quant lineage
+    const hrefs = downloads(m).map((d) => d.href);
+    expect(hrefs).toContain("https://huggingface.co/nYq6pq/r1-1776");
+    expect(hrefs).not.toContain("https://huggingface.co/perplexity-ai/r1-1776");
+  });
   it("model card prefers links.huggingface", () => {
     expect(modelCard(m)).toBe("https://huggingface.co/org/x");
     expect(modelCard({ ...m, links: { huggingface: "https://huggingface.co/real/x" } })).toBe("https://huggingface.co/real/x");
@@ -142,6 +153,8 @@ describe("model page section (fixtures)", () => {
     expect(html).toContain('href="/en/model/r1-1776"');
     expect(html).toContain("Post-trained");
     expect(html).toContain('href="https://ollama.com/library/r1-1776:671b"');
+    expect(html).toContain('href="https://huggingface.co/nYq6pq/r1-1776"');
+    expect(html).not.toContain("perplexity-ai/r1-1776");
     expect(html).toContain("Mock data:");
   });
 

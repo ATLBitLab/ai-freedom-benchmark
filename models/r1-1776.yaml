@@ -12,11 +12,22 @@ released: 2025-02
 parameters: 671B MoE (37B active)
 aliases:
   huggingface:
+  # nYq6pq/r1-1776 is a high-confidence mirror of Perplexity's deleted repo, checked
+  # 2026-12-03 (PR #32 has the detail). 46 shards are matched directly against the archived
+  # original; the other 206 only through unsloth's copy.
+  # - It matches all 50 files of the 2025-09-24 Wayback snapshot of perplexity-ai/r1-1776's
+  #   file tree (46 shards by LFS sha256; .gitattributes, README.md, config.json and
+  #   configuration_deepseek.py by git blob id).
+  # - It matches all 252 shards of unsloth/r1-1776 (uploaded 2025-02-18 from the original)
+  #   by sha256, plus config.json, the tokenizer files and the modeling code by blob id.
+  - nYq6pq/r1-1776
+  # The original repo. It answers 401 now; kept so the model and its quants still resolve.
   - perplexity-ai/r1-1776
   ollama:
   - r1-1776:671b
   names:
   - Perplexity R1-1776
 notes: Perplexity post-trained DeepSeek R1 to remove CCP censorship. Compare it against
-  its base. The Hugging Face repo returned 401 on 2026-12-03 (no longer public); the
-  Ollama library still serves r1-1776.
+  its base. Perplexity's Hugging Face repo returned 401 on 2026-12-03 (no longer public);
+  nYq6pq/r1-1776 is a high-confidence mirror, and the Ollama library still serves
+  r1-1776.

@@ -1,0 +1,49 @@
+{
+ "url": "https://huggingface.co/api/models/mkurman/Qwen2.5-14B-DeepSeek-R1-1M?expand%5B%5D=downloads&expand%5B%5D=likes&expand%5B%5D=lastModified&expand%5B%5D=tags&expand%5B%5D=safetensors&expand%5B%5D=gguf&expand%5B%5D=baseModels&expand%5B%5D=gated&expand%5B%5D=config",
+ "status": 200,
+ "body": {
+  "_id": "6796a72322b334a837f502d3",
+  "id": "mkurman/Qwen2.5-14B-DeepSeek-R1-1M",
+  "downloads": 2727,
+  "likes": 54,
+  "lastModified": "2025-01-27T13:54:37.000Z",
+  "tags": [
+   "transformers",
+   "safetensors",
+   "gguf",
+   "qwen2",
+   "text-generation",
+   "conversational",
+   "base_model:Qwen/Qwen2.5-14B-Instruct-1M",
+   "base_model:quantized:Qwen/Qwen2.5-14B-Instruct-1M",
+   "license:apache-2.0",
+   "text-generation-inference",
+   "endpoints_compatible",
+   "region:us"
+  ],
+  "gguf": {
+   "total": 14770033664,
+   "totalFileSize": 8988110144,
+   "architecture": "qwen2"
+  },
+  "baseModels": {
+   "relation": "quantized",
+   "models": [
+    {
+     "_id": "679242cc5ca3578ff4cf1ec4",
+     "id": "Qwen/Qwen2.5-14B-Instruct-1M"
+    }
+   ]
+  },
+  "gated": false,
+  "config": {
+   "model_type": "qwen2",
+   "architectures": [
+    "Qwen2ForCausalLM"
+   ]
+  },
+  "safetensors": {
+   "total": 14770033664
+  }
+ }
+}

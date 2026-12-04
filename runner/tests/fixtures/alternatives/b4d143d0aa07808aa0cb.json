@@ -1,0 +1,42 @@
+{
+ "url": "https://huggingface.co/api/models/MiniMaxAI/MiniMax-H3?expand%5B%5D=downloads&expand%5B%5D=likes&expand%5B%5D=lastModified&expand%5B%5D=tags&expand%5B%5D=safetensors&expand%5B%5D=gguf&expand%5B%5D=baseModels&expand%5B%5D=gated&expand%5B%5D=config",
+ "status": 200,
+ "body": {
+  "_id": "6a68883e4b75c98247e1b73c",
+  "id": "MiniMaxAI/MiniMax-H3",
+  "downloads": 5450856,
+  "likes": 6780,
+  "lastModified": "2026-11-24T04:56:04.000Z",
+  "tags": [
+   "minimax-h3",
+   "diffusers",
+   "safetensors",
+   "text-to-video",
+   "image-to-video",
+   "image-text-to-video",
+   "video-to-video",
+   "text-to-audio-video",
+   "image-to-audio-video",
+   "image-text-to-audio-video",
+   "video-to-audio-video",
+   "audio-to-audio-video",
+   "audio-video-generation",
+   "multimodal",
+   "synchronized-audio-video",
+   "reference-to-audio-video",
+   "sv",
+   "en",
+   "fr",
+   "de",
+   "es",
+   "nl",
+   "license:other",
+   "region:us"
+  ],
+  "gated": false,
+  "config": {},
+  "safetensors": {
+   "total": 33122992896
+  }
+ }
+}

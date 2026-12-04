@@ -47,10 +47,18 @@ HF = "https://huggingface.co"
 PF = "https://pirateface.co"
 KEYWORDS = ("abliterated", "uncensored", "heretic", "1776", "obliterated")
 TAGS = ("abliterated", "uncensored", "heretic")
-EXPAND = ("downloads", "likes", "lastModified", "tags", "safetensors", "gguf", "baseModels", "gated")
+EXPAND = ("downloads", "likes", "lastModified", "tags", "safetensors", "gguf", "baseModels", "gated", "config")
 LIMIT = 100
 MAX_DEPTH = 4
 SIZE_TOLERANCE = 0.25  # parameter-count gap from the base that makes a declared lineage suspect
+# llama.cpp names GGUF architectures its own way: DeepSeek V3 and Kimi K2 GGUFs say "deepseek2",
+# Mistral GGUFs often say "llama". These map a GGUF architecture to the Hugging Face config
+# model_types it can stand for. Two config model_types, or two GGUF architectures, must match
+# exactly (after arch_key()); only a GGUF-vs-config comparison goes through this table.
+GGUF_TO_CONFIG = {
+    "deepseek2": {"deepseekv2", "deepseekv3", "deepseekv32", "kimik2", "kimik25"},
+    "llama": {"llama", "mistral", "mistral3"},
+}
 USER_AGENT = "ai-freedom-benchmark-alternatives/0.1 (+https://github.com/ATLBitLab/ai-freedom-benchmark)"
 
 
@@ -132,6 +140,8 @@ def _trim(body):
             m["gguf"] = {k: m["gguf"][k] for k in ("total", "totalFileSize", "architecture") if k in m["gguf"]}
         if isinstance(m.get("safetensors"), dict):
             m["safetensors"] = {"total": m["safetensors"].get("total")}
+        if isinstance(m.get("config"), dict):
+            m["config"] = {k: m["config"][k] for k in ("model_type", "architectures") if k in m["config"]}
         for k in ("files", "quants"):
             m.pop(k, None)
     return body
@@ -191,6 +201,31 @@ def size_of(m: dict) -> dict:
     if gg.get("totalFileSize"):
         out["gguf_bytes"] = gg["totalFileSize"]
     return out
+
+
+def arch_key(name: str | None) -> str | None:
+    return re.sub(r"[^a-z0-9]", "", name.lower()) or None if name else None
+
+
+def arch_of(m: dict) -> tuple[str, str] | None:
+    """The architecture a repo declares and where it came from: ("gguf", GGUF metadata
+    architecture), else ("config", config.json model_type)."""
+    g = (m.get("gguf") or {}).get("architecture")
+    if g:
+        return ("gguf", g)
+    c = (m.get("config") or {}).get("model_type")
+    return ("config", c) if c else None
+
+
+def same_arch(a: tuple[str, str], b: tuple[str, str]) -> bool:
+    (sa, na), (sb, nb) = a, b
+    ka, kb = arch_key(na), arch_key(nb)
+    if ka == kb:
+        return True
+    if sa == sb:  # config vs config, or GGUF vs GGUF: distinct names are distinct architectures
+        return False
+    gguf, config = (ka, kb) if sa == "gguf" else (kb, ka)
+    return config in GGUF_TO_CONFIG.get(gguf, set())
 
 
 def variant_guess(m: dict, relation: str | None, base: str = "") -> dict:
@@ -338,23 +373,32 @@ class Finder:
 
     def _flag_size_mismatch(self, repos: list[str], out: dict) -> None:
         """Uploaders sometimes declare the wrong base_model (an 8B Qwen3 GGUF that says it
-        quantizes 671B DeepSeek-R1). When both parameter counts are known and differ by more
-        than SIZE_TOLERANCE, the hit moves from candidates to lineage_suspect; --write never
-        drafts those."""
-        base_params = {}
+        quantizes 671B DeepSeek-R1; a Qwen3.6-35B-A3B GGUF that lists Qwen3-30B-A3B first).
+        When both parameter counts are known and differ by more than SIZE_TOLERANCE, or both
+        architectures are known and differ (GGUF_TO_CONFIG allows llama.cpp spellings), the hit moves from
+        candidates to lineage_suspect; --write never drafts those."""
+        base_params, base_arch = {}, {}
         for repo in repos:
-            p = size_of(self.info(repo) or {}).get("params")
-            if p:
-                base_params[repo.lower()] = p
+            info = self.info(repo) or {}
+            if size_of(info).get("params"):
+                base_params[repo.lower()] = size_of(info)["params"]
+            if arch_of(info):
+                base_arch[repo.lower()] = arch_of(info)
         keep = []
         for c in out["candidates"]:
-            bp = base_params.get((c["path"][-1] if c["path"] else "").lower())
-            p = c.get("params")
-            # An adapter (LoRA) is small by design, so its size says nothing about its base.
-            if (c["lineage"] == "confirmed" and c["relation"] != "adapter" and bp and p
-                    and abs(p - bp) / bp > SIZE_TOLERANCE):
+            base = c["path"][-1] if c["path"] else ""
+            bp, ba = base_params.get(base.lower()), base_arch.get(base.lower())
+            p, a = c.get("params"), c.get("arch")
+            reason = None
+            # An adapter (LoRA) declares only its own small weights and often no architecture.
+            if c["lineage"] == "confirmed" and c["relation"] != "adapter":
+                if bp and p and abs(p - bp) / bp > SIZE_TOLERANCE:
+                    reason = f"{_fmt_n(p)} params vs {_fmt_n(bp)} for {base}"
+                elif ba and a and not same_arch(a, ba):
+                    reason = f"architecture {a[1]} ({a[0]}) vs {ba[1]} ({ba[0]}) for {base}"
+            if reason:
                 c["lineage"] = "suspect"
-                c["suspect_reason"] = f"{_fmt_n(p)} params vs {_fmt_n(bp)} for {c['path'][-1]}"
+                c["suspect_reason"] = reason
                 out["lineage_suspect"].append(c)
             else:
                 keep.append(c)
@@ -415,6 +459,7 @@ class Finder:
                     "last_modified": pm.get("lastModified"),
                     "gated": pm.get("gated") or False,
                     **size_of(pm),
+                    "arch": arch_of(pm),
                     "variant_guess": variant_guess(pm if keywords_in(pm, repo) else m,
                                                    p_rel if p_rel != "registry" else None, repo),
                     "downloads_quants": 0,

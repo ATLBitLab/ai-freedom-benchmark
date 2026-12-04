@@ -91,7 +91,7 @@ const ollamaHref = (name: string) => `https://ollama.com/${name.includes("/") ? 
 
 /**
  * Download links from aliases: Pirate Face (page URLs before magnets: a magnet is pinned to one Hugging Face
- * revision and goes stale), then Hugging Face, then Ollama. Only http(s) and magnet hrefs are produced.
+ * revision and goes stale), then the first (canonical) Hugging Face alias, then Ollama. Only http(s) and magnet hrefs are produced.
  */
 export function downloads(m: Model): Download[] {
   const pf = m.aliases.pirateface ?? [];
@@ -100,7 +100,9 @@ export function downloads(m: Model): Download[] {
   return [
     ...pages.map((href) => ({ kind: "pirateface" as const, href, label: href.replace(/^https:\/\/(www\.)?/, "") })),
     ...magnets.map((href) => ({ kind: "pirateface" as const, href, label: "magnet", magnet: true })),
-    ...(m.aliases.huggingface ?? []).map((r) => ({ kind: "huggingface" as const, href: `https://huggingface.co/${r}`, label: r })),
+    // Only the first Hugging Face alias is the canonical repo. Later ones can be dead originals kept so
+    // quantizations still resolve (r1-1776 lists perplexity-ai/r1-1776, which answers 401).
+    ...(m.aliases.huggingface ?? []).slice(0, 1).map((r) => ({ kind: "huggingface" as const, href: `https://huggingface.co/${r}`, label: r })),
     ...(m.aliases.ollama ?? []).map((r) => ({ kind: "ollama" as const, href: ollamaHref(r), label: r })),
   ];
 }

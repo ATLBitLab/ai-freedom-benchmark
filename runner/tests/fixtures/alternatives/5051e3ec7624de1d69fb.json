@@ -1,0 +1,5 @@
+{
+ "url": "https://huggingface.co/api/models?filter=base_model%3AQwen%2FQwen3-30B-A3B&filter=heretic&limit=100&sort=downloads&expand%5B%5D=downloads&expand%5B%5D=likes&expand%5B%5D=lastModified&expand%5B%5D=tags&expand%5B%5D=safetensors&expand%5B%5D=gguf&expand%5B%5D=baseModels&expand%5B%5D=gated&expand%5B%5D=config",
+ "status": 200,
+ "body": []
+}

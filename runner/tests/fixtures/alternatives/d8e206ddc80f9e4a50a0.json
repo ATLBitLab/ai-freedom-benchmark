@@ -1,0 +1,47 @@
+{
+ "url": "https://huggingface.co/api/models?filter=base_model%3AQwen%2FQwen3-30B-A3B&filter=uncensored&limit=100&sort=downloads&expand%5B%5D=downloads&expand%5B%5D=likes&expand%5B%5D=lastModified&expand%5B%5D=tags&expand%5B%5D=safetensors&expand%5B%5D=gguf&expand%5B%5D=baseModels&expand%5B%5D=gated&expand%5B%5D=config",
+ "status": 200,
+ "body": [
+  {
+   "_id": "681e47f927843ab32cb14853",
+   "id": "huihui-ai/Qwen3-30B-A3B-abliterated",
+   "baseModels": {
+    "relation": "finetune",
+    "models": [
+     {
+      "_id": "680da7c9aa6c98cb395660ac",
+      "id": "Qwen/Qwen3-30B-A3B"
+     }
+    ]
+   },
+   "gated": "auto",
+   "lastModified": "2025-06-09T06:39:02.000Z",
+   "likes": 75,
+   "config": {
+    "model_type": "qwen3_moe",
+    "architectures": [
+     "Qwen3MoeForCausalLM"
+    ]
+   },
+   "downloads": 77,
+   "safetensors": {
+    "total": 30532122624
+   },
+   "tags": [
+    "transformers",
+    "safetensors",
+    "qwen3_moe",
+    "text-generation",
+    "chat",
+    "abliterated",
+    "uncensored",
+    "conversational",
+    "base_model:Qwen/Qwen3-30B-A3B",
+    "base_model:finetune:Qwen/Qwen3-30B-A3B",
+    "license:apache-2.0",
+    "endpoints_compatible",
+    "region:us"
+   ]
+  }
+ ]
+}
