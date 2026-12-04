@@ -245,4 +245,6 @@ test("build: steps opens empty, then the headline, then one click per ## column"
   assert.equal(slideSteps(s), 4);
   assert.throws(() => parseDeck("---\nlayout: statement\nbuild: steps\n---\n# H\n"), /versus/);
   assert.throws(() => parseDeck("---\nlayout: versus\nbuild: yes\n---\n# H\n## A\nx\n"), /build/);
+  assert.throws(() => parseDeck("---\nlayout: versus\nbuild: steps\n---\n# H\n## A\nx\n## B\ny\n## C\nz\n"), /exactly two/);
+  assert.throws(() => parseDeck("---\nlayout: versus\nbuild: steps\n---\n# H\n## A\nx\n"), /exactly two/);
 });

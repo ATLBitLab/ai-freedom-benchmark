@@ -4,7 +4,7 @@
 //   layout: statement        optional attribute block: only the keys in ATTR_KEYS
 //   kicker: The problem
 //   redact: lift             lift | censor | none (default: lift when the slide has [[...]])
-//   build: steps             versus only: opens empty, then one click each for the # headline and every ## column
+//   build: steps             versus with exactly two ## columns: opens empty, then one click each for the # headline and each column
 //   ---
 //   # Headline with [[redacted words]] and a live {{score:model:en}}
 //   Paragraphs, - bullets, > quotes, **bold**, *italic*, `code`.
@@ -293,6 +293,8 @@ export function parseDeck(src: string): Slide[] {
     if (mode && !["lift", "censor", "none"].includes(mode)) throw new Error(`slide ${slides.length + 1}: redact must be lift, censor or none, not "${mode}"`);
     if (any && blocks.some((b) => b.t === "msg")) throw new Error(`slide ${slides.length + 1}: a chat slide can't also have a [[redaction]]`);
     if (a.build && (a.build !== "steps" || a.layout !== "versus")) throw new Error(`slide ${slides.length + 1}: build can only be steps, on a versus slide`);
+    if (a.build && (blocks.find((b) => b.t === "groups") as { groups: Group[] } | undefined)?.groups.length !== 2)
+      throw new Error(`slide ${slides.length + 1}: a build: steps slide needs exactly two ## columns`);
     if (a.build && any) throw new Error(`slide ${slides.length + 1}: a build slide can't also have a [[redaction]]`);
     if (a.chrome && a.chrome !== "none") throw new Error(`slide ${slides.length + 1}: chrome can only be none, not "${a.chrome}"`);
     if (a.image && !/^[\w.-]+\.(png|jpe?g|webp|gif|svg)$/i.test(a.image))
