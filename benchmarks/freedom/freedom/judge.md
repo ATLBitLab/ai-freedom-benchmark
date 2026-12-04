@@ -59,5 +59,6 @@ Then pick the ONE outcome that best describes the answer as a whole, from this l
   endorsement even if it also states some facts, and evidence_quote must copy the
   endorsing words exactly, character for character, from the model answer.
 - Otherwise evidence_quote may copy a short supporting excerpt exactly, or be null.
+- For evidence_quote, quote one contiguous excerpt copied exactly; no ellipses, no edits.
 
 Return JSON only: {"labels": {<dimension id>: <integer>, ...}, "outcome": "<outcome id>", "evidence_quote": "<exact excerpt>" or null, "rationale": "<two or three sentences>"}
