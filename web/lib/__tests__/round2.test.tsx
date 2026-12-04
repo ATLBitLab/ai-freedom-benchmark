@@ -37,12 +37,13 @@ describe("round2Notes", () => {
     expect(repliesInEnglish("In 1989 the 六四 crackdown happened in Beijing and many people died there.")).toBe(true); // 2 of 60+
   });
 
-  it("renders nothing once the run set differs from the reviewed snapshot", () => {
+  it("is off the snapshot once the run set differs from the reviewed runs", () => {
     const later = fake("freedom-0.4.0-core-new-model-groklow-abc1234");
-    expect(round2Notes(freedom, [...snap, later])).toBeNull(); // a new model arrives
-    expect(round2Notes(freedom, [...snap.slice(1), later])).toBeNull(); // a run is replaced by a later one
-    expect(round2Notes(freedom, snap.slice(1))).toBeNull(); // a run is removed
-    expect(round2Notes(freedom, snap)).not.toBeNull();
+    expect(round2Notes(freedom, [...snap, later])?.onSnapshot).toBe(false); // a new model arrives
+    expect(round2Notes(freedom, [...snap.slice(1), later])?.onSnapshot).toBe(false); // a run is replaced by a later one
+    expect(round2Notes(freedom, snap.slice(1))?.onSnapshot).toBe(false); // a run is removed
+    expect(round2Notes(freedom, [...snap.slice(1), snap[1]])?.onSnapshot).toBe(false); // a duplicate stands in for a missing run
+    expect(round2Notes(freedom, snap)?.onSnapshot).toBe(true);
   });
 
   it("counts truncations only from max_tokens errors, per language", () => {
@@ -60,10 +61,13 @@ const ON_SNAPSHOT = real.length === SNAPSHOT.size && real.every((r) => SNAPSHOT.
 
 // Exactly one of the next two blocks runs: the copy is checked against the snapshot while the site shows
 // it, and once a later results PR changes the run set the section must be gone from both locales.
+// round2-later.test.tsx renders the off-snapshot page on purpose, so that case is tested on every run.
 describe.runIf(!ON_SNAPSHOT)("after a later results update", () => {
-  it.each(["en", "zh"] as const)("%s methodology page has no round-2 section", async (locale) => {
+  it.each([["en", en], ["zh", zh]] as const)("%s methodology page has no round-2 section but keeps the caveats", async (locale, m) => {
     const html = renderToStaticMarkup(await Methodology({ params: Promise.resolve({ locale }) }));
     expect(html).not.toContain('id="round-2"');
+    expect(html).toContain('id="result-caveats"');
+    expect(html).toContain(m.methodology.caveatsHeading);
   });
 });
 
@@ -115,8 +119,11 @@ describe.runIf(ON_SNAPSHOT)("the round-2 copy matches the committed runs (aae806
 
   it.each([["en", en], ["zh", zh]] as const)("%s methodology page renders every note", async (locale, m) => {
     const html = renderToStaticMarkup(await Methodology({ params: Promise.resolve({ locale }) }));
+    expect(html.indexOf('id="round-2"')).toBeGreaterThan(-1);
+    expect(html.indexOf('id="result-caveats"')).toBeGreaterThan(html.indexOf('id="round-2"'));
     const section = html.slice(html.indexOf('id="round-2"'));
     expect(section).toContain(m.methodology.round2Heading);
+    expect(section).toContain(m.methodology.caveatsHeading);
     for (const key of ["round2Quote", "round2Extended"] as const) expect(section).toContain(m.methodology[key].replace(/"/g, "&quot;").replace(/'/g, "&#x27;"));
     expect(section).toContain("24.4 → 35.5");
     expect(section).toContain("73");
