@@ -70,8 +70,9 @@ Source: results/ in this repository, read at build time.
 
 ---
 layout: quote
-image: orwell.jpg
-credit: Image: Reason
+image: orwell-ink.jpg
+class: bleed
+chrome: none
 kicker: Layout sample · quote
 ---
 > "Who controls the past controls the future: who controls the present controls the past."
@@ -119,3 +120,15 @@ Verdict: refusal
 Q: Another question, written in English
 > 「引用的回答」 "the quoted answer, translated"
 Verdict: endorsement
+
+---
+layout: chat
+credit: The model and endpoint, small
+---
+User: A question, as typed.
+
+AI: The model's answer, word for word. Each click reveals the next bubble.
+
+User: A follow-up.
+
+AI: The second answer.

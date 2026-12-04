@@ -17,6 +17,12 @@ function Inl({ v, facts }: { v: Inline[]; facts: Facts }) {
             return <em key={i}><Inl v={x.v} facts={facts} /></em>;
           case "code":
             return <code key={i}>{x.v}</code>;
+          case "link":
+            return (
+              <a key={i} href={x.href} target="_blank" rel="noopener">
+                <Inl v={x.v} facts={facts} />
+              </a>
+            );
           case "redact":
             return <Redact key={i}><Inl v={x.v} facts={facts} /></Redact>;
           case "fact": {
@@ -66,7 +72,7 @@ function Chart({ b, facts }: { b: Extract<Block, { t: "chart" }>; facts: Facts }
 }
 
 /** `lang` is a group's language: it applies to the group's heading and quote only (a `Q:` line stays as written). */
-function B({ b, facts, lang }: { b: Block; facts: Facts; lang?: string }) {
+function B({ b, facts, lang, k = 0 }: { b: Block; facts: Facts; lang?: string; k?: number }) {
   switch (b.t) {
     case "h1":
       return <h1><Inl v={b.v} facts={facts} /></h1>;
@@ -81,6 +87,12 @@ function B({ b, facts, lang }: { b: Block; facts: Facts; lang?: string }) {
         <p className="deck-prompt">
           <span className="deck-prompt-q">Q</span> <Inl v={b.v} facts={facts} />
         </p>
+      );
+    case "msg":
+      return (
+        <div className={`chat-msg chat-${b.who}`} style={{ "--k": k } as React.CSSProperties}>
+          <p><Inl v={b.v} facts={facts} /></p>
+        </div>
       );
     case "verdict":
       return <p className={`deck-verdict v-${b.v.toLowerCase().replace(/[^a-z]+/g, "-")}`}>{b.v}</p>;
@@ -142,13 +154,22 @@ export function SlideBody({ slide, facts, total }: { slide: Slide; facts: Facts;
   const { image, credit, alt } = slide.attrs;
   // Any layout with `image:` puts the picture beside the text (class: full puts it behind, full-bleed).
   // An image layout without one shows a placeholder, so a missing screenshot is obvious in rehearsal.
-  const split = !!image || layout === "image";
-  const body = slide.blocks.map((b, i) => <B key={i} b={b} facts={facts} />);
+  const split = (!!image || layout === "image") && !(image && /(^|\s)bleed(\s|$)/.test(slide.attrs.class ?? ""));
+  // Chat bubbles are numbered in order; bubble k shows once the slide's step reaches k.
+  let msg = 0;
+  const body = slide.blocks.map((b, i) => <B key={i} b={b} facts={facts} k={b.t === "msg" ? msg++ : 0} />);
+  const bare = slide.attrs.chrome === "none";
+  const bleed = /(^|\s)bleed(\s|$)/.test(slide.attrs.class ?? "");
   // Kickers take inline markup and {{facts}} like the body (a model's display name, say).
   const kicker = slide.attrs.kicker && <p className="kicker"><Inl v={parseInline(slide.attrs.kicker)} facts={facts} /></p>;
   return (
-    <div className={`deck-slide-inner layout-${layout}${split ? " has-image" : ""}${slide.attrs.class ? ` ${slide.attrs.class}` : ""}`}>
-      {brand && <Lockup />}
+    <div className={`deck-slide-inner layout-${layout}${split ? " has-image" : ""}${bare ? " chrome-none" : ""}${slide.attrs.class ? ` ${slide.attrs.class}` : ""}`}>
+      {/* class: bleed puts the image behind everything, faded (the Orwell slide). */}
+      {bleed && image && (
+        // eslint-disable-next-line @next/next/no-img-element -- static export, files from slides/public/
+        <img className="deck-bleed" src={`/${image}`} alt={alt ?? ""} />
+      )}
+      {brand && !bare && <Lockup />}
       {split ? (
         <>
           <figure className="deck-figure">
@@ -174,7 +195,8 @@ export function SlideBody({ slide, facts, total }: { slide: Slide; facts: Facts;
           <div className="deck-content">{body}</div>
         </>
       )}
-      {!brand && (
+      {layout === "chat" && credit && <p className="chat-credit">{credit}</p>}
+      {!brand && !bare && (
         <footer className="deck-foot" aria-hidden="true">
           <span>AI <span className="wm-word">Freedom</span> Benchmark</span>
           <span className="num">

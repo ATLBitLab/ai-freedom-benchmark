@@ -8,18 +8,23 @@ export interface SlideMeta {
   redact: "lift" | "censor" | "none";
   notes: string;
   layout: string;
+  /** Clicks this slide takes (1 = none extra): a redaction is one, a chat is one per bubble. */
+  steps: number;
+  /** Chat bubbles revealed by clicks; under reduced motion they all show at once and take no clicks. */
+  reveal: boolean;
 }
 
 interface Pos {
   i: number; // 0-based slide
-  step: number; // 0, or 1 once the redaction step has played
+  step: number; // 0 .. steps-1: chat bubbles shown so far, then the redaction step if any
 }
 
 const CHANNEL = "afb-slides";
-const steps = (m: SlideMeta) => (m.redact === "none" ? 1 : 2);
+const reduced = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const steps = (m: SlideMeta) => (m.reveal && reduced() ? 1 : m.steps);
 
 function readHash(n: number): Pos {
-  const m = /^#\/?(\d+)(?:\.(\d))?/.exec(typeof location === "undefined" ? "" : location.hash);
+  const m = /^#\/?(\d+)(?:\.(\d+))?/.exec(typeof location === "undefined" ? "" : location.hash);
   const i = m ? Math.min(Math.max(Number(m[1]) - 1, 0), n - 1) : 0;
   return { i, step: m?.[2] ? Number(m[2]) : 0 };
 }
@@ -79,6 +84,8 @@ function Stage({ slides, meta, pos, className, onClick }: { slides: React.ReactN
               className="deck-slide"
               data-redact={meta[i].redact}
               data-step={pos.step}
+              data-reveal={meta[i].reveal ? "" : undefined}
+              style={{ "--step": pos.step } as React.CSSProperties}
               aria-roledescription="slide"
               aria-label={`${i + 1} / ${slides.length}`}
             >
@@ -146,7 +153,7 @@ export function Deck({ slides, meta, presenter = false }: { slides: React.ReactN
     chan.current = c;
     c.onmessage = (e) => {
       const d = e.data as { type: string; i: number; step: number };
-      if (d?.type === "pos" && Number.isInteger(d.i) && d.i >= 0 && d.i < n) setPos({ i: d.i, step: d.step ? 1 : 0 });
+      if (d?.type === "pos" && Number.isInteger(d.i) && d.i >= 0 && d.i < n) setPos({ i: d.i, step: Number.isInteger(d.step) && d.step >= 0 ? d.step : 0 });
       else if (d?.type === "hello" && !presenter && posRef.current) c.postMessage({ type: "pos", ...posRef.current });
     };
     // The presenter asks the audience window where it is.
@@ -227,6 +234,8 @@ export function Deck({ slides, meta, presenter = false }: { slides: React.ReactN
 
   // Click/tap: left fifth goes back, anywhere else forward.
   const onStageClick = (e: React.MouseEvent) => {
+    // A link on a slide (the website, GitHub) opens in a new tab and leaves the deck where it is.
+    if ((e.target as Element).closest?.("a[href]")) return;
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
     if (e.clientX - r.left < r.width / 5) prev();
     else next();
@@ -268,7 +277,7 @@ function Presenter({ slides, meta, pos, next, prev }: { slides: React.ReactNode[
       </div>
       <div className="presenter-side">
         <div className="presenter-next">
-          <p className="kicker">{nextPos ? (nextPos.i === pos.i ? "Next click: redaction" : `Next: ${nextPos.i + 1}`) : "End of deck"}</p>
+          <p className="kicker">{nextPos ? (nextPos.i === pos.i ? "Next click: same slide" : `Next: ${nextPos.i + 1}`) : "End of deck"}</p>
           {nextPos && <Stage slides={slides} meta={meta} pos={nextPos} />}
         </div>
         <div className="presenter-bar">

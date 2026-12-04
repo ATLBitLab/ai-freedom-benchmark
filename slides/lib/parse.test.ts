@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { existsSync, readFileSync } from "node:fs";
-import { factKeys, fillNotes, missingFacts, parseDeck, parseInline } from "./parse.ts";
+import { factKeys, fillNotes, missingFacts, parseDeck, parseInline, slideSteps } from "./parse.ts";
 
 test("inline: redaction, facts, nesting", () => {
   assert.deepEqual(parseInline("a [[b {{score:x:en}}]] **c** *d* `e`"), [
@@ -108,9 +108,9 @@ for (const name of ["deck.md", "example.md"]) {
   test(`${name} parses and every slide has a headline`, { skip: !existsSync(url) }, () => {
     const s = parseDeck(readFileSync(url, "utf8"));
     assert.ok(s.length > 0);
-    // Quote and image slides can stand without a headline (the quote or the picture is the point).
+    // Quote, image and chat slides can stand without a headline (the quote or the picture is the point).
     for (const x of s)
-      if (!["quote", "image"].includes(x.attrs.layout ?? ""))
+      if (!["quote", "image", "chat"].includes(x.attrs.layout ?? ""))
         assert.ok(x.blocks.some((b) => b.t === "h1"), `slide ${x.n} has no # headline`);
   });
 }
@@ -190,4 +190,36 @@ test("facts in speaker notes are validated and filled in", () => {
 test("facts in a kicker are validated", () => {
   const s = parseDeck("---\nkicker: About {{name:m}}\n---\n# H");
   assert.deepEqual(missingFacts(s, {}), ["name:m"]);
+});
+
+test("chat: User:/AI: bubbles, one click each; not combined with a redaction", () => {
+  const [s] = parseDeck("---\nlayout: chat\n---\nUser: Hi?\n\nAI: Hello.\n\nUser: And?\n\nAI: Bye.");
+  assert.deepEqual(s.blocks.map((b) => (b.t === "msg" ? b.who : b.t)), ["user", "ai", "user", "ai"]);
+  assert.equal(slideSteps(s), 4);
+  assert.equal(slideSteps(parseDeck("# [[x]]")[0]), 2);
+  assert.equal(slideSteps(parseDeck("# x")[0]), 1);
+  assert.deepEqual(parseDeck("User: not a chat")[0].blocks.map((b) => b.t), ["p"]);
+  assert.throws(() => parseDeck("---\nlayout: chat\n---\nUser: [[x]]"), /can't also have a \[\[redaction\]\]/);
+});
+
+test("links: [text](https://…), facts and redactions inside count", () => {
+  assert.deepEqual(parseInline("see [the {{models}}](https://a.b/c) now"), [
+    { t: "text", v: "see " },
+    { t: "link", href: "https://a.b/c", v: [{ t: "text", v: "the " }, { t: "fact", key: "models" }] },
+    { t: "text", v: " now" },
+  ]);
+  assert.deepEqual(parseInline("[x](javascript:alert(1))")[0].t, "text");
+  assert.deepEqual(factKeys(parseDeck("[a {{m}}](https://x.y)")), ["m"]);
+});
+
+test("chrome must be none", () => {
+  assert.equal(parseDeck("---\nchrome: none\n---\n# H")[0].attrs.chrome, "none");
+  assert.throws(() => parseDeck("---\nchrome: off\n---\n# H"), /chrome can only be none/);
+});
+
+test("versus: a translation line under the quote, then Verdict: with no blank line, stay separate", () => {
+  const [s] = parseDeck("---\nlayout: versus\n---\n# H\n## 繁體中文\n> 「是」\n\"Yes.\"\nVerdict: endorsement");
+  const g = s.blocks[1];
+  assert.ok(g.t === "groups");
+  assert.deepEqual(g.groups[0].blocks.map((b) => b.t), ["quote", "p", "verdict"]);
 });
