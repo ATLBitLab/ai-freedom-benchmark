@@ -10,7 +10,7 @@ import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { buildIndex, checkHistory, readIndexData } from "./core.js";
+import { HISTORY_ADDED, HISTORY_CHANGED, buildIndex, checkHistory, readIndexData } from "./core.js";
 
 const sha256 = (b) => createHash("sha256").update(b).digest("hex");
 const blobId = (b) =>
@@ -65,10 +65,10 @@ export function lint(root, { history = true } = {}) {
   if (brain.committedManifest !== result.manifestJson)
     errors.push("manifest.json: missing or stale; rerun build-index.mjs");
   if (history && existsSync(join(root, ".git"))) {
-    const added = git(root, ["log", "--diff-filter=A", "--format=@%H", "--raw", "--no-abbrev", "--no-renames", "--", "raw/"]);
-    const changed = git(root, ["log", "--diff-filter=MDRT", "--format=%H", "--no-renames", "--", "raw/"]);
+    const added = git(root, HISTORY_ADDED);
+    const changed = git(root, HISTORY_CHANGED);
     // Files filed in the working tree but not yet committed have no add commit.
-    const committed = new Set(git(root, ["ls-files", "--", "raw/"]).split("\n").filter(Boolean));
+    const committed = new Set(git(root, ["ls-files", "-z", "--", "raw/"]).split("\0").filter(Boolean));
     const data = { ...result.data, sources: result.data.sources.filter((s) => committed.has(s.path)) };
     errors.push(...checkHistory(data, added, changed));
   }

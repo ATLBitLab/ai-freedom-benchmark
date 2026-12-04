@@ -5,10 +5,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { execFileSync, spawn } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
-import { tmpdir, homedir } from "node:os";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { apply, brainStore, discoverRepo, exportBrain, inject, linkify } from "../plugin.js";
+import { apply, brainStore, copyFor, discoverRepo, exportBrain, indexFor, inject, linkify, rememberCopy } from "../plugin.js";
+import { buildIndex, readZipStore } from "../core.js";
 
 const BUILD = new URL("../build-index.mjs", import.meta.url).pathname;
 const sha = (b) => createHash("sha256").update(b).digest("hex");
@@ -28,13 +29,19 @@ function origin() {
   mkdirSync(join(root, "raw", pid), { recursive: true });
   writeFileSync(join(root, "raw", pid, "board.png"), png);
   writeFileSync(join(root, "raw", pid, "meta.json"), JSON.stringify({ id: pid, title: "Board", type: "image", mime: "image/png", sha256: sha(png) }));
+  // A non-ASCII filename: git quotes it unless paths are read NUL-delimited.
+  const zh = "白板：周四开会。\n";
+  const zid = `src-${sha(zh).slice(0, 12)}`;
+  mkdirSync(join(root, "raw", zid), { recursive: true });
+  writeFileSync(join(root, "raw", zid, "白板.md"), zh);
+  writeFileSync(join(root, "raw", zid, "meta.json"), JSON.stringify({ id: zid, title: "白板", type: "note", mime: "text/markdown", sha256: sha(zh) }));
   mkdirSync(join(root, "wiki"));
-  writeFileSync(join(root, "wiki", "overview.md"), `---\ntitle: "Overview"\nslug: overview\nsources: [${id}, ${pid}]\n---\n\nThursdays [${id}]. Board [${pid}]. See [[decisions|Decisions]].\n`);
+  writeFileSync(join(root, "wiki", "overview.md"), `---\ntitle: "Overview"\nslug: overview\nsources: [${id}, ${pid}, ${zid}]\n---\n\nThursdays [${id}]. Board [${pid}]. 白板 [${zid}]. See [[decisions|Decisions]].\n`);
   writeFileSync(join(root, "log.md"), "# Log\n");
   execFileSync("node", [BUILD, root]);
   g(root, "add", "-A");
   g(root, "commit", "-qm", "seed");
-  return { root, id, pid };
+  return { root, id, pid, zid };
 }
 
 /** A fake Buzz host backed by Node: spawn runs the declared `git` program. */
@@ -43,11 +50,6 @@ function fakeHost(home) {
     privateFolder: async (name) => {
       const p = join(home, "private", name);
       mkdirSync(p, { recursive: true });
-      return p;
-    },
-    resolveDirectory: async (path) => {
-      const p = path.replace(/^~/, home);
-      if (!existsSync(p)) throw new Error("No such directory");
       return p;
     },
     readFile: async (path) => new Uint8Array(readFileSync(path)),
@@ -63,14 +65,18 @@ function fakeHost(home) {
   };
 }
 function fakeStore(repository) {
-  return { gitAuth: async () => ({ repository, token: "test-token" }) };
+  return { url: repository, gitAuth: async () => ({ repository, token: "test-token" }) };
+}
+function memoryStorage() {
+  const m = new Map();
+  return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), size: () => m.size };
 }
 
 test("plugin.js exports the v1 contract and registers one primary page", () => {
   assert.deepEqual(inject, ["react", "pages", "relay", "conversation", "host"]);
   const pages = [];
   apply({
-    react: { createElement() {}, useState() {}, useEffect() {}, useMemo() {}, useSyncExternalStore() {} },
+    react: { createElement() {}, useState() {}, useEffect() {}, useMemo() {}, useRef() {}, useSyncExternalStore() {} },
     pages: { register: (p) => pages.push(p) },
     relay: { subscribe: () => () => {}, snapshot: () => ({ session: {} }) },
     conversation: { ui: {} },
@@ -108,22 +114,37 @@ test("brainStore reads through projectGit with the owner and dtag from the URL",
   assert.equal(brainStore(session, "https://elsewhere/x").configured, false);
 });
 
-test("export verifies a clean brain and writes a zip of the whole tree", async () => {
-  const { root } = origin();
+test("export packages exactly the verified tree, non-ASCII names included, under a unique name", async () => {
+  const { root, pid, zid } = origin();
   const home = mkdtempSync(join(tmpdir(), "brain-home-"));
-  mkdirSync(join(home, "Downloads"));
-  globalThis.localStorage = { setItem() {}, getItem: () => null };
-  const result = await exportBrain(fakeHost(home), fakeStore(root), () => {});
+  const now = new Date(2026, 0, 15, 14, 2, 9);
+  const result = await exportBrain(fakeHost(home), fakeStore(root), () => {}, now);
   assert.equal(result.errors, undefined, String(result.errors));
   assert.equal(result.articles, 1);
-  assert.equal(result.sources, 2);
-  const list = execFileSync("unzip", ["-Z1", result.zip], { encoding: "utf8" });
-  for (const f of ["afb-brain/index.md", "afb-brain/manifest.json", "afb-brain/log.md", "afb-brain/wiki/overview.md"])
-    assert.ok(list.includes(f), f);
-  assert.match(list, /afb-brain\/raw\/src-[0-9a-f]{12}\/board\.png/);
+  assert.equal(result.sources, 3);
+  const head = g(root, "rev-parse", "HEAD").trim();
+  assert.equal(result.filename, `afb-brain-20260115-140209-${head.slice(0, 7)}.zip`);
+  // Every committed file, byte for byte, and nothing else.
+  const tracked = g(root, "ls-files", "-z").split("\0").filter(Boolean).sort();
+  const entries = readZipStore(result.zip);
+  assert.deepEqual(entries.map((e) => e.name).sort(), tracked.map((f) => `afb-brain/${f}`));
+  for (const e of entries) {
+    assert.ok(e.crcOk, e.name);
+    assert.equal(sha(e.bytes), sha(readFileSync(join(root, e.name.slice("afb-brain/".length)))), e.name);
+  }
+  assert.ok(entries.some((e) => e.name === `afb-brain/raw/${zid}/白板.md`));
+  // A real unzip agrees (written to a scratch file only to run it).
+  const out = join(home, result.filename);
+  writeFileSync(out, result.zip);
+  execFileSync("unzip", ["-tq", out]);
+  assert.match(execFileSync("unzip", ["-Z1", out], { encoding: "utf8" }), new RegExp(`raw/${pid}/board\\.png`));
+  // The image cache is bound to this repo and commit.
+  assert.equal(result.copy.repo, root);
+  assert.equal(result.copy.head, head);
+  assert.deepEqual(Object.keys(result.copy.images), [`raw/${pid}/board.png`]);
 });
 
-test("export refuses, and writes no zip, when a filed source was edited", async () => {
+test("export refuses an edited source, and a failed export leaves no cache", async () => {
   const { root, id } = origin();
   writeFileSync(join(root, "raw", id, "checkin.md"), "Sam: Fridays.\n");
   try {
@@ -131,13 +152,153 @@ test("export refuses, and writes no zip, when a filed source was edited", async 
   } catch {}
   g(root, "commit", "-qam", "quiet edit");
   const home = mkdtempSync(join(tmpdir(), "brain-home-"));
-  mkdirSync(join(home, "Downloads"));
-  globalThis.localStorage = { setItem() {}, getItem: () => null };
   const result = await exportBrain(fakeHost(home), fakeStore(root), () => {});
   assert.ok(result.errors?.length, "expected errors");
   assert.match(result.errors.join("\n"), /modified, deleted or renamed after filing/);
   assert.equal(result.zip, undefined);
-  assert.deepEqual(execFileSync("ls", [join(home, "Downloads")], { encoding: "utf8" }), "");
+  assert.equal(result.copy, undefined);
+  const storage = memoryStorage();
+  assert.equal(rememberCopy(result, storage), false);
+  assert.equal(storage.size(), 0);
+});
+
+test("a local image is used only for the same repo, commit and image hash", async () => {
+  const { root, pid } = origin();
+  const result = await exportBrain(fakeHost(mkdtempSync(join(tmpdir(), "brain-home-"))), fakeStore(root), () => {});
+  const storage = memoryStorage();
+  assert.equal(rememberCopy(result, storage), true);
+  const png = readFileSync(join(root, "raw", pid, "board.png"));
+  const source = { path: `raw/${pid}/board.png`, sha256: sha(png) };
+  assert.equal(copyFor(storage, root, result.head, source)?.dir, result.copy.dir);
+  assert.equal(copyFor(storage, "https://other.example/git/x/afb-brain.git", result.head, source), null, "other repo");
+  assert.equal(copyFor(storage, root, "0".repeat(40), source), null, "other commit");
+  assert.equal(copyFor(storage, root, result.head, { ...source, sha256: "f".repeat(64) }), null, "other bytes");
+  assert.equal(copyFor(storage, root, result.head, { path: "raw/x/y.png", sha256: source.sha256 }), null, "not in the copy");
+});
+
+test("indexFor only hands over an index loaded for the active store", () => {
+  const a = {}, b = {};
+  assert.equal(indexFor({ value: { store: a, data: {} } }, b), null);
+  assert.equal(indexFor({ value: null }, a), null);
+  assert.equal(indexFor({ loading: true }, a), null);
+  assert.ok(indexFor({ value: { store: a, data: {} } }, a));
+});
+
+/** Just enough React to drive Brain's hooks: renders one component, runs
+ * effects after each render, and re-renders on setState until it settles. */
+function hookHarness() {
+  const slots = [];
+  let i = 0, dirty = false, pending = [];
+  const changed = (a, b) => !a || a.length !== b.length || a.some((x, k) => !Object.is(x, b[k]));
+  const elements = [];
+  const React = {
+    createElement: (type, props, ...children) => {
+      const el = { type, props: props ?? {}, children };
+      elements.push(el);
+      return el;
+    },
+    useState: (init) => {
+      const k = i++;
+      if (!(k in slots)) slots[k] = { v: typeof init === "function" ? init() : init };
+      const slot = slots[k];
+      return [slot.v, (next) => {
+        const v = typeof next === "function" ? next(slot.v) : next;
+        if (!Object.is(v, slot.v)) (slot.v = v), (dirty = true);
+      }];
+    },
+    useRef: (init) => {
+      const k = i++;
+      if (!(k in slots)) slots[k] = { current: init };
+      return slots[k];
+    },
+    useMemo: (fn, deps) => {
+      const k = i++;
+      if (!(k in slots) || changed(slots[k].deps, deps)) slots[k] = { v: fn(), deps };
+      return slots[k].v;
+    },
+    useEffect: (fn, deps) => {
+      const k = i++;
+      if (!(k in slots) || changed(slots[k].deps, deps)) {
+        const prev = slots[k];
+        slots[k] = { deps };
+        pending.push(() => {
+          prev?.cleanup?.();
+          slots[k].cleanup = fn();
+        });
+      }
+    },
+    useSyncExternalStore: (_sub, get) => (i++, get()),
+  };
+  return {
+    React,
+    elements,
+    render(Component) {
+      i = 0;
+      elements.length = 0;
+      dirty = false;
+      const tree = Component({});
+      const run = pending;
+      pending = [];
+      for (const f of run) f();
+      return tree;
+    },
+    get dirty() {
+      return dirty;
+    },
+  };
+}
+
+test("Brain never renders a stale index after a delayed repo discovery", async () => {
+  const channel = "8a2bfbdf-3b65-491d-a866-95f19036ba9a";
+  const owner = "1".repeat(64);
+  const repoUrl = `https://relay.example/git/${owner}/afb-brain.git`;
+  const { indexMd } = buildIndex({ sources: [], articles: [], previous: null });
+  let release;
+  const announced = new Promise((r) => (release = r));
+  const session = {
+    scope: `https://relay.example:${"9".repeat(64)}`,
+    readRemote: async ([f]) =>
+      f.kinds[0] === 39001
+        ? [{ tags: [["d", channel], ["p", owner, "owner"]] }]
+        : (await announced, [{ pubkey: owner, tags: [["d", "afb-brain"], ["buzz-channel", channel]] }]),
+    projectGit: { read: async () => ({ head: "c0ffee", files: [{ path: "index.md", hash: "b", size: 1 }], file: { content: indexMd } }) },
+  };
+  globalThis.localStorage = memoryStorage();
+  globalThis.localStorage.setItem("org-brain.settings", JSON.stringify({ channel, repoUrl: "" }));
+  const harness = hookHarness();
+  const pages = [];
+  apply({
+    react: harness.React,
+    pages: { register: (p) => pages.push(p) },
+    relay: { subscribe: () => () => {}, snapshot: () => ({ session }) },
+    conversation: { ui: {} },
+    host: {},
+  });
+  const Brain = pages[0].component;
+  const views = [];
+  const step = () => {
+    harness.render(Brain);
+    for (const el of harness.elements)
+      if (el.props && "index" in el.props) {
+        // The crash: a child got an index that is null or lacks data.
+        assert.ok(el.props.index?.data, `${el.type?.name} rendered with index ${JSON.stringify(el.props.index)}`);
+        views.push(el.type.name);
+      }
+  };
+  const settle = async () => {
+    for (let n = 0; n < 50; n++) {
+      step();
+      await new Promise((r) => setTimeout(r, 0));
+      if (!harness.dirty) return;
+    }
+    throw new Error("did not settle");
+  };
+  await settle(); // discovery still pending
+  assert.deepEqual(views, []);
+  release();
+  await settle();
+  step();
+  assert.ok(views.includes("Articles"), `views: ${views}`);
 });
 
 test("discoverRepo finds the one repo a channel owner or admin (or their agent) bound", async () => {

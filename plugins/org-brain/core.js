@@ -237,22 +237,35 @@ export function renderManifest(data) {
   )}\n`;
 }
 
-/**
- * History check over `git log --diff-filter=A --format=@%H --raw --no-abbrev -- raw/`
- * and `git log --diff-filter=MDRT --format=%H -- raw/` output.
- * Every raw file must still have the blob it was added with.
- */
+/** The commands whose NUL-delimited output checkHistory reads. -z keeps
+ * non-ASCII paths literal (no core.quotePath quoting). */
+export const HISTORY_ADDED = ["log", "-z", "--diff-filter=A", "--format=@%H", "--raw", "--no-abbrev", "--no-renames", "--", "raw/"];
+export const HISTORY_CHANGED = ["log", "-z", "--diff-filter=MDRT", "--format=%H", "--no-renames", "--", "raw/"];
+
+/** path -> blob id each raw file was first added with (oldest add wins). */
+export function parseAdded(addedLog) {
+  const added = new Map();
+  const tokens = addedLog.split("\0").map((t) => t.replace(/^\n/, ""));
+  for (let i = 0; i < tokens.length; i++) {
+    const m = /^:\d+ \d+ [0-9a-f]+ ([0-9a-f]+) A$/.exec(tokens[i]);
+    if (m && i + 1 < tokens.length) {
+      added.set(tokens[i + 1], m[1]); // log is newest first, so the last write is the first add
+      i++;
+    }
+  }
+  return added;
+}
+
+/** Every raw file must still have the blob it was first committed with, and no
+ * commit may modify, delete or rename anything under raw/. */
 export function checkHistory(data, addedLog, changedLog) {
   const errors = [];
-  if (changedLog.trim())
+  const changed = changedLog.split("\0").map((t) => t.trim()).filter((t) => /^[0-9a-f]{40,64}$/.test(t));
+  if (changed.length)
     errors.push(
-      `raw/ was modified, deleted or renamed after filing in: ${changedLog.trim().split(/\s+/).map((h) => h.slice(0, 10)).join(", ")}`,
+      `raw/ was modified, deleted or renamed after filing in: ${changed.map((h) => h.slice(0, 10)).join(", ")}`,
     );
-  const added = new Map();
-  for (const line of addedLog.split("\n")) {
-    const m = /^:\d+ \d+ [0-9a-f]+ ([0-9a-f]+) A\t(.+)$/.exec(line);
-    if (m && !added.has(m[2])) added.set(m[2], m[1]);
-  }
+  const added = parseAdded(addedLog);
   for (const s of data.sources) {
     const first = added.get(s.path);
     if (!first) errors.push(`${s.path}: no commit adds it`);
@@ -269,4 +282,109 @@ export async function gitBlobId(bytes, sha1) {
   all.set(head);
   all.set(bytes, head.length);
   return sha1(all);
+}
+
+// ---- Store-only zip (no compression), written from bytes already verified.
+
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+export function crc32(bytes) {
+  let c = 0xffffffff;
+  for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+/** files: [{ name, bytes }] in order. date: a Date for every entry. Returns a
+ * Uint8Array. Names are UTF-8 (flag bit 11). No zip64: refuses > 65535 files
+ * or anything over 4 GiB. */
+export function zipStore(files, date) {
+  if (files.length > 0xffff) throw new Error("Too many files for a zip without zip64.");
+  const enc = new TextEncoder();
+  const dosTime = (date.getHours() << 11) | (date.getMinutes() << 5) | (date.getSeconds() >> 1);
+  const dosDate = ((Math.max(date.getFullYear(), 1980) - 1980) << 9) | ((date.getMonth() + 1) << 5) | date.getDate();
+  const locals = [];
+  const centrals = [];
+  let offset = 0;
+  for (const f of files) {
+    const name = enc.encode(f.name);
+    const crc = crc32(f.bytes);
+    const size = f.bytes.length;
+    const local = new DataView(new ArrayBuffer(30));
+    local.setUint32(0, 0x04034b50, true);
+    local.setUint16(4, 20, true);
+    local.setUint16(6, 0x0800, true);
+    local.setUint16(8, 0, true);
+    local.setUint16(10, dosTime, true);
+    local.setUint16(12, dosDate, true);
+    local.setUint32(14, crc, true);
+    local.setUint32(18, size, true);
+    local.setUint32(22, size, true);
+    local.setUint16(26, name.length, true);
+    local.setUint16(28, 0, true);
+    const central = new DataView(new ArrayBuffer(46));
+    central.setUint32(0, 0x02014b50, true);
+    central.setUint16(4, 0x031e, true); // made by: unix, 3.0
+    central.setUint16(6, 20, true);
+    central.setUint16(8, 0x0800, true);
+    central.setUint16(10, 0, true);
+    central.setUint16(12, dosTime, true);
+    central.setUint16(14, dosDate, true);
+    central.setUint32(16, crc, true);
+    central.setUint32(20, size, true);
+    central.setUint32(24, size, true);
+    central.setUint16(28, name.length, true);
+    central.setUint32(38, (0o100644 << 16) >>> 0, true);
+    central.setUint32(42, offset, true);
+    locals.push(new Uint8Array(local.buffer), name, f.bytes);
+    centrals.push(new Uint8Array(central.buffer), name);
+    offset += 30 + name.length + size;
+    if (offset > 0xffffffff) throw new Error("The brain is too large for a zip without zip64.");
+  }
+  const cdSize = centrals.reduce((n, b) => n + b.length, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true);
+  end.setUint16(8, files.length, true);
+  end.setUint16(10, files.length, true);
+  end.setUint32(12, cdSize, true);
+  end.setUint32(16, offset, true);
+  const parts = [...locals, ...centrals, new Uint8Array(end.buffer)];
+  const out = new Uint8Array(parts.reduce((n, b) => n + b.length, 0));
+  let at = 0;
+  for (const b of parts) {
+    out.set(b, at);
+    at += b.length;
+  }
+  return out;
+}
+
+/** Reads back a store-only zip: [{ name, bytes, crcOk }]. Throws on anything else. */
+export function readZipStore(zip) {
+  const v = new DataView(zip.buffer, zip.byteOffset, zip.byteLength);
+  const endAt = zip.length - 22;
+  if (endAt < 0 || v.getUint32(endAt, true) !== 0x06054b50) throw new Error("Not a zip (no end record).");
+  const count = v.getUint16(endAt + 10, true);
+  let at = v.getUint32(endAt + 16, true);
+  const dec = new TextDecoder("utf-8", { fatal: true });
+  const out = [];
+  for (let i = 0; i < count; i++) {
+    if (v.getUint32(at, true) !== 0x02014b50) throw new Error("Bad central directory.");
+    if (v.getUint16(at + 10, true) !== 0) throw new Error("Compressed entry.");
+    const size = v.getUint32(at + 24, true);
+    const nameLen = v.getUint16(at + 28, true);
+    const crc = v.getUint32(at + 16, true);
+    const local = v.getUint32(at + 42, true);
+    const name = dec.decode(zip.subarray(at + 46, at + 46 + nameLen));
+    const start = local + 30 + v.getUint16(local + 26, true) + v.getUint16(local + 28, true);
+    const bytes = zip.subarray(start, start + size);
+    out.push({ name, bytes, crcOk: crc32(bytes) === crc });
+    at += 46 + nameLen + v.getUint16(at + 30, true) + v.getUint16(at + 32, true);
+  }
+  return out;
 }

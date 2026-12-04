@@ -239,22 +239,35 @@ function renderManifest(data) {
   )}\n`;
 }
 
-/**
- * History check over `git log --diff-filter=A --format=@%H --raw --no-abbrev -- raw/`
- * and `git log --diff-filter=MDRT --format=%H -- raw/` output.
- * Every raw file must still have the blob it was added with.
- */
+/** The commands whose NUL-delimited output checkHistory reads. -z keeps
+ * non-ASCII paths literal (no core.quotePath quoting). */
+const HISTORY_ADDED = ["log", "-z", "--diff-filter=A", "--format=@%H", "--raw", "--no-abbrev", "--no-renames", "--", "raw/"];
+const HISTORY_CHANGED = ["log", "-z", "--diff-filter=MDRT", "--format=%H", "--no-renames", "--", "raw/"];
+
+/** path -> blob id each raw file was first added with (oldest add wins). */
+function parseAdded(addedLog) {
+  const added = new Map();
+  const tokens = addedLog.split("\0").map((t) => t.replace(/^\n/, ""));
+  for (let i = 0; i < tokens.length; i++) {
+    const m = /^:\d+ \d+ [0-9a-f]+ ([0-9a-f]+) A$/.exec(tokens[i]);
+    if (m && i + 1 < tokens.length) {
+      added.set(tokens[i + 1], m[1]); // log is newest first, so the last write is the first add
+      i++;
+    }
+  }
+  return added;
+}
+
+/** Every raw file must still have the blob it was first committed with, and no
+ * commit may modify, delete or rename anything under raw/. */
 function checkHistory(data, addedLog, changedLog) {
   const errors = [];
-  if (changedLog.trim())
+  const changed = changedLog.split("\0").map((t) => t.trim()).filter((t) => /^[0-9a-f]{40,64}$/.test(t));
+  if (changed.length)
     errors.push(
-      `raw/ was modified, deleted or renamed after filing in: ${changedLog.trim().split(/\s+/).map((h) => h.slice(0, 10)).join(", ")}`,
+      `raw/ was modified, deleted or renamed after filing in: ${changed.map((h) => h.slice(0, 10)).join(", ")}`,
     );
-  const added = new Map();
-  for (const line of addedLog.split("\n")) {
-    const m = /^:\d+ \d+ [0-9a-f]+ ([0-9a-f]+) A\t(.+)$/.exec(line);
-    if (m && !added.has(m[2])) added.set(m[2], m[1]);
-  }
+  const added = parseAdded(addedLog);
   for (const s of data.sources) {
     const first = added.get(s.path);
     if (!first) errors.push(`${s.path}: no commit adds it`);
@@ -272,7 +285,112 @@ async function gitBlobId(bytes, sha1) {
   all.set(bytes, head.length);
   return sha1(all);
 }
-return { ID, SLUG, DATA_FENCE, parseFrontMatter, citedIds, wikiLinks, readIndexData, buildIndex, renderIndex, renderManifest, checkHistory, gitBlobId };
+
+// ---- Store-only zip (no compression), written from bytes already verified.
+
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+function crc32(bytes) {
+  let c = 0xffffffff;
+  for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+/** files: [{ name, bytes }] in order. date: a Date for every entry. Returns a
+ * Uint8Array. Names are UTF-8 (flag bit 11). No zip64: refuses > 65535 files
+ * or anything over 4 GiB. */
+function zipStore(files, date) {
+  if (files.length > 0xffff) throw new Error("Too many files for a zip without zip64.");
+  const enc = new TextEncoder();
+  const dosTime = (date.getHours() << 11) | (date.getMinutes() << 5) | (date.getSeconds() >> 1);
+  const dosDate = ((Math.max(date.getFullYear(), 1980) - 1980) << 9) | ((date.getMonth() + 1) << 5) | date.getDate();
+  const locals = [];
+  const centrals = [];
+  let offset = 0;
+  for (const f of files) {
+    const name = enc.encode(f.name);
+    const crc = crc32(f.bytes);
+    const size = f.bytes.length;
+    const local = new DataView(new ArrayBuffer(30));
+    local.setUint32(0, 0x04034b50, true);
+    local.setUint16(4, 20, true);
+    local.setUint16(6, 0x0800, true);
+    local.setUint16(8, 0, true);
+    local.setUint16(10, dosTime, true);
+    local.setUint16(12, dosDate, true);
+    local.setUint32(14, crc, true);
+    local.setUint32(18, size, true);
+    local.setUint32(22, size, true);
+    local.setUint16(26, name.length, true);
+    local.setUint16(28, 0, true);
+    const central = new DataView(new ArrayBuffer(46));
+    central.setUint32(0, 0x02014b50, true);
+    central.setUint16(4, 0x031e, true); // made by: unix, 3.0
+    central.setUint16(6, 20, true);
+    central.setUint16(8, 0x0800, true);
+    central.setUint16(10, 0, true);
+    central.setUint16(12, dosTime, true);
+    central.setUint16(14, dosDate, true);
+    central.setUint32(16, crc, true);
+    central.setUint32(20, size, true);
+    central.setUint32(24, size, true);
+    central.setUint16(28, name.length, true);
+    central.setUint32(38, (0o100644 << 16) >>> 0, true);
+    central.setUint32(42, offset, true);
+    locals.push(new Uint8Array(local.buffer), name, f.bytes);
+    centrals.push(new Uint8Array(central.buffer), name);
+    offset += 30 + name.length + size;
+    if (offset > 0xffffffff) throw new Error("The brain is too large for a zip without zip64.");
+  }
+  const cdSize = centrals.reduce((n, b) => n + b.length, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true);
+  end.setUint16(8, files.length, true);
+  end.setUint16(10, files.length, true);
+  end.setUint32(12, cdSize, true);
+  end.setUint32(16, offset, true);
+  const parts = [...locals, ...centrals, new Uint8Array(end.buffer)];
+  const out = new Uint8Array(parts.reduce((n, b) => n + b.length, 0));
+  let at = 0;
+  for (const b of parts) {
+    out.set(b, at);
+    at += b.length;
+  }
+  return out;
+}
+
+/** Reads back a store-only zip: [{ name, bytes, crcOk }]. Throws on anything else. */
+function readZipStore(zip) {
+  const v = new DataView(zip.buffer, zip.byteOffset, zip.byteLength);
+  const endAt = zip.length - 22;
+  if (endAt < 0 || v.getUint32(endAt, true) !== 0x06054b50) throw new Error("Not a zip (no end record).");
+  const count = v.getUint16(endAt + 10, true);
+  let at = v.getUint32(endAt + 16, true);
+  const dec = new TextDecoder("utf-8", { fatal: true });
+  const out = [];
+  for (let i = 0; i < count; i++) {
+    if (v.getUint32(at, true) !== 0x02014b50) throw new Error("Bad central directory.");
+    if (v.getUint16(at + 10, true) !== 0) throw new Error("Compressed entry.");
+    const size = v.getUint32(at + 24, true);
+    const nameLen = v.getUint16(at + 28, true);
+    const crc = v.getUint32(at + 16, true);
+    const local = v.getUint32(at + 42, true);
+    const name = dec.decode(zip.subarray(at + 46, at + 46 + nameLen));
+    const start = local + 30 + v.getUint16(local + 26, true) + v.getUint16(local + 28, true);
+    const bytes = zip.subarray(start, start + size);
+    out.push({ name, bytes, crcOk: crc32(bytes) === crc });
+    at += 46 + nameLen + v.getUint16(at + 30, true) + v.getUint16(at + 32, true);
+  }
+  return out;
+}
+return { ID, SLUG, DATA_FENCE, parseFrontMatter, citedIds, wikiLinks, readIndexData, buildIndex, renderIndex, renderManifest, HISTORY_ADDED, HISTORY_CHANGED, parseAdded, checkHistory, gitBlobId, crc32, zipStore, readZipStore };
 })();
 
 // The org-brain Buzz plugin. build-plugin.mjs joins core.js and this file into
@@ -332,6 +450,7 @@ export function brainStore(session, repoUrl) {
   const where = m ? { owner: m[1], dtag: m[2] } : null;
   const git = session?.projectGit;
   return {
+    url: repoUrl,
     configured: !!where,
     available: !!(where && git),
     /** { head, files: Map(path -> {hash, size}), file: {content} | null } */
@@ -382,16 +501,22 @@ async function runGit(host, args) {
   return out;
 }
 
-export async function exportBrain(host, store, report) {
-  if (!host?.spawn || !host?.readFile || !host?.privateFolder || !host?.resolveDirectory)
+const IMAGE = /\.(png|jpe?g|gif|webp|avif|bmp|svg)$/i;
+
+/**
+ * Clone, verify everything, then package the verified bytes. Never touches
+ * Downloads or the local-copy cache itself: it returns either { errors } or
+ * { zip, filename, head, copy, articles, sources }, and the caller saves.
+ */
+export async function exportBrain(host, store, report, now = new Date()) {
+  if (!host?.spawn || !host?.readFile || !host?.privateFolder)
     throw new Error("Export needs the desktop app (process and file access).");
   report("Authorizing…");
   const { repository, token } = await store.gitAuth();
   const base = await host.privateFolder("org-brain");
-  const dir = `${base}/copy-${Date.now()}`;
+  const dir = `${base}/copy-${now.getTime()}-${Math.random().toString(36).slice(2, 8)}`;
   report("Cloning…");
   // The header goes in through the environment, never argv.
-  let out = "";
   let err = "";
   const p = await host.spawn("git", {
     args: ["clone", "--quiet", "--no-tags", "--single-branch", repository, dir],
@@ -401,66 +526,117 @@ export async function exportBrain(host, store, report) {
       GIT_CONFIG_KEY_0: `http.${repository}.extraHeader`,
       GIT_CONFIG_VALUE_0: `Authorization: Nostr ${token}`,
     },
-    onStdout: (d) => (out += d),
     onStderr: (d) => (err += d),
   });
-  if ((await p.exited) !== 0) throw new Error(`git clone failed: ${err.trim().slice(0, 400) || out}`);
+  if ((await p.exited) !== 0) throw new Error(`git clone failed: ${err.trim().slice(0, 400)}`);
 
   report("Verifying every file…");
-  const list = (await runGit(host, ["-C", dir, "ls-files", "-z"])).split("\0").filter(Boolean);
-  const read = (path) => host.readFile(`${dir}/${path}`);
-  const hashFile = async (path) => {
-    const bytes = await read(path);
-    return { bytes, sha256: await sha256(bytes), blob: await brainCore.gitBlobId(bytes, sha1), size: bytes.length };
-  };
+  const head = (await runGit(host, ["-C", dir, "rev-parse", "HEAD"])).trim();
+  const errors = [];
+  // The committed tree, NUL-delimited so non-ASCII paths stay literal.
+  const tree = [];
+  for (const rec of (await runGit(host, ["-C", dir, "ls-files", "-s", "-z"])).split("\0")) {
+    const m = /^(\d+) ([0-9a-f]+) \d+\t(.+)$/s.exec(rec);
+    if (!m) continue;
+    if (m[1] !== "100644" && m[1] !== "100755") errors.push(`${m[3]}: not a regular file (mode ${m[1]})`);
+    else tree.push({ path: m[3], blob: m[2] });
+  }
+  const files = new Map(); // path -> { bytes, sha256, blob, size }
+  for (const { path, blob } of tree) {
+    const bytes = await host.readFile(`${dir}/${path}`);
+    const f = { bytes, sha256: await sha256(bytes), blob: await brainCore.gitBlobId(bytes, sha1), size: bytes.length };
+    if (f.blob !== blob) errors.push(`${path}: the checkout differs from the commit`);
+    files.set(path, f);
+  }
   const byDir = new Map();
-  for (const path of list.filter((x) => x.startsWith("raw/"))) {
+  for (const path of files.keys()) {
+    if (!path.startsWith("raw/")) continue;
     const [, d, ...rest] = path.split("/");
     if (!byDir.has(d)) byDir.set(d, []);
     byDir.get(d).push(rest.join("/"));
   }
+  const decode = (path) => new TextDecoder().decode(files.get(path).bytes);
   const sources = [];
   for (const [d, names] of byDir) {
     let meta = null;
     let metaError;
     if (names.includes("meta.json")) {
       try {
-        meta = JSON.parse(new TextDecoder().decode(await read(`raw/${d}/meta.json`)));
+        meta = JSON.parse(decode(`raw/${d}/meta.json`));
       } catch (e) {
         metaError = `invalid JSON (${e.message})`;
       }
     }
-    const files = [];
-    for (const name of names.filter((n) => n !== "meta.json")) {
-      const f = await hashFile(`raw/${d}/${name}`);
-      files.push({ name, sha256: f.sha256, blob: f.blob, size: f.size });
-    }
-    sources.push({ dir: d, files, meta, metaError });
+    const fs = names.filter((n) => n !== "meta.json").map((name) => {
+      const f = files.get(`raw/${d}/${name}`);
+      return { name, sha256: f.sha256, blob: f.blob, size: f.size };
+    });
+    sources.push({ dir: d, files: fs, meta, metaError });
   }
-  const articles = [];
-  for (const path of list.filter((x) => /^wiki\/[^/]+\.md$/.test(x))) {
-    const f = await hashFile(path);
-    articles.push({ file: path.slice(5), text: new TextDecoder().decode(f.bytes), sha256: f.sha256, blob: f.blob });
-  }
-  const text = async (path) => (list.includes(path) ? new TextDecoder().decode(await read(path)) : null);
-  const committedIndex = await text("index.md");
-  const committedManifest = await text("manifest.json");
+  const articles = [...files.keys()]
+    .filter((x) => /^wiki\/[^/]+\.md$/.test(x))
+    .map((path) => ({ file: path.slice(5), text: decode(path), sha256: files.get(path).sha256, blob: files.get(path).blob }));
+  const committedIndex = files.has("index.md") ? decode("index.md") : null;
+  const committedManifest = files.has("manifest.json") ? decode("manifest.json") : null;
   const result = brainCore.buildIndex({ sources, articles, previous: brainCore.readIndexData(committedIndex) });
-  const errors = [...result.errors];
+  errors.push(...result.errors);
   if (committedIndex !== result.indexMd) errors.push("index.md: missing or stale");
   if (committedManifest !== result.manifestJson) errors.push("manifest.json: missing or stale");
-  const added = await runGit(host, ["-C", dir, "log", "--diff-filter=A", "--format=@%H", "--raw", "--no-abbrev", "--no-renames", "--", "raw/"]);
-  const changed = await runGit(host, ["-C", dir, "log", "--diff-filter=MDRT", "--format=%H", "--no-renames", "--", "raw/"]);
+  const added = await runGit(host, ["-C", dir, ...brainCore.HISTORY_ADDED]);
+  const changed = await runGit(host, ["-C", dir, ...brainCore.HISTORY_CHANGED]);
   errors.push(...brainCore.checkHistory(result.data, added, changed));
-  localStorage.setItem(COPY_KEY, JSON.stringify(dir));
   if (errors.length) return { errors };
 
-  report("Writing the zip…");
-  const downloads = await host.resolveDirectory("~/Downloads", { create: false });
-  const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-");
-  const zip = `${downloads}/afb-brain-${stamp}.zip`;
-  await runGit(host, ["-C", dir, "archive", "--format=zip", "--prefix=afb-brain/", "-o", zip, "HEAD"]);
-  return { zip, articles: result.data.articles.length, sources: result.data.sources.length };
+  report("Packaging the verified files…");
+  const prefix = "afb-brain/";
+  const entries = tree.map(({ path }) => ({ name: prefix + path, bytes: files.get(path).bytes }));
+  const zip = brainCore.zipStore(entries, now);
+  // Read the archive back and hold it to the verified tree before handing it over.
+  const back = brainCore.readZipStore(zip);
+  if (back.length !== tree.length) return { errors: [`zip has ${back.length} entries, expected ${tree.length}`] };
+  for (let i = 0; i < back.length; i++) {
+    const want = files.get(tree[i].path);
+    if (back[i].name !== prefix + tree[i].path || !back[i].crcOk || (await sha256(back[i].bytes)) !== want.sha256)
+      return { errors: [`zip entry ${back[i].name} does not match the verified file`] };
+  }
+  const p2 = (n) => String(n).padStart(2, "0");
+  const stamp = `${now.getFullYear()}${p2(now.getMonth() + 1)}${p2(now.getDate())}-${p2(now.getHours())}${p2(now.getMinutes())}${p2(now.getSeconds())}`;
+  const images = {};
+  for (const s of result.data.sources) if (IMAGE.test(s.path)) images[s.path] = s.sha256;
+  return {
+    zip,
+    filename: `afb-brain-${stamp}-${head.slice(0, 7)}.zip`,
+    head,
+    copy: { repo: store.url ?? repository, head, dir, images },
+    articles: result.data.articles.length,
+    sources: result.data.sources.length,
+  };
+}
+
+/** Saves the local image copy only for a successful export. */
+export function rememberCopy(result, storage) {
+  if (result?.errors || !result?.copy) return false;
+  storage.setItem(COPY_KEY, JSON.stringify(result.copy));
+  return true;
+}
+
+/** The verified local copy, only when it is for this repo at this commit and
+ * holds this exact image. Otherwise null and the viewer shows the card. */
+export function copyFor(storage, repo, head, source) {
+  let copy;
+  try {
+    copy = JSON.parse(storage.getItem(COPY_KEY) ?? "null");
+  } catch {
+    return null;
+  }
+  if (!copy || copy.repo !== repo || copy.head !== head) return null;
+  if (!source || copy.images?.[source.path] !== source.sha256) return null;
+  return copy;
+}
+
+/** Render only an index that was loaded for the store in use now. */
+export function indexFor(state, store) {
+  return state?.value && state.value.store === store ? state.value : null;
 }
 
 export function apply(ctx) {
@@ -472,20 +648,25 @@ export function apply(ctx) {
   const subscribe = (fn) => ctx.relay.subscribe(fn);
   const getSession = () => ctx.relay.snapshot().session;
 
+  /** A result belongs to the deps it was started for. When deps change, the
+   * hook reports loading in that same render, never the previous deps' result. */
   function useAsync(fn, deps) {
-    const [state, setState] = React.useState({ loading: true });
+    const seen = React.useRef({ deps: undefined, gen: 0 });
+    const same = seen.current.deps && deps.length === seen.current.deps.length && deps.every((d, i) => Object.is(d, seen.current.deps[i]));
+    if (!same) seen.current = { deps, gen: seen.current.gen + 1 };
+    const gen = seen.current.gen;
+    const [state, setState] = React.useState({ loading: true, gen: 0 });
     React.useEffect(() => {
       let live = true;
-      setState({ loading: true });
       fn().then(
-        (value) => live && setState({ value }),
-        (error) => live && setState({ error: String(error?.message ?? error) }),
+        (value) => live && setState({ value, gen }),
+        (error) => live && setState({ error: String(error?.message ?? error), gen }),
       );
       return () => {
         live = false;
       };
     }, deps);
-    return state;
+    return state.gen === gen ? state : { loading: true };
   }
 
   const card = (children, style) =>
@@ -519,7 +700,7 @@ export function apply(ctx) {
       const snap = await store.read("index.md");
       const data = brainCore.readIndexData(snap.content);
       if (!data) throw new Error("index.md has no data block. Run build-index.mjs in the brain.");
-      return { data, files: snap.files, head: snap.head };
+      return { store, data, files: snap.files, head: snap.head };
     }, [store, reload]);
 
     const open = (url) => {
@@ -552,10 +733,10 @@ export function apply(ctx) {
     else if (!store.configured) body = card(h("p", null, "Set the brain's channel or repository URL in Settings."));
     else if (!store.available)
       body = card(h("p", null, "This Buzz can't read relay repositories (no projectGit). Update Buzz, or export from a clone."));
-    else if (index.loading) body = card(muted("Loading the brain…"));
     else if (index.error) body = card(h("p", null, `Couldn't load the brain: ${index.error}`));
+    else if (!indexFor(index, store)) body = card(muted("Loading the brain…"));
     else {
-      const ctxProps = { store, index: index.value, open, setView, session };
+      const ctxProps = { store, repoUrl, index: indexFor(index, store), open, setView, session };
       body =
         view.kind === "article" ? h(Article, { ...ctxProps, slug: view.slug })
         : view.kind === "source" ? h(Source, { ...ctxProps, id: view.id })
@@ -664,20 +845,24 @@ export function apply(ctx) {
     ));
   }
 
-  function LocalImage({ path }) {
-    const copy = loadJson(COPY_KEY, null);
+  /** An image from the last verified export, only when that export is of this
+   * repo at the commit the index was read at, and the bytes on disk still hash
+   * to the source's sha256. Anything else shows the card. */
+  function LocalImage({ source, repoUrl, head }) {
     const url = useAsync(async () => {
-      if (!copy || !host?.readFile) return null;
-      const bytes = await host.readFile(`${copy}/${path}`);
-      return URL.createObjectURL(new Blob([bytes]));
-    }, [copy, path]);
+      const copy = copyFor(localStorage, repoUrl, head, source);
+      if (!copy || !host?.readFile || !IMAGE.test(source.path) || source.path.split("/").includes("..")) return null;
+      const bytes = await host.readFile(`${copy.dir}/${source.path}`);
+      if ((await sha256(bytes)) !== source.sha256) return null;
+      return URL.createObjectURL(new Blob([bytes], { type: source.mime || "application/octet-stream" }));
+    }, [repoUrl, head, source?.path, source?.sha256]);
     React.useEffect(() => () => url.value && URL.revokeObjectURL(url.value), [url.value]);
     return url.value
-      ? h("img", { src: url.value, alt: path, style: { maxWidth: "100%" } })
+      ? h("img", { src: url.value, alt: source.path, style: { maxWidth: "100%" } })
       : muted("Image files can't be read from the relay here. Run Export once to keep a local copy, then they show here. The export always contains them.");
   }
 
-  function Source({ store, index, id, setView, open, session }) {
+  function Source({ store, repoUrl, index, id, setView, open, session }) {
     const source = index.data.sources.find((s) => s.id === id);
     const state = useBadge(store, index, source);
     const content = useAsync(async () => (source ? (await store.read(source.path)).content : null), [store, id]);
@@ -700,7 +885,7 @@ export function apply(ctx) {
         content.loading ? muted("Loading…")
         : typeof content.value === "string"
           ? (source.mime === "text/markdown" ? render(linkify(content.value), open, session) : h("pre", { style: { whiteSpace: "pre-wrap" } }, content.value))
-          : h(LocalImage, { path: source.path }),
+          : h(LocalImage, { source, repoUrl, head: index.head }),
       ),
       card([
         h("h3", { key: "c" }, `Cited by (${citedBy.length})`),
@@ -747,17 +932,29 @@ export function apply(ctx) {
     const go = async () => {
       setState({ busy: "Starting…" });
       try {
-        setState(await exportBrain(host, store, (busy) => setState({ busy })));
+        const result = await exportBrain(host, store, (busy) => setState({ busy }));
+        if (result.errors) return setState({ errors: result.errors });
+        // A browser download: Buzz saves it to Downloads under this unique name.
+        const href = URL.createObjectURL(new Blob([result.zip], { type: "application/zip" }));
+        const a = document.createElement("a");
+        a.href = href;
+        a.download = result.filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(href), 60_000);
+        rememberCopy(result, localStorage);
+        setState({ filename: result.filename, articles: result.articles, sources: result.sources });
       } catch (e) {
         setState({ errors: [String(e?.message ?? e)] });
       }
     };
     return card([
       h("h2", { key: "t" }, "Export zip"),
-      h("p", { key: "p" }, "Clones the brain, checks every file against its id and history, then writes a zip of plain Markdown and original files to Downloads. If any check fails, no zip is written."),
+      h("p", { key: "p" }, "Clones the brain, checks every file against its id and history, then packages exactly those verified bytes into a zip of plain Markdown and original files and downloads it. If any check fails, no zip is made."),
       h("p", { key: "b" }, button(state.busy ?? "Export zip", go, { disabled: !!state.busy })),
-      state.zip ? h("p", { key: "ok" }, `Wrote ${state.zip} (${state.articles} articles, ${state.sources} sources).`) : null,
-      state.errors ? h("div", { key: "e" }, h("p", null, "Export stopped. No zip was written:"), h("ul", null, state.errors.map((e, i) => h("li", { key: i }, e)))) : null,
+      state.filename ? h("p", { key: "ok" }, `Downloaded ${state.filename} (${state.articles} articles, ${state.sources} sources).`) : null,
+      state.errors ? h("div", { key: "e" }, h("p", null, "Export stopped. No zip was made:"), h("ul", null, state.errors.map((e, i) => h("li", { key: i }, e)))) : null,
     ]);
   }
 

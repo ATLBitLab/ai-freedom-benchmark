@@ -124,3 +124,17 @@ test("a source directory needs exactly one file and a matching meta.json", () =>
   build(root);
   assert.match(lint(root, { history: false }).errors.join("\n"), /exactly one file/);
 });
+
+test("a source with a non-ASCII filename passes the history check", () => {
+  const { root } = brain();
+  file(root, "白板.md", "白板", "白板：周四开会。\n");
+  build(root);
+  g(root, "add", "-A");
+  g(root, "commit", "-qm", "file a note with a Chinese name");
+  assert.deepEqual(lint(root).errors, []);
+  // And an edit to it after filing is still caught.
+  const id = readIndexData(readFileSync(join(root, "index.md"), "utf8")).sources.find((s) => s.path.endsWith("白板.md")).id;
+  writeFileSync(join(root, "raw", id, "白板.md"), "白板：周五开会。\n");
+  g(root, "commit", "-qam", "quiet edit");
+  assert.match(lint(root).errors.join("\n"), /modified, deleted or renamed after filing/);
+});

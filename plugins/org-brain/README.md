@@ -25,13 +25,17 @@ repo. Export also needs `git` installed.
 reloaded. If `manifest.json` changed its `host` section, use **Update** on the plugin
 in Settings → Plugins.
 
-**Export:** the Export tab clones the brain, checks every file against its id and the
-Git history, then writes `afb-brain-<date>.zip` to Downloads. If any check fails, it
-lists what failed and writes nothing. The zip is plain Markdown and original files:
-`wiki/*.md`, `raw/<id>/…`, `index.md`, `manifest.json` and `log.md`.
+**Export:** the Export tab clones the brain and checks every file against its id and
+the Git history. It then packages exactly those checked bytes into a zip, reads the
+zip back to confirm every entry, and downloads it as
+`afb-brain-<YYYYMMDD-HHMMSS>-<commit>.zip` (your Downloads folder). If any check
+fails, it lists what failed and makes no zip. The zip is plain Markdown and original
+files: `wiki/*.md`, `raw/<id>/…`, `index.md`, `manifest.json` and `log.md`.
 
 **Images** can't be read from the relay inside the app, so a source page shows a card
-until you've exported once. After that, images show from the local copy.
+until you've exported. After a successful export, an image shows from that export's
+local copy, but only while the brain is still at the exported commit and the file
+still matches its sha256. After new commits, export again to see images.
 
 ## Install (agents)
 
