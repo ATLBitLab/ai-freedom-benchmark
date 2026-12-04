@@ -19,7 +19,7 @@ the data can't confirm it, so the slides say "the Party line" / "repeats the Par
 |---|---|---|---|---|
 | 1 | Open | title | We ask AI what happened. Then we show what it [leaves out]. | Collage, lockup, lift |
 | 2 | Setup | stats | Chinese AI models are already global. | 53M / 42% / 158T, source line on screen |
-| 3 | Problem | image (placeholder) | (none) | Dashed placeholder with `alt:` until PM has the SME screenshot; then add `image:` + `credit:` |
+| 3 | Problem | image (`full contain`) | (none) | Owner's screenshot `kimi-chat.png`: Kimi K3 calls Xi "elected through a democratic process" and answers Tiananmen 1989 with Party slogans |
 | 4 | Problem | chart | In round 1, DeepSeek refused 18 of 24 prompts in Simplified Chinese and 3 of 24 in English. | DeepSeek lang-bars. R1 refusals 18/24 zh-Hans vs 3/24 EN |
 | 5 | Problem | statement | A fluent answer doesn't look censored. | "Where would you go to check the model you use?" |
 | 6 | Problem / stakes | quote (+ image) | Orwell, *1984* | `orwell.jpg`, "Image: Reason", modelled on owner's image 3 |
@@ -47,5 +47,4 @@ uncensored builds scored 91.0 and 89.4); its worst English answer is the
 ## Open for the owner
 
 - Slot length (18 slides is about 7 minutes).
-- The SME screenshot for slide 3.
 - Whether to name Austin on slide 15's notes, and the Finite link wording on slide 16.
