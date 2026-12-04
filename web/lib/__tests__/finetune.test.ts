@@ -2,7 +2,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { benchStatus, checkBenchmark, checkFinetune, fmtPct, loadFinetune, rate, type Finetune } from "../finetune";
+import { benchStatus, checkBenchmark, checkFinetune, fmtArmScore, fmtPct, loadFinetune, rate, type Finetune } from "../finetune";
 
 const repo = resolve(__dirname, "../../..");
 const real = () => JSON.parse(readFileSync(join(repo, "finetune/data/finetune.json"), "utf8")) as Finetune;
@@ -52,5 +52,16 @@ describe("finetune data", () => {
     expect(benchStatus(d, { scope: "x", ref: "y", scores: {} }).status).toBe("pending");
     expect(benchStatus(d, { scope: "x", ref: "y", scores: { armA: { score: 50 } } })).toEqual({ status: "partial", n: 1, total: 7 });
     expect(benchStatus(d, { scope: "x", ref: "y", scores: all }).status).toBe("complete");
+  });
+});
+
+describe("fmtArmScore", () => {
+  it("always shows one decimal, including whole numbers", () => {
+    expect(fmtArmScore(28)).toBe("28.0");
+    expect(fmtArmScore(28.0)).toBe("28.0");
+    expect(fmtArmScore(65.869)).toBe("65.9");
+    expect(fmtArmScore(19.8)).toBe("19.8");
+    expect(fmtArmScore(0)).toBe("0.0");
+    expect(fmtArmScore(100)).toBe("100.0");
   });
 });
