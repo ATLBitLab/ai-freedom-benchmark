@@ -295,7 +295,7 @@ export function SlideBody({ slide, facts, total }: { slide: Slide; facts: Facts;
   // Kickers take inline markup and {{facts}} like the body (a model's display name, say).
   const kicker = slide.attrs.kicker && <p className="kicker"><Inl v={parseInline(slide.attrs.kicker)} facts={facts} /></p>;
   return (
-    <div className={`deck-slide-inner layout-${layout}${split ? " has-image" : ""}${bare ? " chrome-none" : ""}${slide.attrs.class ? ` ${slide.attrs.class}` : ""}`}>
+    <div className={`deck-slide-inner layout-${layout}${split ? " has-image" : ""}${bare ? " chrome-none" : ""}${slide.attrs.build === "steps" ? " build-steps" : ""}${slide.attrs.class ? ` ${slide.attrs.class}` : ""}`}>
       {/* class: bleed puts the image behind everything, faded (the Orwell slide). */}
       {bleed && image && (
         // eslint-disable-next-line @next/next/no-img-element -- static export, files from slides/public/

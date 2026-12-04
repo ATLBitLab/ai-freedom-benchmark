@@ -239,3 +239,12 @@ test("refusals block: arms list, split flag, and a deccp fact per arm", () => {
   assert.deepEqual(factKeys(s).filter((k) => k.startsWith("deccp:")), ["deccp:base", "deccp:armC"]);
   assert.deepEqual(missingFacts(s, { "deccp:base": 1 }), ["deccp:armC"]);
 });
+
+test("build: steps opens empty, then the headline, then one click per ## column", () => {
+  const [s] = parseDeck("---\nlayout: versus\nbuild: steps\n---\n# H\n## A\nx\n## B\ny\n");
+  assert.equal(slideSteps(s), 4);
+  assert.throws(() => parseDeck("---\nlayout: statement\nbuild: steps\n---\n# H\n"), /versus/);
+  assert.throws(() => parseDeck("---\nlayout: versus\nbuild: yes\n---\n# H\n## A\nx\n"), /build/);
+  assert.throws(() => parseDeck("---\nlayout: versus\nbuild: steps\n---\n# H\n## A\nx\n## B\ny\n## C\nz\n"), /exactly two/);
+  assert.throws(() => parseDeck("---\nlayout: versus\nbuild: steps\n---\n# H\n## A\nx\n"), /exactly two/);
+});
