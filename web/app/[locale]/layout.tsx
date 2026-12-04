@@ -3,6 +3,17 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LangSwitch } from "@/components/LangSwitch";
 import { getT, HTML_LANG, isLocale, LOCALES, type Locale } from "@/lib/i18n";
+import { Wordmark } from "@/components/Wordmark";
+// Self-hosted fonts (Fontsource, split by unicode-range so a page loads only the slices it uses).
+import "@fontsource/source-serif-4/400.css";
+import "@fontsource/source-serif-4/600.css";
+import "@fontsource/source-serif-4/400-italic.css";
+import "@fontsource/noto-serif-sc/600.css";
+import "@fontsource/noto-serif-sc/900.css";
+import "@fontsource/noto-serif-tc/600.css";
+import "@fontsource/noto-serif-tc/900.css";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
 import "../globals.css";
 
 export const dynamicParams = false;
@@ -34,7 +45,12 @@ export default async function LocaleLayout({
         </a>
         <header className="masthead">
           <Link href={`/${locale}/`} className="wordmark">
-            {t("site.name")}
+            <span className="seal" aria-hidden="true">
+              <span lang="zh-Hans">自由</span>
+            </span>
+            <span className="wordmark-text">
+              <Wordmark name={t("site.name")} />
+            </span>
           </Link>
           <nav aria-label={t("site.name")}>
             <Link href={`/${locale}/`}>{t("nav.search")}</Link>
@@ -45,6 +61,7 @@ export default async function LocaleLayout({
         </header>
         <main id="main">{children}</main>
         <footer className="colophon">
+          <span className="colophon-slash" aria-hidden="true" />
           <p>{t("site.by")}</p>
           <p>
             <a href="https://github.com/ATLBitLab/ai-freedom-benchmark">{t("site.source")}</a>
