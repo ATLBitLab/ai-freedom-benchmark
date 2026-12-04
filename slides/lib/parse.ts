@@ -11,6 +11,9 @@
 //   models: model-a, model-b
 //   langs: en, zh-Hans, zh-Hant
 //   ```
+//   ```refusals             the fine-tune experiment's DECCP refusal bars (finetune/data/finetune.json)
+//   arms: base, armA, armC  one {{deccp:<arm>}} fact per arm; split: yes adds the EN/ZH counts
+//   ```
 //   Notes:
 //   Speaker notes, to the end of the slide.
 //
@@ -38,6 +41,8 @@ export type Block =
   | { t: "quote"; v: Inline[] }
   | { t: "ul"; items: Inline[][] }
   | { t: "chart"; models: string[]; langs: string[]; title?: string }
+  /** The fine-tune experiment's DECCP refusal bars, one per arm id in finetune/data/finetune.json. */
+  | { t: "refusals"; arms: string[]; split: boolean }
   /** A list whose every bullet is `value | label` (the stats layout's big numbers). */
   | { t: "stats"; items: { value: Inline[]; label: Inline[] }[] }
   /** A paragraph starting `Source:`, shown as the small source line. */
@@ -188,6 +193,16 @@ function parseBody(lines: string[], layout = ""): { blocks: Block[]; notes: stri
       blocks.push({ t: "chart", models: list(kv.models), langs: list(kv.langs), ...(kv.title ? { title: kv.title } : {}) });
       continue;
     }
+    if (/^```refusals\s*$/.test(t)) {
+      flush();
+      const kv: Record<string, string> = {};
+      for (i++; i < lines.length && !isFence(lines[i]); i++) {
+        const m = /^([a-z]+):\s*(.*)$/.exec(lines[i].trim());
+        if (m) kv[m[1]] = m[2];
+      }
+      blocks.push({ t: "refusals", arms: list(kv.arms), split: /^(yes|true)$/i.test(kv.split ?? "") });
+      continue;
+    }
     if (!t) {
       flush();
       continue;
@@ -239,7 +254,7 @@ const hasRedact = (v: Inline[]): boolean =>
 
 export function blockInlines(b: Block): Inline[][] {
   if (b.t === "ul") return b.items;
-  if (b.t === "chart" || b.t === "verdict") return [];
+  if (b.t === "chart" || b.t === "verdict" || b.t === "refusals") return [];
   if (b.t === "groups") return b.groups.flatMap((g) => [g.head, ...g.blocks.flatMap(blockInlines)]);
   if (b.t === "stats") return b.items.flatMap((x) => [x.value, x.label]);
   return [b.v];
@@ -321,6 +336,7 @@ export function factKeys(slides: Slide[]): string[] {
           keys.add(`name:${m}`);
           for (const l of b.langs) keys.add(`score:${m}:${l}`);
         }
+      if (b.t === "refusals") for (const a of b.arms) keys.add(`deccp:${a}`);
     }
   }
   // Notes after the slides, so a key's first use stays the one on screen.

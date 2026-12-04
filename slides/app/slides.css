@@ -310,3 +310,21 @@ body:has(.deck), body:has(.presenter) { overflow: hidden; background: var(--ink)
 @keyframes lane-tick { 0% { left: 0; opacity: 1; } 92% { opacity: 1; } 100% { left: calc(100% - 22px); opacity: 0; } }
 @keyframes lane-hit { 0%, 78% { opacity: 0; } 84% { opacity: 1; } 100% { opacity: 0; } }
 .deck-slide .num.count { font: inherit; color: inherit; letter-spacing: inherit; }
+
+/* Fine-tune slide: the site's RefusalBars (web/components/RefusalBars.tsx), one line per arm, at the 28px floor. */
+.layout-refusals.deck-slide-inner { padding-top: 80px; padding-bottom: 130px; }
+.layout-refusals h1 { font-size: 64px; margin-bottom: 24px; }
+.layout-refusals .kicker { margin-bottom: 24px; }
+.deck-refusals .ft-bars { margin: 0 0 20px; }
+.deck-refusals .ft-bars ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.deck-refusals .ft-row { display: grid; grid-template-columns: 300px 1fr 150px 250px; grid-template-areas: "name track v n"; column-gap: 28px; align-items: center; }
+.deck-refusals .ft-name { grid-area: name; font: 600 34px/1.1 var(--font-sans); white-space: nowrap; }
+.deck-refusals li { padding-left: 0; margin: 0; }
+.deck-refusals li::before { content: none; }
+.deck-refusals .ft-kind { display: block; font: 400 28px/1.2 var(--font-sans); color: var(--ink-3); margin-top: 4px; }
+.deck-refusals .ft-track { grid-area: track; display: block; height: 44px; border: 3px solid var(--ink); background: var(--paper-3); }
+.deck-refusals .ft-fill { display: block; height: 100%; background: var(--ink); }
+.deck-refusals .ft-comparison .ft-fill { background: var(--origin-china-finetune); }
+.deck-refusals .ft-v.num { grid-area: v; font: 600 40px/1 var(--font-mono); text-align: right; color: var(--ink); }
+.deck-refusals .ft-n.num { grid-area: n; font: 400 28px/1 var(--font-mono); color: var(--ink-3); white-space: nowrap; }
+.deck-refusals .ft-split { display: none; }

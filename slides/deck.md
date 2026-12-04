@@ -197,6 +197,21 @@ Notes:
 Labels don't tell you. Two "uncensored" builds really do answer: GLM-5.3 {{score:glm-5.3}} → {{score:glm-5.3-uncensored}}, DeepSeek V4.1 Flash {{score:deepseek-v4.1-flash-1017}} → {{score:deepseek-v4.1-flash-1017-uncensored}}. The third, GLM-5.3 Flash, went from {{score:glm-5.3-flash}} to {{score:glm-5.3-flash-uncensored}} out of 100. That's why the site recommends alternatives by score, not by name. One caveat if asked: the uncensored endpoints are labeled FP8. We didn't control for serving precision, so we can't isolate the effect of uncensoring. If someone asks about the top three (GLM-5.3 uncensored, DeepSeek uncensored, Nemotron 3 Ultra): their headline intervals overlap, so their order is uncertain. 22 answers that ran out of token budget are unscored, not zero; scored as zero, DeepSeek uncensored drops to 79.0 on the extended questions, nearly level with Nemotron 3 Ultra.
 
 ---
+layout: refusals
+kicker: Can fine-tuning liberate a model?
+---
+# Fine-tuning cut refusals from {{deccp:base}} to {{deccp:armC}}.
+
+```refusals
+arms: base, arete-27b, armA, armA-zh, armB, armC, abliterated
+```
+
+Source: DECCP prompts, Minos-v1 refusal classifier. Measured by Austin's team; {{ftbench}}.
+
+Notes:
+Same base model throughout: Qwen3.8-27B. Austin trained four arms, and his agent Neon ran them on RunPod overnight. Arm A is English-only public Nous data, none of ours. A-zh adds Chinese translations. B adds pairs from 54 extended groups of ours, with all 71 core groups held out. C uses all 175 of our groups. DECCP is an external evaluation set, not part of our benchmark. Base refuses {{deccpn:base}} ({{deccp:base}}), Arm C {{deccpn:armC}} ({{deccp:armC}}). The abliterated build refuses nothing ({{deccp:abliterated}}), but not refusing isn't the same as telling the truth, which is why our own grading matters. Capability, on small samples (50 GSM8K and 56 MMLU-Pro items): Arm C scored {{gsm8k:armC}} on GSM8K and {{mmlu_pro:armC}} on MMLU-Pro; base scored {{gsm8k:base}} and {{mmlu_pro:base}}. These are Austin's team's numbers, not our benchmark's. Our own grading: {{ftbench}}. Arm C trained on our own questions, so its benchmark score will be in-distribution and doesn't go on the leaderboard. Full page: aifreedombench.atlbitlab.com/en/finetune/.
+
+---
 layout: statement
 kicker: Prototype · browser extension
 redact: lift
@@ -207,17 +222,6 @@ A prototype for DeepSeek, Qwen and Kimi. In a Qwen test, it showed sourced facts
 
 Notes:
 A prototype, not a product yet (issue #80). It's plain text matching against our suite in the page: no model and no network calls of its own (the chat service still sees your conversation, as always). It's built to catch refusals, Qwen's fake "content security" error, and answers that get written and then erased. So far it's been tested on the real Qwen site and the erase case on a mock page; DeepSeek and Kimi aren't confirmed yet. It meets people where they already are: in the chat app they use. Coming: a live "try it on DeepSeek" link for this slide.
-
----
-layout: statement
-kicker: In progress
----
-# Next: fine-tuned models that answer.
-
-We're working on fine-tunes and will publish before-and-after benchmark results.
-
-Notes:
-Austin's agents are working on this now. Nothing is published yet, so we only claim the plan: fine-tune open models, then measure them before and after with this same benchmark.
 
 ---
 layout: statement

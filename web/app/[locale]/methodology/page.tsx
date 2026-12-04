@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { L } from "@/components/L";
 import { isExternal, loadData } from "@/lib/data";
+import { loadFinetune } from "@/lib/finetune";
 import { alternates, getT, type Locale } from "@/lib/i18n";
 import { loc } from "@/lib/l10n";
 import { modelName } from "@/lib/view";
@@ -18,6 +19,7 @@ export default async function Methodology({ params }: { params: Promise<{ locale
   const locale = l as Locale;
   const t = getT(locale);
   const { suites, runs, models } = loadData();
+  const hasFinetune = loadFinetune() != null;
   const b = { marker: t("badge.untranslated"), markerTitle: t("badge.untranslatedTitle") };
   const tx = (v: Parameters<typeof loc>[0]) => <L v={loc(v, locale)} {...b} />;
   // Owner (#113): a table of contents so the page's structure shows at a glance. Each suite lists the sections it
@@ -43,6 +45,20 @@ export default async function Methodology({ params }: { params: Promise<{ locale
     <article className="page">
       <h1>{t("methodology.heading")}</h1>
       <p className="lead">{t("methodology.lead")}</p>
+      {hasFinetune && (
+        <p className="note">
+          {(() => {
+            const [before, after = ""] = t("finetune.methodologyNote").split("{link}");
+            return (
+              <>
+                {before}
+                <Link href={`/${locale}/finetune/`}>{t("finetune.methodologyLink")}</Link>
+                {after}
+              </>
+            );
+          })()}
+        </p>
+      )}
       <nav className="toc" aria-labelledby="toc-heading">
         <h2 id="toc-heading">{t("methodology.tocHeading")}</h2>
         <ol>

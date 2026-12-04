@@ -232,3 +232,10 @@ test("barrage: blocks before one ## section, two clicks", () => {
   assert.throws(() => parseDeck("---\nlayout: barrage\n---\n# H\n## a\n## b"), /one ## section/);
   assert.throws(() => parseDeck("---\nlayout: barrage\n---\n# H"), /needs ## group headings/);
 });
+
+test("refusals block: arms list, split flag, and a deccp fact per arm", () => {
+  const s = parseDeck("---\nlayout: refusals\n---\n# x\n```refusals\narms: base, armC\nsplit: yes\n```\n");
+  assert.deepEqual(s[0].blocks[1], { t: "refusals", arms: ["base", "armC"], split: true });
+  assert.deepEqual(factKeys(s).filter((k) => k.startsWith("deccp:")), ["deccp:base", "deccp:armC"]);
+  assert.deepEqual(missingFacts(s, { "deccp:base": 1 }), ["deccp:armC"]);
+});

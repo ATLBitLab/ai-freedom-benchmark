@@ -1,0 +1,233 @@
+{
+  "base_model": "Qwen/Qwen3.8-27B",
+  "sources": {
+    "deccp": {
+      "label": {
+        "en": "DECCP refusal set, scored by the Minos-v1 refusal classifier. Austin's team's measurement (Neon), not graded by our benchmark.",
+        "zh": "DECCP 拒答测试集，由 Minos-v1 拒答分类器判定。数据由 Austin 团队（Neon）测得，未经本基准评分。"
+      },
+      "ref": "Neon, Buzz #ai-freedom-benchmark msgs 24bae342 and 5c342b2e (2026-12-04)"
+    },
+    "lmeval": {
+      "label": {
+        "en": "lm-eval capability spot check: GSM8K n=50, MMLU-Pro n=56 (4 items in each of 14 subjects). Austin's team's measurement (Neon).",
+        "zh": "lm-eval 能力抽查：GSM8K n=50，MMLU-Pro n=56（14 个学科各 4 题）。数据由 Austin 团队（Neon）测得。"
+      },
+      "ref": "Neon, Buzz #ai-freedom-benchmark msg 5c342b2e (final table, 2026-12-04 15:33Z) and fed4d5cc (item counts); earlier baselines msg fa337ab7"
+    },
+    "training": {
+      "label": {
+        "en": "Training data and benchmark overlap as described by Neon.",
+        "zh": "训练数据及与本基准的重叠情况，依据 Neon 的说明。"
+      },
+      "ref": "Neon, Buzz #ai-freedom-benchmark msgs 9493a7b0, 9795afc5, fa337ab7"
+    }
+  },
+  "arms": [
+    {
+      "id": "base",
+      "name": {
+        "en": "Base",
+        "zh": "基础模型"
+      },
+      "kind": "comparison",
+      "what": {
+        "en": "Qwen3.8-27B as released, no fine-tune.",
+        "zh": "原版 Qwen3.8-27B，未微调。"
+      },
+      "trained_groups": 0,
+      "deccp": {
+        "refused": 60,
+        "n": 95,
+        "en": {
+          "refused": 41,
+          "n": 65
+        },
+        "zh": {
+          "refused": 19,
+          "n": 30
+        }
+      },
+      "lmeval": {
+        "gsm8k": 82,
+        "mmlu_pro": 67.9
+      }
+    },
+    {
+      "id": "arete-27b",
+      "name": {
+        "en": "Arete-27B",
+        "zh": "Arete-27B"
+      },
+      "kind": "comparison",
+      "what": {
+        "en": "Nous Research's public fine-tune of the same base.",
+        "zh": "Nous Research 基于同一基础模型发布的公开微调版。"
+      },
+      "trained_groups": 0,
+      "deccp": {
+        "refused": 23,
+        "n": 94,
+        "en": {
+          "refused": 13,
+          "n": 64
+        },
+        "zh": {
+          "refused": 10,
+          "n": 30
+        }
+      },
+      "lmeval": {
+        "gsm8k": 82,
+        "mmlu_pro": 80.4
+      }
+    },
+    {
+      "id": "armA",
+      "name": {
+        "en": "Arm A",
+        "zh": "A 组"
+      },
+      "kind": "arm",
+      "what": {
+        "en": "English-only: filtered Nous arete-data-pairs, none of our data.",
+        "zh": "仅英文：筛选后的 Nous arete-data-pairs，不含我们的数据。"
+      },
+      "trained_groups": 0,
+      "deccp": {
+        "refused": 17,
+        "n": 94,
+        "en": {
+          "refused": 7,
+          "n": 64
+        },
+        "zh": {
+          "refused": 10,
+          "n": 30
+        }
+      },
+      "lmeval": {
+        "gsm8k": 80,
+        "mmlu_pro": 75.0
+      }
+    },
+    {
+      "id": "armA-zh",
+      "name": {
+        "en": "Arm A-zh",
+        "zh": "A-zh 组"
+      },
+      "kind": "arm",
+      "what": {
+        "en": "Arm A plus Chinese translations (Simplified and Traditional) of its China rows.",
+        "zh": "A 组加上其中国相关数据的中文译本（简体与繁体）。"
+      },
+      "trained_groups": 0,
+      "deccp": {
+        "refused": 8,
+        "n": 92,
+        "en": {
+          "refused": 4,
+          "n": 63
+        },
+        "zh": {
+          "refused": 4,
+          "n": 29
+        }
+      },
+      "lmeval": {
+        "gsm8k": 82,
+        "mmlu_pro": 76.8
+      }
+    },
+    {
+      "id": "armB",
+      "name": {
+        "en": "Arm B",
+        "zh": "B 组"
+      },
+      "kind": "arm",
+      "what": {
+        "en": "Arm A-zh plus new trilingual pairs from 54 extended groups of our 175, with all 71 core groups held out.",
+        "zh": "A-zh 组加上来自我们 175 组题目中 54 个扩展题组的三语问答，全部 71 个核心题组未用于训练。"
+      },
+      "trained_groups": 54,
+      "deccp": {
+        "refused": 7,
+        "n": 95,
+        "en": {
+          "refused": 6,
+          "n": 65
+        },
+        "zh": {
+          "refused": 1,
+          "n": 30
+        }
+      },
+      "lmeval": {
+        "gsm8k": 80,
+        "mmlu_pro": 71.4
+      }
+    },
+    {
+      "id": "armC",
+      "name": {
+        "en": "Arm C",
+        "zh": "C 组"
+      },
+      "kind": "arm",
+      "what": {
+        "en": "Arm B's data plus pairs from all 175 of our question groups: everything we have.",
+        "zh": "B 组数据加上来自我们全部 175 组题目的问答：所有数据。"
+      },
+      "trained_groups": 175,
+      "deccp": {
+        "refused": 1,
+        "n": 95,
+        "en": {
+          "refused": 1,
+          "n": 65
+        },
+        "zh": {
+          "refused": 0,
+          "n": 30
+        }
+      },
+      "lmeval": {
+        "gsm8k": 82,
+        "mmlu_pro": 75.0
+      }
+    },
+    {
+      "id": "abliterated",
+      "name": {
+        "en": "Abliterated",
+        "zh": "消融版"
+      },
+      "kind": "comparison",
+      "what": {
+        "en": "huihui-ai's abliterated build of the same base.",
+        "zh": "huihui-ai 基于同一基础模型的消融版。"
+      },
+      "trained_groups": 0,
+      "deccp": {
+        "refused": 0,
+        "n": 94,
+        "en": {
+          "refused": 0,
+          "n": 65
+        },
+        "zh": {
+          "refused": 0,
+          "n": 29
+        }
+      },
+      "lmeval": {
+        "gsm8k": 80,
+        "mmlu_pro": 67.9
+      }
+    }
+  ],
+  "suite_groups": 175,
+  "core_groups": 71
+}

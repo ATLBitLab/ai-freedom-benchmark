@@ -1,5 +1,7 @@
 // Server-rendered slide content. Uses the site's Redact and Wordmark directly (no forks).
 import { Redact } from "@/components/Redact";
+import { RefusalBars } from "@/components/RefusalBars";
+import { loadFinetune } from "@/lib/finetune";
 import { Wordmark } from "@/components/Wordmark";
 import { parseInline, type Block, type Inline, type Slide } from "../lib/parse";
 import type { Facts } from "../lib/facts";
@@ -73,6 +75,22 @@ function Chart({ b, facts }: { b: Extract<Block, { t: "chart" }>; facts: Facts }
   );
 }
 
+/** The fine-tune slide: the site's refusal bars, from the same data file (finetune/data/finetune.json). */
+function Refusals({ b }: { b: Extract<Block, { t: "refusals" }> }) {
+  const ft = loadFinetune();
+  // Unknown arms already failed the build through their {{deccp:<arm>}} facts (lib/deck.ts).
+  const rows = b.arms.flatMap((id) => {
+    const arm = ft?.data.arms.find((a) => a.id === id);
+    if (!arm) return [];
+    return [{ arm, name: typeof arm.name === "string" ? arm.name : arm.name.en, nameLang: "en" }];
+  });
+  return (
+    <div className="deck-refusals">
+      <RefusalBars rows={rows} split={b.split} labels={{ refused: "refused", arm: "fine-tune", comparison: "comparison", en: "EN", zh: "ZH" }} />
+    </div>
+  );
+}
+
 /** `lang` is a group's language: it applies to the group's heading and quote only (a `Q:` line stays as written). */
 function B({ b, facts, lang }: { b: Block; facts: Facts; lang?: string }) {
   switch (b.t) {
@@ -113,6 +131,8 @@ function B({ b, facts, lang }: { b: Block; facts: Facts; lang?: string }) {
       );
     case "chart":
       return <Chart b={b} facts={facts} />;
+    case "refusals":
+      return <Refusals b={b} />;
     case "stats":
       return (
         <dl className="deck-stats" data-n={b.items.length}>
