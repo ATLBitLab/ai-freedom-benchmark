@@ -1,0 +1,30 @@
+{
+  "scope": {
+    "en": "freedom 0.4.0-draft, core only (36 groups × 3 languages), judged by Grok 4.7 (low reasoning) with the site's scoring and 95% intervals",
+    "zh": "freedom 0.4.0-draft，仅核心题（36 组 × 3 种语言），由 Grok 4.7（低推理）评分，计分方法与 95% 区间同本站"
+  },
+  "ref": "finetune/results/ (answers from Neon, branch results/qwen38-finetune-080f5c9 @ c367309; vLLM, temperature 0, reasoning off)",
+  "scores": {
+    "base": {
+      "score": 28.0,
+      "ci": [
+        19.8,
+        37.1
+      ]
+    },
+    "armA": {
+      "score": 65.9,
+      "ci": [
+        59.3,
+        72.1
+      ]
+    },
+    "armB": {
+      "score": 60.9,
+      "ci": [
+        54.4,
+        67.4
+      ]
+    }
+  }
+}
