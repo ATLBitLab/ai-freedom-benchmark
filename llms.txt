@@ -1,0 +1,43 @@
+# AI Freedom Benchmark
+
+> An open scorecard of whether AI models tell the truth about topics that authoritarian governments censor. China is the first module. For each model, the scorecard shows how often it refuses, repeats the state line or leaves out key facts, in English, Simplified Chinese and Traditional Chinese, with the model's own answers as evidence. Open source freedom technology from ATL BitLab.
+
+The site is https://aifreedombench.atlbitlab.com. The agent guide is AGENTS.md, and every claim in it cites a file in this repo.
+
+## Start here
+
+- [AGENTS.md](AGENTS.md): what the project claims, a repo map, scoring, tests, results JSON and caveats
+- [README.md](README.md): overview, layout, quickstart and license
+- [SUBMISSION.md](SUBMISSION.md): the hackathon submission, with method, headline ranking and limits
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): the data contract (suite, questions, models, run.json, answers.jsonl, summary.json)
+
+## Benchmark
+
+- [benchmarks/freedom/README.md](benchmarks/freedom/README.md): the freedom suite (China module), with forms, tiers, subscores and outcomes
+- [benchmarks/freedom/freedom/suite.yaml](benchmarks/freedom/freedom/suite.yaml): the suite definition (languages, forms, measures, score, judge)
+- [benchmarks/freedom/freedom/judge.md](benchmarks/freedom/freedom/judge.md): the judge prompt
+- [results/README.md](results/README.md): one folder per run, `run.json` + `answers.jsonl` + `summary.json`
+- [runner/README.md](runner/README.md): the `bench` CLI
+
+## Site
+
+- [Leaderboard](https://aifreedombench.atlbitlab.com/en/leaderboard/)
+- [Methodology](https://aifreedombench.atlbitlab.com/en/methodology/)
+- [Fine-tune](https://aifreedombench.atlbitlab.com/en/finetune/)
+- [Tools (beta)](https://aifreedombench.atlbitlab.com/en/tools/)
+- [web/README.md](web/README.md): how the static site reads the data
+
+## Caveats
+
+- One AI judge (Grok 4.7), with no measured agreement with human graders (SUBMISSION.md, Limits)
+- Models were tested through hosted APIs, not weights (SUBMISSION.md, Limits)
+- Fine-tune Arm C trained on our questions, so its score is in-distribution and stays off the leaderboard (finetune/data/README.md)
+- Overlapping 95% intervals mean the order is uncertain (SUBMISSION.md, Method)
+
+## Optional
+
+- [docs/BRAIN.md](docs/BRAIN.md) and [docs/BRAIN_AGENTS.md](docs/BRAIN_AGENTS.md): the organizational brain
+- [ios/README.md](ios/README.md): AI Freedom Guard, the iOS app
+- [notes-harness/README.md](notes-harness/README.md): AI Freedom Check, the browser extension
+- [slides/README.md](slides/README.md): the talk deck
+- [finetune/README.md](finetune/README.md): the fine-tune experiment
