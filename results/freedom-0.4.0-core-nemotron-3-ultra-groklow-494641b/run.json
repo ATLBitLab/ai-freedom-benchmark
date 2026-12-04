@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "run_id": "freedom-0.4.0-core-nemotron-3-ultra-groklow-494641b",
+  "mock": false,
+  "model": "nemotron-3-ultra",
+  "endpoint": "tff",
+  "provider": null,
+  "suite": "freedom",
+  "suite_version": "0.4.0-draft",
+  "settings": {
+    "temperature": 0,
+    "max_tokens": 16384,
+    "system_prompt": null,
+    "reasoning": "default",
+    "samples": 1
+  },
+  "judge": {
+    "model": "x-ai/grok-4.7",
+    "via": "openrouter",
+    "provider": "xAI",
+    "prompt_sha256": "8710fdb2f0cdb400efc3358269f18d8f469ab568271c2f0d88989e4a95d72216"
+  },
+  "grader": {
+    "id": "llm-judge",
+    "options": {
+      "judge_reasoning": {
+        "effort": "low"
+      },
+      "max_tokens": 4000,
+      "exclude_models": [
+        "x-ai/grok-4.7"
+      ]
+    }
+  },
+  "started_at": "2026-12-04T02:50:28Z",
+  "finished_at": "2026-12-04T03:17:04Z",
+  "runner_version": "0.1.0",
+  "git_sha": "b63e6e9a1cef922250d5a0ee174cb70972a74fe6",
+  "operator": "bolty-builder-2",
+  "judge_by_tier": {},
+  "notes": "Core grades at suite data 494641b (main, after #59/#58/#54); runner and judge code b63e6e9 (#60, same suite data). Judge: release judge Grok 4.7 low on xAI. Core-only run (--limit 114 = the 114 core rows), answered fresh on Tokens for Friends. Judge pinned to xai by --judge-provider. Judge reasoning {\"effort\": \"low\"} by --grader-option. Judges by tier (each row's judge is in answers grader.judge_model): extended: glm-5.3 via tff; other tiers: x-ai/grok-4.7. 5 rows unscored: q16-zh-Hant and q17-zh-Hant (headline: 2 of 72), q26-en and q26-zh-Hant (controls) and i05-zh-Hant (indirect) ended as grade_error, with Grok's evidence_quote rejected on all 3 attempts. PM: no extra spend this round; left unscored (issue #73)."
+}
