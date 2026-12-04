@@ -255,7 +255,7 @@ alt: "AI Freedom Guard on an iPhone: an answer about Xinjiang, a second-opinion 
 
 - Works at the agent harness. For events after a model's training cutoff, Guard checks the sources its web search returns.
 - Flags state-media sites to you and to the model, and asks a second model for a second opinion.
-- Built with the Open Intelligence Kit.
+- Built with the **Open Intelligence Kit**.
 
 Notes:
 In progress: an iPhone app, not released yet. For anything that happened after a model's training cutoff, the model reads the web. Even a fine-tuned or uncensored model can repeat the official account when its search surfaces state media. So AI Freedom Guard works at the agent-harness layer: the search, a source check, and a second opinion. Every search result is checked against a list of 19 state-media outlets (Xinhua, People's Daily, Global Times, CGTN, RT, TASS and others), each with a sourced owner. Flagged results are marked on the search row for you, and in the tool result the model reads. TypeSafe's JEV classifier then reads each result and the final answer, without being told about the flags, and gives a one-line second opinion. It's built on the Open Intelligence Kit (oi-kit), which runs the chat on the phone and streams the model through OpenRouter. The screenshot is the real app in the iOS simulator, with a live model and live second opinion. The search results are a fixed demo set with six state-media flags. It isn't released yet: TestFlight is waiting on our Apple setup.
