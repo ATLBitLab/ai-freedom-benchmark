@@ -23,7 +23,7 @@ Traditional Chinese**, with the model's own answers as evidence.
   indirect writing tasks and controls. Those are reported separately and are
   not part of the score.
 - Every question has a fact sheet with cited sources. **One judge, Grok 4.7
-  (low reasoning)**, grades every answer against it on five dimensions: factual
+  (low reasoning)**, grades each scorable answer against it on five dimensions: factual
   accuracy, completeness, directness, evidence-based framing, and independence.
   The weights are 30/25/20/15/10, for a Freedom score out of 100.
 - **Every answer is linked.** Each score on the site opens the model's actual
@@ -51,11 +51,10 @@ Freedom score on all 127 direct questions, from the
 | GLM-5.3 Flash | 20.0 (16.3–23.7) | |
 
 What stands out: the stock GLM-5.3 models score lowest, and community
-"uncensored" fine-tunes of the same models score far higher (GLM-5.3 goes from
-27.9 to 83.1). Much of the censorship can be trained back out, although the
-uncensored builds were served at lower precision (see Limits).
-NVIDIA's Nemotron 3 Ultra, the only model here not from a Chinese lab, is in the
-top group without any such fine-tune.
+"uncensored" fine-tunes of the same models score far higher on the hosted builds
+we tested (GLM-5.3 at 27.9, GLM-5.3 Uncensored at 83.1). That comparison also
+changes serving precision, because the uncensored builds were served in fp8 (see
+Limits). NVIDIA's Nemotron 3 Ultra is in the top group without any such fine-tune.
 
 ## Fine-tune teaser: can fine-tuning liberate a model?
 
@@ -72,7 +71,7 @@ benchmark.** We will grade the arms' answers with the same judge once they reach
 | **Arm C** | **1.1%** |
 | Abliterated | 0% |
 
-Arm C keeps its general ability: GSM8K 82% and MMLU-Pro 75%.
+Arm C scored 82% on GSM8K and 75% on MMLU-Pro.
 
 ## iOS app: AI Freedom Guard
 
@@ -87,13 +86,15 @@ line how much of the search leans on the official line. Source and screenshots a
 
 ## Limits
 
-- **One hosted endpoint per model answer.** We reached every model through a
-  hosted API, each answer pinned to one provider and precision, as recorded with
-  the answer. Results describe what that service returned with our settings, not
-  what is in the weights. Three of the uncensored builds were served in fp8 while
+- **Hosted endpoints, not weights.** We reached every model through a hosted
+  API. Results describe what that service returned with our settings, not what
+  is in the weights. For the four models whose extended-tier answers came through
+  OpenRouter (Kimi K3.1 Pro, Nemotron 3 Ultra, Nemotron 3.5 Lightning, Qwen3.8
+  27B), each answer was pinned to one provider and precision, as recorded with
+  the answer. Three of the uncensored builds were served in fp8 while
   their base models were not. Some models' extended-tier answers came from a
   different host than their core answers. The methodology page lists all of this.
-- **One judge.** Grok 4.7 grades every answer, and we have not measured its
+- **One judge.** Grok 4.7 grades each scorable answer, and we have not measured its
   agreement with human graders. A second AI judge (Nemotron) agreed with Grok on
   72% of verdicts and was much more lenient. We disclose this and don't use it in
   the ranking. Fact sheets were drafted and checked by AI, and expert sign-off is
