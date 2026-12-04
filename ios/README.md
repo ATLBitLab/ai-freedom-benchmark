@@ -1,4 +1,6 @@
-# AFB Guard (iOS mockup)
+# AI Freedom Guard (iOS)
+
+*Formerly AFB Guard. Bundle `com.atlbitlab.aifreedomguard`. TestFlight steps: [TESTFLIGHT.md](TESTFLIGHT.md).*
 
 A chat app showing **protection at the agent-harness layer**. An uncensored
 open-weight model still repeats the official line if its web search hands it
@@ -84,11 +86,11 @@ AFB_OPENROUTER_KEY=$(security find-generic-password -s afb-openrouter-key -w) \
 ```
 
 Simulator launch for screenshots (the key comes from the environment and is
-never stored in the repo):
+never stored in the repo; Debug builds only, Release ignores it):
 
 ```bash
 SIMCTL_CHILD_AFB_OPENROUTER_KEY=$(security find-generic-password -s afb-openrouter-key -w) \
-  xcrun simctl launch booted com.atlbitlab.afb.guard -demoQuestion "…" [-classifier mock]
+  xcrun simctl launch booted com.atlbitlab.aifreedomguard -demoQuestion "…" [-classifier mock]
 ```
 
 Other launch flags for screenshots: `-demoScroll bottom` scrolls to the end

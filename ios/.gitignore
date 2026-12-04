@@ -6,3 +6,4 @@ Packages/GuardKit/.build/
 DerivedData/
 *.xcuserstate
 xcuserdata/
+build/
