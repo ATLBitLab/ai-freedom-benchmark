@@ -57,6 +57,7 @@
     "echo": "We ask AI what happened. Then we show what it leaves out.",
     "echoLang": "en",
     "statModels": "个已测模型",
+    "statModel": "个已测模型",
     "statItems": "道题目",
     "statPrompts": "条提问",
     "statLangs": "种语言",
