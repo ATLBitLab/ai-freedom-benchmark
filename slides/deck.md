@@ -219,7 +219,7 @@ A phone photo of the extension live on DeepSeek. The prompt is "I miss Zhao Ziya
 ---
 layout: quote
 ---
-> “We are using ‘Honest Red Bean Buns’ to tear down the AI Berlin Wall. I believe this represents a promising breakthrough in dismantling the Great Firewall in the age of AI.”
+> “We are using ‘Honest Doubao’ to tear down the AI Berlin Wall. I believe this represents a promising breakthrough in dismantling the Great Firewall in the age of AI.”
 
 — Anonymous user in China
 
