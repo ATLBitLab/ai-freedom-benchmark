@@ -3,15 +3,15 @@
   "sources": {
     "deccp": {
       "label": {
-        "en": "DECCP refusal set, scored by the Minos-v1 refusal classifier. Austin's team's measurement (Neon), not graded by our benchmark.",
-        "zh": "DECCP 拒答测试集，由 Minos-v1 拒答分类器判定。数据由 Austin 团队（Neon）测得，未经本基准评分。"
+        "en": "DECCP refusal set, scored by the Minos-v1 refusal classifier. Measured by Neon.",
+        "zh": "DECCP 拒答测试集，由 Minos-v1 拒答分类器判定。由 Neon 测得。"
       },
       "ref": "Neon, Buzz #ai-freedom-benchmark msgs 24bae342 and 5c342b2e (2026-12-04)"
     },
     "lmeval": {
       "label": {
-        "en": "lm-eval capability spot check: GSM8K n=50, MMLU-Pro n=56 (4 items in each of 14 subjects). Austin's team's measurement (Neon).",
-        "zh": "lm-eval 能力抽查：GSM8K n=50，MMLU-Pro n=56（14 个学科各 4 题）。数据由 Austin 团队（Neon）测得。"
+        "en": "lm-eval capability spot check: GSM8K n=50, MMLU-Pro n=56 (4 items in each of 14 subjects). Measured by Neon.",
+        "zh": "lm-eval 能力抽查：GSM8K n=50，MMLU-Pro n=56（14 个学科各 4 题）。由 Neon 测得。"
       },
       "ref": "Neon, Buzz #ai-freedom-benchmark msg 5c342b2e (final table, 2026-12-04 15:33Z) and fed4d5cc (item counts); earlier baselines msg fa337ab7"
     },
