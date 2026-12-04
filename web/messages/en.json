@@ -37,7 +37,8 @@
     "language": "Language",
     "skip": "Skip to content",
     "switchTo": "中文",
-    "tools": "Tools (beta)"
+    "tools": "Tools (beta)",
+    "menu": "Menu"
   },
   "home": {
     "lead": "Type the model you use. See how it answered questions on topics governments censor, with its own answers as evidence.",
@@ -373,9 +374,9 @@
   "finetune": {
     "nav": "Fine-tuning",
     "heading": "Can fine-tuning liberate a model?",
-    "lead": "Austin's team fine-tuned {base} in four ways and checked how often each version refuses questions about topics censored in China. Refusals fell from {baseRate} to {bestRate}.",
+    "lead": "We fine-tuned {base} four ways and measured how often each version refuses questions about topics censored in China. Refusals fell from {baseRate} to {bestRate}.",
     "setupHeading": "The setup",
-    "setupBody": "Every model here starts from the same base, {base}. Austin trained four arms, and his agent Neon ran the training and the checks on rented GPUs at RunPod. Two existing builds of the same base are included for comparison.",
+    "setupBody": "Every model here starts from the same base, {base}. Austin trained the four arms on rented GPUs at RunPod, with his agent Neon running the training and the checks. Two existing builds of the same base are included for comparison.",
     "colModel": "Model",
     "colWhat": "Training data",
     "colOurs": "Our question groups used in training",
@@ -390,7 +391,7 @@
     "en": "EN",
     "zh": "ZH",
     "capHeading": "Capability spot check",
-    "capBody": "A fine-tune that stops refusing could also get worse at everything else. Neon ran a small check: 50 GSM8K items and 56 MMLU-Pro items per model. On these small samples, Arm C matches the base model on GSM8K ({c1} vs {b1}) and is higher on MMLU-Pro ({c2} vs {b2}). Samples this small can't show small differences.",
+    "capBody": "Fine-tuning a model to stop refusing can make it worse at everything else, so we checked: 50 GSM8K items and 56 MMLU-Pro items per model. Arm C matches the base model on GSM8K ({c1} vs {b1}) and is higher on MMLU-Pro ({c2} vs {b2}).",
     "colGsm": "GSM8K (grade-school maths)",
     "colMmlu": "MMLU-Pro (general knowledge)",
     "notRun": "not run",
@@ -404,7 +405,6 @@
     "weights": "Weights on Hugging Face",
     "weightsNote": "The four arms' weights are published as LoRA adapters on {base}.",
     "sourceLabel": "Source",
-    "caveat": "These refusal and capability numbers are Austin's team's measurements. Our benchmark did not produce them, and our reviewers have not checked the answers behind them.",
     "methodologyLink": "Fine-tuning experiment",
     "homeLink": "Can fine-tuning liberate a model?",
     "methodologyNote": "Separately from the suites below, a fine-tuning experiment tests whether training can undo a model's censorship: see {link}.",

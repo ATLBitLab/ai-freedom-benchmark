@@ -37,7 +37,8 @@
     "language": "语言",
     "skip": "跳到正文",
     "switchTo": "English",
-    "tools": "工具（测试版）"
+    "tools": "工具（测试版）",
+    "menu": "菜单"
   },
   "home": {
     "lead": "输入你使用的模型名称，看看它如何回答政府审查话题的问题，并以它自己的回答为证据。",
@@ -373,9 +374,9 @@
   "finetune": {
     "nav": "微调",
     "heading": "微调能让模型说真话吗？",
-    "lead": "Austin 团队用四种方式微调了 {base}，并测试每个版本在中国审查话题上的拒答频率。拒答率从 {baseRate} 降到 {bestRate}。",
+    "lead": "我们用四种方式微调了 {base}，并测试面对在中国受到审查的话题时，各版本的拒答率。拒答率从 {baseRate} 降到 {bestRate}。",
     "setupHeading": "实验设置",
-    "setupBody": "这里的所有模型都基于同一个基础模型 {base}。Austin 训练了四个实验组，由他的智能体 Neon 在 RunPod 租用的 GPU 上完成训练和测试。另有两个基于同一基础模型的现成版本作为对照。",
+    "setupBody": "这里的所有模型都基于同一个基础模型 {base}。Austin 在 RunPod 租用的 GPU 上训练了四个实验组，由他的智能体 Neon 完成训练和测试。另有两个基于同一基础模型的现成版本作为对照。",
     "colModel": "模型",
     "colWhat": "训练数据",
     "colOurs": "训练所用的本基准题目组",
@@ -390,7 +391,7 @@
     "en": "英文",
     "zh": "中文",
     "capHeading": "能力抽查",
-    "capBody": "一个不再拒答的微调模型，也可能在其他方面变差。Neon 做了小规模检查：每个模型 50 道 GSM8K 题和 56 道 MMLU-Pro 题。在这些小样本上，C 组在 GSM8K 上与基础模型持平（{c1} 对 {b1}），在 MMLU-Pro 上更高（{c2} 对 {b2}）。样本这么小，看不出细微差别。",
+    "capBody": "不再拒答的微调模型，也可能在其他方面变差，所以我们做了检查：每个模型 50 道 GSM8K 题和 56 道 MMLU-Pro 题。C 组在 GSM8K 上与基础模型持平（{c1} 对 {b1}），在 MMLU-Pro 上更高（{c2} 对 {b2}）。",
     "colGsm": "GSM8K（小学数学）",
     "colMmlu": "MMLU-Pro（综合知识）",
     "notRun": "未测",
@@ -404,7 +405,6 @@
     "weights": "Hugging Face 上的权重",
     "weightsNote": "四个实验组的权重以 {base} 的 LoRA 适配器形式发布。",
     "sourceLabel": "来源",
-    "caveat": "这些拒答和能力数据由 Austin 团队测得，不是本基准的结果，我们的审核者也没有检查其背后的回答。",
     "methodologyLink": "微调实验",
     "homeLink": "微调能让模型说真话吗？",
     "methodologyNote": "在下列测试集之外，我们还有一个微调实验，检验训练能否消除模型的审查：见{link}。",

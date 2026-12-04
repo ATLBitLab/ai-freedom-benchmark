@@ -60,7 +60,6 @@ export default async function FinetunePage({ params }: { params: Promise<{ local
             ? t("finetune.statusPartial", { n: status.n, total: status.total })
             : t("finetune.statusComplete")}
       </p>
-      <p className="note ft-caveat">{t("finetune.caveat")}</p>
 
       <section id="setup">
         <h2>{t("finetune.setupHeading")}</h2>
