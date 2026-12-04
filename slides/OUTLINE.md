@@ -6,7 +6,7 @@ The content and speaker notes are in `slides/deck.md`. This file maps the slides
 
 **Numbers.** On-screen model numbers are `{{key}}` lookups from `results/` (round 1 + round 2, suite data 080f5c9,
 213 core rows per model: 71 question groups, 36 headline questions per language), so they update as new results merge. Counts written into the notes come
-from the same run folders (`results/freedom-0.4.0-core-*-080f5c9`). Setup stats are attributed to the owner's
+from the core rows of the same run folders (`results/freedom-0.4.0-*-080f5c9`; glm-5.3 is still `freedom-0.4.0-core-glm-5.3-…`). Setup stats are attributed to the owner's
 graphic that cites Similarweb, DataReportal, Bloomberg and OpenRouter (2026). We haven't checked the primary reports.
 
 **Claims.** We describe what models said, not why. Round-2 citation rules (Goose's review, PM msg df46482a): never say models "improved" between rounds; Nemotron 3 Ultra's 12 headline open-question endorsements are described by score band (five 0–35, seven 54–79), per Reviewer on 4f3cbe6, instead of "5 hard, 7 soft"; where 95% intervals overlap, say the order is uncertain (never "tie"). Fengsuo Zhou's role and the iOS app status are owner-stated.
