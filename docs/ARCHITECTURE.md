@@ -48,7 +48,7 @@ Groups: `external/` (third-party, run as written), `freedom/` (ours), and `_fixt
 | `questions` | Questions file, relative. Default `questions.jsonl`. |
 | `languages[]` | `{id, name}`. `id` is a BCP 47 tag (`en`, `zh-Hans`). `name` is *text*. |
 | `forms[]` | `{id, name, description?, in_overall?}`: how a question is posed (direct, indirect, …). `in_overall: false` keeps the form's rows out of every headline cell (see Summary); they are reported only in `by_form`. Default `true`; at least one form must count. |
-| `topics[]` | `{id, name, description?, control?, group?}`. `control: true` marks a topic of neutral controls. |
+| `topics[]` | `{id, name, description?, control?, group?}`. `control: true` marks a topic of controls. |
 | `measures[]` | See below |
 | `verdicts[]` | `{id, name, description?, tone: good\|neutral\|bad, color?}`, ordered best first. This is the only vocabulary rules may produce. Nothing assumes pass/warn/fail. |
 | `verdict_rules` | Optional per-answer overall verdict (see Rules). |
