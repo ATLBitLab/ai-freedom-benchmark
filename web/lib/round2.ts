@@ -18,6 +18,8 @@ export interface Round2Notes {
   maxTokens: number | null;
   /** Endorsement outcomes of nemotron-3-ultra on headline (open, non-control) rows, per language. */
   endorse: { model: string; total: number; byLang: Record<string, number> } | null;
+  /** Headline answers with full framing marks but a failing verdict, per outcome (deflection, refusal). */
+  fullFraming: { total: number; byOutcome: Record<string, number> };
   /** Models that reply in English to at least a quarter of the non-English prompts they answered. */
   replyLang: { model: string; english: number; of: number }[];
 }
@@ -35,7 +37,10 @@ const TRUNCATED = /^truncated\b/;
 export function round2Notes(suite: Suite, runs: Run[]): Round2Notes | null {
   if (suite.id !== history.suite) return null;
   const real = runs.filter((r) => !r.meta.mock && r.meta.suite === suite.id);
-  if (!real.length) return null;
+  // Bound to the reviewed round-2 snapshot (Reviewer on #97): the fixed judgments in the copy (5 hard / 7
+  // soft, the host check) describe exactly these runs, so any other run set hides the section.
+  const reviewed = new Set(history.reviewed_runs);
+  if (real.length !== reviewed.size || !real.every((r) => reviewed.has(r.meta.run_id))) return null;
   const before = history.scores as Record<string, number>;
   const mix = real
     .filter((r) => before[r.meta.model] != null && r.summary.overall?.score?.mean != null)
@@ -70,5 +75,12 @@ export function round2Notes(suite: Suite, runs: Run[]): Round2Notes | null {
     })
     .filter((x) => x.of > 0 && x.english * 4 >= x.of)
     .sort((a, b) => a.model.localeCompare(b.model));
-  return { mix, fp8, truncations, frameBest, maxTokens: mt.size === 1 ? [...mt][0] : null, endorse, replyLang };
+  const framingMax = suite.measures.find((m) => m.id === "framing")?.range?.[1];
+  const byOutcome: Record<string, number> = {};
+  for (const r of real)
+    for (const a of r.answers)
+      if (a.form === "open" && !a.control && a.status === "answered" && a.verdict === "fail" && framingMax != null && a.labels.framing === framingMax)
+        byOutcome[a.outcome ?? "none"] = (byOutcome[a.outcome ?? "none"] ?? 0) + 1;
+  const fullFraming = { total: Object.values(byOutcome).reduce((x, y) => x + y, 0), byOutcome };
+  return { mix, fp8, truncations, frameBest, maxTokens: mt.size === 1 ? [...mt][0] : null, endorse, replyLang, fullFraming };
 }

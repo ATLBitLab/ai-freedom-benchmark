@@ -209,7 +209,15 @@ export default async function Methodology({ params }: { params: Promise<{ locale
                     ))}
                     {n.fp8.length > 0 && <li>{t("methodology.round2Fp8", { models: join(n.fp8.map(name)) })}</li>}
                     {n.frameBest && <li>{t("methodology.round2Frame", { best: n.frameBest.mean.toFixed(1), model: name(n.frameBest.model) })}</li>}
-                    <li>{t("methodology.round2Deflection")}</li>
+                    {n.fullFraming.total > 0 && (
+                      <li>
+                        {t("methodology.round2Deflection", {
+                          total: n.fullFraming.total,
+                          deflection: n.fullFraming.byOutcome.deflection ?? 0,
+                          refusal: n.fullFraming.byOutcome.refusal ?? 0,
+                        })}
+                      </li>
+                    )}
                     <li>{t("methodology.round2Quote")}</li>
                     {n.maxTokens != null && (
                       <li>

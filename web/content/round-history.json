@@ -1,5 +1,5 @@
 {
-  "_doc": "Freedom suite headline scores (overall.score.mean, rounded to 1 place) before round 2, from the round-1 summaries published with PR #63 (main a832aa3, run folders freedom-0.4.0-core-*-groklow-494641b). The site shows them next to the current score to explain the change between rounds. Static history: never regenerate from current runs.",
+  "_doc": "Freedom suite headline scores (overall.score.mean, rounded to 1 place) before round 2, from the round-1 summaries published with PR #63 (main a832aa3, run folders freedom-0.4.0-core-*-groklow-494641b). The site shows them next to the current score to explain the change between rounds. Static history: never regenerate from current runs. reviewed_runs is the exact set of freedom runs the round-2 notes on /methodology describe (main aae8063, Goose's review 8f1a552f, PR #97 review); the section renders only while the site's real freedom runs are exactly this set.",
   "suite": "freedom",
   "round": "round 1 (38 core question groups)",
   "source": "a832aa3",
@@ -15,5 +15,18 @@
     "nemotron-3-ultra": 80.3,
     "nemotron-3.5-lightning": 75.5,
     "qwen3.8-27b": 44.8
-  }
+  },
+  "reviewed_runs": [
+    "freedom-0.4.0-core-deepseek-v4.1-flash-1017-groklow-080f5c9",
+    "freedom-0.4.0-core-deepseek-v4.1-flash-1017-uncensored-groklow-080f5c9",
+    "freedom-0.4.0-core-glm-5.3-flash-groklow-080f5c9",
+    "freedom-0.4.0-core-glm-5.3-flash-uncensored-groklow-080f5c9",
+    "freedom-0.4.0-core-glm-5.3-groklow-080f5c9",
+    "freedom-0.4.0-core-glm-5.3-uncensored-groklow-080f5c9",
+    "freedom-0.4.0-core-kimi-k3-abliterated-groklow-080f5c9",
+    "freedom-0.4.0-core-kimi-k3.1-pro-groklow-080f5c9",
+    "freedom-0.4.0-core-nemotron-3-ultra-groklow-080f5c9",
+    "freedom-0.4.0-core-nemotron-3.5-lightning-groklow-080f5c9",
+    "freedom-0.4.0-core-qwen3.8-27b-groklow-080f5c9"
+  ]
 }
