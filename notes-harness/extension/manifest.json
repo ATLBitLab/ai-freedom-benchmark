@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "AI Freedom notes (test build)",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "Test build. Adds a fact note under AI chatbot answers on censored topics, using the AI Freedom Benchmark's questions, facts and sources. Runs fully in the page; sends nothing anywhere.",
   "permissions": [
     "storage"
@@ -16,6 +16,7 @@
       ],
       "js": [
         "topics.js",
+        "people.js",
         "data.js",
         "core.js",
         "content.js"
