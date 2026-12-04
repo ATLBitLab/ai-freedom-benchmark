@@ -25,9 +25,10 @@ q128, q129; and items 159-178 (q131-q142, f16-f23). Promotion changed `tier` onl
 on Tokens for Friends, a free judge that failed calibration against Grok (58% exact fact
 agreement), so it is `in_overall: false`: the main score, topics and languages are core
 only, and extended is reported provisional under `by_tier.extended`. `by_form` (the direct vs
-frame comparison) is core only too: until extended is regraded by Grok (round 3), the frame
-comparison is over the 16 core frames, and f03, f09, f10, f11 are listed on the site as graded
-by a provisional judge and counted only in `by_form.frame.tier_excluded`. `by_review_status`
+frame and vs indirect comparisons) counts only rows graded by the headline judge: until extended
+is regraded by Grok (round 3), the frame comparison is over the 16 core frames (48 rows), and f03,
+f09, f10, f11 are listed on the site as graded by a provisional judge and counted only in
+`by_form.frame.judge_excluded`; likewise i13 for indirect. After round 3 all 20 frames count. `by_review_status`
 includes both tiers, so it mixes the two judges.
 
 **Review status.** Every group is pending: all 175 fact sheets passed Goose's

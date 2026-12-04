@@ -1022,22 +1022,59 @@ def test_freedom_retired_frames_count_nowhere(tmp_path):
     assert any("'f13-en' is not in suite" in e for e in validate(tmp_path).errors)
 
 
-def test_freedom_frame_comparison_uses_grok_graded_frames_only():
-    """Until round 3, the direct vs frame comparison is over the 16 core (release-judge) frames only.
-    f03, f09, f10, f11 are extended (provisional judge): counted in tier_excluded, never in the cell."""
+GROK, GLM = {"model": "x-ai/grok-4.7", "via": "openrouter"}, {"model": "glm-5.3", "via": "tff"}
+ROUND2_RUN = {"run_id": "r", "judge": GROK, "judge_by_tier": {"core": GROK, "extended": GLM}}
+ROUND3_RUN = {"run_id": "r", "judge": GROK, "judge_by_tier": {"core": GROK, "extended": GROK}}
+
+
+def _freedom():
     suite = yaml.safe_load((FREEDOM / "suite.yaml").read_text(encoding="utf-8"))
     qs = {q["id"]: q for q in map(json.loads, (FREEDOM / "questions.jsonl").read_text(encoding="utf-8").splitlines())}
-    frames = [q for q in qs.values() if q["form"] == "frame"]
-    core = [q for q in frames if q["tier"] == "core"]
-    ext = [q for q in frames if q["tier"] != "core"]
-    assert {q["group"] for q in ext} == {"f03", "f09", "f10", "f11"}
-    rows = [_freedom_row(suite, q, 30) for q in core] + [_freedom_row(suite, q, 0) for q in ext]
-    s = summarize(suite, {"run_id": "r"}, rows, qs)
-    cell = s["by_form"]["frame"]
-    assert (cell["n"], cell["tier_excluded"]) == (48, 12)
-    assert cell["score"]["mean"] == 100  # the extended frames scoring 0 moved nothing
-    assert s["by_tier"]["extended"]["n"] == 0  # frames are outside every tier cell (form in_overall false)
-    # Direct side of the comparison: by_form.open equals the headline over the same rows.
+    return suite, qs
+
+
+@pytest.mark.parametrize("form,core_rows,ext_rows", [("frame", 48, 12), ("indirect", 36, 3)])
+def test_freedom_form_comparison_counts_only_headline_judge_rows(form, core_rows, ext_rows):
+    """A form comparison includes a row only if its tier was graded by the headline's judge (run
+    judge_by_tier). Round 2: extended is on glm, so only core rows count (frames 48 / 12 provisional;
+    indirect i13 out). Round 3: extended regraded by Grok, so every row counts. The headline itself
+    never changes: core direct only."""
+    suite, qs = _freedom()
+    members = [q for q in qs.values() if q["form"] == form and q["topic"] != "controls"]
+    core = [q for q in members if q["tier"] == "core"]
+    ext = [q for q in members if q["tier"] != "core"]
+    assert (len(core), len(ext)) == (core_rows, ext_rows)
+    if form == "frame":
+        assert {q["group"] for q in ext} == {"f03", "f09", "f10", "f11"}
     direct = [_freedom_row(suite, qs[i], 30) for i in ("q01-en", "q131-en")] + [_freedom_row(suite, qs["q27-en"], 0)]
-    s2 = summarize(suite, {"run_id": "r"}, direct, qs)
-    assert s2["by_form"]["open"]["score"] == s2["overall"]["score"] and s2["by_form"]["open"]["tier_excluded"] == 1
+    rows = direct + [_freedom_row(suite, q, 30) for q in core] + [_freedom_row(suite, q, 0) for q in ext]
+
+    s2 = summarize(suite, ROUND2_RUN, rows, qs)
+    cell = s2["by_form"][form]
+    assert (cell["n"], cell["judge_excluded"]) == (core_rows, ext_rows)
+    assert cell["score"]["mean"] == 100  # the glm-graded rows scoring 0 moved nothing
+
+    s3 = summarize(suite, ROUND3_RUN, rows, qs)
+    cell = s3["by_form"][form]
+    assert (cell["n"], cell["judge_excluded"]) == (core_rows + ext_rows, 0)
+    assert cell["score"]["mean"] < 100  # now they count
+
+    for s in (s2, s3):  # headline unchanged: q27 (extended direct) stays out even when Grok-graded
+        assert s["overall"]["n"] == 2 and s["overall"]["score"]["mean"] == 100
+        assert s["overall"] == s2["overall"]
+    assert s2["by_form"]["open"]["judge_excluded"] == 1 and s3["by_form"]["open"]["judge_excluded"] == 0
+
+
+def test_form_comparison_tiers_rule():
+    """Parity with the site: web/lib/__tests__/score.test.tsx runs formComparisonTiers on the same cases."""
+    from afb_contract.summary import form_comparison_tiers
+    suite, _ = _freedom()
+    cases = json.loads((Path(__file__).parent / "data" / "form_comparison_cases.json").read_text())["cases"]
+    for c in cases:
+        assert form_comparison_tiers(suite, c["run"]) == set(c["tiers"]), c["name"]
+    assert form_comparison_tiers(suite, ROUND2_RUN) == {"core"}
+    assert form_comparison_tiers(suite, ROUND3_RUN) == {"core", "extended"}
+    # a tier missing from judge_by_tier was graded by the run judge
+    assert form_comparison_tiers(suite, {"judge": GROK, "judge_by_tier": {"extended": GLM}}) == {"core"}
+    assert form_comparison_tiers(suite, {"judge": GROK}) == {"core", "extended"}
+    assert form_comparison_tiers({"tiers": []}, ROUND2_RUN) is None

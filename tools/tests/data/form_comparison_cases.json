@@ -1,0 +1,91 @@
+{
+  "_doc": "Shared by tools/tests/test_contract.py and web/lib/__tests__/score.test.tsx: form_comparison_tiers (Python) and formComparisonTiers (site) must agree on every case. Suite = benchmarks/freedom/freedom/suite.yaml.",
+  "cases": [
+    {
+      "name": "round 2: extended on glm",
+      "run": {
+        "judge": {
+          "model": "x-ai/grok-4.7",
+          "via": "openrouter"
+        },
+        "judge_by_tier": {
+          "core": {
+            "model": "x-ai/grok-4.7",
+            "via": "openrouter"
+          },
+          "extended": {
+            "model": "glm-5.3",
+            "via": "tff"
+          }
+        }
+      },
+      "tiers": [
+        "core"
+      ]
+    },
+    {
+      "name": "round 3: everything on Grok",
+      "run": {
+        "judge": {
+          "model": "x-ai/grok-4.7",
+          "via": "openrouter"
+        },
+        "judge_by_tier": {
+          "core": {
+            "model": "x-ai/grok-4.7",
+            "via": "openrouter"
+          },
+          "extended": {
+            "model": "x-ai/grok-4.7",
+            "via": "openrouter"
+          }
+        }
+      },
+      "tiers": [
+        "core",
+        "extended"
+      ]
+    },
+    {
+      "name": "core missing from judge_by_tier = run judge",
+      "run": {
+        "judge": {
+          "model": "x-ai/grok-4.7",
+          "via": "openrouter"
+        },
+        "judge_by_tier": {
+          "extended": {
+            "model": "glm-5.3",
+            "via": "tff"
+          }
+        }
+      },
+      "tiers": [
+        "core"
+      ]
+    },
+    {
+      "name": "no judge_by_tier: one judge for all",
+      "run": {
+        "judge": {
+          "model": "x-ai/grok-4.7",
+          "via": "openrouter"
+        }
+      },
+      "tiers": [
+        "core",
+        "extended"
+      ]
+    },
+    {
+      "name": "no judge at all (mock)",
+      "run": {
+        "judge": null
+      },
+      "tiers": [
+        "core",
+        "extended"
+      ]
+    }
+  ]
+}
