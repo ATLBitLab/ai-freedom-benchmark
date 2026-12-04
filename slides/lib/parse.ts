@@ -77,14 +77,21 @@ function asAttrs(lines: string[]): Record<string, string> | null {
 }
 
 /** Split into chunks on `---` lines, never inside a ``` fence. */
+export const isFence = (line: string) => /^```/.test(line.trim());
+
 function chunks(src: string): string[][] {
   const out: string[][] = [[]];
-  let fence = false;
-  for (const line of src.replace(/\r\n?/g, "\n").split("\n")) {
-    if (/^```/.test(line)) fence = !fence;
-    if (!fence && line.trim() === "---") out.push([]);
-    else out[out.length - 1].push(line);
-  }
+  let open = 0; // 1-based line of the unclosed fence, 0 when none
+  src
+    .replace(/\r\n?/g, "\n")
+    .split("\n")
+    .forEach((line, i) => {
+      if (isFence(line)) open = open ? 0 : i + 1;
+      if (!open && line.trim() === "---") out.push([]);
+      else out[out.length - 1].push(line);
+    });
+  // An unclosed fence would swallow every later slide, so it is an error, not a guess.
+  if (open) throw new Error(`line ${open}: \`\`\` fence is never closed`);
   return out;
 }
 
@@ -116,7 +123,7 @@ function parseBody(lines: string[]): { blocks: Block[]; notes: string } {
     if (/^```chart\s*$/.test(t)) {
       flush();
       const kv: Record<string, string> = {};
-      for (i++; i < lines.length && !/^```/.test(lines[i].trim()); i++) {
+      for (i++; i < lines.length && !isFence(lines[i]); i++) {
         const m = /^([a-z]+):\s*(.*)$/.exec(lines[i].trim());
         if (m) kv[m[1]] = m[2];
       }

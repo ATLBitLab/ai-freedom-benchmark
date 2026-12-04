@@ -55,7 +55,11 @@ function Stage({ slides, meta, pos, className, onClick }: { slides: React.ReactN
       const kh = kicker ? kicker.offsetHeight + parseFloat(getComputedStyle(kicker).marginBottom) : 0;
       const room = inner.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - kh;
       const z = Math.min(1, room / content.scrollHeight, content.clientWidth / content.scrollWidth);
-      if (z < 1) content.style.zoom = String(Math.max(0.5, z * 0.98));
+        if (z < 1) {
+        // A safety net only: zooming takes text under the 28px floor, so say so where the author sees it.
+        content.style.zoom = String(z * 0.98);
+        console.warn(`slide ${inner.closest("[aria-label]")?.getAttribute("aria-label")}: content zoomed to ${Math.round(z * 98)}% to fit; text is below 28px. Trim the slide.`);
+      }
     };
     fit();
     // Web fonts change line heights; refit once they are in.
@@ -91,56 +95,78 @@ export function Deck({ slides, meta, presenter = false }: { slides: React.ReactN
   const n = slides.length;
   const [pos, setPos] = useState<Pos | null>(null);
   const chan = useRef<BroadcastChannel | null>(null);
-  const fromRemote = useRef(false);
+  const chanId = useRef<string | null>(null);
+  // Set right before a move made in this window (keys, clicks, hash edits). Only those are broadcast,
+  // so a position received from the other window is never echoed back.
+  const local = useRef(false);
+  const posRef = useRef<Pos | null>(null);
+  posRef.current = pos;
+  const move = useCallback((f: (p: Pos) => Pos) => {
+    setPos((p) => {
+      if (!p) return p;
+      const q = f(p);
+      if (q.i !== p.i || q.step !== p.step) local.current = true;
+      return q;
+    });
+  }, []);
 
   // Initial position from the hash (client only, so static HTML never mismatches).
   useEffect(() => {
     setPos(readHash(n));
-    const onHash = () => setPos(readHash(n));
+    const onHash = () => {
+      local.current = true;
+      setPos(readHash(n));
+    };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, [n]);
 
-  // Hash + broadcast on every move.
+  // Hash on every move; broadcast only moves made here.
   useEffect(() => {
     if (!pos) return;
     const h = `#/${pos.i + 1}${pos.step ? `.${pos.step}` : ""}`;
     if (location.hash !== h) history.replaceState(null, "", h);
-    if (fromRemote.current) fromRemote.current = false;
-    else chan.current?.postMessage({ type: "pos", ...pos });
+    if (local.current) chan.current?.postMessage({ type: "pos", ...pos });
+    local.current = false;
   }, [pos]);
 
+  // Sync is private to one audience window and the presenter it opened: the audience window makes a
+  // channel id (kept per tab) and passes it in the presenter URL. Other tabs of the deck never interfere.
   useEffect(() => {
     if (typeof BroadcastChannel === "undefined") return;
-    const c = new BroadcastChannel(CHANNEL);
+    let id: string | null;
+    if (presenter) id = new URLSearchParams(location.search).get("ch");
+    else {
+      id = sessionStorage.getItem("afb-slides-channel");
+      if (!id) sessionStorage.setItem("afb-slides-channel", (id = crypto.randomUUID()));
+    }
+    chanId.current = id;
+    if (!id) return; // a presenter page opened by hand drives nothing
+    const c = new BroadcastChannel(`${CHANNEL}:${id}`);
     chan.current = c;
     c.onmessage = (e) => {
       const d = e.data as { type: string; i: number; step: number };
-      if (d?.type === "pos") {
-        fromRemote.current = true;
-        setPos((p) => (p && p.i === d.i && p.step === d.step ? ((fromRemote.current = false), p) : { i: d.i, step: d.step }));
-      } else if (d?.type === "hello") c.postMessage({ type: "pos", ...readHash(n) });
+      if (d?.type === "pos" && Number.isInteger(d.i) && d.i >= 0 && d.i < n) setPos({ i: d.i, step: d.step ? 1 : 0 });
+      else if (d?.type === "hello" && !presenter && posRef.current) c.postMessage({ type: "pos", ...posRef.current });
     };
-    c.postMessage({ type: "hello" });
-    return () => c.close();
-  }, [n]);
+    // The presenter asks the audience window where it is.
+    if (presenter) c.postMessage({ type: "hello" });
+    return () => {
+      c.close();
+      chan.current = null;
+    };
+  }, [n, presenter]);
 
-  const next = useCallback(() => {
-    setPos((p) => {
-      if (!p) return p;
-      if (p.step + 1 < steps(meta[p.i])) return { i: p.i, step: p.step + 1 };
-      return p.i + 1 < n ? { i: p.i + 1, step: 0 } : p;
-    });
-  }, [meta, n]);
-  const prev = useCallback(() => {
-    setPos((p) => {
-      if (!p) return p;
-      if (p.step > 0) return { i: p.i, step: p.step - 1 };
-      // Stepping back lands on the previous slide's end state (bars already played).
-      return p.i > 0 ? { i: p.i - 1, step: steps(meta[p.i - 1]) - 1 } : p;
-    });
-  }, [meta]);
-  const go = useCallback((i: number) => setPos({ i: Math.min(Math.max(i, 0), n - 1), step: 0 }), [n]);
+  const next = useCallback(
+    () => move((p) => (p.step + 1 < steps(meta[p.i]) ? { i: p.i, step: p.step + 1 } : p.i + 1 < n ? { i: p.i + 1, step: 0 } : p)),
+    [meta, n, move],
+  );
+  // Stepping back lands on the previous slide's end state (bars already played).
+  const prev = useCallback(
+    () => move((p) => (p.step > 0 ? { i: p.i, step: p.step - 1 } : p.i > 0 ? { i: p.i - 1, step: steps(meta[p.i - 1]) - 1 } : p)),
+    [meta, move],
+  );
+  const go = useCallback((i: number) => move(() => ({ i: Math.min(Math.max(i, 0), n - 1), step: 0 })), [n, move]);
 
   const fullscreen = useCallback(() => {
     if (document.fullscreenElement) void document.exitFullscreen();
@@ -148,13 +174,17 @@ export function Deck({ slides, meta, presenter = false }: { slides: React.ReactN
   }, []);
 
   const openPresenter = useCallback(() => {
-    window.open(`presenter/${location.hash}`, "afb-presenter", "width=1280,height=800");
+    const id = chanId.current ?? "";
+    window.open(`presenter/?ch=${encodeURIComponent(id)}${location.hash}`, `afb-presenter-${id}`, "width=1280,height=800");
   }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const k = e.key;
+      // A focused control keeps its own Enter/Space activation (Fullscreen, Presenter, Reset, ←, →).
+      const t = e.target as HTMLElement | null;
+      if ((k === "Enter" || k === " ") && t?.closest?.("button, a, input, select, textarea, [contenteditable]")) return;
       if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter", "n"].includes(k)) next();
       else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace", "p"].includes(k)) prev();
       else if (k === "Home") go(0);

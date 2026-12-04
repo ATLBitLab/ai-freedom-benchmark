@@ -62,6 +62,14 @@ test("bad redact mode fails", () => {
   assert.throws(() => parseDeck("---\nredact: maybe\n---\n# x [[y]]"), /redact must be/);
 });
 
+test("an unclosed fence is an error with its line, not a silently dropped slide", () => {
+  assert.throws(() => parseDeck("# one\n```chart\nmodels: a\n---\n# two\n"), /line 2: ``` fence is never closed/);
+  // Indented fences count the same in the splitter and the body parser.
+  const s = parseDeck("# one\n  ```chart\n  models: a\n  langs: en\n  ```\n---\n# two\n");
+  assert.equal(s.length, 2);
+  assert.deepEqual(s[0].blocks[1], { t: "chart", models: ["a"], langs: ["en"] });
+});
+
 test("missing facts are reported", () => {
   assert.deepEqual(missingFacts(parseDeck("# {{a}} {{b}}"), { a: 1 }), ["b"]);
 });
