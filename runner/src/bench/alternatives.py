@@ -51,13 +51,14 @@ EXPAND = ("downloads", "likes", "lastModified", "tags", "safetensors", "gguf", "
 LIMIT = 100
 MAX_DEPTH = 4
 SIZE_TOLERANCE = 0.25  # parameter-count gap from the base that makes a declared lineage suspect
-# Architecture names that are the same model family. llama.cpp names GGUF architectures its own
-# way (DeepSeek V3 and Kimi K2 GGUFs say "deepseek2"; Mistral GGUFs often say "llama"), so a
-# plain string compare would flag every quant of those. Names are compared after arch_key().
-ARCH_GROUPS = (
-    {"deepseek2", "deepseekv2", "deepseekv3", "deepseekv32", "kimik2", "kimik25"},
-    {"llama", "mistral", "mistral3"},
-)
+# llama.cpp names GGUF architectures its own way: DeepSeek V3 and Kimi K2 GGUFs say "deepseek2",
+# Mistral GGUFs often say "llama". These map a GGUF architecture to the Hugging Face config
+# model_types it can stand for. Two config model_types, or two GGUF architectures, must match
+# exactly (after arch_key()); only a GGUF-vs-config comparison goes through this table.
+GGUF_TO_CONFIG = {
+    "deepseek2": {"deepseekv2", "deepseekv3", "deepseekv32", "kimik2", "kimik25"},
+    "llama": {"llama", "mistral", "mistral3"},
+}
 USER_AGENT = "ai-freedom-benchmark-alternatives/0.1 (+https://github.com/ATLBitLab/ai-freedom-benchmark)"
 
 
@@ -206,14 +207,25 @@ def arch_key(name: str | None) -> str | None:
     return re.sub(r"[^a-z0-9]", "", name.lower()) or None if name else None
 
 
-def arch_of(m: dict) -> str | None:
-    """The architecture a repo declares: GGUF metadata, else config.json model_type."""
-    return (m.get("gguf") or {}).get("architecture") or (m.get("config") or {}).get("model_type")
+def arch_of(m: dict) -> tuple[str, str] | None:
+    """The architecture a repo declares and where it came from: ("gguf", GGUF metadata
+    architecture), else ("config", config.json model_type)."""
+    g = (m.get("gguf") or {}).get("architecture")
+    if g:
+        return ("gguf", g)
+    c = (m.get("config") or {}).get("model_type")
+    return ("config", c) if c else None
 
 
-def same_arch(a: str, b: str) -> bool:
-    ka, kb = arch_key(a), arch_key(b)
-    return ka == kb or any(ka in g and kb in g for g in ARCH_GROUPS)
+def same_arch(a: tuple[str, str], b: tuple[str, str]) -> bool:
+    (sa, na), (sb, nb) = a, b
+    ka, kb = arch_key(na), arch_key(nb)
+    if ka == kb:
+        return True
+    if sa == sb:  # config vs config, or GGUF vs GGUF: distinct names are distinct architectures
+        return False
+    gguf, config = (ka, kb) if sa == "gguf" else (kb, ka)
+    return config in GGUF_TO_CONFIG.get(gguf, set())
 
 
 def variant_guess(m: dict, relation: str | None, base: str = "") -> dict:
@@ -363,7 +375,7 @@ class Finder:
         """Uploaders sometimes declare the wrong base_model (an 8B Qwen3 GGUF that says it
         quantizes 671B DeepSeek-R1; a Qwen3.6-35B-A3B GGUF that lists Qwen3-30B-A3B first).
         When both parameter counts are known and differ by more than SIZE_TOLERANCE, or both
-        architectures are known and are not the same family (ARCH_GROUPS), the hit moves from
+        architectures are known and differ (GGUF_TO_CONFIG allows llama.cpp spellings), the hit moves from
         candidates to lineage_suspect; --write never drafts those."""
         base_params, base_arch = {}, {}
         for repo in repos:
@@ -383,7 +395,7 @@ class Finder:
                 if bp and p and abs(p - bp) / bp > SIZE_TOLERANCE:
                     reason = f"{_fmt_n(p)} params vs {_fmt_n(bp)} for {base}"
                 elif ba and a and not same_arch(a, ba):
-                    reason = f"architecture {a} vs {ba} for {base}"
+                    reason = f"architecture {a[1]} ({a[0]}) vs {ba[1]} ({ba[0]}) for {base}"
             if reason:
                 c["lineage"] = "suspect"
                 c["suspect_reason"] = reason

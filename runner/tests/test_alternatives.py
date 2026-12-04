@@ -251,22 +251,46 @@ def test_architecture_mismatch_moves_a_declared_lineage_to_suspect(report):
     # Its card lists Qwen3-30B-A3B first, but the GGUF is qwen35moe (Qwen3.6, 34.7B, within 25%).
     assert GROXAXO not in {c["repo"] for c in q["candidates"]}
     s = next(c for c in q["lineage_suspect"] if c["repo"] == GROXAXO)
-    assert s["suspect_reason"] == "architecture qwen35moe vs qwen3_moe for Qwen/Qwen3-30B-A3B"
+    assert s["suspect_reason"] == "architecture qwen35moe (gguf) vs qwen3_moe (config) for Qwen/Qwen3-30B-A3B"
     # Same family under another spelling stays confirmed: GGUF "qwen3moe" vs config "qwen3_moe".
-    assert any(c["arch"] == "qwen3moe" and c["lineage"] == "confirmed" for c in q["candidates"])
+    assert any(tuple(c["arch"] or ()) == ("gguf", "qwen3moe") and c["lineage"] == "confirmed" for c in q["candidates"])
     # The adapter exemption still holds (a LoRA declares no base architecture of its own).
     lora = cand(q, "chenrm/qwen3-30b-a3b-abliterated-lora")
     assert lora["lineage"] == "confirmed"
 
 
 @pytest.mark.parametrize("a,b,same", [
-    ("deepseek2", "deepseek_v3", True),    # llama.cpp's name for DeepSeek V3 / R1 GGUFs
-    ("deepseek2", "kimi_k2", True),
-    ("llama", "mistral3", True),
-    ("minimax-m2", "minimax_m2", True),
-    ("qwen35moe", "qwen3_moe", False),
-    ("qwen3", "qwen3_moe", False),
-    ("llama", "qwen3", False),
+    (("gguf", "deepseek2"), ("config", "deepseek_v3"), True),   # llama.cpp's name for DeepSeek V3 / R1
+    (("gguf", "deepseek2"), ("config", "kimi_k25"), True),
+    (("config", "mistral3"), ("gguf", "llama"), True),
+    (("gguf", "minimax-m2"), ("config", "minimax_m2"), True),
+    (("gguf", "qwen3moe"), ("config", "qwen3_moe"), True),
+    # Two config types (or two GGUF names) must match exactly: the table is for GGUF vs config only.
+    (("config", "kimi_k25"), ("config", "deepseek_v2"), False),
+    (("config", "llama"), ("config", "mistral3"), False),
+    (("gguf", "deepseek2"), ("gguf", "llama"), False),
+    (("gguf", "qwen35moe"), ("config", "qwen3_moe"), False),
+    (("config", "qwen3"), ("config", "qwen3_moe"), False),
 ])
 def test_same_arch(a, b, same):
     assert A.same_arch(a, b) is same
+    assert A.same_arch(b, a) is same
+
+
+@pytest.mark.parametrize("base_type", ["deepseek_v3", "kimi_k25"])
+def test_deepseek2_gguf_fits_either_base_but_distinct_config_types_are_suspect(base_type):
+    other = {"deepseek_v3": "kimi_k25", "kimi_k25": "deepseek_v3"}[base_type]
+    infos = {"base/model": {"id": "base/model", "config": {"model_type": base_type}}}
+    f = A.Finder(A.Fetcher(httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(404))),
+                           sleep=lambda s: None), [])
+    f._info.update(infos)
+
+    def c(repo, arch):
+        return {"repo": repo, "lineage": "confirmed", "relation": "finetune", "path": [repo, "base/model"],
+                "arch": arch}
+    out = {"candidates": [c("q/gguf", ("gguf", "deepseek2")), c("x/same", ("config", base_type)),
+                          c("x/other", ("config", other))], "lineage_suspect": []}
+    f._flag_size_mismatch(["base/model"], out)
+    assert [x["repo"] for x in out["candidates"]] == ["q/gguf", "x/same"]
+    assert [(x["repo"], x["suspect_reason"]) for x in out["lineage_suspect"]] == [
+        ("x/other", f"architecture {other} (config) vs {base_type} (config) for base/model")]

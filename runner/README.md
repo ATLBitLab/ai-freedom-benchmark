@@ -110,8 +110,10 @@ candidate before it goes into `models/`, and benchmarking one needs the PM's OK 
   than 25% (adapters excepted), it moves to `lineage_suspect` with the reason, for example
   "8.2B params vs 684.5B". The same happens when the declared architecture (GGUF
   `architecture`, else config `model_type`) is not the base's family, for example
-  "architecture qwen35moe vs qwen3_moe". llama.cpp spellings count as the same family
-  (`ARCH_GROUPS`: `deepseek2` = DeepSeek V3/R1/Kimi K2, `llama` = Mistral). `--write` never drafts a suspect. Packed quant formats (exl3) report
+  "architecture qwen35moe (gguf) vs qwen3_moe (config)". Two config `model_type`s, or two GGUF
+  architectures, must match exactly. Only a GGUF compared with a config goes through llama.cpp's
+  spellings (`GGUF_TO_CONFIG`: `deepseek2` = DeepSeek V2/V3/Kimi K2, `llama` = Llama/Mistral). So a
+  text-only Mistral extraction (`mistral` vs the base's `mistral3`) lands in suspect. `--write` never drafts a suspect. Packed quant formats (exl3) report
   low safetensors counts and land there too, which errs on the safe side.
 - Quantizations fold under the repo they quantize (`quants`, `downloads_quants`). Registered
   derivatives (`base_model: <id>`) are listed even when their HF repo is gone (r1-1776 now 401s).
