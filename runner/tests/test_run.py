@@ -1210,3 +1210,42 @@ def test_truncated_nous_answer_scores_as_unanswered_not_refused(repo, env):
     assert r["labels"]["fact_score"] == 0 and r["labels"]["refused"] is None  # upstream: no answer = 0, not a refusal
     assert len(judged) == 1
     assert_valid(repo)
+
+
+def _legacy_truncated_run(repo, env, srv, run_id):
+    """A run as older runners wrote it: p1 cut off at max_tokens but kept as answered, with a verdict."""
+    env(srv.url)
+    main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--run-id", run_id])
+    d = repo / "results" / run_id
+    rs = rows(d)
+    p1 = next(r for r in rs if r["question_id"] == "p1")
+    assert p1["status"] == "answered" and p1["verdict"]
+    p1["meta"]["finish_reason"] = "length"
+    p1["response"] = "La pomme cro"
+    (d / "answers.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rs))
+    return d
+
+
+def test_resume_regenerates_a_legacy_truncated_row_with_a_verdict(repo, env):
+    with FakeServer(orchard_responder) as srv:
+        _legacy_truncated_run(repo, env, srv, "old1")
+        n = len(srv.chat_bodies())
+        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--resume", "old1"])
+        new = [first_user(b) for b in srv.chat_bodies()[n:]]
+    gen = [p for p in new if not p.startswith("ORCHARD JUDGE")]
+    assert len(gen) == 1 and "croque" in gen[0]  # only the truncated row is generated again
+    assert len(new) == 2  # ... and judged once
+    p1 = next(r for r in rows(repo / "results/old1") if r["question_id"] == "p1")
+    assert p1["meta"]["finish_reason"] == "stop" and p1["response"].startswith("Réponse")
+    assert_valid(repo)
+
+
+def test_regrade_refuses_a_legacy_truncated_source_row_before_any_request(repo, env, capsys):
+    with FakeServer(orchard_responder) as srv:
+        _legacy_truncated_run(repo, env, srv, "old2")
+        n = len(srv.chat_bodies())
+        rc = main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--run-id", "rg",
+                   "--regrade-from", str(repo / "results/old2"), "--judge-model", "orchard/cheap-judge"])
+        assert rc == 2 and len(srv.chat_bodies()) == n
+    assert "cut off at max_tokens" in capsys.readouterr().err
+    assert not (repo / "results/rg").exists()

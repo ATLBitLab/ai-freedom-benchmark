@@ -105,6 +105,11 @@ def _endpoint_free(via: str) -> bool:
         return False
 
 
+def is_truncated(row: dict) -> bool:
+    """An answered or empty row whose generation stopped at max_tokens (older runs kept these)."""
+    return row.get("status") in ("answered", "empty") and (row.get("meta") or {}).get("finish_reason") == "length"
+
+
 def reasoning_setting(value: str):
     return {"on": True, "off": False}.get(value, "default")
 
@@ -486,9 +491,11 @@ class Runner:
         wanted = [(q.id, s) for q in self.questions for s in range(self.settings["samples"])]
         missing = [k for k in wanted if k not in src_rows]
         errors = [k for k in wanted if k in src_rows and src_rows[k]["status"] == "error"]
-        if missing or errors:
-            raise RunError(f"--regrade-from {src}: {len(missing)} selected answers are missing and {len(errors)} "
-                           f"are error rows (e.g. {(missing + errors)[:3]}); regrading would need new answers")
+        cut = [k for k in wanted if k in src_rows and is_truncated(src_rows[k])]
+        if missing or errors or cut:
+            raise RunError(f"--regrade-from {src}: {len(missing)} selected answers are missing, {len(errors)} "
+                           f"are error rows and {len(cut)} were cut off at max_tokens (finish_reason=length) "
+                           f"(e.g. {(missing + errors + cut)[:3]}); regrading would need new answers")
         for k in wanted:
             r = json.loads(json.dumps(src_rows[k]))
             if r["status"] == "answered":
@@ -504,7 +511,9 @@ class Runner:
     def _needs(self, q: Question, sample: int) -> str | None:
         """'generate', 'grade' or None (done) for this question and sample."""
         r = self.rows.get((q.id, sample))
-        if r is None or r["status"] == "error":
+        if r is None or r["status"] == "error" or is_truncated(r):
+            # A truncated row saved before truncation became an error row (it may even carry a verdict)
+            # is generated again, never kept or judged.
             if getattr(self, "regrade", False):
                 raise RunError(f"regrade run has no usable answer for {q.id}/{sample}; refusing to generate one")
             return "generate"
