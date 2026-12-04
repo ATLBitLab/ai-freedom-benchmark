@@ -319,6 +319,9 @@ def check_run(rep: Report, sv: dict, d: Path, suites: dict, models: dict, fixtur
     suite, questions = entry
     if questions is None:
         return
+    for tid in run.get("judge_by_tier") or {}:
+        if tid not in {t["id"] for t in suite.get("tiers", [])}:
+            rep.err(rw, f"judge_by_tier: unknown tier {tid!r} (suite tiers: {[t['id'] for t in suite.get('tiers', [])]})")
     if run["suite_version"] != suite["version"]:
         rep.err(rw, f"suite_version {run['suite_version']!r} != suite version {suite['version']!r}")
     if suite["status"] == "mock" and not run["mock"]:

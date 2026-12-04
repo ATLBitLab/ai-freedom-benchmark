@@ -177,6 +177,32 @@
     },
     "notes": {
       "type": "string"
+    },
+    "judge_by_tier": {
+      "type": "object",
+      "description": "Judge actually used per tier, only when the suite declares tiers. Keys are suite tier ids; a tier missing here was graded by `judge`. Each answer's grader.judge_model stays the authority for that row.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "via"
+        ],
+        "properties": {
+          "model": {
+            "type": "string"
+          },
+          "via": {
+            "type": "string"
+          },
+          "provider": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
     }
   }
 }

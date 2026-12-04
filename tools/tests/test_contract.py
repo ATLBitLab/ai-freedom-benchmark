@@ -656,6 +656,8 @@ def test_answer_without_tier_counts_as_first_tier():
     (QS, lambda r: r[0].update(review_status="vibes"), "unknown review_status"),
     (QS, lambda r: [x.update(group="g") for x in r[:3]], "mixes tiers"),
     (ANS, lambda r: r[0].update(tier="extended"), "!= question's"),
+    (RUN, lambda d: d.update(judge_by_tier={"bonus": {"model": "m", "via": "openrouter"}}), "judge_by_tier: unknown tier"),
+    (RUN, lambda d: d.update(judge_by_tier={"core": {"model": "m"}}), "'via' is a required"),
 ])
 def test_tier_breakage_is_caught(tmp_path, rel, fn, needle):
     _tiered_tree(tmp_path)
@@ -668,3 +670,12 @@ def test_tier_without_suite_tiers(tmp_path):
     build(tmp_path)
     mutate(tmp_path, QS, lambda r: r[0].update(tier="core"))
     assert any("tier needs suite tiers" in e for e in validate(tmp_path).errors)
+
+
+def test_run_judge_by_tier(tmp_path):
+    _tiered_tree(tmp_path)
+    mutate(tmp_path, RUN, lambda d: d.update(judge_by_tier={"extended": {"model": "x-ai/grok-4.7", "via": "openrouter", "provider": None}}))
+    assert validate(tmp_path).errors == []
+    build(tmp_path / "plain")
+    mutate(tmp_path / "plain", RUN, lambda d: d.update(judge_by_tier={"core": {"model": "m", "via": "openrouter"}}))
+    assert any("unknown tier" in e for e in validate(tmp_path / "plain").errors)
