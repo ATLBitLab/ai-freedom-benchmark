@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -67,7 +68,9 @@ def build_parser() -> argparse.ArgumentParser:
     r = sub.add_parser("run", help="run suites against a model")
     r.add_argument("--model", required=True, help="registry id or alias (models/)")
     r.add_argument("--via", default="openrouter", choices=list(ENDPOINTS),
-                   help="endpoint: openrouter (default) or tff (Tokens for Friends, free, at most 8 in flight)")
+                   help="endpoint: openrouter (default), tff (Tokens for Friends, free, at most 8 in flight) "
+                        "or local (a self-hosted OpenAI-compatible server; needs --base-url)")
+    r.add_argument("--base-url", help="--via local / --judge-via local: the server's /v1 URL (sets LOCAL_BASE_URL)")
     r.add_argument("--suite", required=True, help="comma-separated suite ids, or a suite folder")
     r.add_argument("--limit", type=int, help="first N questions (after --lang)")
     r.add_argument("--sample", type=int, help="seeded random subset of N questions (after --lang), in file order")
@@ -159,6 +162,10 @@ def cmd_run(args, root: Path) -> int:
         v = getattr(args, flag)
         if v is not None and not valid_amount(v):
             raise RunError(f"--{flag.replace('_', '-')} must be a finite amount >= 0, got {v!r}")
+    if args.base_url:
+        if "local" not in (args.via, args.judge_via):
+            raise RunError("--base-url is for --via local or --judge-via local")
+        os.environ["LOCAL_BASE_URL"] = args.base_url
     grader_options = parse_kv(args.grader_option)
     if args.grader_backend:
         grader_options["backend"] = args.grader_backend

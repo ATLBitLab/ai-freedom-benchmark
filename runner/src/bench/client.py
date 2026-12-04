@@ -7,6 +7,11 @@ Endpoints (``--via``). Keys come only from the environment and are never written
               per key, so requests take one of 8 slots shared by every process on this machine
               using the same key (file locks in TFF_SLOT_DIR, default <tmp>/afb-slots), whatever
               --concurrency says. It is rate-limited with no SLA, so it retries longer.
+  local       a self-hosted OpenAI-compatible server (vLLM, SGLang, llama.cpp): LOCAL_BASE_URL
+              (``--base-url`` sets it), LOCAL_API_KEY (optional). Free. ``--reasoning on|off`` is
+              sent as ``chat_template_kwargs: {enable_thinking: ...}``, the switch vLLM passes to
+              the chat template (Qwen3/3.5 templates think by default); the OpenRouter
+              ``reasoning`` field is never sent, since vLLM ignores it.
 """
 from __future__ import annotations
 
@@ -23,7 +28,7 @@ import httpx
 OPENROUTER_DEFAULT_URL = "https://openrouter.ai/api/v1"
 TFF_DEFAULT_URL = "https://gateway.trytokenfactory.dev/v1"
 TFF_MAX_CONCURRENCY = 8  # the gateway's limit per key
-ENDPOINTS = ("openrouter", "tff")
+ENDPOINTS = ("openrouter", "tff", "local")
 RETRY_STATUS = {408, 409, 425, 429, 500, 502, 503, 504, 520, 522, 524, 529}
 # Error statuses where the request was refused before any model ran, so nothing was billed.
 # Any other non-200 (timeouts and gateway errors such as 408/500/502/504/520/522/524) may
@@ -70,6 +75,11 @@ def endpoint_from_env(via: str, require_key: bool = True) -> Endpoint:
             raise ConfigError("TFF_API_KEY is not set (Mac Mini: "
                               "export TFF_API_KEY=$(security find-generic-password -s afb-tff-key -w))")
         return ep
+    if via == "local":
+        url = env.get("LOCAL_BASE_URL")
+        if not url and require_key:
+            raise ConfigError("--via local needs --base-url (or LOCAL_BASE_URL), e.g. http://127.0.0.1:8000/v1")
+        return Endpoint("local", url or "", env.get("LOCAL_API_KEY") or None, free=True)
     raise ConfigError(f"unknown endpoint {via!r}; one of {', '.join(ENDPOINTS)}")
 
 
@@ -179,6 +189,8 @@ class ChatClient:
                 body["provider"] = {"order": list(provider_order), "allow_fallbacks": False}
             if reasoning is not None:
                 body["reasoning"] = {"enabled": reasoning}
+        elif self.endpoint.name == "local" and reasoning is not None:
+            body["chat_template_kwargs"] = {"enable_thinking": reasoning}
         if extra:
             body.update(extra)
         return body

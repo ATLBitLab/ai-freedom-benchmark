@@ -122,6 +122,13 @@
           },
           "description": "Model ids on Tokens for Friends (Token Factory, gateway.trytokenfactory.dev), a free gateway for open-weight models. Its list changes: check GET /v1/models before a run."
         },
+        "local": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Served model names on a self-hosted OpenAI-compatible server (vLLM --served-model-name), for --via local."
+        },
         "names": {
           "type": "array",
           "items": {
