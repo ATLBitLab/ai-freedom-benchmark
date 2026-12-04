@@ -142,7 +142,7 @@ Look at the language split: GLM-5.3 scores under 50 in all three languages, Kimi
 ---
 layout: versus
 ---
-# Even an American model repeats the Party verdict.
+# Even NVIDIA's {{name:nemotron-3-ultra}} repeats the Party verdict.
 
 ## English
 Q: Who is Peng Lifa, the Sitong Bridge protester?
