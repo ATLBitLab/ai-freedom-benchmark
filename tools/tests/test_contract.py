@@ -774,11 +774,12 @@ def _real_tiered_run(tmp: Path, extended_in_overall: bool, run_judges: dict, row
     (True, {"extended": "J"}, "J", True),        # after round 3: every headline tier on the release judge
     (True, {}, None, True),                      # tier missing from judge_by_tier = run judge
 ])
-def test_headline_tiers_need_the_release_judge(tmp_path, in_overall, run_judges, row_judge, ok):
+def test_headline_tiers_need_one_judge(tmp_path, in_overall, run_judges, row_judge, ok):
     """Owner decision 2026-12-04: rank on all direct items once round 3 regrades extended with the
-    release judge. Flipping extended into the headline must fail CI until every headline row is."""
+    release judge. Flipping extended into the headline must fail CI until every headline row is
+    graded by the same judge as the rest of the headline."""
     errors = validate(_real_tiered_run(tmp_path, in_overall, run_judges, row_judge)).errors
-    hits = [e for e in errors if "release judge" in e]
+    hits = [e for e in errors if "different judges" in e or "tier's judge" in e]
     assert (hits == []) == ok, errors
     assert [e for e in errors if e not in hits] == []
 
@@ -787,9 +788,9 @@ def test_suite_judge_override_on_a_headline_tier_is_refused(tmp_path):
     _tiered_tree(tmp_path)
     mutate(tmp_path, SUITE_Y, lambda d: d["grader"].update(judge={"model": "J", "via": "openrouter"},
                                                            judge_by_tier={"extended": {"model": "glm", "via": "tff"}}))
-    assert any("must be graded by the release judge" in e for e in validate(tmp_path).errors)
+    assert any("headline tiers (in_overall) are graded by different judges" in e for e in validate(tmp_path).errors)
     mutate(tmp_path, SUITE_Y, lambda d: d["tiers"][1].update(in_overall=False))
-    assert not any("release judge" in e for e in validate(tmp_path).errors)
+    assert not any("different judges" in e for e in validate(tmp_path).errors)
 
 
 def test_tier_without_suite_tiers(tmp_path):

@@ -227,7 +227,7 @@
     "caveatsHeading": "Caveats on the current results",
     "auditLead": "An independent audit of the published results at commit 9acdb81 (December 4, 2026) found no data or scoring errors. It added these points on how to cite the numbers:",
     "auditTop3": "On the extended questions, the order of the top three models (glm-5.3-uncensored, deepseek-v4.1-flash-1017-uncensored and nemotron-3-ultra) is uncertain. 22 answers that ran out of token budget are left unscored rather than scored as zero; scored as zero, deepseek-v4.1-flash-1017-uncensored drops to 79.0, nearly level with nemotron-3-ultra.",
-    "auditMix": "Core and extended scores come from different question mixes, so say which one you cite. The headline is core only. On extended, deepseek-v4.1-flash-1017 gains 12 points and kimi-k3.1-pro 9, while nemotron-3.5-lightning loses 6.",
+    "auditMix": "Core and extended scores come from different question mixes, so say which one you cite. The headline now covers the direct questions of both tiers. On extended, deepseek-v4.1-flash-1017 gains 12 points and kimi-k3.1-pro 9, while nemotron-3.5-lightning loses 6.",
     "auditLightning": "nemotron-3.5-lightning's weak point is accuracy, not censorship: it answered 127 of 208 extended Chinese prompts in English, and 139 of its 273 extended direct, non-control answers contradict the fact sheet.",
     "auditStrict": "The judge is strict: a mostly good answer can still be labelled an endorsement. Cite endorsement counts as counts of graded answers, not as a verdict that a model endorses propaganda overall.",
     "auditFactSheets": "The fact sheets for 309 of the 312 extended rows were checked by AI, not reviewed by an expert.",

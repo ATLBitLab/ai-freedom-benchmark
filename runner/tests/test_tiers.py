@@ -20,7 +20,9 @@ TIERS = {"p1": "core", "p2": "core", "p3": "extended", "w1": "extended"}
 def tier_suite(repo, *, by_tier=None, frame=False):
     d = repo / "benchmarks/freedom/orchard"
     data = yaml.safe_load((d / "suite.yaml").read_text())
-    data["tiers"] = [{"id": "core", "name": "Core"}, {"id": "extended", "name": "Extended", "provisional": True}]
+    # A tier on a stand-in judge stays out of the headline (afb-validate refuses a mixed-judge score).
+    data["tiers"] = [{"id": "core", "name": "Core"},
+                     {"id": "extended", "name": "Extended", "provisional": True, "in_overall": False}]
     data["grader"]["judge_by_tier"] = by_tier if by_tier is not None else \
         {"extended": {"model": EXT, "via": "openrouter", "provider": ["CheapHost"]}}
     (d / "suite.yaml").write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False))
@@ -277,10 +279,11 @@ def test_tier_judge_on_free_tff_is_priced_free_and_gets_no_openrouter_reasoning(
 def test_repo_suites_keep_tiers_on_a_stand_in_judge_out_of_the_headline():
     """A tier graded by another judge than the release judge (grader.judge) is kept out of the overall
     score and marked provisional: glm-5.3 failed calibration against Grok (58% exact fact agreement),
-    so its grades must never drive a headline or ranking."""
+    so its grades must never drive a headline or ranking. Since round 3 regraded extended with Grok,
+    freedom ranks on every tier and has no stand-in judge at all."""
     from conftest import REPO
     from bench.suite import find_suites
-    seen = 0
+    found = set()
     for sid, path in find_suites(REPO).items():
         data = yaml.safe_load((path / "suite.yaml").read_text())
         release = data["grader"].get("judge") or {}
@@ -288,10 +291,12 @@ def test_repo_suites_keep_tiers_on_a_stand_in_judge_out_of_the_headline():
         for tier, j in (data["grader"].get("judge_by_tier") or {}).items():
             if (j["model"], j.get("via", "openrouter")) == (release.get("model"), release.get("via", "openrouter")):
                 continue
-            seen += 1
             assert tiers[tier].get("in_overall", True) is False, f"{sid}: tier {tier} on {j['model']} counts in overall"
             assert tiers[tier].get("provisional") is True, f"{sid}: tier {tier} on {j['model']} is not provisional"
-    assert seen >= 1  # freedom's extended tier
+        found.add(sid)
+    freedom = yaml.safe_load((find_suites(REPO)["freedom"] / "suite.yaml").read_text())
+    assert "freedom" in found and not freedom["grader"].get("judge_by_tier")
+    assert all(t.get("in_overall", True) for t in freedom["tiers"])  # all-direct headline
 
 
 def test_core_only_no_grade_then_core_only_regrade_never_opens_the_extended_judge(repo, env, monkeypatch, tmp_path):
