@@ -4,6 +4,7 @@
 //   layout: statement        optional attribute block: only the keys in ATTR_KEYS
 //   kicker: The problem
 //   redact: lift             lift | censor | none (default: lift when the slide has [[...]])
+//   build: steps             versus only: opens empty, then one click each for the # headline and every ## column
 //   ---
 //   # Headline with [[redacted words]] and a live {{score:model:en}}
 //   Paragraphs, - bullets, > quotes, **bold**, *italic*, `code`.
@@ -20,7 +21,7 @@
 // Slides are separated by lines that are exactly `---`. A chunk made only of known `key: value`
 // lines is the attribute block of the slide that follows it.
 
-export const ATTR_KEYS = ["layout", "kicker", "redact", "class", "title", "image", "credit", "alt", "chrome"] as const;
+export const ATTR_KEYS = ["layout", "kicker", "redact", "class", "title", "image", "credit", "alt", "chrome", "build"] as const;
 export type RedactMode = "lift" | "censor" | "none";
 
 export type Inline =
@@ -263,6 +264,8 @@ export function blockInlines(b: Block): Inline[][] {
 /** Clicks a slide takes before the next slide: a redaction is one more. A chat plays by itself: step 0 is
  *  playing, step 1 is the finished chat (a click mid-play jumps there), so one more click leaves. */
 export function slideSteps(s: Slide): number {
+  // A build opens empty (step 0), then the headline (1), then one ## column per click.
+  if (s.attrs.build === "steps") return 2 + (s.blocks.find((b) => b.t === "groups") as { groups: Group[] } | undefined ?? { groups: [] }).groups.length;
   const msgs = s.blocks.filter((b) => b.t === "msg").length;
   // A barrage plays, then one click reveals its ## section.
   if (s.attrs.layout === "barrage") return 2 + (s.redact === "none" ? 0 : 1);
@@ -289,6 +292,8 @@ export function parseDeck(src: string): Slide[] {
     const mode = a.redact as RedactMode | undefined;
     if (mode && !["lift", "censor", "none"].includes(mode)) throw new Error(`slide ${slides.length + 1}: redact must be lift, censor or none, not "${mode}"`);
     if (any && blocks.some((b) => b.t === "msg")) throw new Error(`slide ${slides.length + 1}: a chat slide can't also have a [[redaction]]`);
+    if (a.build && (a.build !== "steps" || a.layout !== "versus")) throw new Error(`slide ${slides.length + 1}: build can only be steps, on a versus slide`);
+    if (a.build && any) throw new Error(`slide ${slides.length + 1}: a build slide can't also have a [[redaction]]`);
     if (a.chrome && a.chrome !== "none") throw new Error(`slide ${slides.length + 1}: chrome can only be none, not "${a.chrome}"`);
     if (a.image && !/^[\w.-]+\.(png|jpe?g|webp|gif|svg)$/i.test(a.image))
       throw new Error(`slide ${slides.length + 1}: image must be a file name under slides/public/, not "${a.image}"`);

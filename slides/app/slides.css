@@ -416,3 +416,19 @@ body:has(.deck), body:has(.presenter) { overflow: hidden; background: var(--ink)
   77% { transform: scaleX(0); transform-origin: right center; }
   100% { transform: scaleX(0); transform-origin: right center; }
 }
+
+/* build: steps (versus). Step 0 is empty but for the grain; step 1 shows the headline; each later step one
+   more column. Reduced motion collapses the slide to one step (Deck.tsx), so everything shows at once. */
+@media (prefers-reduced-motion: no-preference) {
+  .build-steps h1, .build-steps .deck-group, .build-steps .deck-foot {
+    transition: opacity 0.35s ease-out, transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2), visibility 0s;
+  }
+  .deck-slide[data-step="0"] .build-steps h1,
+  .deck-slide[data-step="0"] .build-steps .deck-foot,
+  .deck-slide[data-step="0"] .build-steps .deck-group,
+  .deck-slide[data-step="1"] .build-steps .deck-group,
+  .deck-slide[data-step="2"] .build-steps .deck-group:nth-child(n + 2) {
+    opacity: 0; transform: translateY(24px) scale(0.98); visibility: hidden;
+    transition: opacity 0.2s, transform 0.2s, visibility 0s 0.2s;
+  }
+}
