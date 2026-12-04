@@ -44,6 +44,8 @@ If a claim has no source, either file a source for it or delete the claim.**
   owner before filing.
 - **The export travels.** Anything in the brain can end up in a zip on someone's
   laptop. Write as if it will.
+  The exporter checks every file against its id and stops with an error rather than
+  deliver a partial zip, so a source that breaks those checks breaks the export.
 
 ## Raw sources
 
