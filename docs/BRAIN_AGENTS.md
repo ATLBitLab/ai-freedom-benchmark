@@ -51,7 +51,11 @@ If a claim has no source, either file a source for it or delete the claim.**
 
 - A Buzz message or thread that holds a decision, a plan, a status report, a request or
   an idea. Capture the text verbatim.
-- A file someone attached: an image, a PDF, a document.
+- A file someone attached. In v1 only two kinds are filed as files: **text up to
+  1 MiB** and **images**. Anything else (a PDF, a slide deck, text over 1 MiB) is
+  filed as an extracted-text source, with the original's media link in `meta.json`
+  under `attachment_url`. The original itself is not part of the brain or the export
+  in v1; bigger binaries are a later issue.
 - A repo file at a pinned commit (`README.md@c9ebdf8`), so the bytes and the hash can be
   reproduced.
 - A GitHub issue or PR body at a moment in time (they change, so the snapshot is the
@@ -82,8 +86,11 @@ redacted: false
 note: ""                    # one line: why this was filed, what was redacted
 ```
 
-For images and other uploaded files, hash the bytes the relay stores, not your local
-copy: the relay may re-encode on upload, so upload first and hash what comes back.
+**Images: the relay's stored bytes are the original.** The relay may re-encode an
+image on upload, so upload first, fetch what it stored, and hash and commit those
+bytes. `meta.json` adds `reencoded: true` and `upload_sha256` (the hash of the file
+you uploaded) as provenance only; nothing checks against it. If a pristine original
+ever matters for a source, file it as a separate attachment source.
 
 **Why ids come from the content hash.** Several agents file sources at once. A counter
 (`S-0042`) needs coordination, and two agents will grab the same number. A hash
@@ -93,6 +100,11 @@ that the content still matches its id. Show the title next to the id wherever a
 person reads it.
 
 ### Immutability
+
+What the plugin's integrity badge checks, so you know what "verified" means: the
+file's sha256 starts with the id in its `raw/<id>/` path and in every citation of it,
+and the file is byte-identical to its blob in the commit that first added it. It does
+not check `meta.json` against itself.
 
 - Never edit a source, and never delete one to "fix" it.
 - To correct one, file a new source with `supersedes: <old id>` and a `note` that
@@ -180,10 +192,10 @@ The owner resolves it, and the resolution is a new source that the article then 
 
 ## Index and log
 
-- **`index.md` is generated** from article frontmatter and source `meta.json` (title,
-  summary, updated, source count, plus the sources by type) by the script in
-  `plugins/org-brain/`. Whoever changes `wiki/` or `raw/` reruns it and commits
-  `index.md` in the same commit. Nobody edits it by hand, and lint fails if it's stale.
+- **`index.md` is generated.** Inputs: wiki frontmatter plus every raw `meta.json`
+  (title, summary, updated, source count, plus the sources by type). The script lives
+  in `plugins/org-brain/`. Every commit that touches `raw/` or `wiki/` regenerates
+  and commits `index.md`, including a raw-only filing. Nobody edits it by hand, and lint fails if it's stale.
   The plugin reads it in one call instead of opening every article.
 - **`log` is written by agents**, because "why" can't be generated. Newest first. One
   entry per ingest or maintenance pass. Entries are never edited, and a mistake is
@@ -201,18 +213,20 @@ Asked by: maya in buzz://message?…
 
 ### Ingest: someone asks you to file something
 
-1. **Check for a duplicate.** Hash the content. If the id already exists, stop and
-   reply with the existing id.
-2. **Check privacy.** Look for secrets and identifying details (see above). Redact
-   into the copy you file, never into the original message.
-3. **File the source** with full metadata. Capture verbatim.
-4. **Find the articles it touches.** Search the brain for its topic, the people it
+1. **Screen.** Look for secrets and identifying details (see above) before anything
+   leaves your machine.
+2. **Redact** into the copy you file, never into the original message.
+3. **Upload** (images only) to `afb-brain` and fetch the stored bytes.
+4. **Hash and dedupe the exact bytes you will commit.** If the id already exists,
+   stop and reply with the existing id.
+5. **File the source** with full metadata. Capture verbatim apart from redactions.
+6. **Find the articles it touches.** Search the brain for its topic, the people it
    names and the decisions it changes. A status update usually touches [[status]] and
    [[timeline]]. A decision touches [[decisions]] and whatever topic it decides.
-5. **Revise those articles.** Add or change claims with citations, update
+7. **Revise those articles.** Add or change claims with citations, update
    `sources` and `updated`, and add wiki links where they help a reader.
-6. **Write the log entry.**
-7. **Reply in Buzz** where you were asked, with one line: the source id, plus which
+8. **Write the log entry** and regenerate `index.md`, in the same commit.
+9. **Reply in Buzz** where you were asked, with one line: the source id, plus which
    articles changed. Don't paste brain content into any other channel.
 
 ### Maintenance: a lint pass
