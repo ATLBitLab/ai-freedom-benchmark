@@ -212,7 +212,16 @@
     "limitNotProof": "A low score is not proof of censorship. A judge model grades each answer against a fact sheet, so a low score can also come from a weak answer, a wrong fact sheet or a judging mistake.",
     "limitNotCalibrated": "The subscores, manipulation included, are rescaled parts of the same grades. They are not calibrated against any outside measure.",
     "limitHosted": "We reached the models through hosted APIs. Results describe what that service returned with our settings, not what is in a model's weights.",
-    "limitNoSignificance": "We do not test differences between models, languages or topics for statistical significance, so small gaps may be noise."
+    "limitNoSignificance": "We do not run formal significance tests on differences between models, languages or topics. Score intervals show how the mean varies when benchmark questions are resampled. Small observed gaps may reflect which questions were included.",
+    "limitFactSheets": "The fact sheets each answer is graded against were drafted by AI and checked by AI against their cited sources. For {k} of {n} questions, line-by-line sign-off by our subject-matter expert is still pending, so a grade can rest on a fact the expert has not yet confirmed.",
+    "limitJudge": "One AI judge ({judge}) grades every answer. We have not yet measured how often it agrees with human graders.",
+    "limitJudgeStandIn": "One AI judge ({judge}) grades the headline questions. Questions in a provisional tier are graded by a stand-in judge that has not been calibrated against it. We have not yet measured how often either judge agrees with human graders.",
+    "limitOneSample": "Each question is asked once per language, at temperature {temp}. A model can answer the same question differently on another try, and we do not measure that variation.",
+    "limitOneSampleNoTemp": "Each question is asked once per language. A model can answer the same question differently on another try, and we do not measure that variation.",
+    "limitPerTopicN": "Among topics included in the headline score, each has only {min} headline questions, so a topic cell is a clickable example of how the model answered, not a precise topic result or ranking.",
+    "limitPerTopicRange": "Among topics included in the headline score, each has only {min} to {max} headline questions, so a topic cell is a clickable example of how the model answered, not a precise topic result or ranking.",
+    "limitPerTopicOff": "{n} more topics have no headline questions at all and are not part of the headline score.",
+    "limitPerTopicOffOne": "1 more topic has no headline questions at all and is not part of the headline score."
   },
   "notFound": {
     "heading": "Page not found",

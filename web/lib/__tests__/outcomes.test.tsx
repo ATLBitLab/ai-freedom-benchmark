@@ -227,7 +227,7 @@ describe("copy audit (PM msg 6dce8a4c: the do-not-claim list)", () => {
     const en = renderToStaticMarkup(await Page({ params: Promise.resolve({ locale: "en" }) }));
     expect(en).toContain("A low score is not proof of censorship.");
     expect(en).toContain("not what is in a model&#x27;s weights");
-    expect(en).toContain("not test differences between models, languages or topics for statistical significance");
+    expect(en).toContain("We do not run formal significance tests on differences between models, languages or topics.");
     const zh = renderToStaticMarkup(await Page({ params: Promise.resolve({ locale: "zh" }) }));
     expect(zh).toContain("低分并不能证明存在审查");
   });

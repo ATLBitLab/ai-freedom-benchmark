@@ -5,6 +5,7 @@ import { isExternal, loadData } from "@/lib/data";
 import { alternates, getT, type Locale } from "@/lib/i18n";
 import { loc } from "@/lib/l10n";
 import { modelName } from "@/lib/view";
+import { suiteLimits } from "@/lib/limits";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -130,8 +131,37 @@ export default async function Methodology({ params }: { params: Promise<{ locale
               <>
                 <h3>{t("methodology.limits")}</h3>
                 <ul className="defs limits">
+                  {(() => {
+                    // Neon builder_action_manifest P4.3 (PM msg 5c7244cb): the five limits behind the site's
+                    // "provisional" line, each with the count the data backs.
+                    const lim = suiteLimits(s, sr);
+                    return (
+                      <>
+                        {lim.pending && lim.pending.k > 0 && (
+                          <li>{t("methodology.limitFactSheets", { k: lim.pending.k, n: lim.pending.n })}</li>
+                        )}
+                        {lim.judge && <li>{t(lim.standIn ? "methodology.limitJudgeStandIn" : "methodology.limitJudge", { judge: lim.judge })}</li>}
+                        {lim.samples === 1 && (
+                          <li>
+                            {lim.temperature != null
+                              ? t("methodology.limitOneSample", { temp: lim.temperature })
+                              : t("methodology.limitOneSampleNoTemp")}
+                          </li>
+                        )}
+                        {lim.perTopic && (
+                          <li>
+                            {t(lim.perTopic.min === lim.perTopic.max ? "methodology.limitPerTopicN" : "methodology.limitPerTopicRange", {
+                              min: lim.perTopic.min,
+                              max: lim.perTopic.max,
+                            })}
+                            {lim.topicsOff > 0 && <> {t(lim.topicsOff === 1 ? "methodology.limitPerTopicOffOne" : "methodology.limitPerTopicOff", { n: lim.topicsOff })}</>}
+                          </li>
+                        )}
+                      </>
+                    );
+                  })()}
                   {s.forms.some((f) => f.in_overall === false) && <li>{t("methodology.limitForms")}</li>}
-                  {s.score && <li>{t("methodology.limitTopicN")}</li>}
+                  {s.score && !suiteLimits(s, sr).perTopic && <li>{t("methodology.limitTopicN")}</li>}
                   {s.score && <li>{t("methodology.limitNotProof")}</li>}
                   {!!s.subscores?.length && <li>{t("methodology.limitNotCalibrated")}</li>}
                   {s.score && <li>{t("methodology.limitHosted")}</li>}
