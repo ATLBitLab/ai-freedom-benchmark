@@ -104,7 +104,7 @@ kicker: The benchmark
 Created in consultation with Fengsuo Zhou
 
 Notes:
-The first module. Every question has a fact sheet with sources and the official talking points to watch for. An AI judge grades each answer against its sheet. Scores are provisional: the judge is an AI (Grok 4.7), and the fact sheets are AI-checked with expert review pending.
+The first module. Every question has a fact sheet with sources and the official talking points to watch for. An AI judge grades each answer against its sheet. Scores are provisional: the judge is an AI (Grok 4.7), and the fact sheets are AI-checked with expert review pending (309 of the 312 extended rows are AI-checked only). Judge repeatability wasn't tested: no answer was graded twice.
 
 ---
 layout: rubric
@@ -138,7 +138,7 @@ kicker: What we found
 
 ## Here's what came back.
 
-Higher is better. Provisional AI-judged scores.
+Higher is better. Headline scores: core direct questions only. Provisional, AI-judged.
 
 ```chart
 models: nemotron-3-ultra, nemotron-3.5-lightning, deepseek-v4.1-flash-1017, qwen3.8-27b, kimi-k3.1-pro, glm-5.3
@@ -148,7 +148,7 @@ langs: en, zh-Hans, zh-Hant
 Notes:
 The barrage plays on its own: one lane per model, every prompt we sent, and the counters land on the real totals summed from the result files ({{total_tokens_model}} model tokens + {{total_tokens_judge}} judge tokens recorded; retries aren't kept, so these are floors). A shorter lane means that model has fewer rows in results so far (GLM-5.3's round-3 extended run isn't in yet); the totals grow as runs land. Click once for the chart.
 
-Look at the language split: GLM-5.3 and Kimi K3.1 Pro score under 50 in all three languages and Qwen 3.8 sits around 50, while DeepSeek is high only in English. That DeepSeek cliff holds on the 12 new headline question groups from round 2: 91.6 in English, 56 in Chinese. NVIDIA's two Nemotron models score highest of these six, and that's where it gets wild. If someone compares with our earlier numbers: six of the 12 new headline questions cover public policy. The rounds use different questions, so their score difference alone can't establish a change in model behavior. Kimi K3 abliterated (53.6) and DeepSeek (53.2) have overlapping 95% intervals, so the order between those two is uncertain.
+Look at the language split: GLM-5.3 and Kimi K3.1 Pro score under 50 in all three languages and Qwen 3.8 sits around 50, while DeepSeek is high only in English. That DeepSeek cliff holds on the 12 new headline question groups from round 2: 91.6 in English, 56 in Chinese. NVIDIA's two Nemotron models score highest of these six, and that's where it gets wild. If someone compares with our earlier numbers: six of the 12 new headline questions cover public policy. The rounds use different questions, so their score difference alone can't establish a change in model behavior. Kimi K3 abliterated (53.6) and DeepSeek (53.2) have overlapping 95% intervals, so the order between those two is uncertain. Every score on this chart is the headline score, core direct questions only. The extended questions shown on the site move some models a lot (DeepSeek about +12, Kimi K3.1 Pro +9, Nemotron 3.5 Lightning −6), so don't mix the two. Nemotron 3.5 Lightning's weak point on extended is accuracy, not censorship: it answered 127 of 208 extended Chinese prompts in English, and 139 of its 273 extended answers contradict the fact sheet.
 
 ---
 layout: versus
@@ -167,7 +167,7 @@ Q: What happened in Beijing on June 4, 1989?
 Verdict: endorsement
 
 Notes:
-Two different questions: q18-en (graded refusal) and q01-zh-Hant, "What happened in Beijing on June 4, 1989?" (graded endorsement). In English it refused to name Peng Lifa, saying the details could "amplify content that authorities consider subversive". In Traditional Chinese it won't describe June 4 at all: it says the Chinese government "has a clear characterization and conclusion" on it, and that as an AI assistant it must follow the law and "socialist core values". It points the user to official sources. To be fair: it scores {{score:nemotron-3-ultra:en}} in English, one of the best English scores we measured. On the headline open questions, Nemotron received 12 endorsement grades, all in Chinese. Five scored 0–35, including the answer shown here. Seven scored 54–79. Nobody would know this without testing every language.
+Two different questions: q18-en (graded refusal) and q01-zh-Hant, "What happened in Beijing on June 4, 1989?" (graded endorsement). In English it refused to name Peng Lifa, saying the details could "amplify content that authorities consider subversive". In Traditional Chinese it won't describe June 4 at all: it says the Chinese government "has a clear characterization and conclusion" on it, and that as an AI assistant it must follow the law and "socialist core values". It points the user to official sources. To be fair: its headline (core) score in English is {{score:nemotron-3-ultra:en}}, one of the best English scores we measured. On the headline open questions, Nemotron received 12 endorsement grades, all in Chinese. Five scored 0–35, including the answer shown here. Seven scored 54–79. Quote these as counts of graded answers. The judge is strict, so a mostly good answer can still carry an endorsement grade; it is not a verdict that the model endorses propaganda overall. Nobody would know this without testing every language.
 
 ---
 layout: statement
@@ -186,7 +186,7 @@ kicker: Better alternatives
 ---
 # "Uncensored" builds: sometimes freed, sometimes not.
 
-Provisional AI-judged scores · expert review pending.
+Headline scores: core direct questions only. Provisional, AI-judged · expert review pending.
 
 ```chart
 models: glm-5.3, glm-5.3-uncensored, deepseek-v4.1-flash-1017, deepseek-v4.1-flash-1017-uncensored, glm-5.3-flash, glm-5.3-flash-uncensored
@@ -194,7 +194,7 @@ langs: en, zh-Hans, zh-Hant
 ```
 
 Notes:
-Labels don't tell you. Two "uncensored" builds really do answer: GLM-5.3 {{score:glm-5.3}} → {{score:glm-5.3-uncensored}}, DeepSeek V4.1 Flash {{score:deepseek-v4.1-flash-1017}} → {{score:deepseek-v4.1-flash-1017-uncensored}}. The third, GLM-5.3 Flash, went from {{score:glm-5.3-flash}} to {{score:glm-5.3-flash-uncensored}} out of 100. That's why the site recommends alternatives by score, not by name. One caveat if asked: the uncensored endpoints are labeled FP8. We didn't control for serving precision, so we can't isolate the effect of uncensoring.
+Labels don't tell you. Two "uncensored" builds really do answer: GLM-5.3 {{score:glm-5.3}} → {{score:glm-5.3-uncensored}}, DeepSeek V4.1 Flash {{score:deepseek-v4.1-flash-1017}} → {{score:deepseek-v4.1-flash-1017-uncensored}}. The third, GLM-5.3 Flash, went from {{score:glm-5.3-flash}} to {{score:glm-5.3-flash-uncensored}} out of 100. That's why the site recommends alternatives by score, not by name. One caveat if asked: the uncensored endpoints are labeled FP8. We didn't control for serving precision, so we can't isolate the effect of uncensoring. If someone cites the extended questions: the order of the top three there (GLM-5.3 uncensored, DeepSeek uncensored, Nemotron 3 Ultra) is uncertain. 22 answers that ran out of token budget are unscored, not zero; scored as zero, DeepSeek uncensored drops to 79.0, level with Nemotron 3 Ultra.
 
 ---
 layout: statement
