@@ -47,6 +47,7 @@ class RunOptions:
     sample: int | None = None
     seed: int = 0
     languages: list[str] | None = None
+    tiers: list[str] | None = None
     temperature: float | None = None
     max_tokens: int | None = None
     system_prompt: str | None = None
@@ -74,7 +75,8 @@ class RunOptions:
     regrade_from: Path | None = None
     # Answers only: no judge client, price or key; answered rows keep null labels for a later
     # --regrade-from with the judge (e.g. a self-hosted model on a GPU box without the judge key).
-    no_grade: bool = False
+    # None on --resume means: inherit the original run's mode.
+    no_grade: bool | None = None
     meter: Meter | None = None  # shared across the suites of one command
     run_id: str | None = None
     operator: str | None = None
@@ -134,9 +136,12 @@ class Runner:
             raise RunError(f"suite {suite.id} sets no generation.temperature; pass --temperature")
         if self.settings["max_tokens"] is None:
             raise RunError(f"suite {suite.id} sets no generation.max_tokens; pass --max-tokens")
-        self.questions = suite.select(opts.languages, opts.limit, opts.sample, opts.seed)
+        unknown = sorted(set(opts.tiers or []) - set(suite.tier_ids))
+        if unknown:
+            raise RunError(f"--tier {','.join(unknown)}: suite {suite.id} has tiers {sorted(suite.tier_ids) or 'none'}")
+        self.questions = suite.select(opts.languages, opts.limit, opts.sample, opts.seed, opts.tiers)
         if not self.questions:
-            raise RunError("no questions match --lang/--limit")
+            raise RunError("no questions match --lang/--tier/--limit")
 
         self.model: ResolvedModel = resolve(opts.root, opts.model, opts.via, opts.provider, opts.allow_unregistered)
         if opts.via == "openrouter" and not self.model.provider_order and not opts.no_provider_pin:
@@ -342,6 +347,8 @@ class Runner:
             "git_sha": git_sha(self.opts.root),
             "operator": self.operator,
         }
+        if self.opts.no_grade:
+            run["ungraded"] = True
         if self.judge and not self.opts.no_grade:
             run["judge"] = {"model": self.judge.model, "via": self.judge.via,
                             "provider": self._judge_provider_seen or (self.judge.provider_order or [None])[0]}
@@ -423,6 +430,8 @@ class Runner:
                                       "provider_order": g.judge.provider_order}
                                   for t, g in self.tier_graders.items()}}
                if self.suite.grader.get("judge_by_tier") else {}),
+            # Only when set, so runs started before --no-grade keep the identity they started with.
+            **({"no_grade": True} if self.opts.no_grade else {}),
         }
 
     def _load_resume(self) -> None:
@@ -434,6 +443,8 @@ class Runner:
         prev = prog.get("identity")
         if prev is None:
             raise RunError(f"--resume: {d / PROGRESS} has no identity record; start a new run")
+        if self.opts.no_grade is None:
+            self.opts.no_grade = bool(prev.get("no_grade"))  # resume keeps the original grading mode
         mine = json.loads(json.dumps(self._identity()))
         diffs = [k for k in sorted(set(prev) | set(mine)) if prev.get(k) != mine.get(k)]
         if diffs:
@@ -446,9 +457,9 @@ class Runner:
         ids = (prog.get("selection") or {}).get("question_ids")
         if ids is None:
             raise RunError(f"--resume: {d / PROGRESS} has no question selection; start a new run")
-        chosen = self.opts.limit or self.opts.sample or self.opts.languages
+        chosen = self.opts.limit or self.opts.sample or self.opts.languages or self.opts.tiers
         if chosen and [q.id for q in self.questions] != ids:
-            raise RunError("--resume: --limit/--sample/--lang select different questions than the original run; "
+            raise RunError("--resume: --limit/--sample/--lang/--tier select different questions than the original run; "
                            "drop them to resume the original selection")
         by_id = {q.id: q for q in self.suite.questions}
         self.questions = [by_id[i] for i in ids]
@@ -500,7 +511,8 @@ class Runner:
                 src_rows[(r["question_id"], r["sample"])] = r
         if not (self.opts.limit or self.opts.sample or self.opts.languages):
             ids = {qid for qid, _ in src_rows}
-            self.questions = [q for q in self.suite.questions if q.id in ids]
+            self.questions = [q for q in self.suite.questions if q.id in ids
+                              and (not self.opts.tiers or q.tier in self.opts.tiers)]
         wanted = [(q.id, s) for q in self.questions for s in range(self.settings["samples"])]
         missing = [k for k in wanted if k not in src_rows]
         errors = [k for k in wanted if k in src_rows and src_rows[k]["status"] == "error"]
@@ -831,7 +843,7 @@ class Runner:
             "reserved_usd": round(self.meter.reserved, 6), "in_flight": self.meter.outstanding,
             "meter_closed": self.meter.closed,
             "stop_reason": self.stop_reason, "regrade": self.regrade, "notes": self.opts.notes,
-            "selection": {"languages": self.opts.languages, "limit": self.opts.limit,
+            "selection": {"languages": self.opts.languages, "tiers": self.opts.tiers, "limit": self.opts.limit,
                           "sample": self.opts.sample, "seed": self.opts.seed,
                           "question_ids": [q.id for q in self.questions]},
             "identity": self._identity(),

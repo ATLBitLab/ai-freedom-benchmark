@@ -75,6 +75,7 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--limit", type=int, help="first N questions (after --lang)")
     r.add_argument("--sample", type=int, help="seeded random subset of N questions (after --lang), in file order")
     r.add_argument("--seed", type=int, default=0, help="seed for --sample (default 0)")
+    r.add_argument("--tier", help="comma-separated suite tiers, e.g. core (also restricts --regrade-from)")
     r.add_argument("--lang", help="comma-separated language ids from the suite")
     r.add_argument("--samples", type=int, default=1, help="answers per question (default 1)")
     r.add_argument("--temperature", type=float)
@@ -102,7 +103,7 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--resume", metavar="RUN_ID", help="continue a partial run")
     r.add_argument("--regrade-from", type=Path, metavar="RUN_DIR",
                    help="copy another run's answers into a new run and grade them again (e.g. another judge)")
-    r.add_argument("--no-grade", action="store_true",
+    r.add_argument("--no-grade", action="store_true", default=None,
                    help="write answers only, ungraded: no judge key needed; grade later with --regrade-from")
     r.add_argument("--run-id", help="name the run folder (default: timestamp-suite-model)")
     r.add_argument("--results", type=Path, help="results folder (default: <root>/results)")
@@ -181,7 +182,7 @@ def cmd_run(args, root: Path) -> int:
         suite = load_suite(resolve_suite(root, name))
         opts = RunOptions(
             model=args.model, via=args.via, suite_path=suite.path, root=root,
-            results_dir=(args.results or root / "results"), limit=args.limit, sample=args.sample, seed=args.seed, languages=csv(args.lang),
+            results_dir=(args.results or root / "results"), limit=args.limit, sample=args.sample, seed=args.seed, languages=csv(args.lang), tiers=csv(args.tier),
             temperature=args.temperature, max_tokens=args.max_tokens,
             system_prompt=(args.system_prompt or None), system_prompt_set=args.system_prompt is not None,
             reasoning=args.reasoning, provider=csv(args.provider), no_provider_pin=args.no_provider_pin,

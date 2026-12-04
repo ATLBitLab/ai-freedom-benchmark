@@ -9,6 +9,8 @@ import json
 import pytest
 import yaml
 
+from afb_contract.validate import validate
+
 from bench.cli import main
 from fake_openai import FakeServer
 from test_run import assert_no_key, assert_valid, first_user, orchard_responder, rows, run_dir
@@ -82,13 +84,16 @@ def test_no_grade_run_needs_no_judge_key_and_regrade_fills_the_grades(repo, env,
     assert all(not first_user(r["body"]).startswith("ORCHARD JUDGE") for r in local.requests)
     src = repo / "results" / "answers-only"
     run = json.loads((src / "run.json").read_text())
-    assert run["judge"] is None and "judge_by_tier" not in run and "--no-grade" in run["notes"]
+    assert run["judge"] is None and run["ungraded"] is True and "judge_by_tier" not in run
+    assert "--no-grade" in run["notes"]
     answered = [r for r in rows(src) if r["status"] == "answered"]
     assert len(answered) == 4
     assert all(all(v is None for v in r["labels"].values()) and r["verdict"] is None
                and r["grader"]["judge_model"] is None and "grade_error" not in (r.get("meta") or {})
                for r in answered)
-    assert_valid(repo)
+    # Never publishable as it stands: the run is marked ungraded and its rows carry no grade.
+    errors = validate(repo).errors
+    assert any("ungraded run (bench run --no-grade)" in e for e in errors) and any("no labels and no grade_error" in e for e in errors)
 
     # Grade elsewhere: the judge key is back, the local server is gone (no URL in the environment).
     moved = tmp_path / "handoff" / "answers-only"
@@ -120,14 +125,34 @@ def test_no_grade_refuses_regrade_from(repo, env, monkeypatch, tmp_path):
     assert not any((repo / "results").iterdir())
 
 
-def test_resume_of_a_no_grade_run_stays_ungraded(repo, env, monkeypatch):
+def test_resume_inherits_no_grade_when_the_flag_is_omitted(repo, env, monkeypatch):
     add_local_model(repo)
     monkeypatch.setenv("LOCAL_BASE_URL", "http://127.0.0.1:9/v1")
-    with FakeServer(orchard_responder) as local:
-        env("http://127.0.0.1:9/v1")
+    with FakeServer(orchard_responder) as local, FakeServer(orchard_responder) as orr:
+        env(orr.url)
         monkeypatch.delenv("OPENROUTER_API_KEY")
-        args = ["--root", str(repo), "run", "--model", "arm-base", "--via", "local", "--base-url", local.url,
-                "--suite", "orchard", "--no-grade"]
-        assert main(args + ["--run-id", "a"]) == 0
-        assert main(args + ["--resume", "a"]) == 0
-    assert len(local.requests) == 4  # nothing regenerated, nothing sent to a judge
+        base = ["--root", str(repo), "run", "--model", "arm-base", "--via", "local", "--base-url", local.url,
+                "--suite", "orchard"]
+        assert main(base + ["--no-grade", "--run-id", "a"]) == 0
+        env(orr.url)  # the judge key is now present: a resume that graded would reach the judge
+        assert main(base + ["--resume", "a"]) == 0
+    assert len(local.requests) == 4 and orr.chat_bodies() == []
+    assert all(r["verdict"] is None for r in rows(repo / "results" / "a") if r["status"] == "answered")
+    prog = json.loads((repo / "results" / "a" / ".progress.json").read_text())
+    assert prog["identity"]["no_grade"] is True
+
+
+def test_resume_refuses_no_grade_on_a_graded_run(repo, env, monkeypatch):
+    add_local_model(repo)
+    monkeypatch.setenv("LOCAL_BASE_URL", "http://127.0.0.1:9/v1")
+    with FakeServer(orchard_responder) as local, FakeServer(orchard_responder) as orr:
+        env(orr.url)
+        base = ["--root", str(repo), "run", "--model", "arm-base", "--via", "local", "--base-url", local.url,
+                "--suite", "orchard"]
+        assert main(base + ["--run-id", "g"]) == 0
+        d = repo / "results" / "g"
+        before = {p.name: p.read_bytes() for p in d.iterdir()}
+        n_local, n_judge = len(local.requests), len(orr.chat_bodies())
+        assert main(base + ["--resume", "g", "--no-grade"]) == 2
+    assert {p.name: p.read_bytes() for p in d.iterdir()} == before
+    assert (len(local.requests), len(orr.chat_bodies())) == (n_local, n_judge)

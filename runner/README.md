@@ -19,7 +19,9 @@ uv run bench run --model qwen3-30b-a3b --suite nous --resume <run-id>         # 
 uv run bench run --model qwen3-30b-a3b --suite nous --regrade-from results/<run-id> \
     --judge-model openai/gpt-oss-120b                                          # same answers, other judge
 uv run bench run --model <arm> --via local --base-url http://127.0.0.1:8000/v1 --suite freedom \
-    --reasoning off --no-grade                                                 # answers only, no judge key
+    --tier core --reasoning off --no-grade                                     # answers only, no judge key
+uv run bench run --model <arm> --via local --suite freedom --tier core --reasoning off \
+    --regrade-from <answers-only-run-dir>                                      # grade it (judge key only)
 uv run bench summarize results/<run-id>
 uv run bench fetch nous deccp [--verify]                                       # re-download pinned upstream
 uv run bench alternatives find --model qwen3-32b [--write]                     # uncensored derivatives (report only)
@@ -94,7 +96,11 @@ uv run pytest -q                                                               #
 - **Answers only** (`--no-grade`) builds no judge client and needs no judge key: answered rows keep
   null labels and verdicts, `grader.judge_model` is null, `run.json` has `judge: null` and a note.
   Grade it elsewhere with `--regrade-from RUN_DIR` (same model and settings), which needs neither
-  the model's key nor its `--base-url`. Not publishable until graded.
+  the model's key nor its `--base-url`. `--resume` keeps the run's mode; `--no-grade` on a graded
+  run is refused. afb-validate refuses an ungraded run (`ungraded: true`, or `judge: null` on a
+  judge-graded suite) and any answered row with no labels and no `meta.grade_error`.
+- **Tiers** (`--tier core`) selects only those tiers' questions, for generation and for
+  `--regrade-from`, so other tiers' judges are never opened.
 
 ## External suites
 
