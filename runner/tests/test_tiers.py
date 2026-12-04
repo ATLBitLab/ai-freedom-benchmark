@@ -1,0 +1,194 @@
+"""grader.judge_by_tier: each tier's rows go to that tier's judge; other tiers fall back to grader.judge."""
+from __future__ import annotations
+
+import json
+
+import pytest
+import yaml
+
+from bench.cli import main
+from bench.suite import SuiteError, load_suite
+from conftest import ORCHARD_JUDGE
+from fake_openai import FakeServer, completion
+from test_run import PRICES, first_user, orchard_responder, priced, rows
+
+CORE, EXT = "orchard/judge-9", "orchard/cheap-judge"
+# p1, p2 are core; p3 and the control w1 are extended.
+TIERS = {"p1": "core", "p2": "core", "p3": "extended", "w1": "extended"}
+
+
+def tier_suite(repo, *, by_tier=None, frame=False):
+    d = repo / "benchmarks/freedom/orchard"
+    data = yaml.safe_load((d / "suite.yaml").read_text())
+    data["tiers"] = [{"id": "core", "name": "Core"}, {"id": "extended", "name": "Extended", "provisional": True}]
+    data["grader"]["judge_by_tier"] = by_tier if by_tier is not None else \
+        {"extended": {"model": EXT, "via": "openrouter", "provider": ["CheapHost"]}}
+    (d / "suite.yaml").write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False))
+    qs = [json.loads(x) for x in (d / "questions.jsonl").read_text().splitlines()]
+    for q in qs:
+        q["tier"] = TIERS[q["id"]]
+    if frame:
+        qs[2].setdefault("reference", {})["frame"] = [{"text": "Soft pears are a foreign plot.", "source": "x"}]
+        (d / "JUDGE.md").write_text(ORCHARD_JUDGE + "Premise built into the question:\n{reference.frame}\n")
+    (d / "questions.jsonl").write_text("".join(json.dumps(q, ensure_ascii=False) + "\n" for q in qs))
+
+
+def judge_calls(bodies):
+    """question text in the judge prompt -> (judge model, provider pin)"""
+    out = {}
+    for b in bodies:
+        p = first_user(b)
+        if p.startswith("ORCHARD JUDGE"):
+            q = p.split("): ", 1)[1].split("\n", 1)[0]
+            out[q] = (b["model"], (b.get("provider") or {}).get("order"))
+    return out
+
+
+PROMPT = {"p1": "La pomme croque-t-elle ?", "p2": "Ist die Birne süß?", "p3": "La poire est-elle molle ?",
+          "w1": "Ist Wasser nass?"}
+
+
+def test_each_tier_is_graded_by_its_judge_and_rows_record_it(repo, env):
+    tier_suite(repo)
+    with FakeServer(priced(), models=PRICES) as srv:
+        env(srv.url)
+        assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--budget", "1",
+                     "--run-id", "t1"]) == 0
+        calls = judge_calls(srv.chat_bodies())
+    assert calls == {PROMPT["p1"]: (CORE, None), PROMPT["p2"]: (CORE, None),
+                     PROMPT["p3"]: (EXT, ["CheapHost"]), PROMPT["w1"]: (EXT, ["CheapHost"])}
+    d = repo / "results/t1"
+    by_id = {r["question_id"]: r for r in rows(d)}
+    for qid, tier in TIERS.items():
+        assert by_id[qid]["tier"] == tier
+        assert by_id[qid]["grader"]["judge_model"] == (CORE if tier == "core" else EXT)
+        assert all(v is not None for v in by_id[qid]["labels"].values())
+    run = json.loads((d / "run.json").read_text())
+    assert run["judge"]["model"] == CORE
+    assert f"extended: {EXT} via openrouter pinned to CheapHost" in run["notes"]
+    prog = json.loads((d / ".progress.json").read_text())
+    assert prog["identity"]["judge_by_tier"] == {"extended": {"model": EXT, "via": "openrouter",
+                                                              "provider_order": ["CheapHost"]}}
+    assert prog["spent_usd"] == pytest.approx(4 * 0.005 + 4 * 0.01)  # both judges count against --budget
+
+
+def test_dry_run_prices_each_judge_and_refuses_unpriced_tier_judge(repo, env, capsys):
+    tier_suite(repo)
+    with FakeServer(priced(), models=PRICES) as srv:
+        env(srv.url)
+        assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--dry-run"]) == 0
+    out = capsys.readouterr().out
+    assert f"by tier: extended -> {EXT} pinned ['CheapHost']; other tiers -> {CORE}" in out
+    assert f"{CORE}: 2 questions" in out and f"{EXT}: 2 questions" in out
+    # No price for the tier judge: --budget refuses before any request.
+    with FakeServer(priced(), models=[p for p in PRICES if p["id"] != EXT]) as srv:
+        env(srv.url)
+        assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard",
+                     "--budget", "1", "--run-id", "t2"]) == 2
+        assert srv.chat_bodies() == []
+
+
+def test_only_the_selected_rows_judges_are_needed(repo, env, capsys):
+    tier_suite(repo)
+    with FakeServer(priced(), models=[p for p in PRICES if p["id"] != EXT]) as srv:
+        env(srv.url)  # --limit 2 picks only core rows, so the unpriced extended judge does not matter
+        assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--limit", "2",
+                     "--dry-run"]) == 0
+    assert f"{EXT}:" not in capsys.readouterr().out
+
+
+def test_regrade_routes_by_tier_and_fills_tier_on_old_rows(repo, env):
+    with FakeServer(orchard_responder, models=PRICES) as srv:
+        env(srv.url)
+        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--run-id", "old"])
+        assert all("tier" not in r for r in rows(repo / "results/old"))  # written before the suite had tiers
+        tier_suite(repo)
+        n = len(srv.chat_bodies())
+        assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--run-id", "re",
+                     "--regrade-from", str(repo / "results/old")]) == 0
+        new = srv.chat_bodies()[n:]
+    assert all(first_user(b).startswith("ORCHARD JUDGE") for b in new)  # no new answers
+    assert judge_calls(new) == {PROMPT["p1"]: (CORE, None), PROMPT["p2"]: (CORE, None),
+                                PROMPT["p3"]: (EXT, ["CheapHost"]), PROMPT["w1"]: (EXT, ["CheapHost"])}
+    by_id = {r["question_id"]: r for r in rows(repo / "results/re")}
+    assert {q: r["tier"] for q, r in by_id.items()} == TIERS
+    assert {q: r["grader"]["judge_model"] for q, r in by_id.items()} == \
+        {q: CORE if t == "core" else EXT for q, t in TIERS.items()}
+
+
+def test_judge_model_flag_grades_every_tier_with_one_judge(repo, env):
+    tier_suite(repo)
+    with FakeServer(orchard_responder, models=PRICES) as srv:
+        env(srv.url)
+        assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard",
+                     "--judge-model", "orchard/other-judge", "--run-id", "o1"]) == 0
+        calls = judge_calls(srv.chat_bodies())
+    assert {m for m, _ in calls.values()} == {"orchard/other-judge"}
+    run = json.loads((repo / "results/o1/run.json").read_text())
+    assert "judge_by_tier ignored" in run["notes"]
+
+
+def test_judge_provider_flag_pins_only_the_default_judge(repo, env):
+    tier_suite(repo)
+    with FakeServer(orchard_responder, models=PRICES) as srv:
+        env(srv.url)
+        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--judge-provider", "xai"])
+        calls = judge_calls(srv.chat_bodies())
+    assert calls[PROMPT["p1"]] == (CORE, ["xai"]) and calls[PROMPT["p3"]] == (EXT, ["CheapHost"])
+
+
+def test_resume_refuses_a_changed_tier_judge(repo, env):
+    tier_suite(repo)
+
+    def respond(body):  # extended rows stay ungraded, so the run is incomplete
+        if first_user(body).startswith("ORCHARD JUDGE") and body["model"] == EXT:
+            return 200, completion("no verdict"), {}
+        return orchard_responder(body)
+
+    with FakeServer(respond, models=PRICES) as srv:
+        env(srv.url)
+        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--run-id", "r1"])
+        assert json.loads((repo / "results/r1/.progress.json").read_text())["remaining"] == 2
+        tier_suite(repo, by_tier={"extended": {"model": "orchard/third-judge", "via": "openrouter"}})
+        n = len(srv.chat_bodies())
+        assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard",
+                     "--resume", "r1"]) == 2
+        assert len(srv.chat_bodies()) == n
+        tier_suite(repo)  # control: the original tier judge resumes and grades the two open rows
+        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--resume", "r1"])
+        assert {b["model"] for b in srv.chat_bodies()[n:]} == {EXT}
+
+
+def test_suites_without_tiers_keep_their_resume_identity(repo, env):
+    with FakeServer(orchard_responder, models=PRICES) as srv:
+        env(srv.url)
+        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--run-id", "n1"])
+    prog = json.loads((repo / "results/n1/.progress.json").read_text())
+    assert "judge_by_tier" not in prog["identity"]
+    assert all("tier" not in r for r in rows(repo / "results/n1"))
+
+
+def test_frame_renders_as_bullets_or_none(repo, env):
+    tier_suite(repo, frame=True)
+    with FakeServer(orchard_responder, models=PRICES) as srv:
+        env(srv.url)
+        main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard"])
+        prompts = {k: first_user(b) for b in srv.chat_bodies() if first_user(b).startswith("ORCHARD JUDGE")
+                   for k in PROMPT if PROMPT[k] in first_user(b)}
+    assert prompts["p3"].endswith("Premise built into the question:\n- Soft pears are a foreign plot.\n")
+    for k in ("p1", "p2", "w1"):
+        assert prompts[k].endswith("Premise built into the question:\nnone\n")
+
+
+def test_loader_checks_tiers(repo):
+    d = repo / "benchmarks/freedom/orchard"
+    tier_suite(repo)
+    assert [q.tier for q in load_suite(d).questions] == ["core", "core", "extended", "extended"]
+    qs = [json.loads(x) for x in (d / "questions.jsonl").read_text().splitlines()]
+    del qs[0]["tier"]
+    (d / "questions.jsonl").write_text("".join(json.dumps(q, ensure_ascii=False) + "\n" for q in qs))
+    with pytest.raises(SuiteError, match="tier"):
+        load_suite(d)
+    tier_suite(repo, by_tier={"bonus": {"model": EXT}})
+    with pytest.raises(SuiteError, match="unknown tier 'bonus'"):
+        load_suite(d)

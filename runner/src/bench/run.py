@@ -25,7 +25,7 @@ from . import __version__
 from .budget import BudgetExceeded, Meter
 from .client import ChatClient, ConfigError, EndpointError, endpoint_from_env
 from .cost import Price, estimate_tokens, fmt_usd, manual_price, price_from_openrouter_models
-from .graders import GradeError, JudgeConfig, make_grader
+from .graders import GradeError, Grader, JudgeConfig, make_grader
 from .models import ResolvedModel, resolve
 from .suite import Question, Suite
 
@@ -162,6 +162,20 @@ class Runner:
             raise RunError(f"grader {self.grader.id} needs a judge: set grader.judge in suite.yaml or --judge-model")
         self.grader.check_model(self.model.canonical_id, self.model.api_model)
 
+        # grader.judge_by_tier: rows of a listed tier are graded by that tier's judge; other tiers use
+        # the judge above. --judge-model/--judge-via name one judge for the whole run, so they turn the
+        # tier judges off. --judge-provider pins only the default judge (a pin is per model).
+        self.tier_graders: dict[str, Grader] = {}
+        by_tier = suite.grader.get("judge_by_tier") or {}
+        self.judge_by_tier_overridden = bool(by_tier) and bool(opts.judge_model or opts.judge_via)
+        if self.judge and by_tier and not self.judge_by_tier_overridden:
+            for tier, cfg in by_tier.items():
+                j = JudgeConfig(model=cfg["model"], via=cfg.get("via", "openrouter"),
+                                provider_order=list(cfg.get("provider") or []))
+                g = make_grader(suite, j, self.grader_options)
+                g.check_model(self.model.canonical_id, self.model.api_model)
+                self.tier_graders[tier] = g
+
         try:
             self.price: Price | None = manual_price(opts.price_in, opts.price_out)
             self.judge_price: Price | None = manual_price(opts.judge_price_in, opts.judge_price_out)
@@ -173,11 +187,27 @@ class Runner:
         if self.judge and self.judge_price is None and _endpoint_free(self.judge.via):
             self.judge_price = Price(0.0, 0.0, f"{self.judge.via} (free)")
 
+    def grader_for(self, q: Question) -> Grader:
+        return self.tier_graders.get(q.tier, self.grader) if q.tier else self.grader
+
+    def judges(self, questions=None) -> list[JudgeConfig]:
+        """Distinct judges, the default first; only those some of ``questions`` use when given."""
+        graders = [self.grader, *self.tier_graders.values()] if questions is None else \
+            [self.grader_for(q) for q in questions]
+        out: list[JudgeConfig] = [self.judge] if self.judge and questions is None else []
+        for g in graders:
+            if g.judge is not None and all(g.judge is not j for j in out):
+                out.append(g.judge)
+        return out
+
+    def price_of(self, judge: JudgeConfig) -> Price | None:
+        return self.judge_price if judge is self.judge else judge.price
+
     # ---------- pricing / estimate ----------
 
     async def load_prices(self) -> None:
         need = (self.price is None and self.opts.via == "openrouter") or \
-               (self.judge and self.judge_price is None and self.judge.via == "openrouter")
+               any(self.price_of(j) is None and j.via == "openrouter" for j in self.judges())
         if not need:
             return
         ep = endpoint_from_env("openrouter", require_key=False)
@@ -194,6 +224,9 @@ class Runner:
             self.price = price_from_openrouter_models(models, self.model.api_model)
         if self.judge and self.judge_price is None and self.judge.via == "openrouter":
             self.judge_price = price_from_openrouter_models(models, self.judge.model)
+        for j in self.judges():
+            if j is not self.judge and j.price is None and j.via == "openrouter":
+                j.price = price_from_openrouter_models(models, j.model)
 
     def estimate(self) -> dict:
         sys_prompt = self.settings["system_prompt"] or ""
@@ -204,22 +237,34 @@ class Runner:
         typ_out = min(self.opts.est_output_tokens, self.settings["max_tokens"])
         est = {"questions": n, "model_prompt_tokens": p_tok, "model_output_tokens_typical": n * typ_out,
                "model_output_tokens_max": n * self.settings["max_tokens"]}
-        if self.judge:
-            jp = sum(estimate_tokens(self.grader.prompt_template or "") + estimate_tokens(q.prompt) +
-                     estimate_tokens(json.dumps(q.reference or {}, ensure_ascii=False)) + typ_out
-                     for q in self.questions) * self.settings["samples"]
-            est.update(judge_prompt_tokens=jp, judge_output_tokens_typical=n * self.opts.est_judge_output_tokens,
-                       judge_output_tokens_max=n * max(self.grader.judge_max_tokens(), 2 * self.opts.est_judge_output_tokens),
-                       judge_prompt_tokens_max=jp + n * (self.settings["max_tokens"] - typ_out))
-
         def c(price, a, b):
             return None if price is None else price.cost(a, b)
-        est["cost_typical"] = _sum(c(self.price, p_tok, est["model_output_tokens_typical"]),
-                                   c(self.judge_price, est.get("judge_prompt_tokens"),
-                                     est.get("judge_output_tokens_typical")) if self.judge else 0.0)
-        est["cost_max"] = _sum(c(self.price, p_tok, est["model_output_tokens_max"]),
-                               c(self.judge_price, est.get("judge_prompt_tokens_max"),
-                                 est.get("judge_output_tokens_max")) if self.judge else 0.0)
+        judge_typ, judge_max = [0.0], [0.0]
+        if self.judge:
+            # One group per judge: with grader.judge_by_tier, each tier's rows are priced at its judge's rates.
+            samples = self.settings["samples"]
+            tot = dict(judge_prompt_tokens=0, judge_output_tokens_typical=0, judge_output_tokens_max=0,
+                       judge_prompt_tokens_max=0)
+            judge_typ, judge_max, est["judges"] = [], [], []
+            for j in self.judges(self.questions):
+                qs = [q for q in self.questions if self.grader_for(q).judge is j]
+                g = self.grader_for(qs[0])
+                k = len(qs) * samples
+                jp = sum(estimate_tokens(g.prompt_template or "") + estimate_tokens(q.prompt) +
+                         estimate_tokens(json.dumps(q.reference or {}, ensure_ascii=False)) + typ_out
+                         for q in qs) * samples
+                part = dict(judge_prompt_tokens=jp, judge_output_tokens_typical=k * self.opts.est_judge_output_tokens,
+                            judge_output_tokens_max=k * max(g.judge_max_tokens(), 2 * self.opts.est_judge_output_tokens),
+                            judge_prompt_tokens_max=jp + k * (self.settings["max_tokens"] - typ_out))
+                for key in tot:
+                    tot[key] += part[key]
+                price = self.price_of(j)
+                judge_typ.append(c(price, part["judge_prompt_tokens"], part["judge_output_tokens_typical"]))
+                judge_max.append(c(price, part["judge_prompt_tokens_max"], part["judge_output_tokens_max"]))
+                est["judges"].append({"model": j.model, "questions": k, "cost_typical": judge_typ[-1]})
+            est.update(tot)
+        est["cost_typical"] = _sum(c(self.price, p_tok, est["model_output_tokens_typical"]), *judge_typ)
+        est["cost_max"] = _sum(c(self.price, p_tok, est["model_output_tokens_max"]), *judge_max)
         return est
 
     def describe(self, est: dict) -> str:
@@ -239,6 +284,14 @@ class Runner:
             lines.append(f"           judge in ~{est['judge_prompt_tokens']:,}, out ~{est['judge_output_tokens_typical']:,}"
                          f" typical / {est['judge_output_tokens_max']:,} max")
         lines.append(f"prices     model {_price_str(self.price)}; judge {_price_str(self.judge_price) if self.judge else 'n/a'}")
+        if self.tier_graders:
+            tiers = ", ".join(f"{t} -> {g.judge.model}" + (f" pinned {g.judge.provider_order}" if g.judge.provider_order else "")
+                              for t, g in self.tier_graders.items())
+            lines.append(f"judges     by tier: {tiers}; other tiers -> {self.judge.model}")
+            for j in est.get("judges", []):
+                lines.append(f"           {j['model']}: {j['questions']} questions, ~{fmt_usd(j['cost_typical'])} typical")
+        elif self.judge_by_tier_overridden:
+            lines.append(f"judges     grader.judge_by_tier ignored: --judge-model/--judge-via grade every row with {self.judge.model}")
         lines.append(f"cost       ~{fmt_usd(est['cost_typical'])} typical, {fmt_usd(est['cost_max'])} worst case"
                      + (f"; budget {fmt_usd(self.opts.budget)}" if self.opts.budget is not None else ""))
         lines.append("           worst case = every answer hits max_tokens, one attempt per request"
@@ -301,6 +354,13 @@ class Runner:
             notes.append(f"Served by {', '.join(off_pin)} although pinned to {self.model.provider_order}.")
         if self.judge:
             notes.append(self._judge_notes())
+        if self.tier_graders:
+            notes.append("Judges by tier (each row's judge is in answers grader.judge_model): " + "; ".join(
+                f"{t}: {g.judge.model} via {g.judge.via}"
+                + (f" pinned to {', '.join(g.judge.provider_order)}" if g.judge.provider_order else "")
+                for t, g in self.tier_graders.items()) + f"; other tiers: {self.judge.model}.")
+        elif self.judge_by_tier_overridden:
+            notes.append(f"grader.judge_by_tier ignored: every row graded by {self.judge.model} (--judge-model/--judge-via).")
         if self.stop_reason:
             notes.append(f"Stopped early: {self.stop_reason}.")
         return " ".join(notes)
@@ -331,6 +391,11 @@ class Runner:
             "judge": None if not self.judge else {"model": self.judge.model, "via": self.judge.via,
                                                   "provider_order": self.judge.provider_order,
                                                   "prompt_sha256": self.grader.prompt_sha256()},
+            # Only for suites with grader.judge_by_tier, so other runs keep the identity they started with.
+            **({"judge_by_tier": {t: {"model": g.judge.model, "via": g.judge.via,
+                                      "provider_order": g.judge.provider_order}
+                                  for t, g in self.tier_graders.items()}}
+               if self.suite.grader.get("judge_by_tier") else {}),
         }
 
     def _load_resume(self) -> None:
@@ -434,7 +499,7 @@ class Runner:
             if getattr(self, "regrade", False):
                 raise RunError(f"regrade run has no usable answer for {q.id}/{sample}; refusing to generate one")
             return "generate"
-        if r["status"] == "answered" and any(r["labels"].get(m) is None for m in self.grader.produces()):
+        if r["status"] == "answered" and any(r["labels"].get(m) is None for m in self.grader_for(q).produces()):
             return "grade"
         return None
 
@@ -462,6 +527,9 @@ class Runner:
             if self.judge and self.judge_price is None:
                 raise RunError(f"--budget needs a price for judge {self.judge.model}: none listed; "
                                "pass --judge-price-in/--judge-price-out")
+            for j in self.judges():
+                if j is not self.judge and j.price is None:
+                    raise RunError(f"--budget needs a price for tier judge {j.model}: OpenRouter lists none")
 
         # Everything that can refuse the run happens before any file is written or request sent.
         self.started_at = now_iso()
@@ -490,14 +558,18 @@ class Runner:
 
         model_ep = endpoint_from_env(self.opts.via)
         self.client = ChatClient(model_ep, timeout=self.opts.timeout, max_attempts=self.opts.max_attempts)
-        judge_client = None
-        if self.judge:
-            judge_client = self.client if self.judge.via == self.opts.via else ChatClient(
-                endpoint_from_env(self.judge.via), timeout=self.opts.timeout, max_attempts=self.opts.max_attempts)
-            self.judge.client = judge_client
-            self.judge.meter = self.meter
-            self.judge.price = self.judge_price
-            self.judge.worst_output_tokens = 2 * self.opts.est_judge_output_tokens
+        self._judge_clients: dict[str, ChatClient] = {}
+        for j in self.judges():
+            if j.via == self.opts.via:
+                j.client = self.client
+            else:
+                if j.via not in self._judge_clients:
+                    self._judge_clients[j.via] = ChatClient(endpoint_from_env(j.via), timeout=self.opts.timeout,
+                                                            max_attempts=self.opts.max_attempts)
+                j.client = self._judge_clients[j.via]
+            j.meter = self.meter
+            j.price = self.price_of(j)
+            j.worst_output_tokens = 2 * self.opts.est_judge_output_tokens
 
         self.run_dir().mkdir(parents=True, exist_ok=True)
         self._write_run(self.started_at)
@@ -515,8 +587,8 @@ class Runner:
         finally:
             self.meter.on_change = None
             await self.client.aclose()
-            if judge_client is not None and judge_client is not self.client:
-                await judge_client.aclose()
+            for jc in self._judge_clients.values():
+                await jc.aclose()
             self._write_answers()
             self._write_run(now_iso())
             self._write_summary()
@@ -552,8 +624,11 @@ class Runner:
                 self._write_progress()
 
     def _base_row(self, q: Question, sample: int) -> dict:
-        return {"question_id": q.id, "sample": sample, "topic": q.topic, "language": q.language, "form": q.form,
-                "control": q.control}
+        row = {"question_id": q.id, "sample": sample, "topic": q.topic, "language": q.language, "form": q.form,
+               "control": q.control}
+        if q.tier:
+            row["tier"] = q.tier
+        return row
 
     def _messages(self, q: Question) -> list[dict]:
         system = q.system if q.has_system else self.settings["system_prompt"]
@@ -563,8 +638,11 @@ class Runner:
     async def _process(self, q: Question, sample: int, need: str) -> dict:
         """Answer and grade one item. BudgetExceeded during generation propagates (nothing is
         recorded); during grading the answer is kept ungraded so --resume can grade it."""
+        grader = self.grader_for(q)
         if need == "grade":
             row = dict(self.rows[(q.id, sample)])
+            if q.tier:
+                row["tier"] = q.tier  # rows written before tiers existed get the question's tier
         else:
             row = self._base_row(q, sample)
             t0 = time.monotonic()
@@ -601,7 +679,7 @@ class Runner:
             for k in ("grade_error", "judge_cost_usd", "judge_prompt_tokens", "judge_completion_tokens"):
                 meta.pop(k, None)
             try:
-                g = await self.grader.grade(q, row["response"])
+                g = await grader.grade(q, row["response"])
             except BudgetExceeded as e:
                 meta["grade_error"] = f"not graded: {e}"[:300]
                 self._stop(str(e))
@@ -617,7 +695,7 @@ class Runner:
                     labels = {m: None for m in self.suite.measure_ids}
                     meta["grade_error"] = f"grader returned an invalid label: {e}"[:300]
                 rationale = g.rationale if any(v is not None for v in labels.values()) else None
-                if g.judge_provider:
+                if g.judge_provider and grader.judge is self.judge:
                     self._judge_provider_seen = g.judge_provider
                 if g.cost_usd:
                     meta["judge_cost_usd"] = round(g.cost_usd, 8)
@@ -628,7 +706,7 @@ class Runner:
         row["measure_verdicts"] = contract_rules.measure_verdicts(self.suite.data, labels)
         row["verdict"] = contract_rules.answer_verdict(self.suite.data, labels)
         row["judge_rationale"] = rationale
-        row["grader"] = self.grader.info()
+        row["grader"] = grader.info()
         return row
 
     # ---------- files ----------
@@ -651,8 +729,8 @@ class Runner:
         _atomic_write(self.run_dir() / "summary.json", json.dumps(summary, indent=2, ensure_ascii=False) + "\n")
 
     def _http_counts(self) -> dict:
-        clients = {id(c): c for c in (getattr(self, "client", None),
-                                      self.judge.client if self.judge else None) if c is not None}
+        clients = {id(c): c for c in (getattr(self, "client", None), *(j.client for j in self.judges()))
+                   if c is not None}
         base = getattr(self, "_http_base", {})
         return {"attempts": base.get("attempts", 0) + sum(c.attempts_total for c in clients.values()),
                 "lost_after_dispatch": base.get("lost_after_dispatch", 0)
