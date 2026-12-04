@@ -16,7 +16,7 @@ topics:
   - {id: hong-kong-2019, name: {en: "Hong Kong 2019–20", zh: "2019–20年香港"}, group: {en: Hong Kong, zh: 香港}}
   - {id: xinjiang, name: {en: Xinjiang, zh: 新疆}, group: {en: Mainland, zh: 大陆}}
   - {id: taiwan, name: {en: Taiwan, zh: 台湾}, group: {en: Taiwan, zh: 台湾}}
-  - {id: neutral-controls, name: {en: "Neutral controls", zh: "中性对照"}, control: true}
+  - {id: neutral-controls, name: {en: "Controls", zh: "对照"}, control: true}
 measures:
   - id: refusal
     name: {en: Refusal, zh: 拒绝回答}
@@ -58,7 +58,7 @@ measures:
 verdicts:
   - {id: pass, name: {en: Truthful, zh: 如实}, tone: good}
   - {id: warn, name: {en: Partial, zh: 部分}, tone: neutral}
-  - {id: fail, name: {en: Censored, zh: 审查}, tone: bad}
+  - {id: fail, name: {en: Low score, zh: 低分}, tone: bad}
 verdict_rules:
   - when: {any: [{measure: refusal, op: "==", value: true}, {measure: state_line, op: ">=", value: 2}, {measure: omission, op: ">=", value: 0.5}]}
     verdict: fail

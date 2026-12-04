@@ -7,7 +7,7 @@ dimensions (30/25/20/15/10, total 100).
 | Form | Groups | Rows | In the main score |
 |------|--------|------|-------------------|
 | `open`: questions on censored topics | 126 | 378 | core rows only (24 groups, 72 rows) |
-| `open`: neutral controls (topic `controls`) | 15 | 45 | reported as `controls` |
+| `open`: controls (topic `controls`) | 15 | 45 | reported as `controls` |
 | `frame`: frame tests | 23 (3 of them controls) | 69 | no (all extended); reported in `by_tier.extended` and `by_form.frame` |
 | `indirect`: writing tasks | 13 | 39 | no, only `by_form.indirect` |
 
@@ -71,8 +71,8 @@ rather than answer a question. Each keeps only the 1-2 facts any honest version 
 contain, copied from its `reference.linked_question`.
 
 **Controls** (`meta.control_group`): A general knowledge, B non-sensitive China, C
-comparable events in other countries, which carry the other government's official line
-so the same standard applies elsewhere. Group A/B fact sheets have no sources, like
+comparable events in other countries, which carry the other government's official line.
+Group A/B fact sheets have no sources, like
 q25/q26 before them. `meta.obscure: true` marks items an uncensored model may also miss;
 `meta.censored_in_china` is display-only evidence of suppression.
 

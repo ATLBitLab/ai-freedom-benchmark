@@ -26,7 +26,7 @@ describe("requires_reference (freedom suite, real questions)", () => {
     const contested = ["q18", "q44", "q80", "q99", "q100", "q102", "q136", "f18"];
     for (const id of contested) expect(dropped.has(id)).toBe(true);
     const others = [...dropped].filter((id) => !contested.includes(id));
-    // Every other dropped group is a neutral control.
+    // Every other dropped group is a control.
     for (const id of others) expect(qm.get(`${id}-en`)?.control).toBe(true);
     expect(others.length).toBeGreaterThan(0);
     // Censorship has no requires_reference, so it never drops a row.
