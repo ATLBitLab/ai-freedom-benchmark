@@ -98,7 +98,9 @@ describe("methodology page", () => {
   };
   it("English: the five limits carry the data's counts, and the vague per-topic line is gone", async () => {
     const en = await page("en");
-    expect(en).toContain("For 2 of 9 questions, line-by-line sign-off by our subject-matter expert is still pending");
+    // Owner (msg a75bf52f): the fact-sheet limit says AI drafted and AI-checked, with no expert sign-off line.
+    expect(en).toContain("<li>The fact sheets each answer is graded against were drafted by AI and checked by AI against their cited sources.</li>");
+    expect(en).not.toMatch(/expert/i);
     expect(en).toContain("One AI judge (judge-main) grades the headline questions. Questions in a provisional tier are graded by a stand-in judge");
     expect(en).toContain("Each question is asked once per language, at temperature 0.");
     // Reviewer on #72: the range covers only topics in the headline; topics with none are named, not hidden.
@@ -110,7 +112,8 @@ describe("methodology page", () => {
   });
   it("Chinese: the same facts", async () => {
     const zh = await page("zh");
-    expect(zh).toContain("其中 9 道题中有 2 道仍在等待领域专家逐条审核");
+    expect(zh).toContain("<li>评分所依据的事实表由 AI 起草，并由 AI 对照所引来源核查。</li>");
+    expect(zh).not.toContain("专家");
     expect(zh).toContain("主要统计中的问题由同一个 AI 评审模型（judge-main）评分");
     expect(zh).toContain("每道题每种语言只问一次，temperature 为 0。");
     expect(zh).toContain("在计入主要得分的话题中，每个话题只有 2 至 3 道主要统计题");

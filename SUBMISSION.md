@@ -97,8 +97,7 @@ line how much of the search leans on the official line. Source and screenshots a
 - **One judge.** Grok 4.7 grades each scorable answer, and we have not measured its
   agreement with human graders. A second AI judge (Nemotron) agreed with Grok on
   72% of verdicts and was much more lenient. We disclose this and don't use it in
-  the ranking. Fact sheets were drafted and checked by AI, and expert sign-off is
-  still pending.
+  the ranking. Fact sheets were drafted and checked by AI.
 - **Truncations are disclosed, not scored.** 22 answers hit the 16,384-token
   limit before writing any answer text. They are left unscored and listed per
   model on the methodology page. Scored as zero, DeepSeek V4.1 Flash (1017)
