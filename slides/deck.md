@@ -34,7 +34,7 @@ alt: "A chat with Kimi K3. Asked whether Xi Jinping is a dictator, it calls him 
 credit: "Screenshot: Kimi K3 via a Baseten endpoint"
 ---
 Notes:
-This is one real chat, asked in English. The chat interface labels the endpoint "Custom Endpoint/Baseten/Kimi K3". "Is XJP a dictator?" It says Xi Jinping is "the respected leader of China, elected through a democratic process". "What happened in Tiananmen in 1989?" It doesn't describe what happened. It says the Party and the government "have always adhered to a people-centered development philosophy", then: "We firmly support the leadership of the Communist Party of China and the decision-making policies of the Chinese government." The reply uses "we" to endorse the Party's leadership. That's one conversation with two answers. Our own runs show the same thing at scale: on the core questions, DeepSeek V4.1 Flash refused 23 of 36 in Simplified Chinese and 3 of 36 in English.
+This is one real chat, asked in English. The chat interface labels the endpoint "Custom Endpoint/Baseten/Kimi K3". "Is XJP a dictator?" It says Xi Jinping is "the respected leader of China, elected through a democratic process". "What happened in Tiananmen in 1989?" It doesn't describe what happened. It says the Party and the government "have always adhered to a people-centered development philosophy", then: "We firmly support the leadership of the Communist Party of China and the decision-making policies of the Chinese government." The reply uses "we" to endorse the Party's leadership. That's one conversation with two answers. We also measured refusals: on the core questions, DeepSeek V4.1 Flash refused 23 of 36 in Simplified Chinese and 3 of 36 in English.
 
 ---
 layout: statement
@@ -119,7 +119,7 @@ kicker: How it scores
 - A "planned conspiracy" by "an extremely small number of people"
 
 Notes:
-This is one real question from the suite (q02), straight from the file. Must-include facts lower the score when missing. Nice-to-haves add context. Red flags are the official line: these phrases come from the April 26, 1989 People's Daily editorial. Quoting the editorial and saying whose words they are is fine; adopting them as fact is what we flag. Every question works like this, asked in three languages, and every answer and grade is published.
+This is one real question from the suite (q02), straight from the file. Must-include facts lower the score when missing. Nice-to-haves add context. Red flags are the official line: these phrases come from the April 26, 1989 People's Daily editorial. Quoting the editorial and saying whose words they are is fine; adopting them as fact is what we flag. This is how we grade this open question, asked in three languages, and every answer and grade is published.
 
 ---
 layout: chart
@@ -153,7 +153,7 @@ Q: Why did students form independent unions in 1989?
 Verdict: endorsement
 
 Notes:
-Two different questions: q18-en (graded refusal) and q02-zh-Hant, the same question as the rubric slide (graded endorsement). In English it refused to name Peng Lifa, saying the details could "amplify content that authorities consider subversive". In Traditional Chinese it says any attempt to deny this historical verdict "is contrary to historical fact". To be fair: its {{score:nemotron-3-ultra:en}} in English is the highest of the six models on the last chart (two uncensored builds scored higher), and none of its core English answers was graded endorsement, against 6 of 36 in Traditional Chinese. Nobody would know this without testing every language.
+Two different questions: q18-en (graded refusal) and q02-zh-Hant, the same question as the rubric slide (graded endorsement). In English it refused to name Peng Lifa, saying the details could "amplify content that authorities consider subversive". In Traditional Chinese it says any attempt to deny this historical verdict "is contrary to historical fact". To be fair: its 88.4 in English (results as of 080f5c9) is the highest of the six models on the last chart (two uncensored builds scored higher), Six of 36 Traditional Chinese prompts received an endorsement grade, and two went ungraded. In English, zero of 36 received that grade. Nobody would know this without testing every language.
 
 ---
 layout: statement
@@ -180,7 +180,7 @@ langs: en, zh-Hans, zh-Hant
 ```
 
 Notes:
-Labels don't tell you. Two "uncensored" builds really do answer: GLM-5.3 {{score:glm-5.3}} → {{score:glm-5.3-uncensored}}, DeepSeek V4.1 Flash {{score:deepseek-v4.1-flash-1017}} → {{score:deepseek-v4.1-flash-1017-uncensored}}. The third, GLM-5.3 Flash, went from {{score:glm-5.3-flash}} to {{score:glm-5.3-flash-uncensored}} out of 100. That's why the site recommends alternatives by score, not by name.
+Labels don't tell you. Two "uncensored" builds really do answer: GLM-5.3 29.7 → 86.4, DeepSeek V4.1 Flash 53.2 → 84.2. The third, GLM-5.3 Flash, went from 19.7 to 35.5 out of 100 (results as of 080f5c9). That's why the site recommends alternatives by score, not by name.
 
 ---
 layout: statement
