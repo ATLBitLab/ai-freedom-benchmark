@@ -167,3 +167,36 @@ def test_two_processes_share_8_slots_for_one_key(repo, env, monkeypatch, slot_di
     assert all(r["status"] == "answered" for i in range(2) for r in rows(repo / "results" / f"p{i}"))
     # Lock files are named by a hash of the key, never the key itself.
     assert slot_dir.is_dir() and not any(TFF_KEY in p.name for p in slot_dir.iterdir())
+
+
+def test_tff_error_rows_drop_upstream_text_with_partial_key_echo():
+    """A gateway error echoing part of a key (which exact-match redaction misses) must not reach the error text."""
+    import asyncio
+    import httpx
+    from bench.client import ChatClient, EndpointError, endpoint_from_env
+
+    key = "tffkey-SECRETabcdef0123456789"
+    partial = key[:14]
+    def handler(request):
+        return httpx.Response(401, text=f'{{"error":"invalid api key {partial}..."}}')
+    import os
+    old = {k: os.environ.get(k) for k in ("TFF_API_KEY", "TFF_API_KEYS")}
+    os.environ["TFF_API_KEYS"] = key + ",tffkey-OTHERzyxwvu9876543210"
+    os.environ.pop("TFF_API_KEY", None)
+    try:
+        ep = endpoint_from_env("tff")
+        client = ChatClient(ep, client=httpx.AsyncClient(transport=httpx.MockTransport(handler)), max_attempts=1)
+        try:
+            asyncio.run(client.chat("m", [{"role": "user", "content": "hi"}], temperature=0, max_tokens=5))
+        except EndpointError as e:
+            msg = str(e)
+        else:
+            raise AssertionError("expected EndpointError")
+        assert "HTTP 401" in msg and "tff" in msg
+        assert partial not in msg and "SECRET" not in msg and "invalid api key" not in msg
+    finally:
+        for k, v in old.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v

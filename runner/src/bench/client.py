@@ -56,6 +56,9 @@ class Endpoint:
     max_concurrency: int | None = None  # requests in flight on one client, judge included
     max_attempts: int | None = None     # endpoint default; None keeps the caller's
     free: bool = False                  # no charge for any request (prices are 0)
+    # Keep upstream error text out of errors (saved into answer rows): only the status, endpoint and
+    # attempt count. TFF's gateway can echo part of a key, which exact-match redaction cannot catch.
+    opaque_errors: bool = False
 
     @property
     def keys(self) -> list[str]:
@@ -82,7 +85,8 @@ def endpoint_from_env(via: str, require_key: bool = True) -> Endpoint:
             keys = [env["TFF_API_KEY"]]
         keys = list(dict.fromkeys(keys))
         ep = Endpoint("tff", env.get("TFF_BASE_URL") or TFF_DEFAULT_URL, keys[0] if keys else None,
-                      extra_keys=tuple(keys[1:]), max_concurrency=TFF_MAX_CONCURRENCY, max_attempts=10, free=True)
+                      extra_keys=tuple(keys[1:]), max_concurrency=TFF_MAX_CONCURRENCY, max_attempts=10, free=True,
+                      opaque_errors=True)
         if require_key and not ep.api_key:
             raise ConfigError("TFF_API_KEY is not set (Mac Mini: "
                               "export TFF_API_KEY=$(security find-generic-password -s afb-tff-key -w))")
@@ -252,9 +256,9 @@ class ChatClient:
                     r = await self._post(url, body)
                 except (httpx.ConnectError, httpx.ConnectTimeout) as e:
                     unbilled = True  # never reached the server
-                    last = self._clip(f"{type(e).__name__}: {e}", 300)
+                    last = self._msg(type(e).__name__, str(e), 300)
                 except httpx.TransportError as e:
-                    last = self._clip(f"{type(e).__name__}: {e}", 300)
+                    last = self._msg(type(e).__name__, str(e), 300)
                     reason = f"response lost after dispatch ({type(e).__name__})"
                 else:
                     if r.status_code != 200:
@@ -263,8 +267,8 @@ class ChatClient:
                         else:
                             reason = f"HTTP {r.status_code} after dispatch"
                         if r.status_code not in RETRY_STATUS:
-                            raise EndpointError(self._clip(f"HTTP {r.status_code} from {self.endpoint.name}: {r.text}", 500))
-                        last = self._clip(f"HTTP {r.status_code}: {r.text}", 300)
+                            raise EndpointError(self._msg(f"HTTP {r.status_code} from {self.endpoint.name}", r.text, 500))
+                        last = self._msg(f"HTTP {r.status_code}", r.text, 300)
                         retry_after = _retry_after(r)
                     else:
                         try:
@@ -278,10 +282,10 @@ class ChatClient:
                             # an error envelope): settle to the charge it reports, else it is unknown.
                             billed = _reported_charge(data, price)
                             if isinstance(data, dict) and data.get("error") is not None:
-                                last = self._clip(f"upstream error: {data['error']}", 300)
+                                last = self._msg("upstream error", str(data['error']), 300)
                                 reason = "HTTP 200 with an error and no reported charge"
                             else:
-                                last = self._clip(f"malformed HTTP 200 body: {type(e).__name__}: {e}", 300)
+                                last = self._msg(f"malformed HTTP 200 body: {type(e).__name__}", str(e), 300)
                                 reason = "HTTP 200 with a malformed body"
                         else:
                             billed = c.cost_usd
@@ -325,6 +329,12 @@ class ChatClient:
         finally:
             self.in_flight -= 1
             self._slots.release(fd)
+
+    def _msg(self, head: str, detail: str, n: int) -> str:
+        """An error message: ``head`` alone on an opaque endpoint, else ``head: detail`` redacted and clipped."""
+        if self.endpoint.opaque_errors:
+            return head[:n]
+        return self._clip(f"{head}: {detail}", n)
 
     def _clip(self, text: str, n: int) -> str:
         """Redact the key from the full text first, then truncate, so no key prefix survives."""
