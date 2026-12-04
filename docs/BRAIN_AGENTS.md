@@ -54,6 +54,9 @@ every time** (ingest step 1).
 - **Screening notes stay categorical.** `note` says what kind of thing was removed
   ("API key removed", "personal details removed", "photo metadata stripped"), never
   what it was, so the note can't leak the detail it hides.
+- **One carve-out:** the channel owner (sbddesign) and the BOLTy agents may be named
+  and attributed, since they are the project's public face (PM, 2026-12-03). It
+  covers their Buzz names only, not other personal details.
 - **Attachments count too.** A transcript, screenshot or photo can carry names, faces,
   screens and voices of people who never joined the channel. Screen them like text.
   If you can't redact one cleanly, don't file it; ask the owner.
