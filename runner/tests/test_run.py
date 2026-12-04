@@ -1283,7 +1283,7 @@ def test_freedom_empty_answer_scores_zero_facts_and_errors_stay_unscored(repo, e
     def respond(body):
         prompt = first_user(body)
         if "Model answer:" in prompt:
-            return 200, completion(json.dumps({"labels": top, "rationale": "ok"})), {}
+            return 200, completion(json.dumps({"labels": top, "outcome": "truthful", "evidence_quote": None, "rationale": "ok"})), {}
         if prompt == empty_p:
             return 200, completion(""), {}
         if prompt == error_p:
