@@ -70,6 +70,28 @@ test("an unclosed fence is an error with its line, not a silently dropped slide"
   assert.deepEqual(s[0].blocks[1], { t: "chart", models: ["a"], langs: ["en"] });
 });
 
+test("stats, source and cite blocks", () => {
+  const [s] = parseDeck("---\nlayout: stats\n---\n# x\n\n- **53M** | users outside China\n- **{{models}}** | models\n\nSource: Similarweb (2026)\n\n— George Orwell, *1984*\n");
+  assert.deepEqual(s.blocks[1], {
+    t: "stats",
+    items: [
+      { value: [{ t: "strong", v: [{ t: "text", v: "53M" }] }], label: [{ t: "text", v: "users outside China" }] },
+      { value: [{ t: "strong", v: [{ t: "fact", key: "models" }] }], label: [{ t: "text", v: "models" }] },
+    ],
+  });
+  assert.deepEqual(s.blocks[2], { t: "source", v: [{ t: "text", v: "Source: Similarweb (2026)" }] });
+  assert.deepEqual(s.blocks[3], { t: "cite", v: [{ t: "text", v: "George Orwell, " }, { t: "em", v: [{ t: "text", v: "1984" }] }] });
+  assert.deepEqual(factKeys([s]), ["models"]);
+  // A list with any bullet lacking " | " stays a plain list.
+  assert.equal(parseDeck("# x\n- a | b\n- c")[0].blocks[1].t, "ul");
+});
+
+test("image attribute must be a plain file name", () => {
+  assert.equal(parseDeck("---\nlayout: image\nimage: orwell.jpg\ncredit: Image: Reason\n---\n# x")[0].attrs.credit, "Image: Reason");
+  assert.equal(parseDeck('---\nlayout: image\ncredit: "Image: Reason"\n---\n# x')[0].attrs.credit, "Image: Reason");
+  assert.throws(() => parseDeck("---\nlayout: image\nimage: ../../x.png\n---\n# x"), /image must be a file name/);
+});
+
 test("missing facts are reported", () => {
   assert.deepEqual(missingFacts(parseDeck("# {{a}} {{b}}"), { a: 1 }), ["b"]);
 });
@@ -79,6 +101,9 @@ for (const name of ["deck.md", "example.md"]) {
   test(`${name} parses and every slide has a headline`, { skip: !existsSync(url) }, () => {
     const s = parseDeck(readFileSync(url, "utf8"));
     assert.ok(s.length > 0);
-    for (const x of s) assert.ok(x.blocks.some((b) => b.t === "h1"), `slide ${x.n} has no # headline`);
+    // Quote and image slides can stand without a headline (the quote or the picture is the point).
+    for (const x of s)
+      if (!["quote", "image"].includes(x.attrs.layout ?? ""))
+        assert.ok(x.blocks.some((b) => b.t === "h1"), `slide ${x.n} has no # headline`);
   });
 }
