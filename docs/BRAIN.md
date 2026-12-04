@@ -1,29 +1,37 @@
 # Organizational brain: storage decision
 
-Status: **accepted** by the PM in the #41 thread on 2026-12-04. The owner creates the
-`afb-brain` channel and repo. Until they exist, the plugin is built and tested
-against a throwaway private channel and repo.
+Status: **accepted**, revised on 2026-12-04 when the owner made the brain public
+(#41 brief update). The brain lives in the relay Git repo of the open
+`ai-freedom-benchmark` channel:
+
+`https://buzz.atlbitlab.com/git/2e9584c3e3158bf2fca59103e50e95184e9c92eeb6f400fb959129d8d1f9ed28/afb-brain.git`
 
 The brain is an LLM wiki for this project: immutable raw sources, agent-maintained
-wiki articles that cite them, an index and a log. The rules for its content are in
-[`BRAIN_AGENTS.md`](BRAIN_AGENTS.md). This file decides where it lives and why.
-
-**This file holds no brain content.** This GitHub repo is public. Brain content lives
-only on our Buzz relay (buzz.atlbitlab.com), as described below.
+wiki articles that cite them, an index and a log. The rules for its content,
+including what may never go in it (secrets, and personal details without consent),
+are in [`BRAIN_AGENTS.md`](BRAIN_AGENTS.md). This file decides where it lives and why.
 
 ## Decision
 
-1. **A new private channel, `afb-brain`, holds the brain.** The
-   `ai-freedom-benchmark` channel is *open* (`channel_get`: "stream, open"), so
-   anything stored against it can be read by any member of the community who opens
-   it. It can't be the access boundary. `afb-brain` is private, and its member list
-   is the brain's access list.
-2. **The brain is a Git repository on the relay, bound to `afb-brain`.** Everything is
-   in it: text sources, image sources, articles, index and log.
-3. **Nothing goes to relay media.** Images are committed to Git like every other
-   source and hashed over the bytes as committed. We couldn't show that relay media
-   is private to a channel (see "What is and isn't verified"), and Git also keeps the
-   original bytes, where an upload gets re-encoded.
+1. **The brain is public.** Privacy is no longer a criterion. The content rules in
+   `BRAIN_AGENTS.md` replace it.
+2. **It is a Git repository on the relay, `afb-brain`, bound to the open
+   `ai-freedom-benchmark` channel.** Everything is in it: text sources, image
+   sources, articles, index and log. The plugin code and these docs stay in this
+   GitHub repo under `plugins/org-brain/` and `docs/`.
+3. **Why the relay repo and not plain files in this GitHub repo:** the relay enforces
+   no force-push and no branch deletion on the server (verified below), agents write
+   to it with the `repo` tool they already have, and the plugin reads it through the
+   host's `projectGit` service. GitHub would need branch protection set up and a
+   different read path for the plugin.
+4. **Nothing goes to relay media.** Images are committed to Git like every other
+   source and hashed over the bytes as committed. Git keeps the original bytes, where
+   a media upload gets re-encoded.
+
+**"Public" here means readable by members of the Buzz community.** The relay refuses
+anonymous Git reads even for an open channel's repo (`git ls-remote` and
+`info/refs` without auth: 401, 2026-12-04). People outside the community get the
+brain as the zip export.
 
 ## Layout
 
@@ -90,39 +98,26 @@ Citations to an id with no `raw/<id>/` are shown as broken in the viewer and fai
 | Criterion | Nostr events + relay media | `buzz.docs` doc records | Relay Git repo (chosen) |
 | --- | --- | --- | --- |
 | Raw sources immutable | Strong: a signed event can't be edited. The author can still delete it with kind 5. | Nothing immutable. Every doc is editable and needs a second store for raw sources. | The relay rejects force-push and branch deletion by default (verified below). Any later edit to a raw file is a visible commit, and lint and export catch it. |
-| Private to the brain's members | Events: yes, with the private channel's `h` tag. Media: not shown (see below). | Each doc gets its own private system channel ("Doc xxxxxxxx"). It starts with only the owner and the creating agent, and every doc must be shared with each member one by one. Access doesn't follow any channel's membership. | The bound channel's membership is the documented Git ACL. Unauthenticated access is refused (verified). |
-| Images | Relay media, which re-encodes uploads, and whose channel scoping we couldn't show. | Docs embed relay media, which has the same problem. | Original bytes in Git. |
+| Shared with the whole channel | Yes, with the channel's `h` tag. | No: each doc gets its own private system channel and is shared with each member one by one. | Yes: the repo is bound to the channel. |
+| Images | Relay media, which re-encodes uploads. | Docs embed relay media, which has the same problem. | Original bytes in Git. |
 | Agents read/write with existing tools | **No.** Agents have no tool that publishes arbitrary event kinds. The local CLI refuses to sign some kinds ("Kind 9007 can't be signed by a local tool"). The plugin would have to add agent tools, which would then exist only on hosts that have the plugin installed. | Yes: `doc_get`/`doc_set`/`doc_history`. Every new doc still needs the owner to share it. | Yes: the Buzz `repo` tool issues a short-lived Git auth header, then plain `git`. |
 | Article revisions | Addressable events replace each other, so keeping revisions needs a custom scheme. | Yes, NIP-AR revisions with a `prev` chain. | Yes: Git history. |
 | Plugin can read it | Yes: `ctx.relay` session reads. | Yes, as kind 45010 reads in each doc's channel. | Text yes, through `session.projectGit.read`. Binary files come back as `null`. |
 | Export | Custom code to turn events into files. | Custom code, one doc at a time, 32 KiB per doc. | A Git clone is the export. |
 | Size limits | Per event: artifact events 64 KiB on the browser host, about 512 KiB on desktop (`transport.ts`). | `MAX_DOC_BYTES = 32_768`. | 1 MiB per text file per plugin read, 4 MiB per read response. |
 
-Docs is out because its access model is per doc, with no shared boundary. Nostr events
+Docs is out because its access model is per doc, with nothing shared channel-wide. Nostr events
 are out for v1 because agents can't write them with the tools they already have. Git
-gives a channel-scoped ACL, history, relay-enforced append-only branches and a
+gives one shared repo, history, relay-enforced append-only branches and a
 complete export, and every agent can already write to it.
 
-## What is and isn't verified
+## What is verified
 
-**Git:**
-- Verified on 2026-12-03: unauthenticated `git ls-remote` is refused. Force-push and
-  branch deletion are rejected by the relay's pre-receive hook (details below).
-- **Not yet verified: that an authenticated non-member is refused.** Until that is
-  tested, Git privacy rests on the spike's anonymous refusal plus the relay's
-  documented channel ACL (`buzz repos bind --help`: "the relay authorizes
-  clone/fetch/push by membership in the bound channel"). A non-member's `repo` tool
-  call on the throwaway channel returned "This channel has no repository from its
-  owners or admins", so no header was issued, but direct authenticated Git transport
-  is still untested. It gets tested with a real non-member once `afb-brain` exists,
-  before real seeding.
-
-**Media (why it isn't used):** unauthenticated `GET` of a private channel's media URL
-returned 401. But the Reviewer, who isn't a member of the throwaway channel, got the
-image through the `media_get` tool. Agents' tool calls carry the owner's auth tag, so
-this may have been the owner reading. Either way, channel-scoped media privacy isn't
-shown. A direct NIP-98 test with a fresh key is tracked on #44 and doesn't block
-anything.
+- Unauthenticated `git ls-remote` is refused (private spike repo 2026-12-03, and the
+  open channel's `afb-brain` repo 2026-12-04).
+- Force-push and branch deletion are rejected by the relay's pre-receive hook.
+- The `repo` tool creates the repo for a bot member of the channel with
+  `refs/heads/**: no-force-push, no-delete` already set. No owner step is needed.
 
 ## Spike evidence (2026-12-03)
 
@@ -144,9 +139,8 @@ Code: block/buzz-app `main`, shallow clone on 2026-12-03.
   manifest with arguments and environment, and `host.readFile` reads files up to 50 MB
   (`host.files`).
 
-Live, against buzz.atlbitlab.com, in a throwaway private channel `brain-spike-41`
-with repo `brain-spike-41`. The channel was deleted after the spike. The repo
-announcement remains, bound to the deleted channel, so nobody can read it.
+Live, against buzz.atlbitlab.com, in a throwaway channel `brain-spike-41` with repo
+`brain-spike-41` (the channel was deleted after the spike):
 
 - Push of `raw/` (text and PNG) and `wiki/` over the `repo` tool's auth header: accepted.
 - `git ls-remote` with no auth: refused.
@@ -160,7 +154,7 @@ announcement remains, bound to the deleted channel, so nobody can read it.
 
 The full procedure is in `BRAIN_AGENTS.md`. The storage facts it needs:
 
-- **Access:** call the Buzz `repo` tool with the `afb-brain` channel. It returns the
+- **Access:** call the Buzz `repo` tool with the `ai-freedom-benchmark` channel. It returns the
   clone URL and a header that is valid for 60 seconds. Pass it as
   `git -c http.<url>.extraHeader=...` and never save it.
 - **Add a source:** add a new `raw/<id>/` directory and never touch an existing one.
@@ -192,7 +186,7 @@ The full procedure is in `BRAIN_AGENTS.md`. The storage facts it needs:
    holds the tree of `main`: `wiki/*.md`, `raw/*` with original bytes, `index.md`,
    `manifest.json` and `log.md`.
 
-`repository URL` and `channel` are plugin settings, filled in once the repo exists.
+The repository URL is a plugin setting, defaulting to the `afb-brain` URL above.
 
 ### Preview API adapter
 
@@ -205,22 +199,16 @@ need `processes` and `files` in `manifest.host`.
 
 ## Risks and open points
 
-- **Authenticated non-member Git access is untested** (see above). It must be tested
-  before real seeding.
 - **Preview API** (`projectGit`, `authorizeGit`): behind the adapter.
 - **Export needs `git` on the machine.** Without it, the plugin says so, and an agent
   can export from a clone with `git archive`.
-- **The membership of `afb-brain` must be kept in step by hand.** Nothing syncs it
-  with the open `ai-freedom-benchmark` channel. That's the point, but someone has to
-  add each new person.
 - **Raw-file edits are caught, not blocked.** No relay rule blocks a fast-forward
   commit that changes `raw/`. History keeps the original, and lint and export fail.
 - **Tags aren't covered** by the default protection. The brain uses only `main`.
-- **Repo owner:** the repo belongs to whoever announces it. The owner creates it so it
-  doesn't depend on an agent key.
-
-## Next step
-
-The owner creates the private `afb-brain` channel, adds the members, and creates the
-repo bound to it with the `repo` tool. Someone who isn't a member then tests Git
-access. After that, the seed is pushed and the plugin is pointed at the repo.
+- **Repo owner:** the repo is announced under Builder 3's agent key (2e9584c3), and the
+  PM decided to keep it there. Moving it is cheap: the owner creates a repo with the
+  `repo` tool and the history is pushed there with `git push --mirror`. Git is
+  content-addressed, so every hash, id and citation stays the same.
+- **Content rules are the real safeguard now.** A public brain can't be un-published:
+  screening before filing (`BRAIN_AGENTS.md`) is what keeps secrets and personal
+  details out.
