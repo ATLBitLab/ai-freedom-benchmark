@@ -3,6 +3,7 @@ recomputes it and fails on drift. Every key comes from the suite."""
 from __future__ import annotations
 
 import argparse
+import math
 import sys
 from pathlib import Path
 
@@ -20,7 +21,7 @@ def topics_of(row: dict) -> list[str]:
 def _mean(values: list) -> float | None:
     if not values:
         return None
-    return round(sum(float(v) for v in values) / len(values), ROUND)
+    return round(math.fsum(float(v) for v in values) / len(values), ROUND)
 
 
 def cell(suite: dict, rows: list[dict]) -> dict:

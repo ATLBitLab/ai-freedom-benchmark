@@ -1,6 +1,7 @@
 """Verdict rules and label aggregation, driven entirely by suite data."""
 from __future__ import annotations
 
+import math
 import operator
 from typing import Any
 
@@ -67,7 +68,7 @@ def answer_subscores(suite: dict, labels: dict) -> dict[str, float | None]:
             out[sc["id"]] = None
             continue
         top = sum(measures[mid]["range"][1] for mid in sc["sum"])
-        v = 100 * sum(float(x) for x in parts) / top
+        v = 100 * math.fsum(float(x) for x in parts) / top
         out[sc["id"]] = round(100 - v if sc.get("invert") else v, 6)
     return out
 

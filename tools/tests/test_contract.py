@@ -679,3 +679,12 @@ def test_run_judge_by_tier(tmp_path):
     build(tmp_path / "plain")
     mutate(tmp_path / "plain", RUN, lambda d: d.update(judge_by_tier={"core": {"model": "m", "via": "openrouter"}}))
     assert any("unknown tier" in e for e in validate(tmp_path / "plain").errors)
+
+
+def test_mean_is_exact_on_every_python():
+    """Python 3.12 made sum() of floats compensated; 3.11 is not. A naive sum put a subscore
+    mean on the other side of a 6-place rounding edge in CI (3.11) vs local (3.12+)."""
+    from afb_contract.summary import _mean
+    assert _mean([1e16, 1.0, -1e16]) == round(1 / 3, 6)  # naive left-to-right sum gives 0
+    assert _mean([200 / 3, 100.0, 0.0, 100.0, 0.0, 200 / 3 - 100 / 3]) == round(
+        (200 / 3 + 100 + 100 + 100 / 3) / 6, 6)
