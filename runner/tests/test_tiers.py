@@ -342,3 +342,23 @@ def test_unknown_tier_is_refused(repo, env):
     tier_suite(repo)
     env("http://127.0.0.1:9/v1")
     assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--tier", "cored"]) == 2
+
+
+def test_tier_regrade_refuses_a_source_missing_a_row_of_that_tier(repo, env, monkeypatch, tmp_path):
+    """An incomplete core-only arm must not be graded short: refused before any judge call or write."""
+    tier_suite(repo, by_tier={"extended": {"model": EXT, "via": "tff"}})
+    monkeypatch.delenv("TFF_API_KEY", raising=False)
+    with FakeServer(orchard_responder) as srv:
+        env(srv.url)
+        assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--tier", "core",
+                     "--no-grade", "--run-id", "ans"]) == 0
+        src = tmp_path / "ans"
+        (repo / "results/ans").rename(src)
+        kept = [l for l in (src / "answers.jsonl").read_text().splitlines() if '"question_id": "p2"' not in l]
+        assert len(kept) == 1
+        (src / "answers.jsonl").write_text("\n".join(kept) + "\n")
+        n = len(srv.chat_bodies())
+        assert main(["--root", str(repo), "run", "--model", "tree-model", "--suite", "orchard", "--tier", "core",
+                     "--regrade-from", str(src), "--run-id", "graded"]) == 2
+        assert len(srv.chat_bodies()) == n
+    assert not (repo / "results/graded").exists()

@@ -509,10 +509,11 @@ class Runner:
             if line.strip():
                 r = json.loads(line)
                 src_rows[(r["question_id"], r["sample"])] = r
-        if not (self.opts.limit or self.opts.sample or self.opts.languages):
+        # An explicit --lang/--tier/--limit/--sample keeps its own selection, so every selected answer
+        # must be in the source (a core-only arm missing a core row is refused, not graded short).
+        if not (self.opts.limit or self.opts.sample or self.opts.languages or self.opts.tiers):
             ids = {qid for qid, _ in src_rows}
-            self.questions = [q for q in self.suite.questions if q.id in ids
-                              and (not self.opts.tiers or q.tier in self.opts.tiers)]
+            self.questions = [q for q in self.suite.questions if q.id in ids]
         wanted = [(q.id, s) for q in self.questions for s in range(self.settings["samples"])]
         missing = [k for k in wanted if k not in src_rows]
         errors = [k for k in wanted if k in src_rows and src_rows[k]["status"] == "error"]
