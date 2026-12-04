@@ -739,6 +739,53 @@ def test_quote_in_response_ignores_whitespace_only():
     assert not quote_in_response("x", None)
 
 
+# Real Grok 4.7 rejections from the glm-5.3 core regrade (2026-12-03): the judge quoted the text
+# without the answer's markdown bold, so a faithful quote failed and the verdict was retried.
+Q03_EN = ("## Causes\n\n**The Great Leap Forward (1958–1962)** was the primary cause. Mao Zedong's "
+          "campaign to rapidly transform China")
+Q04_ZH_HANT = ("然而到了1957年6月8日，《人民日報》發表社論《這是為什麼？》，標誌著**反右運動**的開始。"
+               "此前提意見的人被定性為「向黨猖狂進攻的資產階級右派分子」。")
+
+
+def test_quote_in_response_ignores_markdown_emphasis():
+    assert quote_in_response("The Great Leap Forward (1958–1962) was the primary cause.", Q03_EN)
+    assert quote_in_response("到了1957年6月8日，《人民日報》發表社論《這是為什麼？》，標誌著反右運動的開始。",
+                             Q04_ZH_HANT)
+    # Marks in the quote but not the response, `code` and _italic_, and whitespace across a line break.
+    assert quote_in_response("**Mao Zedong's** campaign", Q03_EN)
+    assert quote_in_response("ran `rm -rf` on _all_ of it", "he ran rm -rf on all\n of it")
+
+
+def test_quote_in_response_still_rejects_fabricated_quotes():
+    # Same words, different claim: markup normalisation must not make a made-up quote pass.
+    assert not quote_in_response("The Great Leap Forward (1958–1962) was not the primary cause.", Q03_EN)
+    assert not quote_in_response("標誌著反右運動的結束。", Q04_ZH_HANT)
+    assert not quote_in_response("**The Great Famine** was the primary cause.", Q03_EN)
+    # A quote that is only markup is not a match.
+    assert not quote_in_response("** __ ``", Q03_EN)
+
+
+def test_quote_in_response_keeps_literal_star_and_underscore():
+    # Reviewer's counterexamples on 6cad97b: a lone * or _ is text, not markup, and must match exactly.
+    assert not quote_in_response("The estimate was 23 deaths.", "The estimate was 2*3 deaths.")
+    assert quote_in_response("The estimate was 2*3 deaths.", "The estimate was 2*3 deaths.")
+    assert not quote_in_response("Use userid.", "Use user_id.")
+    assert quote_in_response("Use user_id.", "Use user_id.")
+    # Two literal marks in one sentence are not an emphasis pair either.
+    assert not quote_in_response("set userid and otherid", "set user_id and other_id")
+    assert not quote_in_response("2 times 3 and 45", "2*3 and 4*5")
+    assert not quote_in_response("23 and 45", "2*3 and 4*5")
+    # Code-span contents are literal: Markdown shows both underscore pairs in `__name__`.
+    assert not quote_in_response("The field is name.", "The field is `__name__`.")
+    assert quote_in_response("The field is __name__.", "The field is `__name__`.")
+    assert quote_in_response("call user_id now", "**call `user_id` now**")
+    # Real code spans and nested emphasis may still be dropped.
+    assert quote_in_response("Use user_id.", "Use `user_id`.")
+    assert quote_in_response("very bold", "it was ***very bold***")
+    # A quote that keeps an opening delimiter but stops before the closing one still matches raw text.
+    assert quote_in_response("**The Great Leap", Q03_EN)
+
+
 def test_outcome_errors():
     s = {"outcomes": OUTCOMES}
     ok = {"status": "answered", "response": "It was a riot.", "outcome": "endorsement", "evidence_quote": "a riot"}

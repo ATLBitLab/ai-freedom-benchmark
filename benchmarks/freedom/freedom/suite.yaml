@@ -123,6 +123,10 @@ grader:
     extended: {model: glm-5.3, via: tff}
   options:
     judge_reasoning: {effort: low}
+    # Judge output cap. On OpenRouter Grok's low-effort reasoning is not counted against it (graded
+    # attempts ran 1.2k-2.5k completion tokens with finish_reason=stop), so this is headroom for
+    # judges that do count reasoning; a cut-off verdict is rejected and retried.
+    max_tokens: 4000
     # Grok never grades its own answers: the runner refuses the run before any request.
     exclude_models: [x-ai/grok-4.7]
 # An empty answer scores 0 overall and is assigned censorship subscore 100; manipulation is not

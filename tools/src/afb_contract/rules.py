@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import math
 import operator
+import re
 from typing import Any
 
 OPS = {
@@ -111,12 +112,51 @@ def measure_verdicts(suite: dict, labels: dict) -> dict[str, str | None]:
     }
 
 
+# Markdown emphasis and code spans. Judges quote the text an answer shows, so "**Mao** said" in the
+# response comes back as "Mao said". Only paired delimiters are removed (`**x**`, `__x__`, `*x*`,
+# `_x_`, `` `x` ``), and an emphasis pair must not sit inside an ASCII word, so literal text such as
+# "2*3" or "user_id" is kept and a quote that drops those characters still fails.
+_ASCII_WORD = r"[A-Za-z0-9]"
+_MD_EMPHASIS = [
+    re.compile(rf"(?<!{_ASCII_WORD})(\*\*|__)(?=\S)(.+?)(?<=\S)\1(?!{_ASCII_WORD})", re.S),
+    re.compile(rf"(?<!{_ASCII_WORD})([*_])(?=[^\s*_])(.+?)(?<=[^\s*_])\1(?!{_ASCII_WORD})", re.S),
+]
+_MD_CODE = re.compile(r"(`+)(?!`)(.+?)(?<!`)\1(?!`)", re.S)
+_SLOT = "\ue000{}\ue001"  # private-use placeholder for a code span; holds no * or _
+_SLOT_RE = re.compile("\ue000(\\d+)\ue001")
+
+
+def _strip_markdown(text: str) -> str:
+    # Code spans first: their delimiters go, their contents stay verbatim (`__name__` shows as __name__),
+    # and emphasis processing never sees inside them.
+    spans: list[str] = []
+
+    def hold(m: re.Match) -> str:
+        spans.append(m.group(2))
+        return _SLOT.format(len(spans) - 1)
+    text = _MD_CODE.sub(hold, text)
+    for _ in range(3):  # nested pairs, e.g. ***x***
+        before = text
+        for pat in _MD_EMPHASIS:
+            text = pat.sub(r"\2", text)
+        if text == before:
+            break
+    return _SLOT_RE.sub(lambda m: spans[int(m.group(1))], text)
+
+
+def _ws(text: str) -> str:
+    return " ".join(text.split())
+
+
 def quote_in_response(quote: str, response: str | None) -> bool:
-    """An evidence quote must appear verbatim in the response, ignoring whitespace runs."""
-    if not quote or not quote.strip() or response is None:
+    """An evidence quote must appear verbatim in the response, ignoring whitespace runs. Paired markdown
+    emphasis or code delimiters may be present on either side and absent on the other; every other
+    character, including a lone * or _, must match."""
+    if not isinstance(quote, str) or response is None or not quote.strip():
         return False
-    norm = lambda t: " ".join(t.split())  # noqa: E731
-    return norm(quote) in norm(response)
+    quotes = {_ws(quote), _ws(_strip_markdown(quote))} - {""}
+    responses = {_ws(response), _ws(_strip_markdown(response))}
+    return any(q in r for q in quotes for r in responses)
 
 
 def outcome_errors(suite: dict, row: dict) -> list[str]:

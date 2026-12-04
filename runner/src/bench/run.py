@@ -180,6 +180,8 @@ class Runner:
                 g = make_grader(suite, j, self.grader_options)
                 g.check_model(self.model.canonical_id, self.model.api_model)
                 self.tier_graders[tier] = g
+        for g in (self.grader, *self.tier_graders.values()):
+            g.log = lambda msg: print(msg, file=self.out, flush=True)
 
         try:
             self.price: Price | None = manual_price(opts.price_in, opts.price_out)
@@ -507,7 +509,8 @@ class Runner:
                 r.pop("outcome", None)
                 r.pop("evidence_quote", None)
                 meta = r.get("meta") or {}
-                for mk in ("judge_cost_usd", "judge_prompt_tokens", "judge_completion_tokens", "grade_error"):
+                for mk in ("judge_cost_usd", "judge_prompt_tokens", "judge_completion_tokens", "grade_error",
+                           "judge_rejections"):
                     meta.pop(mk, None)
             self.rows[k] = r
         self.regrade = True
@@ -729,7 +732,8 @@ class Runner:
                 labels.update(ua["labels"])
         else:
             meta = row.setdefault("meta", {})
-            for k in ("grade_error", "judge_cost_usd", "judge_prompt_tokens", "judge_completion_tokens"):
+            for k in ("grade_error", "judge_cost_usd", "judge_prompt_tokens", "judge_completion_tokens",
+                      "judge_rejections"):
                 meta.pop(k, None)
             try:
                 g = await grader.grade(q, row["response"])
@@ -738,6 +742,8 @@ class Runner:
                 self._stop(str(e))
             except GradeError as e:
                 meta["grade_error"] = str(e)[:300]
+                if e.rejections:
+                    meta["judge_rejections"] = e.rejections
                 if e.cost_usd:
                     meta["judge_cost_usd"] = round(e.cost_usd, 8)
             else:
@@ -754,6 +760,8 @@ class Runner:
                     self._judge_provider_seen = g.judge_provider
                 elif g.judge_provider and q.tier:
                     self._tier_provider_seen[q.tier] = g.judge_provider
+                if g.rejections:
+                    meta["judge_rejections"] = g.rejections
                 if g.cost_usd:
                     meta["judge_cost_usd"] = round(g.cost_usd, 8)
                 for k in ("prompt_tokens", "completion_tokens"):

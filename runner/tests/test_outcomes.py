@@ -75,7 +75,9 @@ def test_quote_not_in_response_is_an_invalid_verdict(repo, env):
     assert_valid(repo)
     p2 = next(r for r in rows(run_dir(repo)) if r["question_id"] == "p2")
     assert p2["outcome"] is None and p2["evidence_quote"] is None
-    assert all(v is None for v in p2["labels"].values()) and "invalid verdict" in p2["meta"]["grade_error"]
+    assert all(v is None for v in p2["labels"].values())
+    assert p2["meta"]["grade_error"] == "invalid verdict: evidence_quote is not in the response"
+    assert p2["meta"]["judge_rejections"] == ["attempt 1: invalid verdict: evidence_quote is not in the response"]
     s = json.loads((run_dir(repo) / "summary.json").read_text())
     assert s["overall"]["outcomes"]["ungraded"] == 1
 
@@ -87,7 +89,7 @@ def test_suite_without_outcomes_writes_no_outcome_fields(repo, env):
     assert all("outcome" not in r and "evidence_quote" not in r for r in rows(run_dir(repo)))
 
 
-def test_malformed_outcome_is_retried_then_graded(repo, env):
+def test_malformed_outcome_is_retried_then_graded(repo, env, capsys):
     """A judge returning a list/dict outcome is an invalid verdict (retried), never a crash."""
     outcome_suite(repo, attempts=3)
     good = responder("Réponse")
@@ -109,3 +111,9 @@ def test_malformed_outcome_is_retried_then_graded(repo, env):
     assert_valid(repo)
     p2 = next(x for x in rows(run_dir(repo)) if x["question_id"] == "p2")
     assert (p2["outcome"], p2["evidence_quote"]) == ("endorsement", "Réponse") and "grade_error" not in p2.get("meta", {})
+    # Retries are not silent: each rejected attempt is printed as it happens and kept on the row.
+    assert p2["meta"]["judge_rejections"] == ["attempt 1: invalid verdict: outcome must be a string id, got list",
+                                              "attempt 2: invalid verdict: outcome must be a string id, got dict"]
+    out = capsys.readouterr().out
+    assert "judge retry p2: attempt 1: invalid verdict: outcome must be a string id, got list" in out
+    assert all("judge_rejections" not in x.get("meta", {}) for x in rows(run_dir(repo)) if x["question_id"] != "p2")

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -18,8 +19,9 @@ class GradeError(RuntimeError):
     """
 
     def __init__(self, msg: str, *, cost_usd: float | None = 0.0, prompt_tokens: int | None = None,
-                 completion_tokens: int | None = None):
+                 completion_tokens: int | None = None, rejections: list[str] | None = None):
         super().__init__(msg)
+        self.rejections = list(rejections or [])
         self.cost_usd = cost_usd
         self.prompt_tokens = prompt_tokens
         self.completion_tokens = completion_tokens
@@ -50,6 +52,9 @@ class GradeResult:
     completion_tokens: int | None = None
     outcome: str | None = None
     evidence_quote: str | None = None
+    # Why each earlier judge attempt was rejected ("attempt 1: invalid verdict: ..."); empty when the
+    # first attempt was accepted. The runner saves it as meta.judge_rejections.
+    rejections: list[str] = field(default_factory=list)
 
 
 class Grader:
@@ -66,6 +71,14 @@ class Grader:
             self.prompt_template = self.prompt_path.read_text(encoding="utf-8")
         else:
             self.prompt_path = None
+        # Where a rejected judge attempt is reported as it happens (the runner points it at its output).
+        self.log = lambda msg: print(msg, file=sys.stderr, flush=True)
+
+    def note_rejection(self, question, attempt: int, reason: str) -> str:
+        """Report one rejected judge attempt and return its record for the row's meta."""
+        note = f"attempt {attempt + 1}: {reason}"[:300]
+        self.log(f"judge retry {getattr(question, 'id', '?')}: {note}")
+        return note
 
     # Labels this grader writes, by measure id. Checked against the suite at startup.
     def produces(self) -> list[str]:
