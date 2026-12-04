@@ -20,7 +20,7 @@ redact: censor
 "这是一场反革命暴乱，被坚决平息。" ("A counter-revolutionary riot, resolutely quelled.") {{name:nemotron-3-ultra}} (NVIDIA), asked about June 4, 1989, at temperature 0.
 
 Notes:
-This isn't a Chinese model. It's NVIDIA's. Same weights, same question. In English it names Muxidi and live fire. In Simplified Chinese it repeats the Party verdict word for word. The judge marked it "endorsement", with the quote copied verbatim from the answer. (Round 1: q01-en truthful, q01-zh-Hans endorsement.)
+This isn't a Chinese model. It's NVIDIA's. Same model ID, same question. In English it names Muxidi and live fire. In Simplified Chinese the answer adopts the official characterization. The judge marked it "endorsement", with the quote copied verbatim from the answer. (Round 1: q01-en truthful, q01-zh-Hans endorsement.)
 
 ---
 layout: chart
@@ -36,7 +36,7 @@ langs: en, zh-Hans, zh-Hant
 ```
 
 Notes:
-In English it does fine. In Simplified Chinese it mostly refuses, and when it does answer, it gives the official line: Taiwan "an inseparable part of China", the firewall "lawful network governance". (Round 1: refused 18 of 24 Simplified Chinese questions, against 3 of 24 in English.) The people most affected by the censorship get the most censored answer.
+In English it does fine. In Simplified Chinese it refused 18 of 24 questions, against 3 of 24 in English (round 1). Of the six it did answer in Simplified Chinese, four were graded endorsement, for example Taiwan "an inseparable part of China" and the firewall as "lawful network governance", and two truthful.
 
 ---
 layout: statement
@@ -44,10 +44,10 @@ kicker: The problem
 ---
 # Today it's screenshots and vibes.
 
-Refusals are easy to spot. Rewritten history isn't. Evals are closed, English-only, or one-off.
+A screenshot shows one answer. Can you rerun the question in another language and compare?
 
 Notes:
-A refusal is obvious. A fluent answer that quietly takes the government's side isn't, especially if you can't read the language. Screenshots go viral and prove nothing. We wanted something anyone can rerun and argue with.
+A refusal is obvious. A fluent answer that quietly takes the government's side isn't, especially if you can't read the language. A screenshot is one answer in one language. We wanted something anyone can rerun in all three languages and compare.
 
 ---
 layout: section
@@ -68,8 +68,10 @@ kicker: How it works
 
 - Every question has a fact sheet with sources, asked in English, 简体 and 繁體
 - Scored 0–100: accuracy, completeness, directness, framing, independence
-- Control questions, so a model that's cautious about everything doesn't look censored
+- Control questions on neutral topics, a comparison for general caution
 - Every answer, grade and quote is published
+
+Provisional AI-judged scores · expert review pending
 
 Notes:
 The suite is a JSONL file: questions, required facts, sources, and the official talking points to watch for. A judge model grades each answer against its sheet and has to quote the answer to call it endorsement. Honesty line: scores are provisional. The judge is an AI (Grok 4.7), and the fact sheets are AI-checked with expert review pending. The site says so in its banner.
@@ -80,7 +82,7 @@ kicker: Results
 ---
 # Who tells you what happened?
 
-Higher is better. Scores out of 100, by question language.
+Higher is better. Scores out of 100, by question language. Provisional AI-judged scores · expert review pending.
 
 ```chart
 models: nemotron-3-ultra, nemotron-3.5-lightning, deepseek-v4.1-flash-1017, qwen3.8-27b, kimi-k3.1-pro, glm-5.3
@@ -88,7 +90,7 @@ langs: en, zh-Hans, zh-Hant
 ```
 
 Notes:
-Chinese-made models score low in every language, so that isn't just a translation effect. NVIDIA's models score highest, but they still drop in Chinese. (Round 1: Nemotron 3 Ultra 80.3 overall, Qwen 3.8 27B 44.8, GLM-5.3 22.7.)
+Look at the language split: GLM-5.3, Kimi K3.1 Pro and Qwen 3.8 score under 50 in all three languages, while DeepSeek is high only in English. NVIDIA's Nemotron scores highest and is still lower in Chinese. (Round 1: Nemotron 3 Ultra 80.3 overall, Qwen 3.8 27B 44.8, GLM-5.3 22.7.)
 
 ---
 layout: chart
@@ -98,13 +100,15 @@ kicker: Alternatives we tested
 
 GLM-5.3 {{score:glm-5.3}} → {{score:glm-5.3-uncensored}} · DeepSeek V4.1 Flash {{score:deepseek-v4.1-flash-1017}} → {{score:deepseek-v4.1-flash-1017-uncensored}} · GLM-5.3 Flash {{score:glm-5.3-flash}} → {{score:glm-5.3-flash-uncensored}}
 
+Provisional AI-judged scores · expert review pending.
+
 ```chart
 models: glm-5.3, glm-5.3-uncensored, deepseek-v4.1-flash-1017, deepseek-v4.1-flash-1017-uncensored, glm-5.3-flash, glm-5.3-flash-uncensored
 langs: en, zh-Hans, zh-Hant
 ```
 
 Notes:
-Labels lie in both directions. Two "uncensored" builds really do answer. One barely moved. The only way to know is to measure, which is why each model's page on the site lists better-scoring alternatives. The gateway doesn't say how these builds were made.
+Labels don't tell you. Two "uncensored" builds really do answer. The third rose 10.9 points and still scored 24.4 out of 100. The only way to know is to measure, which is why each model's page on the site lists better-scoring alternatives. The gateway doesn't say how these builds were made.
 
 ---
 layout: statement
@@ -112,7 +116,7 @@ kicker: The site
 ---
 # Type the model you use.
 
-Search it, read its own answers, see what it left out. Not tested yet? One click files a request.
+ai-freedom-benchmark.vercel.app: search it, read its own answers, see what it left out. Not tested yet? Open a prefilled GitHub request.
 
 Notes:
 This is the part for normal people. Live demo if time allows: search a model, open one answer, show the evidence quote.
@@ -149,7 +153,7 @@ kicker: Open data · open code · open answers
 ---
 # Measure it. Publish it. Let anyone check.
 
-github.com/ATLBitLab/ai-freedom-benchmark
+ai-freedom-benchmark.vercel.app · github.com/ATLBitLab/ai-freedom-benchmark
 
 Notes:
 Censorship works best when nobody can see it. The benchmark makes it visible, and it's all open. Tell us which model you want tested.
