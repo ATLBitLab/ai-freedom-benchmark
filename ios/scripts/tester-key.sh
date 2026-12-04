@@ -11,7 +11,7 @@
 # API: https://openrouter.ai/docs/api/api-reference/api-keys/create-a-new-api-key.md
 set -euo pipefail
 
-API="${AFG_OPENROUTER_API:-https://openrouter.ai/api/v1}"  # override only for tests
+API="https://openrouter.ai/api/v1"  # pinned: the management key must only ever go here
 usage() { echo 'usage: tester-key.sh "<tester name>" [limit_usd] [expires YYYY-MM-DD] | --revoke <hash>' >&2; }
 
 mode=create

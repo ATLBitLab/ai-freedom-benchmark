@@ -96,7 +96,7 @@ with `-allowProvisioningUpdates` (Xcode creates the distribution certificate
 and profile the first time), and runs `scripts/release-scan.sh` on the
 Release binary. That check fails closed: it uploads only when the scan ran and
 found no Debug key preload, and a missing binary or a failed `strings` also
-stops it (tests: `scripts/test-release-scan.sh`). Then it exports with `ExportOptions.plist` (upload). The build shows up
+stops it. The marker, the keychain item name and the OpenRouter API host are pinned in the scripts, so no environment variable can change them (tests: `scripts/test-release-scan.sh`, `scripts/test-credential-scripts.sh`). Then it exports with `ExportOptions.plist` (upload). The build shows up
 under TestFlight after Apple processes it, usually in 5–30 minutes. Add it to
 the internal group if "automatic distribution" isn't on.
 

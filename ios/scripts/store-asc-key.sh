@@ -9,7 +9,7 @@
 # "verified", delete it yourself.
 set -euo pipefail
 
-SERVICE="${AFG_ASC_KEYCHAIN_SERVICE:-afb-asc-api-key}"  # override only for tests
+SERVICE="afb-asc-api-key"  # pinned; testflight.sh reads this item
 if [[ $# -ne 4 ]]; then
   echo "usage: store-asc-key.sh <AuthKey.p8> <key_id> <issuer_id> <team_id>" >&2; exit 2
 fi

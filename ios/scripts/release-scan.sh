@@ -10,7 +10,7 @@
 # reader can't turn a SIGPIPE into a silent pass.
 set -uo pipefail
 
-MARKER="${AFG_PRELOAD_MARKER:-AFB_TYPESAFE_KEY}"
+MARKER="AFB_TYPESAFE_KEY"  # pinned; the Debug-only preload in ChatModel.swift
 bin="${1:-}"
 if [[ $# -ne 1 || -z "$bin" ]]; then echo "usage: release-scan.sh <binary>" >&2; exit 2; fi
 if [[ ! -f "$bin" || ! -r "$bin" ]]; then echo "scan error: cannot read $bin" >&2; exit 2; fi
