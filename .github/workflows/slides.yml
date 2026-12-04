@@ -1,0 +1,28 @@
+name: slides
+on:
+  pull_request:
+    paths: ["slides/**", "web/**", "results/**", "models/**", "benchmarks/**", ".github/workflows/slides.yml"]
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: slides
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            web/package-lock.json
+            slides/package-lock.json
+      # The deck imports web/'s components, CSS and data loaders, so web's dependencies are needed too.
+      - run: npm ci
+        working-directory: web
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build

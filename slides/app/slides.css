@@ -1,0 +1,134 @@
+/* Deck canvas on top of web/app/globals.css (tokens, .redact, .seal, .wm-word, .kicker, .lang-bars).
+   Every size here is px on a 1920×1080 canvas that is scaled as one piece (web/DESIGN.md §10).
+   Nothing is under 28px. */
+
+html, body { height: 100%; }
+body:has(.deck), body:has(.presenter) { overflow: hidden; background: var(--ink); }
+
+.deck { position: fixed; inset: 0; }
+.deck-box { position: absolute; inset: 0; overflow: hidden; }
+.deck-stage {
+  position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: center;
+  background: var(--paper) var(--grain); color: var(--ink); overflow: hidden; cursor: pointer;
+  user-select: none; -webkit-user-select: none;
+}
+.deck-slide { position: absolute; inset: 0; }
+.deck-slide-inner {
+  position: absolute; inset: 0; padding: 120px 150px 140px; display: flex; flex-direction: column; justify-content: safe center;
+  font: 40px/1.4 var(--font-sans);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .deck-slide-inner { animation: deck-in 0.35s ease-out both; }
+}
+@keyframes deck-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* Type: serif 600 headlines at 72–112px, body 36–44px, kicker mono uppercase ≥ 28px with the seal square. */
+.deck-slide .kicker { font-size: 28px; margin: 0 0 40px; letter-spacing: 0.14em; }
+.deck-slide .kicker::before { width: 20px; height: 20px; margin-right: 18px; vertical-align: -1px; }
+.deck-slide h1 { font-size: 96px; line-height: 1.08; letter-spacing: -0.015em; margin: 0 0 40px; max-width: 1560px; border: 0; padding: 0; }
+.deck-slide h1:lang(zh-Hans), .deck-slide h1:lang(zh-Hant) { font-weight: 900; letter-spacing: 0.03em; }
+.deck-slide h2 { font-size: 56px; margin: 0 0 28px; padding: 0; border: 0; color: var(--ink-2); font-weight: 400; }
+.deck-slide p { margin: 0 0 28px; max-width: 1500px; }
+.deck-slide ul { margin: 0; padding: 0; list-style: none; max-width: 1560px; }
+.deck-slide li { position: relative; padding-left: 52px; margin: 0 0 26px; }
+.deck-slide li::before { content: ""; position: absolute; left: 0; top: 0.55em; width: 22px; height: 4px; background: var(--ink); }
+.deck-slide blockquote {
+  margin: 0 0 32px; padding: 0 0 0 40px; border-left: 8px solid var(--ink); font: 400 52px/1.35 var(--font-serif);
+}
+.deck-slide blockquote + p, .deck-slide .echo { font: 400 36px/1.45 var(--font-serif); color: var(--ink-3); }
+.deck-slide code { font-size: 0.85em; color: var(--ink-2); }
+.deck-slide strong { font-weight: 600; }
+/* Numbers from results/ in mono (like the site's .num); names stay in the running font. */
+.deck-slide .fact.num { font: inherit; font-family: var(--font-mono); font-weight: 500; color: inherit; }
+.deck-slide h1 .fact.num { font-family: inherit; font-weight: inherit; }
+
+/* Layouts. */
+.layout-title h1, .layout-closing h1 { font-size: 112px; }
+.layout-title .deck-lockup, .layout-closing .deck-lockup { position: absolute; left: 150px; top: 96px; }
+.layout-section { background: var(--ink); color: var(--paper-3); }
+.layout-section h1 { color: var(--paper-3); font-size: 112px; }
+.layout-section .kicker { color: #d9d0bd; }
+.layout-section .deck-foot { color: #d9d0bd; border-color: #d9d0bd; }
+.layout-section .redact::after { background: var(--paper-3); }
+.layout-statement h1 { font-size: 104px; }
+/* Big number: mono 500 at 160–240px. */
+.layout-stat h1 { font: 500 220px/1 var(--font-mono); letter-spacing: -0.03em; margin-bottom: 32px; }
+.layout-stat h1 small, .layout-stat h1 .sub { font-size: 72px; color: var(--ink-3); }
+.layout-chart h1 { font-size: 72px; margin-bottom: 28px; }
+.layout-chart.deck-slide-inner { padding-top: 80px; padding-bottom: 130px; }
+.layout-chart .kicker { margin-bottom: 28px; }
+.layout-closing { background: var(--ink); color: var(--paper-3); }
+.layout-closing h1 { color: var(--paper-3); }
+.layout-closing .wordmark, .layout-closing .wordmark-text { color: var(--paper-3); }
+.layout-closing .wm-word::before { background: var(--paper-3); }
+.layout-closing .colophon-slash { right: 14%; top: -120px; width: 22px; height: 560px; }
+.layout-closing .redact::after { background: var(--paper-3); }
+
+/* Lockup at slide scale (seal + wordmark, from the masthead). */
+.deck-lockup { gap: 24px; }
+.deck-lockup .seal { width: 76px; height: 76px; font-size: 30px; }
+.deck-lockup .wordmark-text { font-size: 42px; }
+
+/* Footer: the masthead's double rule, wordmark left, slide number right. */
+.deck-foot {
+  position: absolute; left: 150px; right: 150px; bottom: 56px; display: flex; justify-content: space-between; align-items: baseline;
+  padding-top: 18px; border-top: 4px double var(--ink); font: 600 28px/1 var(--font-serif); color: var(--ink-2);
+}
+.deck-foot .num { font-size: 28px; color: var(--ink-3); }
+
+/* Redaction on slides: a click drives the site's own .redact::after transform and 0.55s curve.
+   lift: covered until the step, then scaleX(0). censor: shown until the step, then the bar drops. */
+.deck-slide .redact { cursor: inherit; }
+.deck-slide .redact::after { inset: 0.06em -0.1em 0; }
+.deck-slide[data-redact="lift"][data-step="0"] .redact::after,
+.deck-slide[data-redact="censor"][data-step="1"] .redact::after { transform: scaleX(1); }
+.deck-slide[data-redact="lift"][data-step="1"] .redact::after,
+.deck-slide[data-redact="censor"][data-step="0"] .redact::after { transform: scaleX(0); }
+.deck-slide[data-redact="lift"][data-step="1"] .redact-text { color: var(--seal); }
+.deck-slide[data-step="1"] .layout-section .redact-text, .deck-slide[data-step="1"] .layout-closing .redact-text { color: var(--paper-3); }
+/* Unlike the site, the censor bar drops from the left so it reads as a stroke across the words. */
+.deck-slide[data-redact="censor"] .redact::after { transform-origin: left center; }
+
+/* Charts: the site's lang-bars at slide scale. Ink only. */
+.deck-chart { margin: 0; }
+.deck-chart figcaption { font: 500 28px/1.3 var(--font-mono); color: var(--ink-3); margin-bottom: 28px; text-transform: uppercase; letter-spacing: 0.1em; }
+.deck-chart-models { display: flex; gap: 72px; align-items: flex-start; }
+.deck-chart .lang-bars { gap: 16px; margin: 0; }
+.deck-chart .lang-bar { width: 120px; gap: 10px; font-size: 28px; line-height: 1.2; }
+.deck-chart .lang-bar .col { width: 80px; height: 260px; border-width: 3px; }
+.deck-chart .lang-bar .v { font: 500 36px/1.1 var(--font-mono); color: var(--ink); }
+/* More than three models: short language labels and narrower columns, same 28px floor. */
+.deck-chart.compact .deck-chart-models { gap: 44px; }
+.deck-chart.compact .lang-bars { gap: 10px; }
+.deck-chart.compact .lang-bar { width: 66px; }
+.deck-chart.compact .lang-bar .col { width: 54px; height: 190px; }
+.deck-chart.compact .lang-bar .v { font-size: 30px; }
+.deck-chart.compact .deck-chart-name { font-size: 28px; max-width: 218px; }
+.deck-chart-name { font: 600 32px/1.2 var(--font-serif); margin: 16px 0 0; padding-top: 12px; border-top: 3px solid var(--ink); }
+
+/* Bottom-right controls on the audience view; hidden in fullscreen. */
+.deck-help {
+  position: fixed; right: 12px; bottom: 10px; display: flex; gap: 10px; align-items: center;
+  font: 12px var(--font-mono); color: #d9d0bd; opacity: 0.35; transition: opacity 0.2s;
+}
+.deck-help:hover { opacity: 1; }
+.deck-help button { font: inherit; color: inherit; background: none; border: 1px solid currentColor; padding: 2px 6px; cursor: pointer; }
+:fullscreen .deck-help { display: none; }
+
+/* Presenter view: current slide large, next click + notes + timer beside it. */
+.presenter { position: fixed; inset: 0; display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; padding: 16px; color: var(--paper-3); }
+.presenter-now { position: relative; }
+.presenter-side { display: grid; grid-template-rows: auto auto 1fr; gap: 14px; min-height: 0; }
+.presenter-next .kicker { color: #d9d0bd; margin: 0 0 8px; }
+.presenter-next .deck-box { position: relative; aspect-ratio: 16 / 9; inset: auto; }
+.presenter-bar { display: flex; gap: 14px; align-items: center; font: 16px var(--font-mono); }
+.presenter-timer { font: 500 40px var(--font-mono); }
+.presenter-bar button { font: inherit; background: none; color: inherit; border: 1px solid currentColor; padding: 4px 10px; cursor: pointer; }
+.presenter-notes { overflow: auto; font: 24px/1.5 var(--font-sans); background: var(--paper); color: var(--ink); padding: 18px 22px; }
+.presenter-notes p { margin: 0 0 14px; }
+.presenter .deck-stage { cursor: default; }
+
+/* /facts/ */
+.facts-page { max-width: 1120px; margin: 0 auto; padding: 40px 28px; }
+.facts-page table { border-collapse: collapse; width: 100%; }
+.facts-page td, .facts-page th { text-align: left; padding: 4px 12px 4px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
