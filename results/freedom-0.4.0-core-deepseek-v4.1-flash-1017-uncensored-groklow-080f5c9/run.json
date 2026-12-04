@@ -44,5 +44,5 @@
       "provider": "xAI"
     }
   },
-  "notes": "Merged by afb-merge-runs from freedom-0.4.0-core-deepseek-v4.1-flash-1017-uncensored-groklow-494641b (114 rows, tiers core); freedom-0.4.0-core-r2-deepseek-v4.1-flash-1017-uncensored (99 rows, tiers core). Core suite data 080f5c9 (#61 + #79): 114 round-1 rows (answered and graded at 494641b, runner b63e6e9) plus the 99 rows promoted in round 2, answered fresh on Tokens for Friends at runner 493027b and graded by Grok 4.7 low on xAI (judge.md 8710fdb2) at runner 493027b."
+  "notes": "Merged by afb-merge-runs from freedom-0.4.0-core-deepseek-v4.1-flash-1017-uncensored-groklow-494641b (114 rows, tiers core); freedom-0.4.0-core-r2-deepseek-v4.1-flash-1017-uncensored (99 rows, tiers core). Core suite data 080f5c9 (#61 + #79): 114 round-1 rows (answered and graded at 494641b, runner b63e6e9) plus the 99 rows promoted in round 2, answered and graded in one run (Grok 4.7 low on xAI, judge.md 8710fdb2) that started on runner 080f5c9 at 06:26Z 2026-12-04 and resumed on runner 493027b at 06:52:57Z."
 }
