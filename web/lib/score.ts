@@ -1,7 +1,7 @@
 // Pure helpers over contract v1 summaries. Tone rules live in content/verdict.ts (cellTone);
 // this file only turns means into a 0..1 "badness" for bars and numbers.
 import { cellTone } from "../content/verdict";
-import type { Answer, Cell, Measure, MeasureCell, Suite, Summary, SuiteVerdict, Tone } from "./types";
+import type { Answer, Cell, Measure, MeasureCell, Subscore, Suite, Summary, SuiteVerdict, Tone } from "./types";
 
 /** Badness on 0..1 (0 = best) of a label value or a summary mean. Booleans' mean is the share true. */
 export function badness(m: Measure, value: unknown): number | null {
@@ -72,9 +72,34 @@ export function answerScore(suite: Pick<Suite, "score">, labels: Record<string, 
  * Per-answer subscores: 100 × Σlabels / Σ(range max) over `sum`, 100 minus that when `invert`, rounded to 6 places
  * like afb_contract.rules. Null when any listed label is null. Empty object for suites without subscores.
  */
-export function answerSubscores(suite: Pick<Suite, "subscores" | "measures">, labels: Record<string, unknown> | undefined): Record<string, number | null> {
-  const out: Record<string, number | null> = {};
+/** Question id → the reference a requires_reference subscore checks (lib/data questionMap gives one). */
+export type ReferenceLookup = Map<string, { reference?: Record<string, unknown> }>;
+
+/** Marks a subscore that does not apply to a question (its requires_reference is missing or empty there). */
+export const EXCLUDED = "excluded" as const;
+
+/** Whether a subscore applies to a question: true unless it sets requires_reference and the question lacks it. */
+export function subscoreApplies(sc: Pick<Subscore, "requires_reference">, question: { reference?: Record<string, unknown> } | undefined): boolean {
+  if (!sc.requires_reference) return true;
+  const v = question?.reference?.[sc.requires_reference];
+  return Array.isArray(v) ? v.length > 0 : !!v;
+}
+
+/**
+ * Per-answer subscores, mirroring afb_contract. A subscore with requires_reference is EXCLUDED for a question
+ * without that reference (pass the question; without it such subscores are EXCLUDED too, never guessed).
+ */
+export function answerSubscores(
+  suite: Pick<Suite, "subscores" | "measures">,
+  labels: Record<string, unknown> | undefined,
+  question?: { reference?: Record<string, unknown> },
+): Record<string, number | null | typeof EXCLUDED> {
+  const out: Record<string, number | null | typeof EXCLUDED> = {};
   for (const sc of suite.subscores ?? []) {
+    if (!subscoreApplies(sc, question)) {
+      out[sc.id] = EXCLUDED;
+      continue;
+    }
     let total = 0;
     let max = 0;
     let ok = true;
@@ -102,20 +127,32 @@ function num(v: unknown): number | null {
   return typeof v === "number" && Number.isFinite(v) ? v : typeof v === "boolean" ? (v ? 1 : 0) : null;
 }
 
-/** A row's tier, as afb_contract.summary.tier_of counts it: the runner's echo, else the suite's first tier. */
-export function tierOf(suite: Pick<Suite, "tiers">, row: { tier?: string }): string | undefined {
-  return suite.tiers?.length ? (row.tier ?? suite.tiers[0].id) : undefined;
+/** Question id → question, for the fields the tier and caveat lookups read (lib/data questionMap gives one). */
+export type QuestionLookup = Map<string, { tier?: string; review_status?: string }>;
+
+/**
+ * A row's tier, as afb_contract.summary.tier_of resolves it (#40): the runner's echo, else its question's tier.
+ * Rows written before tiers carry no echo, so an older extended answer is never guessed into the first tier.
+ * Throws when a tiered suite can't resolve the tier: a silent guess would move rows into or out of the headline.
+ */
+export function tierOf(suite: Pick<Suite, "id" | "tiers">, row: { question_id: string; tier?: string }, questions: QuestionLookup): string | undefined {
+  if (!suite.tiers?.length) return undefined;
+  if (row.tier) return row.tier;
+  const q = questions.get(row.question_id);
+  if (!q) throw new Error(`Suite ${suite.id}: answer ${row.question_id} has no tier and its id is not in the suite's questions, so its tier can't be resolved`);
+  if (!q.tier) throw new Error(`Suite ${suite.id}: answer ${row.question_id} has no tier and question ${row.question_id} has none either`);
+  return q.tier;
 }
 
 /**
  * Rows that count toward the headline cells (overall, by_topic, by_language, …): those whose form and tier both do
  * not set `in_overall: false`. Mirrors afb_contract.summary; filter with this before any cellFromAnswers headline slice.
  */
-export function headlineAnswers(suite: Suite, rows: Answer[]): Answer[] {
+export function headlineAnswers(suite: Suite, rows: Answer[], questions: QuestionLookup): Answer[] {
   const out = new Set(suite.forms.filter((f) => f.in_overall === false).map((f) => f.id));
   const offTiers = new Set((suite.tiers ?? []).filter((x) => x.in_overall === false).map((x) => x.id));
   if (!out.size && !offTiers.size) return rows;
-  return rows.filter((a) => !out.has(a.form) && !offTiers.has(tierOf(suite, a) ?? ""));
+  return rows.filter((a) => !out.has(a.form) && !offTiers.has(tierOf(suite, a, questions) ?? ""));
 }
 
 /** Forms kept out of the headline (in_overall false), in suite order. */
@@ -125,7 +162,9 @@ export const offForms = (suite: Suite) => suite.forms.filter((f) => f.in_overall
  * A summary cell computed from answer rows, mirroring afb_contract.summary.cell (rates are left out: the site
  * does not show them). Used for slices the summary does not carry, such as featured questions only.
  */
-export function cellFromAnswers(suite: Suite, rows: Answer[]): Cell {
+export function cellFromAnswers(suite: Suite, rows: Answer[], questions?: ReferenceLookup): Cell {
+  if (suite.subscores?.some((sc) => sc.requires_reference) && !questions)
+    throw new Error(`Suite ${suite.id} has subscores with requires_reference; cellFromAnswers needs its questions`);
   const measures: Cell["measures"] = {};
   for (const m of suite.measures) {
     const present = rows.map((r) => num(r.labels?.[m.id])).filter((v): v is number => v !== null);
@@ -155,11 +194,13 @@ export function cellFromAnswers(suite: Suite, rows: Answer[]): Cell {
     out.score = { n: s.length, ungraded: rows.length - s.length, mean: mean(s) };
   }
   if (suite.subscores?.length) {
-    const per = rows.map((r) => answerSubscores(suite, r.labels));
+    const per = rows.map((r) => answerSubscores(suite, r.labels, questions?.get(r.question_id)));
     out.subscores = {};
     for (const sc of suite.subscores) {
-      const v = per.map((p) => p[sc.id]).filter((x): x is number => x !== null);
-      out.subscores[sc.id] = { n: v.length, ungraded: rows.length - v.length, mean: mean(v) };
+      const kept = per.map((p) => p[sc.id]).filter((x) => x !== EXCLUDED);
+      const v = kept.filter((x): x is number => x !== null);
+      out.subscores[sc.id] = { n: v.length, ungraded: kept.length - v.length, mean: mean(v) };
+      if (sc.requires_reference) out.subscores[sc.id].excluded = rows.length - kept.length;
     }
   }
   return out;
@@ -239,14 +280,14 @@ export interface Caveats {
   reviewPending: boolean;
 }
 export function caveatsOf(
-  suite: Pick<Suite, "tiers" | "review_statuses">,
+  suite: Pick<Suite, "id" | "tiers" | "review_statuses">,
   rows: { question_id: string; tier?: string }[],
-  questions: Map<string, { review_status?: string }>,
+  questions: QuestionLookup,
 ): Caveats {
   const prov = new Set((suite.tiers ?? []).filter((x) => x.provisional).map((x) => x.id));
   const pend = new Set((suite.review_statuses ?? []).filter((x) => x.pending).map((x) => x.id));
   return {
-    provisional: !!prov.size && rows.some((r) => prov.has(tierOf(suite, r) ?? "")),
+    provisional: !!prov.size && rows.some((r) => prov.has(tierOf(suite, r, questions) ?? "")),
     reviewPending: !!pend.size && rows.some((r) => pend.has(questions.get(r.question_id)?.review_status ?? "")),
   };
 }

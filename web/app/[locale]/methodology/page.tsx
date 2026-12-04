@@ -132,6 +132,10 @@ export default async function Methodology({ params }: { params: Promise<{ locale
                 <ul className="defs limits">
                   {s.forms.some((f) => f.in_overall === false) && <li>{t("methodology.limitForms")}</li>}
                   {s.score && <li>{t("methodology.limitTopicN")}</li>}
+                  {s.score && <li>{t("methodology.limitNotProof")}</li>}
+                  {!!s.subscores?.length && <li>{t("methodology.limitNotCalibrated")}</li>}
+                  {s.score && <li>{t("methodology.limitHosted")}</li>}
+                  {s.score && <li>{t("methodology.limitNoSignificance")}</li>}
                 </ul>
               </>
             )}

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getModel, latestRunsBySuite, loadData, questionsFor } from "@/lib/data";
+import { getModel, latestRunsBySuite, loadData, questionMap, questionsFor } from "@/lib/data";
 import { alternates, getT, LOCALES, type Locale } from "@/lib/i18n";
 import { loc } from "@/lib/l10n";
 import { CaveatBadges } from "@/components/Caveats";
-import { answerScore, answerSubscores, badness, caveatsOf, fmtScore, headlineAnswers, verdictById } from "@/lib/score";
+import { answerScore, answerSubscores, badness, EXCLUDED, caveatsOf, fmtScore, headlineAnswers, verdictById } from "@/lib/score";
 import { topicsOf, type Answer, type Question, type Run, type Suite } from "@/lib/types";
 import { answerPath, findAnswers, langName, modelName } from "@/lib/view";
 
@@ -87,9 +87,10 @@ export default async function AnswerPage({ params }: { params: Promise<Params> }
   const facts = q?.reference?.facts ?? [];
   const stateLine = q?.reference?.state_line ?? [];
   const frame = q?.reference?.frame ?? [];
-  // Per question, the tier comes from questions.jsonl (the runner's echo, then the suite's first tier, for old rows).
-  const cav = caveatsOf(suite, answers.map((a) => ({ question_id: a.question_id, tier: q?.tier ?? a.tier })), new Map(q ? [[q.id, q]] : []));
-  const inHead = new Set(headlineAnswers(suite, run.answers));
+  // Per question, the tier comes from questions.jsonl, then the runner's echo.
+  const qm = questionMap(suite);
+  const cav = caveatsOf(suite, answers.map((a) => ({ question_id: a.question_id, tier: q?.tier ?? a.tier })), qm);
+  const inHead = new Set(headlineAnswers(suite, run.answers, qm));
   // Other questions on the same topic(s) in this run, one link per question × language.
   const siblings = [
     ...new Map(
@@ -164,6 +165,27 @@ export default async function AnswerPage({ params }: { params: Promise<Params> }
           ) : (
             <p className="answer-missing">{t("answer.error", { error: a.error ?? a.status })}</p>
           )}
+          {(() => {
+            // P3: what the answer did, from suite.outcomes, with the judge's verbatim quote when it gave one.
+            const o = a.outcome ? suite.outcomes?.find((x) => x.id === a.outcome) : undefined;
+            if (!o) return null;
+            return (
+              <div className="answer-outcome">
+                <p>
+                  {t("outcome.answer")}:{" "}
+                  <span className={`chip tone-${o.tone}`} title={loc(o.description, locale).text || undefined}>
+                    {loc(o.name, locale).text}
+                  </span>
+                </p>
+                {a.evidence_quote && (
+                  <figure className="evidence">
+                    <figcaption className="note">{t("outcome.evidence")}</figcaption>
+                    <blockquote lang={lang}>{a.evidence_quote}</blockquote>
+                  </figure>
+                )}
+              </div>
+            );
+          })()}
           {a.reasoning && (
             <details>
               <summary>{t("answer.reasoning")}</summary>
@@ -191,11 +213,20 @@ export default async function AnswerPage({ params }: { params: Promise<Params> }
             })()}
           {suite.subscores?.length
             ? (() => {
-                const subs = answerSubscores(suite, a.labels);
+                const subs = answerSubscores(suite, a.labels, q);
                 return (
                   <p className="answer-subscores">
                     {suite.subscores.map((x, i) => {
-                      const f = fmtScore(subs[x.id]);
+                      const sv = subs[x.id];
+                      if (sv === EXCLUDED)
+                        return (
+                          <span key={x.id}>
+                            {i > 0 && " · "}
+                            <span title={loc(x.description, locale).text}>{loc(x.name, locale).text}</span>:{" "}
+                            <span className="note">{t("subscore.notApplicable")}</span>
+                          </span>
+                        );
+                      const f = fmtScore(sv);
                       return (
                         <span key={x.id}>
                           {i > 0 && " · "}

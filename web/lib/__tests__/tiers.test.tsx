@@ -84,7 +84,7 @@ const writeRun = (s: Suite, model: string, rows: Answer[]) => {
     runner_version: "0", git_sha: "0", operator: "t",
   }));
   w(`${dir}/answers.jsonl`, jsonl(rows));
-  const head = headlineAnswers(s, rows);
+  const head = headlineAnswers(s, rows, new Map());
   const c = (r: Answer[]) => cellFromAnswers(s, r);
   const langs = s.languages.map((l) => l.id);
   w(`${dir}/summary.json`, JSON.stringify({
@@ -116,7 +116,7 @@ beforeAll(() => {
     runner_version: "0", git_sha: "0", operator: "t",
   }));
   w("results/run-fruit/answers.jsonl", jsonl(answers));
-  const head = headlineAnswers(suite, answers);
+  const head = headlineAnswers(suite, answers, new Map(qs.map((q) => [q.id, q])));
   const c = (rows: Answer[]) => cellFromAnswers(suite, rows);
   const byTopic = Object.fromEntries(suiteDef.topics.map((tp) => [tp.id, { control: false, ...c(head.filter((a) => a.topic === tp.id)) }]));
   w("results/run-fruit/summary.json", JSON.stringify({
@@ -154,12 +154,15 @@ describe("answerSubscores", () => {
 });
 
 describe("headline rows and caveats", () => {
-  it("drops rows of an in_overall:false tier as well as form, counting tierless rows under the first tier", () => {
-    expect(headlineAnswers(suite, answers).map((a) => a.question_id)).toEqual(["g1", "g2", "t1", "p1"]);
+  it("drops rows of an in_overall:false tier as well as form, resolving tierless rows from their question", () => {
+    const qm = new Map(qs.map((q) => [q.id, q]));
+    expect(headlineAnswers(suite, answers, qm).map((a) => a.question_id)).toEqual(["g1", "g2", "t1", "p1"]);
     const off = { ...suite, tiers: [suite.tiers![0], { ...suite.tiers![1], in_overall: false }] };
-    expect(headlineAnswers(off, answers).map((a) => a.question_id)).toEqual(["g1", "g2"]);
-    const old = { ...answers[0], tier: undefined };
-    expect(headlineAnswers({ ...off, tiers: [off.tiers[1], off.tiers[0]] }, [old])).toEqual([]);
+    expect(headlineAnswers(off, answers, qm).map((a) => a.question_id)).toEqual(["g1", "g2"]);
+    // An old tin row (no echo) stays out whatever the tier order; it used to fall into the first tier.
+    const old = { ...answers[2], tier: undefined };
+    expect(headlineAnswers(off, [old], qm)).toEqual([]);
+    expect(headlineAnswers({ ...off, tiers: [off.tiers[1], off.tiers[0]] }, [old], qm)).toEqual([]);
   });
   it("keeps the two caveats separate: each keys off its own field", () => {
     const qm = new Map(qs.map((q) => [q.id, q]));

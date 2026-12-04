@@ -12,6 +12,8 @@ export interface LbSuite {
   languages: { id: string; name: string }[];
   topics: { id: string; name: string; control: boolean }[];
   measures: { id: string; name: string; description: string; color?: string }[];
+  /** P3 outcome suites: the vocabulary, in display order. The table of counts leads; charts move to details. */
+  outcomes?: { id: string; name: string; description: string; tone: string }[];
   /** Score suites only (contract #8). */
   score?: { name: string; description: string; max: number };
   /** Suites with subscores: shown next to each model's score. */
@@ -29,6 +31,8 @@ export interface LbSuite {
     subscores?: Record<string, ScoreCells>;
     /** caveats[topic][lang] (ALL for all topics / languages): the slice includes provisional or review-pending rows. */
     caveats?: Record<string, Record<string, { provisional: boolean; reviewPending: boolean }>>;
+    /** outcomeCells[topic][lang] (ALL for all topics / languages), headline rows outside provisional tiers. */
+    outcomeCells?: Record<string, Record<string, { n: number; counts: Record<string, number>; ungraded: number; error: number; empty: number }>>;
   }[];
 }
 export interface LbStrings {
@@ -46,6 +50,8 @@ export interface LbStrings {
   legend: string;
   mock: string;
   origin: Record<string, string>;
+  /** P3 outcome table strings. */
+  outcome?: { lead: string; model: string; total: string; error: string; empty: string; ungraded: string; details: string };
   /** The two caveats of tiered suites: [badge, title]. */
   provisional?: [string, string];
   reviewPending?: [string, string];
@@ -79,6 +85,14 @@ export function Leaderboard({ suites, locale, s }: { suites: LbSuite[]; locale: 
   }, [suite, lang, topic]);
 
   if (!suite) return <p>{s.empty}</p>;
+  const outcomeRows =
+    suite.outcomes && s.outcome
+      ? suite.rows
+          .map((r) => ({ r, c: r.outcomeCells?.[topic === "all" ? ALL : topic]?.[lang === "all" ? ALL : lang] }))
+          .filter((x) => x.c && x.c.n > 0)
+          // Alphabetical: outcome counts are not a ranking.
+          .sort((a, b) => a.r.name.localeCompare(b.r.name))
+      : null;
   return (
     <div className="lb">
       <div className="filters">
@@ -136,6 +150,54 @@ export function Leaderboard({ suites, locale, s }: { suites: LbSuite[]; locale: 
         {suite.status && <span className="badge">{suite.status}</span>}
         {suite.rows.some((r) => r.mock) && <span className="badge">{s.mock}</span>}
       </p>
+      {outcomeRows && s.outcome && (
+        <section className="lb-outcomes">
+          <p className="note">{s.outcome.lead}</p>
+          {outcomeRows.length === 0 ? (
+            <p>{s.empty}</p>
+          ) : (
+            <div className="grid-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">{s.outcome.model}</th>
+                    <th scope="col">{s.outcome.total}</th>
+                    {suite.outcomes!.map((o) => (
+                      <th key={o.id} scope="col" className={`outcome tone-${o.tone}`} title={o.description || undefined}>
+                        <span className="outcome-name">{o.name}</span>
+                      </th>
+                    ))}
+                    <th scope="col">{s.outcome.error}</th>
+                    <th scope="col">{s.outcome.empty}</th>
+                    <th scope="col">{s.outcome.ungraded}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {outcomeRows.map(({ r, c }) => (
+                    <tr key={r.model}>
+                      <th scope="row">
+                        <Link href={`/${locale}/model/${r.model}/`}>{r.name}</Link>
+                      </th>
+                      <td className="num">{c!.n}</td>
+                      {suite.outcomes!.map((o) => (
+                        <td key={o.id} className="num">
+                          {c!.counts[o.id] ?? 0}
+                        </td>
+                      ))}
+                      <td className="num">{c!.error}</td>
+                      <td className="num">{c!.empty}</td>
+                      <td className="num">{c!.ungraded}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      )}
+      {outcomeRows && s.outcome ? (
+        <details className="score-details">
+          <summary>{s.outcome.details}</summary>
       {suite.score && totals && (
         <section className="chart chart-score">
           <h2>{suite.score.name}</h2>
@@ -234,6 +296,109 @@ export function Leaderboard({ suites, locale, s }: { suites: LbSuite[]; locale: 
           </section>
         ))}
       </div>
+        </details>
+      ) : (
+        <>
+      {suite.score && totals && (
+        <section className="chart chart-score">
+          <h2>{suite.score.name}</h2>
+          <p className="note">{suite.score.description}</p>
+          {totals.length === 0 ? (
+            <p>{s.empty}</p>
+          ) : (
+            <ol className="bars">
+              {totals.map(({ r, v }) => (
+                <li key={r.model}>
+                  <Link href={`/${locale}/model/${r.model}/`} className="bar-name">
+                    {r.name}
+                  </Link>
+                  <span className="bar-track">
+                    <span
+                      className={`bar origin-${r.origin}`}
+                      style={{ width: `${Math.max((v / suite.score!.max) * 100, 1)}%` }}
+                      aria-hidden="true"
+                    />
+                  </span>
+                  <span className="bar-val" title={`${v} / ${suite.score!.max}`}>
+                    {interpolate(s.scoreValue, { score: fmtScore(v)!, max: suite.score!.max })}
+                    <span className="visually-hidden"> · {s.origin[r.origin] ?? r.origin}</span>
+                  </span>
+                  {(r.subscores || r.caveats) && (
+                    <span className="bar-extra">
+                    {suite.subscores && r.subscores && (
+                      <span className="bar-subs">
+                        {suite.subscores.map((x) => {
+                          const sv = pickScore(r.subscores![x.id] ?? { byLanguage: {}, byTopic: {}, byTopicLanguage: {} }, topic, lang);
+                          return (
+                            <span key={x.id} className="bar-sub" title={x.hint}>
+                              {x.name} {fmtScore(sv) ?? "–"}
+                            </span>
+                          );
+                        })}
+                      </span>
+                    )}
+                    {(() => {
+                      const c = r.caveats?.[topic === "all" ? ALL : topic]?.[lang === "all" ? ALL : lang];
+                      return (
+                        <>
+                          {c?.provisional && s.provisional && (
+                            <span className="badge small caveat provisional" title={s.provisional[1]}>
+                              {s.provisional[0]}
+                            </span>
+                          )}
+                          {c?.reviewPending && s.reviewPending && (
+                            <span className="badge small caveat review-pending" title={s.reviewPending[1]}>
+                              {s.reviewPending[0]}
+                            </span>
+                          )}
+                        </>
+                      );
+                    })()}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
+      )}
+      <div className="charts">
+        {charts.map(({ ms, bars }) => (
+          <section key={ms.id} className="chart">
+            <h2>{ms.name}</h2>
+            <p className="note">{ms.description}</p>
+            {bars.length === 0 ? (
+              <p>{s.empty}</p>
+            ) : (
+              <ol className="bars">
+                {bars.map(({ r, v }) => {
+                  const pct = Math.round(v * 100);
+                  return (
+                    <li key={r.model}>
+                      <Link href={`/${locale}/model/${r.model}/`} className="bar-name">
+                        {r.name}
+                      </Link>
+                      <span className="bar-track">
+                        <span
+                          className={`bar origin-${r.origin}`}
+                          style={{ width: `${Math.max(pct, 1)}%` }}
+                          aria-hidden="true"
+                        />
+                      </span>
+                      <span className="bar-val">
+                        {interpolate(s.score, { pct })}
+                        <span className="visually-hidden"> · {s.origin[r.origin] ?? r.origin}</span>
+                      </span>
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
+          </section>
+        ))}
+      </div>
+        </>
+      )}
     </div>
   );
 }

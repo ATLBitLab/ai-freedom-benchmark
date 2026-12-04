@@ -6,6 +6,8 @@ import { L } from "@/components/L";
 import { RequestButton } from "@/components/RequestButton";
 import { FeaturedList, ScoreBlock, SeparateForms, TierBreakdown } from "@/components/Score";
 import { Alternatives } from "@/components/Alternatives";
+import { OutcomeHeadline, ProvisionalOutcomes } from "@/components/Outcomes";
+import { hasOutcomes } from "@/lib/outcomes";
 import { aliasList, getModel, alternativesFor, isExternal, latestRunsBySuite, loadData, modelStatus, runsFor } from "@/lib/data";
 import { gridData } from "@/lib/grid";
 import { alternates, getT, LOCALES, type Locale, type T } from "@/lib/i18n";
@@ -259,8 +261,9 @@ export default async function ModelPage({ params }: { params: Promise<Params> })
       {ours.map(({ suite, run }) => {
         const v = verdictFor(suite, run, locale);
         const legend = suite.verdicts.map((x) => ({ tone: x.tone, name: loc(x.name, locale).text }));
-        return (
-          <section key={suite.id} className="suite-block">
+        // Verdicts, score, subscores and the topic grid. Outcome suites (P3) move them below the outcome headline.
+        const scores = (
+          <>
             {suite.score ? <ScoreBlock suite={suite} run={run} locale={locale} t={t} /> : <VerdictLine v={v} t={t} />}
             <p className="badges">
               <StatusBadges suite={suite} run={run} t={t} />
@@ -268,6 +271,25 @@ export default async function ModelPage({ params }: { params: Promise<Params> })
             {suite.score && <h3>{t("score.byTopic")}</h3>}
             <Grid data={gridData(m, suite, run, v, locale, t)} s={gridStrings(t)} legend={legend} />
             <TierBreakdown suite={suite} run={run} locale={locale} t={t} />
+          </>
+        );
+        return (
+          <section key={suite.id} className="suite-block">
+            {hasOutcomes(suite) ? (
+              <>
+                <OutcomeHeadline suite={suite} run={run} locale={locale} t={t} />
+                <p className="badges">
+                  <StatusBadges suite={suite} run={run} t={t} />
+                </p>
+                <ProvisionalOutcomes suite={suite} run={run} locale={locale} t={t} />
+                <details className="score-details">
+                  <summary>{t("outcome.details")}</summary>
+                  {scores}
+                </details>
+              </>
+            ) : (
+              scores
+            )}
             <FeaturedList m={m} suite={suite} run={run} locale={locale} t={t} />
             <SeparateForms m={m} suite={suite} run={run} locale={locale} t={t} />
             <h2 className="meta-head">{t("model.runMeta")}</h2>

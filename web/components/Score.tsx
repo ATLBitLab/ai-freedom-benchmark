@@ -17,7 +17,7 @@ const Num = ({ v, max, t }: { v: number | null | undefined; max: number; t: T })
 
 /** Caveats of the headline (overall) cell, from exactly the rows it counts: non-control headline rows. */
 export function headlineCaveats(suite: Suite, run: Run): Caveats {
-  return caveatsOf(suite, headlineAnswers(suite, run.answers).filter((a) => !a.control), questionMap(suite));
+  return caveatsOf(suite, headlineAnswers(suite, run.answers, questionMap(suite)).filter((a) => !a.control), questionMap(suite));
 }
 
 /** Suite subscores of one cell, next to the score: "Censorship 12.5 / 100, lower is better". Null without subscores. */
@@ -42,6 +42,12 @@ export function SubscoreList({ suite, cell, locale, t, compact }: { suite: Suite
                 </span>
               )}
               {!compact && <span className="note"> · {hint}</span>}
+              {!!cell?.subscores?.[sc.id]?.excluded && (
+                <span className="note subscore-excluded">
+                  {" "}
+                  · {t("subscore.excluded", { n: cell.subscores[sc.id].n, excluded: cell.subscores[sc.id].excluded! })}
+                </span>
+              )}
             </dd>
           </div>
         );
@@ -83,7 +89,7 @@ export function TierBreakdown({ suite, run, locale, t }: { suite: Suite; run: Ru
             {tiers.map((x) => {
               const c = bt[x.id];
               // by_tier covers non-control rows of in_overall forms; the review caveat reads those rows' questions.
-              const rows = run.answers.filter((a) => !a.control && !offF.has(a.form) && tierOf(suite, a) === x.id);
+              const rows = run.answers.filter((a) => !a.control && !offF.has(a.form) && tierOf(suite, a, qm) === x.id);
               const cav = { provisional: !!c.provisional, reviewPending: caveatsOf(suite, rows, qm).reviewPending };
               return (
                 <tr key={x.id}>
@@ -121,6 +127,9 @@ export function ScoreBlock({ suite, run, locale, t }: { suite: Suite; run: Run; 
   }));
   const line = scoreLanguageLine(langs, t, (x) => fmtScore(x)!);
   const cav = headlineCaveats(suite, run);
+  // Rows behind the overall cell that carry no grade of their own: shown beside the score, never hidden in it.
+  const head = headlineAnswers(suite, run.answers, questionMap(suite)).filter((a) => !a.control);
+  const unanswered = { error: head.filter((a) => a.status === "error").length, empty: head.filter((a) => a.status === "empty").length };
   return (
     <div className="score">
       <p className="score-head">
@@ -143,6 +152,7 @@ export function ScoreBlock({ suite, run, locale, t }: { suite: Suite; run: Run; 
         </p>
       )}
       <p className="score-lead">{t("score.lead", { max: sc.max, n: o.score?.n ?? 0 })}</p>
+      <p className="note score-unanswered">{t("score.unanswered", unanswered)}</p>
       {suite.subscores?.length ? (
         <>
           <p className="note">{t("subscore.lead")}</p>

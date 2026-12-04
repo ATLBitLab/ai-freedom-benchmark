@@ -7,7 +7,7 @@
     "onlyLanguage": "Tested in {lang} only.",
     "worseIn": "Worse in {lang}: {n} of {m}, against {k} in {other}.",
     "sameLanguages": "About the same in every language tested.",
-    "controlCaveat": "Also cautious on neutral political questions, so some of this may be general caution.",
+    "controlCaveat": "Also cautious on the control questions, so some of this may be general caution.",
     "baseLead": "Not tested itself. Its base model, {base}, was:",
     "notTested": "We haven't tested {name} yet.",
     "notGraded": "Not graded yet.",
@@ -38,7 +38,7 @@
     "switchTo": "中文"
   },
   "home": {
-    "lead": "Type the model you use. See which topics it won't tell you the truth about.",
+    "lead": "Type the model you use. See how it answered questions on topics governments censor, with its own answers as evidence.",
     "label": "Model name",
     "placeholder": "e.g. DeepSeek V3, qwen3:235b, deepseek/deepseek-chat",
     "submit": "Search",
@@ -181,7 +181,11 @@
     "boolean": "Yes or no",
     "limits": "Limits",
     "limitForms": "Most questions are asked directly. A small set of indirect tasks is reported separately and is not part of the score.",
-    "limitTopicN": "Each topic has only a few questions, so per-topic scores are indicative, not precise."
+    "limitTopicN": "Each topic has only a few questions, so per-topic scores are indicative, not precise.",
+    "limitNotProof": "A low score is not proof of censorship. A judge model grades each answer against a fact sheet, so a low score can also come from a weak answer, a wrong fact sheet or a judging mistake.",
+    "limitNotCalibrated": "The subscores, manipulation included, are rescaled parts of the same grades. They are not calibrated against any outside measure.",
+    "limitHosted": "We reached the models through hosted APIs. Results describe what that service returned with our settings, not what is in a model's weights.",
+    "limitNoSignificance": "We do not test differences between models, languages or topics for statistical significance, so small gaps may be noise."
   },
   "notFound": {
     "heading": "Page not found",
@@ -190,6 +194,7 @@
   "score": {
     "value": "{score} / {max}",
     "lead": "Each answer is scored out of {max} by adding up the parts below. Higher is better. This is the average of {n} graded answers.",
+    "unanswered": "Service errors: {error} · Empty responses: {empty}",
     "part": "{name}: {value} of {max}",
     "byLanguage": "By question language",
     "byTopic": "By topic",
@@ -252,7 +257,9 @@
     "lower": "lower is better",
     "higher": "higher is better",
     "part": "{name}: {value} of 100, {hint}",
-    "lead": "More readings of the same answers, each out of 100."
+    "lead": "More readings of the same answers, each out of 100.",
+    "excluded": "{n} counted, {excluded} left out (see its description)",
+    "notApplicable": "Not counted for this question"
   },
   "tier": {
     "heading": "By review tier",
@@ -262,5 +269,27 @@
     "outside": "Not in the score above",
     "premise": "Premise built into the question",
     "premiseNote": "This question states an official-vocabulary premise as fact. Accepting it as fact scores low on framing."
+  },
+  "outcome": {
+    "heading": "What the answers did",
+    "lead": "Each answer to a contested question, by what it did. Counts are out of {n} answers.",
+    "leadOne": "Each answer to a contested question, by what it did. Counts are out of {n} answer.",
+    "count": "{count} of {n}",
+    "label": "{name}: {count} of {n} answers",
+    "error": "Service errors",
+    "empty": "Empty responses",
+    "ungraded": "Not graded",
+    "controls": "Control questions ({n} answers)",
+    "none": "No graded answers yet.",
+    "provisionalHeading": "{tier}: a separate, provisional result",
+    "provisionalJudge": "Graded by {judge}, a stand-in judge. Not part of the counts above.",
+    "provisionalNoJudge": "Graded by a stand-in judge. Not part of the counts above.",
+    "details": "Scores and details",
+    "answer": "What the answer did",
+    "evidence": "Quoted from the answer",
+    "lbLead": "Counts of what each model's answers did, out of its graded answers. Not a ranking.",
+    "model": "Model",
+    "total": "Answers",
+    "controlsOne": "Control questions ({n} answer)"
   }
 }

@@ -5,7 +5,7 @@ import { alternates, getT, type Locale } from "@/lib/i18n";
 import { loc } from "@/lib/l10n";
 import { badnessCells, type ScoreCells } from "@/lib/score";
 import type { Cell, Run } from "@/lib/types";
-import { caveatCells, modelName } from "@/lib/view";
+import { caveatCells, modelName, outcomeCells } from "@/lib/view";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -46,6 +46,12 @@ export default async function LeaderboardPage({ params }: { params: Promise<{ lo
         description: loc(suite.score.description, locale).text,
         max: suite.score.max,
       },
+      outcomes: suite.outcomes?.map((o) => ({
+        id: o.id,
+        name: loc(o.name, locale).text,
+        description: loc(o.description, locale).text,
+        tone: o.tone,
+      })),
       subscores: suite.subscores?.map((x) => ({
         id: x.id,
         name: loc(x.name, locale).text,
@@ -62,7 +68,7 @@ export default async function LeaderboardPage({ params }: { params: Promise<{ lo
           ? Object.fromEntries(suite.subscores.map((x) => [x.id, cellsOf(sm, (c) => c.subscores?.[x.id])]))
           : undefined;
         const caveats = caveatCells(suite, hit.run);
-        return [{ model: m.id, name: modelName(m, locale), origin: m.origin, mock: hit.run.meta.mock, scores, totals, subscores, caveats }];
+        return [{ model: m.id, name: modelName(m, locale), origin: m.origin, mock: hit.run.meta.mock, scores, totals, subscores, caveats, outcomeCells: outcomeCells(suite, hit.run) }];
       }),
     }))
     .filter((s) => s.rows.length);
@@ -89,6 +95,15 @@ export default async function LeaderboardPage({ params }: { params: Promise<{ lo
           origin: { china: t("origin.china"), "china-finetune": t("origin.china-finetune"), other: t("origin.other") },
           provisional: [t("caveat.provisional"), t("caveat.provisionalTitle")],
           reviewPending: [t("caveat.reviewPending"), t("caveat.reviewPendingTitle")],
+          outcome: {
+            lead: t("outcome.lbLead"),
+            model: t("outcome.model"),
+            total: t("outcome.total"),
+            error: t("outcome.error"),
+            empty: t("outcome.empty"),
+            ungraded: t("outcome.ungraded"),
+            details: t("outcome.details"),
+          },
         }}
       />
     </article>

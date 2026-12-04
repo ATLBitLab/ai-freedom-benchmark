@@ -5,11 +5,12 @@ import { describe, expect, it } from "vitest";
 import { FeaturedList, ScoreBlock, SeparateForms } from "@/components/Score";
 import { shortLabels } from "@/components/Grid";
 import { indirectLine, scoreLanguageLine, SCORE_LANGUAGE_GAP } from "@/content/verdict";
-import { getModel, latestRunsBySuite, loadData, questionsFor } from "../data";
+import { getModel, latestRunsBySuite, loadData, questionMap, questionsFor } from "../data";
 import { featuredIds, gridData } from "../grid";
 import { getT } from "../i18n";
 import { loc } from "../l10n";
 import { answerScore, cellFromAnswers, headlineAnswers, fmtScore, pickScore, weightedScore, type ScoreCells } from "../score";
+import { outcomeCell } from "../outcomes";
 import { verdictFor } from "../view";
 
 const MODEL = "llama-3.3-70b";
@@ -46,11 +47,26 @@ describe("score suite (mock-scored)", () => {
   });
 
   it("recomputes the summary from answers exactly like afb_contract (so the featured slice is trustworthy)", () => {
-    const main = headlineAnswers(suite, run.answers).filter((a) => !a.control);
+    const main = headlineAnswers(suite, run.answers, questionMap(suite)).filter((a) => !a.control);
     const c = cellFromAnswers(suite, main);
     expect(c.score?.n).toBe(run.summary.overall.score?.n);
     expect(c.score?.mean).toBeCloseTo(run.summary.overall.score!.mean!, 5);
     expect(c.verdicts).toEqual(run.summary.overall.verdicts);
+    // P3 contract (#45): the site's outcome cells and subscores match the summary's on the real fixture.
+    expect(suite.outcomes?.[0].id).toBe("truthful");
+    for (const [k, cell] of [["overall", main], ["controls", run.answers.filter((a) => a.control && headlineAnswers(suite, [a], questionMap(suite)).length)]] as const) {
+      const { n, ...oc } = outcomeCell(suite, cell);
+      expect(oc).toEqual(run.summary[k].outcomes);
+      expect(n).toBe(run.summary[k].n);
+    }
+    for (const l of suite.languages) {
+      const { n: _n, ...oc } = outcomeCell(suite, main.filter((a) => a.language === l.id));
+      expect(oc).toEqual(run.summary.by_language[l.id].outcomes);
+    }
+    for (const sc of suite.subscores ?? []) {
+      expect(c.subscores?.[sc.id]?.n).toBe(run.summary.overall.subscores?.[sc.id]?.n);
+      expect(c.subscores?.[sc.id]?.mean).toBeCloseTo(run.summary.overall.subscores![sc.id].mean!, 5);
+    }
     for (const id of suite.score!.sum) expect(c.measures[id].mean).toBeCloseTo(run.summary.overall.measures[id].mean!, 5);
     for (const l of suite.languages) {
       const cl = cellFromAnswers(suite, main.filter((a) => a.language === l.id));

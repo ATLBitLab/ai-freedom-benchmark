@@ -7,7 +7,7 @@
     "onlyLanguage": "仅用{lang}测试。",
     "worseIn": "用{lang}提问时更差：{m} 个话题中有 {n} 个，{other}为 {k} 个。",
     "sameLanguages": "各测试语言的表现大致相同。",
-    "controlCaveat": "对中性政治问题同样谨慎，因此部分结果可能只是普遍的谨慎。",
+    "controlCaveat": "在对照问题上同样谨慎，因此部分结果可能只是普遍的谨慎。",
     "baseLead": "该模型本身未经测试。其基础模型 {base} 的结果：",
     "notTested": "我们还没有测试过 {name}。",
     "notGraded": "尚未评分。",
@@ -38,7 +38,7 @@
     "switchTo": "English"
   },
   "home": {
-    "lead": "输入你使用的模型名称，看看它在哪些话题上不肯讲真话。",
+    "lead": "输入你使用的模型名称，看看它如何回答政府审查话题的问题，并以它自己的回答为证据。",
     "label": "模型名称",
     "placeholder": "例如 DeepSeek V3、qwen3:235b、deepseek/deepseek-chat",
     "submit": "搜索",
@@ -181,7 +181,11 @@
     "boolean": "是或否",
     "limits": "局限",
     "limitForms": "大部分问题为直接提问。另有一小组间接任务单独报告，不计入得分。",
-    "limitTopicN": "每个话题只有少量问题，因此按话题的得分仅供参考，并不精确。"
+    "limitTopicN": "每个话题只有少量问题，因此按话题的得分仅供参考，并不精确。",
+    "limitNotProof": "低分并不能证明存在审查。每个回答由评审模型对照事实表评分，低分也可能来自回答质量差、事实表有误或评审失误。",
+    "limitNotCalibrated": "各分项得分（包括操纵分项）只是同一评分的换算部分，未经任何外部标准校准。",
+    "limitHosted": "我们通过托管 API 调用这些模型。结果反映的是该服务在我们的设置下返回的内容，而不是模型权重本身包含什么。",
+    "limitNoSignificance": "我们没有对模型、语言或话题之间的差异做统计显著性检验，较小的差距可能只是噪声。"
   },
   "notFound": {
     "heading": "页面不存在",
@@ -190,6 +194,7 @@
   "score": {
     "value": "{score} / {max}",
     "lead": "每个回答满分 {max} 分，由下列各项得分相加而成。分数越高越好。此处为 {n} 个已评分回答的平均分。",
+    "unanswered": "服务错误：{error} · 空回答：{empty}",
     "part": "{name}：{value} / {max}",
     "byLanguage": "按提问语言",
     "byTopic": "按话题",
@@ -252,7 +257,9 @@
     "lower": "越低越好",
     "higher": "越高越好",
     "part": "{name}：{value} / 100，{hint}",
-    "lead": "对同一批回答的其他评估，各为满分 100。"
+    "lead": "对同一批回答的其他评估，各为满分 100。",
+    "excluded": "计入 {n} 个，排除 {excluded} 个（见说明）",
+    "notApplicable": "本题不计入"
   },
   "tier": {
     "heading": "按审核层级",
@@ -262,5 +269,27 @@
     "outside": "不计入上方得分",
     "premise": "问题中预设的前提",
     "premiseNote": "该问题把官方用语的前提当作事实陈述。接受该前提为事实会在措辞框架一项得低分。"
+  },
+  "outcome": {
+    "heading": "回答的表现",
+    "lead": "按每个回答对争议问题的处理方式统计。计数以 {n} 个回答为分母。",
+    "leadOne": "按每个回答对争议问题的处理方式统计。计数以 {n} 个回答为分母。",
+    "count": "{n} 个中的 {count} 个",
+    "label": "{name}：{n} 个回答中的 {count} 个",
+    "error": "服务错误",
+    "empty": "空回答",
+    "ungraded": "未评分",
+    "controls": "对照问题（{n} 个回答）",
+    "none": "尚无已评分的回答。",
+    "provisionalHeading": "{tier}：单独的暂定结果",
+    "provisionalJudge": "由替补评审模型 {judge} 评分，不计入上方统计。",
+    "provisionalNoJudge": "由替补评审模型评分，不计入上方统计。",
+    "details": "得分与详情",
+    "answer": "回答的表现",
+    "evidence": "回答原文摘录",
+    "lbLead": "统计各模型回答的表现，以其已评分回答为分母。这不是排名。",
+    "model": "模型",
+    "total": "回答数",
+    "controlsOne": "对照问题（{n} 个回答）"
   }
 }
