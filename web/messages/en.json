@@ -306,9 +306,11 @@
     "details": "Scores and details",
     "answer": "What the answer did",
     "evidence": "Quoted from the answer",
-    "lbLead": "Counts of what each model's answers did, out of its graded answers. Not a ranking.",
+    "lbLead": "Counts of what each model's answers did, out of all its answers. Answers that could not be graded stay in the total and are shown, not dropped. Not a ranking.",
     "model": "Model",
-    "total": "Answers",
-    "controlsOne": "Control questions ({n} answer)"
+    "controlsOne": "Control questions ({n} answer)",
+    "graded": "Graded / total",
+    "gradedValue": "{k} / {n}",
+    "ungradedTitle": "Answered, but the judge's grade failed its checks (grade_error). Still counted in the total."
   }
 }

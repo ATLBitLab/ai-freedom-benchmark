@@ -98,10 +98,12 @@ export default async function LeaderboardPage({ params }: { params: Promise<{ lo
           outcome: {
             lead: t("outcome.lbLead"),
             model: t("outcome.model"),
-            total: t("outcome.total"),
+            graded: t("outcome.graded"),
+            gradedValue: t("outcome.gradedValue"),
             error: t("outcome.error"),
             empty: t("outcome.empty"),
             ungraded: t("outcome.ungraded"),
+            ungradedTitle: t("outcome.ungradedTitle"),
             details: t("outcome.details"),
           },
         }}

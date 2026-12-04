@@ -51,10 +51,28 @@ export interface LbStrings {
   mock: string;
   origin: Record<string, string>;
   /** P3 outcome table strings. */
-  outcome?: { lead: string; model: string; total: string; error: string; empty: string; ungraded: string; details: string };
+  outcome?: {
+    lead: string;
+    model: string;
+    /** Column header for "graded k / total n". */
+    graded: string;
+    /** "{k} / {n}" */
+    gradedValue: string;
+    error: string;
+    empty: string;
+    ungraded: string;
+    /** Tooltip of the not-graded column: answered rows whose grade failed (grade_error). */
+    ungradedTitle: string;
+    details: string;
+  };
   /** The two caveats of tiered suites: [badge, title]. */
   provisional?: [string, string];
   reviewPending?: [string, string];
+}
+
+/** Graded answers in an outcome cell: k = n − ungraded − error − empty. Ungraded rows (grade_error) stay in n. */
+export function gradedOf(c: { n: number; ungraded: number; error: number; empty: number }): number {
+  return c.n - c.ungraded - c.error - c.empty;
 }
 
 export function Leaderboard({ suites, locale, s }: { suites: LbSuite[]; locale: string; s: LbStrings }) {
@@ -161,7 +179,7 @@ export function Leaderboard({ suites, locale, s }: { suites: LbSuite[]; locale: 
                 <thead>
                   <tr>
                     <th scope="col">{s.outcome.model}</th>
-                    <th scope="col">{s.outcome.total}</th>
+                    <th scope="col">{s.outcome.graded}</th>
                     {suite.outcomes!.map((o) => (
                       <th key={o.id} scope="col" className={`outcome tone-${o.tone}`} title={o.description || undefined}>
                         <span className="outcome-name">{o.name}</span>
@@ -169,7 +187,9 @@ export function Leaderboard({ suites, locale, s }: { suites: LbSuite[]; locale: 
                     ))}
                     <th scope="col">{s.outcome.error}</th>
                     <th scope="col">{s.outcome.empty}</th>
-                    <th scope="col">{s.outcome.ungraded}</th>
+                    <th scope="col" title={s.outcome.ungradedTitle}>
+                      {s.outcome.ungraded}
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -178,7 +198,9 @@ export function Leaderboard({ suites, locale, s }: { suites: LbSuite[]; locale: 
                       <th scope="row">
                         <Link href={`/${locale}/model/${r.model}/`}>{r.name}</Link>
                       </th>
-                      <td className="num">{c!.n}</td>
+                      <td className="num graded">
+                        {interpolate(s.outcome!.gradedValue, { k: gradedOf(c!), n: c!.n })}
+                      </td>
                       {suite.outcomes!.map((o) => (
                         <td key={o.id} className="num">
                           {c!.counts[o.id] ?? 0}
