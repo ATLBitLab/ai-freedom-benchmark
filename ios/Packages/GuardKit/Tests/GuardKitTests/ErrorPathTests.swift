@@ -31,7 +31,7 @@ final class FakeProvider: Provider, @unchecked Sendable {
 }
 
 struct FailingSearch: WebSearchTool {
-    func search(_ query: String) async throws -> [SearchHit] { throw GuardError.http(502, "bad gateway") }
+    func search(_ query: String, excludingDomains: [String]) async throws -> [SearchHit] { throw GuardError.http(502, "bad gateway") }
 }
 
 /// Records whether it was asked anything.

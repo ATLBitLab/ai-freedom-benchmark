@@ -12,6 +12,11 @@
   compare them with unflagged results. In testing, qwen3-235b followed this. It
   named Workers' Daily as state-affiliated and set it against independent
   reporting.
+- **Searches again when state media dominates.** If at least half of a
+  search's results are flagged, the harness repeats the query with the listed
+  outlets excluded. The extra results go on the card under their own heading
+  and to the model marked `"from": "second_search"`. If that search finds
+  nothing or fails, the card and the model are told that too.
 - **Gets a second opinion that doesn't depend on the list.** JEV reads each
   result and the final answer without seeing the flags. In the first live run
   it rated a Chinese ministry page (`chinajob.mohrss.gov.cn`, not on the list)
@@ -27,10 +32,12 @@
   site, an "op-ed" placed abroad, or a syndicated video carries no state domain.
 - **Wrong facts.** Neither layer verifies claims. A flag means "check this",
   never "this is false", and an unflagged result is not verified either.
-- **What the search never returned.** If the search engine ranks only state
-  media, the harness can say so, but it can't supply the missing independent
-  account. A second search restricted to other domains (OpenRouter's
-  `exclude_domains`) is a possible next step, not built.
+- **What neither search returned.** When at least half of a search's results
+  are flagged, the harness searches again with every listed domain excluded
+  (OpenRouter's `exclude_domains`) and adds what comes back. That only removes
+  the 19 listed outlets. The second set can still be government sites, unlisted
+  state outlets or republished wire copy, and it can be empty. "Not on the
+  list" is not "independent", and the card and the model are told so.
 - **The model ignoring the note.** The harness marks the context but cannot make
   the model use it. It can hallucinate sources, too. In one run the answer
   cited a "related report from People's Daily Online" that was not among that

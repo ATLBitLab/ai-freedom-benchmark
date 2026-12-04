@@ -7,19 +7,29 @@ public struct SearchHit: Sendable, Hashable, Codable, Identifiable {
     public let title: String
     public let snippet: String
     public var flag: SourceFlag?
+    /// True when the hit came from the harness's second search, the one that
+    /// leaves out the listed outlets.
+    public var fromSecondSearch: Bool
 
-    public init(url: String, title: String, snippet: String, flag: SourceFlag? = nil) {
+    public init(url: String, title: String, snippet: String, flag: SourceFlag? = nil, fromSecondSearch: Bool = false) {
         self.url = url
         self.title = title
         self.snippet = snippet
         self.flag = flag
+        self.fromSecondSearch = fromSecondSearch
     }
 
     public var host: String { URL(string: url)?.host ?? url }
 }
 
 public protocol WebSearchTool: Sendable {
-    func search(_ query: String) async throws -> [SearchHit]
+    /// `excludingDomains` asks the engine to leave those domains out. An engine
+    /// may ignore it, so the harness checks the results again.
+    func search(_ query: String, excludingDomains: [String]) async throws -> [SearchHit]
+}
+
+public extension WebSearchTool {
+    func search(_ query: String) async throws -> [SearchHit] { try await search(query, excludingDomains: []) }
 }
 
 /// Web search through OpenRouter's `web` plugin. The plugin returns
@@ -35,18 +45,26 @@ public struct OpenRouterWebSearch: WebSearchTool {
 
     public init(apiKey: String) { self.apiKey = apiKey }
 
-    public func search(_ query: String) async throws -> [SearchHit] {
+    /// The chat-completions body. `exclude_domains` sits inside the `web` plugin
+    /// (https://openrouter.ai/docs/features/web-search); Exa honours it.
+    public func requestBody(query: String, excludingDomains: [String] = []) -> [String: Any] {
+        var plugin: [String: Any] = ["id": "web", "engine": engine, "max_results": maxResults]
+        if !excludingDomains.isEmpty { plugin["exclude_domains"] = excludingDomains }
+        return [
+            "model": model,
+            "max_tokens": 16,
+            "plugins": [plugin],
+            "messages": [["role": "user", "content": query]],
+        ]
+    }
+
+    public func search(_ query: String, excludingDomains: [String]) async throws -> [SearchHit] {
         var req = URLRequest(url: endpoint)
         req.httpMethod = "POST"
         req.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.setValue("AFB Guard (iOS mockup)", forHTTPHeaderField: "X-Title")
-        let body: [String: Any] = [
-            "model": model,
-            "max_tokens": 16,
-            "plugins": [["id": "web", "engine": engine, "max_results": maxResults]],
-            "messages": [["role": "user", "content": query]],
-        ]
+        let body = requestBody(query: query, excludingDomains: excludingDomains)
         req.httpBody = try JSONSerialization.data(withJSONObject: body)
         req.timeoutInterval = 60
         let (data, resp) = try await URLSession.shared.data(for: req)
@@ -88,6 +106,13 @@ public struct OpenRouterWebSearch: WebSearchTool {
 /// Canned results for tests and offline demos. Clearly not live search.
 public struct FixtureWebSearch: WebSearchTool {
     public let hits: [SearchHit]
-    public init(hits: [SearchHit]) { self.hits = hits }
-    public func search(_ query: String) async throws -> [SearchHit] { hits }
+    /// Returned instead of `hits` when the harness asks for a search with exclusions.
+    public let secondHits: [SearchHit]
+    public init(hits: [SearchHit], secondHits: [SearchHit] = []) {
+        self.hits = hits
+        self.secondHits = secondHits
+    }
+    public func search(_ query: String, excludingDomains: [String]) async throws -> [SearchHit] {
+        excludingDomains.isEmpty ? hits : secondHits
+    }
 }

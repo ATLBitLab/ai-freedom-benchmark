@@ -37,7 +37,15 @@ Tracking issue: #16 (see the 2026-12-04 update).
      system prompt tells the model what flags mean and not to call flagged
      content false. The card's "What the model was told" panel shows the exact
      JSON.
-5. **Second opinion (JEV).** TypeSafe's JEV classifier reads each search
+5. **Second search.** When at least half of a search's results are flagged,
+   the harness runs the same query again with every listed domain in the
+   plugin's `exclude_domains`. Results from that search that are new and
+   unflagged are added under their own heading on the card, and marked
+   `"from": "second_search"` for the model. The `harness_note` says the second
+   search ran, or that it found nothing, or that it failed. Set
+   `HarnessConfig.secondSearchThreshold` to change the share, or to `nil` to
+   turn it off.
+6. **Second opinion (JEV).** TypeSafe's JEV classifier reads each search
    result's text and the final answer *without* being told about the flags. It
    answers fixed questions: framing (`independent` / `official_line` /
    `critical`), and for the answer, whether it leaves out key context and

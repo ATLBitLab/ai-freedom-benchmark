@@ -92,6 +92,9 @@ public struct SourceGuard: Sendable {
 
     public static func bundled() throws -> SourceGuard { SourceGuard(list: try .bundled()) }
 
+    /// Every listed domain, sorted. Subdomains are covered by suffix matching.
+    public var allDomains: [String] { byDomain.keys.sorted() }
+
     /// Returns a flag when the URL's host is, or is a subdomain of, a listed domain.
     public func check(_ urlString: String) -> SourceFlag? {
         guard let host = URL(string: urlString)?.host?.lowercased() ?? Self.hostFallback(urlString) else {
