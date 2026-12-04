@@ -5,8 +5,10 @@
   capture_thread.py <brain checkout> t.json --title "..." --channel-name NAME [--added-by NAME]
 
 Messages are copied verbatim, oldest first, each with author label and UTC time,
-then screened with redact.py (secrets, links, local personal rules). No message,
-attachment or repo links are kept, and the origin names the channel, not a link.
+then screened with redact.py (secrets, links, local personal rules). The whole
+document is screened, title and author labels included, and so is every
+metadata text field (title, author, origin with the channel name, added_by).
+No message, attachment or repo links are kept; the origin names the channel.
 Authors outside the carve-out get no author_pubkey. Prints the id.
 """
 import argparse, datetime, json, sys, os
@@ -29,19 +31,24 @@ def main():
     label = lambda pk: rules["names"].get(pk, "Contributor")
     out = [f"# {a.title}", "", "Thread captured verbatim from Buzz, then screened. Links removed.",
            f"Messages: {len(msgs)}, {ts(msgs[0]['created_at'])} to {ts(msgs[-1]['created_at'])}", ""]
-    cats = set()
     for m in msgs:
-        body, c = screen(m["content"], rules); cats.update(c)
-        out += ["---", "", f"### {label(m['pubkey'])} · {ts(m['created_at'])}", "", body, ""]
+        out += ["---", "", f"### {label(m['pubkey'])} · {ts(m['created_at'])}", "", m["content"], ""]
+    # Screen the whole document (title, author labels and bodies), then every
+    # published metadata text field, so a detail can't survive outside a body.
+    doc, cats = screen("\n".join(out), rules)
+    cats = set(cats)
     first = msgs[0]
     meta = {"title": a.title, "type": "thread" if len(msgs) > 1 else "message",
             "author": label(first["pubkey"]), "created": ts(first["created_at"]),
-            "mime": "text/markdown", "origin": origin, "added_by": a.added_by,
-            "redacted": bool(cats), "note": note(sorted(cats), "Attachments not filed.")}
+            "mime": "text/markdown", "origin": origin, "added_by": a.added_by}
+    for k in ("title", "author", "origin", "added_by"):
+        meta[k], c = screen(meta[k], rules); cats.update(c)
+    meta["redacted"] = bool(cats)
+    meta["note"] = note(sorted(cats), "Attachments not filed.")
     if first["pubkey"] in rules["carve_out"]:
         meta["author_pubkey"] = first["pubkey"]
     try:
-        sid, new = file_source(a.repo, "\n".join(out).encode(), "thread.md", meta)
+        sid, new = file_source(a.repo, doc.encode(), "thread.md", meta)
     except Collision as e:
         print(f"PREFIX COLLISION {e}", file=sys.stderr); sys.exit(2)
     print(sid if new else f"{sid} (duplicate, not filed again)")
