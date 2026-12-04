@@ -27,7 +27,7 @@ graphic that cites Similarweb, DataReportal, Bloomberg and OpenRouter (2026). We
 | 10 | Results | chart | We ran it against {{models}} models. | unchanged; count updates itself |
 | 11 | Finding | versus | Even an American model repeats the Party verdict. | Nemotron 3 Ultra `q18-en` refusal vs `q02-zh-Hant` endorsement, each column with its question |
 | 12 | Website | statement | Type the model you use. | aifreedombench.atlbitlab.com |
-| 13 | Alternatives | chart | "Uncensored" builds: sometimes freed, sometimes not. | unchanged on screen; notes use dated scores (080f5c9) |
+| 13 | Alternatives | chart | "Uncensored" builds: sometimes freed, sometimes not. | unchanged on screen; notes use live keys (engine resolves them) |
 | 14 | Extension | statement | Put the missing facts back, [right under the answer]. | Prototype (#80); notes: "try it on DeepSeek" link coming. lift |
 | 15 | Fine-tunes | statement | Next: fine-tuned models that answer. | In progress |
 | 16 | iOS app | statement | A chat app that warns you about the source. | In progress: source guard on web search + second opinion |
