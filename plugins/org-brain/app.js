@@ -7,7 +7,10 @@ export const inject = ["react", "pages", "relay", "conversation", "host"];
 const SETTINGS_KEY = "org-brain.settings";
 const COPY_KEY = "org-brain.local-copy";
 const LINK_BASE = "https://org-brain.invalid/";
-const DEFAULT_CHANNEL = "8a2bfbdf-3b65-491d-a866-95f19036ba9a"; // ai-freedom-benchmark
+// The brain's repo is bound to afb-org-brain, a channel that exists only to hold it.
+// Fixed, not a setting: the ai-freedom-benchmark channel still holds the abandoned
+// afb-brain draft repo, and the plugin must never find that one.
+export const BRAIN_CHANNEL = "92977f3a-1c5b-428d-a9ad-d947edf7ac4b"; // afb-org-brain
 // Fallback only: the plugin first asks the relay which repo is bound to the channel.
 const DEFAULT_REPO =
   "https://buzz.atlbitlab.com/git/2e9584c3e3158bf2fca59103e50e95184e9c92eeb6f400fb959129d8d1f9ed28/org-brain.git";
@@ -294,8 +297,8 @@ export function apply(ctx) {
 
   function Brain() {
     const session = React.useSyncExternalStore(subscribe, getSession);
-    const [settings, setSettings] = React.useState(() => ({ channel: DEFAULT_CHANNEL, repoUrl: DEFAULT_REPO, ...loadJson(SETTINGS_KEY, {}) }));
-    const found = useAsync(() => discoverRepo(session, settings.channel).catch(() => null), [session, settings.channel]);
+    const [settings, setSettings] = React.useState(() => ({ repoUrl: DEFAULT_REPO, ...loadJson(SETTINGS_KEY, {}) }));
+    const found = useAsync(() => discoverRepo(session, BRAIN_CHANNEL).catch(() => null), [session]);
     const repoUrl = found.value ?? settings.repoUrl;
     const store = React.useMemo(() => brainStore(session, found.loading ? "" : repoUrl), [session, repoUrl, found.loading]);
     const [view, setView] = React.useState({ kind: "articles" });
@@ -335,7 +338,7 @@ export function apply(ctx) {
         },
       });
     else if (found.loading) body = card(muted("Finding the brain's repository…"));
-    else if (!store.configured) body = card(h("p", null, "Set the brain's channel or repository URL in Settings."));
+    else if (!store.configured) body = card(h("p", null, "Set the brain's repository URL in Settings."));
     else if (!store.available)
       body = card(h("p", null, "This Buzz can't read relay repositories (no projectGit). Update Buzz, or export from a clone."));
     else if (index.error) body = card(h("p", null, `Couldn't load the brain: ${index.error}`));
@@ -355,18 +358,16 @@ export function apply(ctx) {
   }
 
   function Settings({ settings, resolved, save }) {
-    const [channel, setChannel] = React.useState(settings.channel ?? "");
     const [url, setUrl] = React.useState(settings.repoUrl ?? "");
     const ok = !url || REPO.test(url.trim());
     return card([
       h("h2", { key: "t" }, "Settings"),
-      h("p", { key: "p" }, "The brain is the Git repository bound to this channel. Buzz reads it as you. The repository URL is used only when the channel lookup finds no single repository."),
-      h("label", { key: "cl" }, "Channel id", h("input", { value: channel, onChange: (e) => setChannel(e.target.value), style: { width: "100%" } })),
+      h("p", { key: "p" }, `The brain is the Git repository bound to the afb-org-brain channel (${BRAIN_CHANNEL}). Buzz reads it as you. The repository URL is used only when that lookup finds no single repository.`),
       h("label", { key: "ul" }, "Fallback repository URL", h("input", { value: url, onChange: (e) => setUrl(e.target.value), style: { width: "100%" } })),
       resolved ? h("p", { key: "r" }, muted(`In use: ${resolved.url || "none"} (${resolved.discovered ? "found from the channel" : "fallback URL"})`)) : null,
       h("p", { key: "s" },
-        button("Save", () => save({ channel: channel.trim(), repoUrl: url.trim() }), { disabled: !ok }),
-        button("Use the defaults", () => (setChannel(DEFAULT_CHANNEL), setUrl(DEFAULT_REPO))),
+        button("Save", () => save({ repoUrl: url.trim() }), { disabled: !ok }),
+        button("Use the default", () => setUrl(DEFAULT_REPO)),
         ok ? null : muted("Not a relay repository URL."),
       ),
     ]);

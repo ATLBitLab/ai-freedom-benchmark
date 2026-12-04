@@ -138,3 +138,10 @@ test("a source with a non-ASCII filename passes the history check", () => {
   g(root, "commit", "-qam", "quiet edit");
   assert.match(lint(root).errors.join("\n"), /modified, deleted or renamed after filing/);
 });
+
+test("--check works on a fresh repo before its first commit", () => {
+  const root = mkdtempSync(join(tmpdir(), "brain-"));
+  g(root, "init", "-q", "-b", "main");
+  build(root);
+  assert.deepEqual(lint(root).errors, []);
+});

@@ -8,7 +8,7 @@ import { execFileSync, spawn } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { apply, brainStore, copyFor, discoverRepo, exportBrain, indexFor, inject, linkify, rememberCopy } from "../plugin.js";
+import { BRAIN_CHANNEL, apply, brainStore, copyFor, discoverRepo, exportBrain, indexFor, inject, linkify, rememberCopy } from "../plugin.js";
 import { buildIndex, readZipStore } from "../core.js";
 
 const BUILD = new URL("../build-index.mjs", import.meta.url).pathname;
@@ -249,22 +249,23 @@ function hookHarness() {
 }
 
 test("Brain never renders a stale index after a delayed repo discovery", async () => {
-  const channel = "8a2bfbdf-3b65-491d-a866-95f19036ba9a";
+  const channel = BRAIN_CHANNEL;
   const owner = "1".repeat(64);
   const repoUrl = `https://relay.example/git/${owner}/afb-brain.git`;
   const { indexMd } = buildIndex({ sources: [], articles: [], previous: null });
   let release;
   const announced = new Promise((r) => (release = r));
+  const asked = [];
   const session = {
     scope: `https://relay.example:${"9".repeat(64)}`,
     readRemote: async ([f]) =>
-      f.kinds[0] === 39001
+      asked.push(...(f["#d"] ?? f["#buzz-channel"])) && f.kinds[0] === 39001
         ? [{ tags: [["d", channel], ["p", owner, "owner"]] }]
         : (await announced, [{ pubkey: owner, tags: [["d", "afb-brain"], ["buzz-channel", channel]] }]),
     projectGit: { read: async () => ({ head: "c0ffee", files: [{ path: "index.md", hash: "b", size: 1 }], file: { content: indexMd } }) },
   };
   globalThis.localStorage = memoryStorage();
-  globalThis.localStorage.setItem("org-brain.settings", JSON.stringify({ channel, repoUrl: "" }));
+  globalThis.localStorage.setItem("org-brain.settings", JSON.stringify({ repoUrl: "" }));
   const harness = hookHarness();
   const pages = [];
   apply({
@@ -299,6 +300,9 @@ test("Brain never renders a stale index after a delayed repo discovery", async (
   await settle();
   step();
   assert.ok(views.includes("Articles"), `views: ${views}`);
+  // Only the brain's own channel is ever looked up, never ai-freedom-benchmark.
+  assert.equal(BRAIN_CHANNEL, "92977f3a-1c5b-428d-a9ad-d947edf7ac4b");
+  assert.deepEqual([...new Set(asked)], [BRAIN_CHANNEL]);
 });
 
 test("discoverRepo finds the one repo a channel owner or admin (or their agent) bound", async () => {

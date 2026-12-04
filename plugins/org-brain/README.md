@@ -5,7 +5,7 @@ working `[[wiki links]]` and backlinks, the raw sources they cite with an integr
 badge, search, the log, and a verified **Export zip**.
 
 The brain itself isn't in this folder. It lives in the relay Git repo bound to the
-`ai-freedom-benchmark` channel ([`docs/BRAIN.md`](../../docs/BRAIN.md)). The content
+`afb-org-brain` channel ([`docs/BRAIN.md`](../../docs/BRAIN.md)). The content
 rules are in [`docs/BRAIN_AGENTS.md`](../../docs/BRAIN_AGENTS.md).
 
 ## Install (people)
@@ -19,7 +19,7 @@ repo. Export also needs `git` installed.
    drag in is copied, and then updates don't reach it.
 3. Allow the access it asks for: running `git`, and reading files. Export uses them.
 4. Open **Brain** from the navigation. It finds the repo bound to the
-   ai-freedom-benchmark channel. Settings has a fallback URL if that lookup ever fails.
+   afb-org-brain channel (only that one). Settings has a fallback URL if that lookup ever fails.
 
 **Update:** pull this repo. Buzz picks up the new `plugin.js` when the plugin is
 reloaded. If `manifest.json` changed its `host` section, use **Update** on the plugin

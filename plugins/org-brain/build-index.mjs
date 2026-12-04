@@ -64,7 +64,15 @@ export function lint(root, { history = true } = {}) {
   else if (brain.committedIndex !== result.indexMd) errors.push("index.md: stale; rerun build-index.mjs");
   if (brain.committedManifest !== result.manifestJson)
     errors.push("manifest.json: missing or stale; rerun build-index.mjs");
-  if (history && existsSync(join(root, ".git"))) {
+  const hasCommits = () => {
+    try {
+      git(root, ["rev-parse", "--verify", "--quiet", "HEAD"]);
+      return true;
+    } catch {
+      return false; // a fresh repo before its first commit: nothing to check yet
+    }
+  };
+  if (history && existsSync(join(root, ".git")) && hasCommits()) {
     const added = git(root, HISTORY_ADDED);
     const changed = git(root, HISTORY_CHANGED);
     // Files filed in the working tree but not yet committed have no add commit.

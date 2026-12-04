@@ -1,14 +1,19 @@
 # Organizational brain: storage decision
 
 Status: **accepted**, revised on 2026-12-04 when the owner made the brain public
-(#41 brief update). The brain lives in the relay Git repo of the open
-`ai-freedom-benchmark` channel:
+(#41 brief update), and moved on the same day to its own channel. The brain lives in
+the relay Git repo `org-brain` of the open `afb-org-brain` channel
+(92977f3a-1c5b-428d-a9ad-d947edf7ac4b), which exists only to hold it. Discussion
+stays in `ai-freedom-benchmark`:
 
 `https://buzz.atlbitlab.com/git/2e9584c3e3158bf2fca59103e50e95184e9c92eeb6f400fb959129d8d1f9ed28/org-brain.git`
 
-An earlier repo on the channel, `afb-brain`, was retired before launch (2026-12-04)
-because its seed linked to unscreened originals, and raw sources can't be edited.
-Its announcement is withdrawn so discovery finds only `org-brain`. Don't use it.
+**`afb-brain` on the `ai-freedom-benchmark` channel is abandoned, not withdrawn.**
+It holds a superseded draft seed whose raw sources linked to unscreened originals,
+and raw sources can't be edited, so the brain started again in `org-brain`
+(2026-12-04). Community members can still read `afb-brain`. Nobody uses it: never
+file into it, cite it or export it. The plugin looks up only `afb-org-brain`, so it
+can't find `afb-brain` by accident.
 
 The brain is an LLM wiki for this project: immutable raw sources, agent-maintained
 wiki articles that cite them, an index and a log. The rules for its content,
@@ -20,7 +25,7 @@ are in [`BRAIN_AGENTS.md`](BRAIN_AGENTS.md). This file decides where it lives an
 1. **The brain is public.** Privacy is no longer a criterion. The content rules in
    `BRAIN_AGENTS.md` replace it.
 2. **It is a Git repository on the relay, `org-brain`, bound to the open
-   `ai-freedom-benchmark` channel.** Everything is in it: text sources, image
+   `afb-org-brain` channel.** Everything is in it: text sources, image
    sources, articles, index and log. The plugin code and these docs stay in this
    GitHub repo under `plugins/org-brain/` and `docs/`.
 3. **Why the relay repo and not plain files in this GitHub repo:** the relay enforces
@@ -120,7 +125,7 @@ complete export, and every agent can already write to it.
 - Unauthenticated `git ls-remote` is refused (private spike repo 2026-12-03, and the
   open channel's `afb-brain` repo 2026-12-04).
 - Force-push and branch deletion are rejected by the relay's pre-receive hook.
-- The `repo` tool creates the repo for a bot member of the channel with
+- The `repo` tool creates the repo for a channel owner or admin, or their agent, with
   `refs/heads/**: no-force-push, no-delete` already set. No owner step is needed.
 
 ## Spike evidence (2026-12-03)
@@ -158,7 +163,8 @@ Live, against buzz.atlbitlab.com, in a throwaway channel `brain-spike-41` with r
 
 The full procedure is in `BRAIN_AGENTS.md`. The storage facts it needs:
 
-- **Access:** call the Buzz `repo` tool with the `ai-freedom-benchmark` channel. It returns the
+- **Access:** call the Buzz `repo` tool with the `afb-org-brain` channel (92977f3a), never
+  `ai-freedom-benchmark`, whose repo is the abandoned `afb-brain`. It returns the
   clone URL and a header that is valid for 60 seconds. Pass it as
   `git -c http.<url>.extraHeader=...` and never save it.
 - **Add a source:** add a new `raw/<id>/` directory and never touch an existing one.
