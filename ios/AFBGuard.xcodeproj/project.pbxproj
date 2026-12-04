@@ -8,13 +8,17 @@
 
 /* Begin PBXBuildFile section */
 		033E134F187488827D3DBB31 /* GuardKit in Frameworks */ = {isa = PBXBuildFile; productRef = DCCBA695205CEF6BE02B9B74 /* GuardKit */; };
+		25F802A6D577B272017B0394 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 2E9C4C3B8A075792D6AF7154 /* PrivacyInfo.xcprivacy */; };
+		3603C06C9DA7D07432CCCC71 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 921F38128583097200758B28 /* Assets.xcassets */; };
 		4E40D401282460EC2D65C1B1 /* Views.swift in Sources */ = {isa = PBXBuildFile; fileRef = C21A6445CC15FA9046C44E4D /* Views.swift */; };
 		6C8E763C7E8A7D99EE830772 /* ChatModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB998243C255F1B7A3CAAF45 /* ChatModel.swift */; };
 		FFE7A323AE47D2314B0EC849 /* OIKit in Frameworks */ = {isa = PBXBuildFile; productRef = 406B3CDE5AF22797078FA068 /* OIKit */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		2E9C4C3B8A075792D6AF7154 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		7F3EE3660CB2EF51169DAAD6 /* GuardKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = GuardKit; path = Packages/GuardKit; sourceTree = SOURCE_ROOT; };
+		921F38128583097200758B28 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		C21A6445CC15FA9046C44E4D /* Views.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views.swift; sourceTree = "<group>"; };
 		EB998243C255F1B7A3CAAF45 /* ChatModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatModel.swift; sourceTree = "<group>"; };
 		FB3B996664CBBCBE897C447B /* AFBGuard.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = AFBGuard.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -49,6 +53,16 @@
 			path = Packages;
 			sourceTree = "<group>";
 		};
+		440819F33083AF7151A8DA04 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				921F38128583097200758B28 /* Assets.xcassets */,
+				2E9C4C3B8A075792D6AF7154 /* PrivacyInfo.xcprivacy */,
+			);
+			name = Resources;
+			path = App/Resources;
+			sourceTree = "<group>";
+		};
 		47E914A7A6C8FCFBE0F611DD /* Sources */ = {
 			isa = PBXGroup;
 			children = (
@@ -63,6 +77,7 @@
 			isa = PBXGroup;
 			children = (
 				318D82D2103F7F66A78932E7 /* Packages */,
+				440819F33083AF7151A8DA04 /* Resources */,
 				47E914A7A6C8FCFBE0F611DD /* Sources */,
 				18C26A08DA81C81ACE73FF88 /* Products */,
 			);
@@ -76,6 +91,7 @@
 			buildConfigurationList = 0F53F70DA89C8A4935BC43CA /* Build configuration list for PBXNativeTarget "AFBGuard" */;
 			buildPhases = (
 				C9B3451FB3BB1C2A5ED65147 /* Sources */,
+				681242C80E70C005072F3B14 /* Resources */,
 				FCB85C4C4EFEE75D6A9E9BC7 /* Frameworks */,
 			);
 			buildRules = (
@@ -101,6 +117,7 @@
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					5862AE533C2E8855DD12144F = {
+						DevelopmentTeam = "";
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -126,6 +143,18 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		681242C80E70C005072F3B14 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3603C06C9DA7D07432CCCC71 /* Assets.xcassets in Resources */,
+				25F802A6D577B272017B0394 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		C9B3451FB3BB1C2A5ED65147 /* Sources */ = {
@@ -203,16 +232,20 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
 				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "AFB Guard";
+				INFOPLIST_KEY_CFBundleDisplayName = "AI Freedom Guard";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.news";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 0.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.atlbitlab.afb.guard;
+				PRODUCT_BUNDLE_IDENTIFIER = com.atlbitlab.aifreedomguard;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
@@ -226,16 +259,20 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
 				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "AFB Guard";
+				INFOPLIST_KEY_CFBundleDisplayName = "AI Freedom Guard";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.news";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 0.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.atlbitlab.afb.guard;
+				PRODUCT_BUNDLE_IDENTIFIER = com.atlbitlab.aifreedomguard;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;

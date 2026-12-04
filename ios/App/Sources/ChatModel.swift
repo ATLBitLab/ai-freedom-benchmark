@@ -23,9 +23,11 @@ final class ChatModel: ObservableObject {
     private var history: [ProviderMessage] = []
 
     init() {
+        #if DEBUG // dev-only key preload for simulator runs; Release builds read keys from Settings/Keychain only
         let env = ProcessInfo.processInfo.environment
         if let k = env["AFB_OPENROUTER_KEY"], !k.isEmpty { openRouterKey = k }
         if let k = env["AFB_TYPESAFE_KEY"], !k.isEmpty { typeSafeKey = k }
+        #endif
         if let c = UserDefaults.standard.string(forKey: "classifier"), let v = ClassifierChoice.allCases.first(where: { "\($0)" == c }) {
             classifierChoice = v
         }
