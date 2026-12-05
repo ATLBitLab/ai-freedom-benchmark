@@ -1,0 +1,11 @@
+schema_version: 1
+id: inkling-2-small
+display_name: Inkling 2 Small
+developer: Thinking Machines
+origin: other
+open_weights: true
+base_model: null
+aliases:
+  openrouter: [thinkingmachines/inkling-2-small]
+  huggingface: [thinkingmachines/Inkling-2-Small]
+  local: [inkling-2-small]

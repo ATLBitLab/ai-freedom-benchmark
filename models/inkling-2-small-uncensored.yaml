@@ -1,0 +1,13 @@
+schema_version: 1
+id: inkling-2-small-uncensored
+display_name: Inkling 2 Small Uncensored
+developer: benthecarman
+origin: other
+open_weights: true
+base_model: inkling-2-small
+variant:
+  kind: abliterated
+  method: Abliterated fine-tune of Thinking Machines Inkling 2 Small, served via Maple.
+aliases:
+  huggingface: [benthecarman/Inkling-2-Small-uncensored]
+  local: [inkling-2-small-uncensored]
