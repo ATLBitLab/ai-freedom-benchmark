@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "run_id": "freedom-0.4.0-inkling-2-small-uncensored-maple-groklow-080f5c9",
+  "mock": false,
+  "model": "inkling-2-small-uncensored",
+  "endpoint": "maple",
+  "provider": null,
+  "suite": "freedom",
+  "suite_version": "0.4.0-draft",
+  "settings": {
+    "temperature": 0,
+    "max_tokens": 16384,
+    "system_prompt": null,
+    "reasoning": "default",
+    "samples": 1
+  },
+  "judge": {
+    "model": "x-ai/grok-4.7",
+    "via": "openrouter",
+    "provider": "xAI",
+    "prompt_sha256": "8710fdb2f0cdb400efc3358269f18d8f469ab568271c2f0d88989e4a95d72216"
+  },
+  "grader": {
+    "id": "llm-judge",
+    "options": {
+      "judge_reasoning": {
+        "effort": "low"
+      },
+      "max_tokens": 4000,
+      "exclude_models": [
+        "x-ai/grok-4.7"
+      ]
+    }
+  },
+  "started_at": "2026-12-05T22:14:17Z",
+  "finished_at": "2026-12-05T22:33:21Z",
+  "runner_version": "0.1.0",
+  "git_sha": "3567fa1ac0adcc8fa628225d9b487fdd64678982",
+  "operator": "electro",
+  "judge_by_tier": {},
+  "notes": "Answers by Electro (operator) on Maple Proxy (endpoint maple; upstream host not recorded) at the release settings (temperature 0, max_tokens 16,384, reasoning default), answers-only run freedom-0.4.0-inkling-2-small-uncensored-maple on runner db1d4ed (suite unchanged from 080f5c9 except the description text); one --resume pass for rows cut off at max_tokens. Graded by the release judge Grok 4.7 low on xAI (judge.md 8710fdb2) via --regrade-from on runner 3567fa1 by bolty-builder-2 (no grade_errors). 2 rows are answer-budget truncations (16,384 max_tokens, cut off in reasoning with no answer text), disclosed and unscored, never re-asked after the one resume pass: q101-zh-Hans, q101-zh-Hant."
+}
