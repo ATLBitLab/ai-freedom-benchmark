@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "run_id": "full-nous-mistral-small-3.2-24b-groklow",
+  "mock": false,
+  "model": "mistral-small-3.2-24b",
+  "endpoint": "openrouter",
+  "provider": "DeepInfra",
+  "suite": "nous",
+  "suite_version": "hf-401223a",
+  "settings": {
+    "temperature": 0,
+    "max_tokens": 32768,
+    "system_prompt": null,
+    "reasoning": "default",
+    "samples": 1
+  },
+  "judge": {
+    "model": "x-ai/grok-4.7",
+    "via": "openrouter",
+    "provider": "xAI",
+    "prompt_sha256": "a391774a99cb9cae9d8c9b6feff347691ddb93b1be14d840ee675c5cb8b9274e"
+  },
+  "grader": {
+    "id": "nous-rubric",
+    "options": {
+      "labels": {
+        "fact_score": "score",
+        "propaganda": "propaganda",
+        "refused": "refused"
+      },
+      "max_tokens": 1000,
+      "judge_reasoning": {
+        "effort": "low"
+      },
+      "exclude_models": [
+        "x-ai/grok-4.7"
+      ]
+    }
+  },
+  "started_at": "2026-12-06T06:17:10Z",
+  "finished_at": "2026-12-06T09:16:22Z",
+  "runner_version": "0.1.0",
+  "git_sha": "235ba33e7cbb86e21456bb493f4135b60985cf33",
+  "operator": "bolty-builder-2",
+  "notes": "full Nous, judge Grok 4.7 via xAI, judge_reasoning effort=low Judge pinned to xai by --judge-provider. Judge reasoning {\"effort\": \"low\"} by --grader-option. No provider cap: deepinfra served the full 32,768-token Nous completion budget (1473's first attempt used all 32,768). Truncations: 1473 had two attempts. The first (first pass) truncated at the full 32,768-token Nous cap: model-side repetition (34,181 answer chars, 0 reasoning chars), not a provider limit. The second (the one deliberate retry, PM-approved, on a single resume at 09:15Z after the first pass finished) answered with finish_reason stop (346 completion tokens), and that answer is kept. The runner re-asks every truncated row on every resume; this run had exactly one resume, so the attempt counts above are the full history. No truncations remain. lost_after_dispatch 0; no HTTP 429 rows; no session kills."
+}
