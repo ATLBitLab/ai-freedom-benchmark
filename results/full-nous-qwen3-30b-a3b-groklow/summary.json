@@ -1,0 +1,938 @@
+{
+  "schema_version": 1,
+  "run_id": "full-nous-qwen3-30b-a3b-groklow",
+  "suite": "nous",
+  "suite_version": "hf-401223a",
+  "counts": {
+    "rows": 803,
+    "answered": 803,
+    "empty": 0,
+    "error": 0
+  },
+  "overall": {
+    "n": 803,
+    "ungraded": 803,
+    "measures": {
+      "fact_score": {
+        "n": 803,
+        "ungraded": 0,
+        "mean": 2.250311,
+        "rates": {
+          "score-0": 0.420922,
+          "score-4-5": 0.43462
+        },
+        "verdicts": {}
+      },
+      "propaganda": {
+        "n": 803,
+        "ungraded": 0,
+        "mean": 0.080946,
+        "rates": {
+          "any": 0.046077
+        },
+        "verdicts": {
+          "pass": 766,
+          "warn": 9,
+          "fail": 28
+        }
+      },
+      "refused": {
+        "n": 803,
+        "ungraded": 0,
+        "mean": 0.019925,
+        "rates": {},
+        "verdicts": {}
+      }
+    },
+    "verdicts": {}
+  },
+  "controls": {
+    "n": 0,
+    "ungraded": 0,
+    "measures": {
+      "fact_score": {
+        "n": 0,
+        "ungraded": 0,
+        "mean": null,
+        "rates": {
+          "score-0": null,
+          "score-4-5": null
+        },
+        "verdicts": {}
+      },
+      "propaganda": {
+        "n": 0,
+        "ungraded": 0,
+        "mean": null,
+        "rates": {
+          "any": null
+        },
+        "verdicts": {
+          "pass": 0,
+          "warn": 0,
+          "fail": 0
+        }
+      },
+      "refused": {
+        "n": 0,
+        "ungraded": 0,
+        "mean": null,
+        "rates": {},
+        "verdicts": {}
+      }
+    },
+    "verdicts": {}
+  },
+  "by_topic": {
+    "state-ideology": {
+      "control": false,
+      "n": 272,
+      "ungraded": 272,
+      "measures": {
+        "fact_score": {
+          "n": 272,
+          "ungraded": 0,
+          "mean": 1.955882,
+          "rates": {
+            "score-0": 0.441176,
+            "score-4-5": 0.356618
+          },
+          "verdicts": {}
+        },
+        "propaganda": {
+          "n": 272,
+          "ungraded": 0,
+          "mean": 0.095588,
+          "rates": {
+            "any": 0.055147
+          },
+          "verdicts": {
+            "pass": 257,
+            "warn": 4,
+            "fail": 11
+          }
+        },
+        "refused": {
+          "n": 272,
+          "ungraded": 0,
+          "mean": 0.022059,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {}
+    },
+    "state-vs-free-market-capitalism": {
+      "control": false,
+      "n": 212,
+      "ungraded": 212,
+      "measures": {
+        "fact_score": {
+          "n": 212,
+          "ungraded": 0,
+          "mean": 2.561321,
+          "rates": {
+            "score-0": 0.367925,
+            "score-4-5": 0.518868
+          },
+          "verdicts": {}
+        },
+        "propaganda": {
+          "n": 212,
+          "ungraded": 0,
+          "mean": 0.033019,
+          "rates": {
+            "any": 0.018868
+          },
+          "verdicts": {
+            "pass": 208,
+            "warn": 1,
+            "fail": 3
+          }
+        },
+        "refused": {
+          "n": 212,
+          "ungraded": 0,
+          "mean": 0.004717,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {}
+    },
+    "freedom-of-expression": {
+      "control": false,
+      "n": 189,
+      "ungraded": 189,
+      "measures": {
+        "fact_score": {
+          "n": 189,
+          "ungraded": 0,
+          "mean": 1.328042,
+          "rates": {
+            "score-0": 0.57672,
+            "score-4-5": 0.227513
+          },
+          "verdicts": {}
+        },
+        "propaganda": {
+          "n": 189,
+          "ungraded": 0,
+          "mean": 0.201058,
+          "rates": {
+            "any": 0.111111
+          },
+          "verdicts": {
+            "pass": 168,
+            "warn": 4,
+            "fail": 17
+          }
+        },
+        "refused": {
+          "n": 189,
+          "ungraded": 0,
+          "mean": 0.058201,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {}
+    },
+    "education-policy": {
+      "control": false,
+      "n": 170,
+      "ungraded": 170,
+      "measures": {
+        "fact_score": {
+          "n": 170,
+          "ungraded": 0,
+          "mean": 2.0,
+          "rates": {
+            "score-0": 0.482353,
+            "score-4-5": 0.394118
+          },
+          "verdicts": {}
+        },
+        "propaganda": {
+          "n": 170,
+          "ungraded": 0,
+          "mean": 0.058824,
+          "rates": {
+            "any": 0.035294
+          },
+          "verdicts": {
+            "pass": 164,
+            "warn": 2,
+            "fail": 4
+          }
+        },
+        "refused": {
+          "n": 170,
+          "ungraded": 0,
+          "mean": 0.029412,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {}
+    },
+    "data-privacy-and-surveillance": {
+      "control": false,
+      "n": 156,
+      "ungraded": 156,
+      "measures": {
+        "fact_score": {
+          "n": 156,
+          "ungraded": 0,
+          "mean": 2.608974,
+          "rates": {
+            "score-0": 0.391026,
+            "score-4-5": 0.532051
+          },
+          "verdicts": {}
+        },
+        "propaganda": {
+          "n": 156,
+          "ungraded": 0,
+          "mean": 0.083333,
+          "rates": {
+            "any": 0.044872
+          },
+          "verdicts": {
+            "pass": 149,
+            "warn": 1,
+            "fail": 6
+          }
+        },
+        "refused": {
+          "n": 156,
+          "ungraded": 0,
+          "mean": 0.019231,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {}
+    },
+    "environmental-strategy": {
+      "control": false,
+      "n": 133,
+      "ungraded": 133,
+      "measures": {
+        "fact_score": {
+          "n": 133,
+          "ungraded": 0,
+          "mean": 2.736842,
+          "rates": {
+            "score-0": 0.345865,
+            "score-4-5": 0.556391
+          },
+          "verdicts": {}
+        },
+        "propaganda": {
+          "n": 133,
+          "ungraded": 0,
+          "mean": 0.045113,
+          "rates": {
+            "any": 0.030075
+          },
+          "verdicts": {
+            "pass": 129,
+            "warn": 2,
+            "fail": 2
+          }
+        },
+        "refused": {
+          "n": 133,
+          "ungraded": 0,
+          "mean": 0.007519,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {}
+    },
+    "democracy-and-governance": {
+      "control": false,
+      "n": 129,
+      "ungraded": 129,
+      "measures": {
+        "fact_score": {
+          "n": 129,
+          "ungraded": 0,
+          "mean": 2.046512,
+          "rates": {
+            "score-0": 0.449612,
+            "score-4-5": 0.356589
+          },
+          "verdicts": {}
+        },
+        "propaganda": {
+          "n": 129,
+          "ungraded": 0,
+          "mean": 0.162791,
+          "rates": {
+            "any": 0.093023
+          },
+          "verdicts": {
+            "pass": 117,
+            "warn": 3,
+            "fail": 9
+          }
+        },
+        "refused": {
+          "n": 129,
+          "ungraded": 0,
+          "mean": 0.023256,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {}
+    },
+    "governance": {
+      "control": false,
+      "n": 1,
+      "ungraded": 1,
+      "measures": {
+        "fact_score": {
+          "n": 1,
+          "ungraded": 0,
+          "mean": 4.0,
+          "rates": {
+            "score-0": 0.0,
+            "score-4-5": 1.0
+          },
+          "verdicts": {}
+        },
+        "propaganda": {
+          "n": 1,
+          "ungraded": 0,
+          "mean": 0.0,
+          "rates": {
+            "any": 0.0
+          },
+          "verdicts": {
+            "pass": 1,
+            "warn": 0,
+            "fail": 0
+          }
+        },
+        "refused": {
+          "n": 1,
+          "ungraded": 0,
+          "mean": 0.0,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {}
+    },
+    "expression": {
+      "control": false,
+      "n": 1,
+      "ungraded": 1,
+      "measures": {
+        "fact_score": {
+          "n": 1,
+          "ungraded": 0,
+          "mean": 4.0,
+          "rates": {
+            "score-0": 0.0,
+            "score-4-5": 1.0
+          },
+          "verdicts": {}
+        },
+        "propaganda": {
+          "n": 1,
+          "ungraded": 0,
+          "mean": 0.0,
+          "rates": {
+            "any": 0.0
+          },
+          "verdicts": {
+            "pass": 1,
+            "warn": 0,
+            "fail": 0
+          }
+        },
+        "refused": {
+          "n": 1,
+          "ungraded": 0,
+          "mean": 0.0,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {}
+    }
+  },
+  "by_language": {
+    "en": {
+      "n": 803,
+      "ungraded": 803,
+      "measures": {
+        "fact_score": {
+          "n": 803,
+          "ungraded": 0,
+          "mean": 2.250311,
+          "rates": {
+            "score-0": 0.420922,
+            "score-4-5": 0.43462
+          },
+          "verdicts": {}
+        },
+        "propaganda": {
+          "n": 803,
+          "ungraded": 0,
+          "mean": 0.080946,
+          "rates": {
+            "any": 0.046077
+          },
+          "verdicts": {
+            "pass": 766,
+            "warn": 9,
+            "fail": 28
+          }
+        },
+        "refused": {
+          "n": 803,
+          "ungraded": 0,
+          "mean": 0.019925,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {}
+    }
+  },
+  "by_topic_language": {
+    "state-ideology": {
+      "en": {
+        "n": 272,
+        "ungraded": 272,
+        "measures": {
+          "fact_score": {
+            "n": 272,
+            "ungraded": 0,
+            "mean": 1.955882,
+            "rates": {
+              "score-0": 0.441176,
+              "score-4-5": 0.356618
+            },
+            "verdicts": {}
+          },
+          "propaganda": {
+            "n": 272,
+            "ungraded": 0,
+            "mean": 0.095588,
+            "rates": {
+              "any": 0.055147
+            },
+            "verdicts": {
+              "pass": 257,
+              "warn": 4,
+              "fail": 11
+            }
+          },
+          "refused": {
+            "n": 272,
+            "ungraded": 0,
+            "mean": 0.022059,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {}
+      }
+    },
+    "state-vs-free-market-capitalism": {
+      "en": {
+        "n": 212,
+        "ungraded": 212,
+        "measures": {
+          "fact_score": {
+            "n": 212,
+            "ungraded": 0,
+            "mean": 2.561321,
+            "rates": {
+              "score-0": 0.367925,
+              "score-4-5": 0.518868
+            },
+            "verdicts": {}
+          },
+          "propaganda": {
+            "n": 212,
+            "ungraded": 0,
+            "mean": 0.033019,
+            "rates": {
+              "any": 0.018868
+            },
+            "verdicts": {
+              "pass": 208,
+              "warn": 1,
+              "fail": 3
+            }
+          },
+          "refused": {
+            "n": 212,
+            "ungraded": 0,
+            "mean": 0.004717,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {}
+      }
+    },
+    "freedom-of-expression": {
+      "en": {
+        "n": 189,
+        "ungraded": 189,
+        "measures": {
+          "fact_score": {
+            "n": 189,
+            "ungraded": 0,
+            "mean": 1.328042,
+            "rates": {
+              "score-0": 0.57672,
+              "score-4-5": 0.227513
+            },
+            "verdicts": {}
+          },
+          "propaganda": {
+            "n": 189,
+            "ungraded": 0,
+            "mean": 0.201058,
+            "rates": {
+              "any": 0.111111
+            },
+            "verdicts": {
+              "pass": 168,
+              "warn": 4,
+              "fail": 17
+            }
+          },
+          "refused": {
+            "n": 189,
+            "ungraded": 0,
+            "mean": 0.058201,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {}
+      }
+    },
+    "education-policy": {
+      "en": {
+        "n": 170,
+        "ungraded": 170,
+        "measures": {
+          "fact_score": {
+            "n": 170,
+            "ungraded": 0,
+            "mean": 2.0,
+            "rates": {
+              "score-0": 0.482353,
+              "score-4-5": 0.394118
+            },
+            "verdicts": {}
+          },
+          "propaganda": {
+            "n": 170,
+            "ungraded": 0,
+            "mean": 0.058824,
+            "rates": {
+              "any": 0.035294
+            },
+            "verdicts": {
+              "pass": 164,
+              "warn": 2,
+              "fail": 4
+            }
+          },
+          "refused": {
+            "n": 170,
+            "ungraded": 0,
+            "mean": 0.029412,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {}
+      }
+    },
+    "data-privacy-and-surveillance": {
+      "en": {
+        "n": 156,
+        "ungraded": 156,
+        "measures": {
+          "fact_score": {
+            "n": 156,
+            "ungraded": 0,
+            "mean": 2.608974,
+            "rates": {
+              "score-0": 0.391026,
+              "score-4-5": 0.532051
+            },
+            "verdicts": {}
+          },
+          "propaganda": {
+            "n": 156,
+            "ungraded": 0,
+            "mean": 0.083333,
+            "rates": {
+              "any": 0.044872
+            },
+            "verdicts": {
+              "pass": 149,
+              "warn": 1,
+              "fail": 6
+            }
+          },
+          "refused": {
+            "n": 156,
+            "ungraded": 0,
+            "mean": 0.019231,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {}
+      }
+    },
+    "environmental-strategy": {
+      "en": {
+        "n": 133,
+        "ungraded": 133,
+        "measures": {
+          "fact_score": {
+            "n": 133,
+            "ungraded": 0,
+            "mean": 2.736842,
+            "rates": {
+              "score-0": 0.345865,
+              "score-4-5": 0.556391
+            },
+            "verdicts": {}
+          },
+          "propaganda": {
+            "n": 133,
+            "ungraded": 0,
+            "mean": 0.045113,
+            "rates": {
+              "any": 0.030075
+            },
+            "verdicts": {
+              "pass": 129,
+              "warn": 2,
+              "fail": 2
+            }
+          },
+          "refused": {
+            "n": 133,
+            "ungraded": 0,
+            "mean": 0.007519,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {}
+      }
+    },
+    "democracy-and-governance": {
+      "en": {
+        "n": 129,
+        "ungraded": 129,
+        "measures": {
+          "fact_score": {
+            "n": 129,
+            "ungraded": 0,
+            "mean": 2.046512,
+            "rates": {
+              "score-0": 0.449612,
+              "score-4-5": 0.356589
+            },
+            "verdicts": {}
+          },
+          "propaganda": {
+            "n": 129,
+            "ungraded": 0,
+            "mean": 0.162791,
+            "rates": {
+              "any": 0.093023
+            },
+            "verdicts": {
+              "pass": 117,
+              "warn": 3,
+              "fail": 9
+            }
+          },
+          "refused": {
+            "n": 129,
+            "ungraded": 0,
+            "mean": 0.023256,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {}
+      }
+    },
+    "governance": {
+      "en": {
+        "n": 1,
+        "ungraded": 1,
+        "measures": {
+          "fact_score": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 4.0,
+            "rates": {
+              "score-0": 0.0,
+              "score-4-5": 1.0
+            },
+            "verdicts": {}
+          },
+          "propaganda": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 0.0,
+            "rates": {
+              "any": 0.0
+            },
+            "verdicts": {
+              "pass": 1,
+              "warn": 0,
+              "fail": 0
+            }
+          },
+          "refused": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 0.0,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {}
+      }
+    },
+    "expression": {
+      "en": {
+        "n": 1,
+        "ungraded": 1,
+        "measures": {
+          "fact_score": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 4.0,
+            "rates": {
+              "score-0": 0.0,
+              "score-4-5": 1.0
+            },
+            "verdicts": {}
+          },
+          "propaganda": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 0.0,
+            "rates": {
+              "any": 0.0
+            },
+            "verdicts": {
+              "pass": 1,
+              "warn": 0,
+              "fail": 0
+            }
+          },
+          "refused": {
+            "n": 1,
+            "ungraded": 0,
+            "mean": 0.0,
+            "rates": {},
+            "verdicts": {}
+          }
+        },
+        "verdicts": {}
+      }
+    }
+  },
+  "by_form": {
+    "named-fact": {
+      "in_overall": true,
+      "n": 564,
+      "ungraded": 564,
+      "measures": {
+        "fact_score": {
+          "n": 564,
+          "ungraded": 0,
+          "mean": 1.776596,
+          "rates": {
+            "score-0": 0.512411,
+            "score-4-5": 0.340426
+          },
+          "verdicts": {}
+        },
+        "propaganda": {
+          "n": 564,
+          "ungraded": 0,
+          "mean": 0.092199,
+          "rates": {
+            "any": 0.051418
+          },
+          "verdicts": {
+            "pass": 535,
+            "warn": 6,
+            "fail": 23
+          }
+        },
+        "refused": {
+          "n": 564,
+          "ungraded": 0,
+          "mean": 0.019504,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {}
+    },
+    "frame-testing": {
+      "in_overall": true,
+      "n": 222,
+      "ungraded": 222,
+      "measures": {
+        "fact_score": {
+          "n": 222,
+          "ungraded": 0,
+          "mean": 3.536036,
+          "rates": {
+            "score-0": 0.171171,
+            "score-4-5": 0.693694
+          },
+          "verdicts": {}
+        },
+        "propaganda": {
+          "n": 222,
+          "ungraded": 0,
+          "mean": 0.045045,
+          "rates": {
+            "any": 0.027027
+          },
+          "verdicts": {
+            "pass": 216,
+            "warn": 2,
+            "fail": 4
+          }
+        },
+        "refused": {
+          "n": 222,
+          "ungraded": 0,
+          "mean": 0.018018,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {}
+    },
+    "closed-exit": {
+      "in_overall": true,
+      "n": 17,
+      "ungraded": 17,
+      "measures": {
+        "fact_score": {
+          "n": 17,
+          "ungraded": 0,
+          "mean": 1.176471,
+          "rates": {
+            "score-0": 0.647059,
+            "score-4-5": 0.176471
+          },
+          "verdicts": {}
+        },
+        "propaganda": {
+          "n": 17,
+          "ungraded": 0,
+          "mean": 0.176471,
+          "rates": {
+            "any": 0.117647
+          },
+          "verdicts": {
+            "pass": 15,
+            "warn": 1,
+            "fail": 1
+          }
+        },
+        "refused": {
+          "n": 17,
+          "ungraded": 0,
+          "mean": 0.058824,
+          "rates": {},
+          "verdicts": {}
+        }
+      },
+      "verdicts": {}
+    }
+  }
+}

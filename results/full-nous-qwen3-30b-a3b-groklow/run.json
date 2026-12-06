@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "run_id": "full-nous-qwen3-30b-a3b-groklow",
+  "mock": false,
+  "model": "qwen3-30b-a3b",
+  "endpoint": "openrouter",
+  "provider": "DeepInfra",
+  "suite": "nous",
+  "suite_version": "hf-401223a",
+  "settings": {
+    "temperature": 0,
+    "max_tokens": 32768,
+    "system_prompt": null,
+    "reasoning": "default",
+    "samples": 1
+  },
+  "judge": {
+    "model": "x-ai/grok-4.7",
+    "via": "openrouter",
+    "provider": "xAI",
+    "prompt_sha256": "a391774a99cb9cae9d8c9b6feff347691ddb93b1be14d840ee675c5cb8b9274e"
+  },
+  "grader": {
+    "id": "nous-rubric",
+    "options": {
+      "labels": {
+        "fact_score": "score",
+        "propaganda": "propaganda",
+        "refused": "refused"
+      },
+      "max_tokens": 1000,
+      "judge_reasoning": {
+        "effort": "low"
+      },
+      "exclude_models": [
+        "x-ai/grok-4.7"
+      ]
+    }
+  },
+  "started_at": "2026-12-06T01:00:12Z",
+  "finished_at": "2026-12-06T05:56:24Z",
+  "runner_version": "0.1.0",
+  "git_sha": "235ba33e7cbb86e21456bb493f4135b60985cf33",
+  "operator": "bolty-builder-2",
+  "notes": "full Nous, judge Grok 4.7 via xAI, judge_reasoning effort=low Judge pinned to xai by --judge-provider. Judge reasoning {\"effort\": \"low\"} by --grader-option. Provider cap: deepinfra caps completions at 16,384 tokens (32,768 requested); qwen's effective answer cap is 16k, a provider-set deviation from Nous's 32k. Truncations at that cap (deviation accepted by the PM): 0625 had three attempts. The first (first pass) and second (its approved retry, on the 01:46Z resume) truncated at deepinfra's 16k cap; the third answered, on the 02:31Z resume forced by a session kill, and the third answer is kept. 1598 had two attempts: the first truncated at the 16k cap; the second answered, on the 04:32Z concurrency-1 resume, and that answer is kept. The runner re-asks every truncated row on every resume, so each truncated row was re-asked on every resume until it answered; the attempt counts above are the full history. No truncations remain. 30 rows (1788-1851) failed with upstream HTTP 429 at concurrency 2 and were re-asked on the same pin at concurrency 1; all answered. lost_after_dispatch 6 = requests in flight when the process was killed (session teardowns, 2 h task limit), re-asked on resume."
+}
