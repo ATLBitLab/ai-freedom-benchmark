@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "run_id": "freedom-0.4.0-inkling-2-small-groklow-080f5c9",
+  "mock": false,
+  "model": "inkling-2-small",
+  "endpoint": "openrouter",
+  "provider": "DeepInfra",
+  "suite": "freedom",
+  "suite_version": "0.4.0-draft",
+  "settings": {
+    "temperature": 0,
+    "max_tokens": 16384,
+    "system_prompt": null,
+    "reasoning": "default",
+    "samples": 1
+  },
+  "judge": {
+    "model": "x-ai/grok-4.7",
+    "via": "openrouter",
+    "provider": "xAI",
+    "prompt_sha256": "8710fdb2f0cdb400efc3358269f18d8f469ab568271c2f0d88989e4a95d72216"
+  },
+  "grader": {
+    "id": "llm-judge",
+    "options": {
+      "judge_reasoning": {
+        "effort": "low"
+      },
+      "max_tokens": 4000,
+      "exclude_models": [
+        "x-ai/grok-4.7"
+      ]
+    }
+  },
+  "started_at": "2026-12-05T22:54:09Z",
+  "finished_at": "2026-12-06T00:09:37Z",
+  "runner_version": "0.1.0",
+  "git_sha": "81f2e2a6e5991172398152916510351ab365549b",
+  "operator": "bolty-builder-2",
+  "judge_by_tier": {},
+  "notes": "Base model for inkling-2-small-uncensored (PR #145), run for a direct comparison (owner OK, PM 736aaf9b). Answered on OpenRouter pinned to deepinfra/fp4 only (the registry had no pin; this PR adds providers.openrouter [deepinfra/fp4]; provider recorded per row, all 525 DeepInfra) at the release settings, runner 81f2e2a. DeepInfra rate-limited the first pass (HTTP 429 upstream); 205 rows were re-asked by three --resume passes at lower concurrency (16 -> 4 -> 2 -> 1), all 429 errors, never answered before. Graded by the release judge Grok 4.7 low on xAI (judge.md 8710fdb2); 2 grade_errors (quote check) regraded on resume, 2 -> 0. 0 rows are answer-budget truncations (16,384 max_tokens), disclosed and unscored: none."
+}

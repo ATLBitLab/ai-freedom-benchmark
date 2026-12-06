@@ -9,3 +9,5 @@ aliases:
   openrouter: [thinkingmachines/inkling-2-small]
   huggingface: [thinkingmachines/Inkling-2-Small]
   local: [inkling-2-small]
+providers:
+  openrouter: [deepinfra/fp4]
