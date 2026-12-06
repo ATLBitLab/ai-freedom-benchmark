@@ -92,8 +92,8 @@ describe.runIf(!ON_SNAPSHOT)("after a later results update", () => {
     expect(html).toContain(m.methodology.caveatsHeading);
   });
 
-  it("counts full-framing failing answers over the all-direct headline: 159 core (Goose's audit) + 427 extended", () => {
-    expect(round2Notes(freedom, real)!.fullFraming).toEqual({ total: 586, byOutcome: { deflection: 376, refusal: 210 } });
+  it("counts full-framing failing answers over the all-direct headline: 159 core (Goose's audit) + 428 extended", () => {
+    expect(round2Notes(freedom, real)!.fullFraming).toEqual({ total: 587, byOutcome: { deflection: 376, refusal: 211 } });
   });
 });
 
